@@ -307,9 +307,11 @@ function offLine(p, ax, az, bx, bz) {
   return Math.hypot(p.x - (ax + lx * k), p.z - (az + lz * k));
 }
 // Where he stands to try an art on target t from about d paces: on its floor (within 0.3 of its `y` — the land,
-// the hall's flags, the workshop's carved floor), clear of anything solid by more than his girth, with nothing
-// solid between him and it and no other target within a pace of his line to it. Tried at d first (then a little
-// nearer or farther), every way round, the way toward `toward` first. → { x, y, z }, or null.
+// the hall's flags, the workshop's carved floor), where a man may stand (not past the land's edge: Elder Oswin's
+// glade lies in a wood no man walks, and one set down in it is put back on the walked land, wherever that is),
+// clear of anything solid by more than his girth, with nothing solid between him and it and no other target within
+// a pace of his line to it. Tried at d first (then a little nearer or farther), every way round, the way toward
+// `toward` first. → { x, y, z }, or null.
 function standBefore(t, toward, d) {
   const floor = t.y ?? groundAt(t.x, t.z);
   const base = Math.atan2(toward.x - t.x, toward.z - t.z);
@@ -321,11 +323,25 @@ function standBefore(t, toward, d) {
       const x = t.x + Math.sin(a) * r;
       const z = t.z + Math.cos(a) * r;
       const y = groundAt(x, z, floor + 0.5);
-      if (Math.abs(y - floor) > 0.3 || solidAt(list, x, z, 0.5, y)) continue;
+      if (Math.abs(y - floor) > 0.3 || solidAt(list, x, z, 0.5, y) || REALM_BOUND.clamp({ x, z })) continue;
       if (!clearLine(list, x, z, t.x, t.z, y, t.r + 0.4)) continue; // (short of the target's own post and arms)
       if (others.some((o) => offLine(o, x, z, t.x, t.z) < o.r + 1)) continue;
       return { x, y, z };
     }
+  }
+  return null;
+}
+// …and by a thing of a place that can be taken into his body (the meric's Absorb): a step and a half clear of it, on
+// the open ground, where a man may stand, the way toward `toward` first. → { x, y, z }, or null.
+function standBy(e, toward) {
+  const base = Math.atan2(toward.x - e.x, toward.z - e.z);
+  const r = (e.r ?? 0) + 1.5;
+  for (let i = 0; i < 72; i++) {
+    const a = base + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 36);
+    const x = e.x + Math.sin(a) * r;
+    const z = e.z + Math.cos(a) * r;
+    const y = groundAt(x, z);
+    if (!solidAt(world.colliders, x, z, 0.5, y) && !REALM_BOUND.clamp({ x, z })) return { x, y, z };
   }
   return null;
 }
@@ -338,27 +354,51 @@ function spotFor(t, d, m) {
 }
 
 // ---------- every art, at every target of each master's place ----------
-// A man may learn all four kinds, each from its own master (One Kind Each), so a man who knows all 24 arts — every
-// virtue at 20, a combined style — is each master's squire in turn and tries every art at every target of that master's place,
-// each kind's six on his keys in turn and his staff in hand (a cut borrows his weapon from it). He stands on the
-// target's own floor (standBefore), his eye behind him. Every blow must land on that place's targets, and an art
-// aimed at one on that one; and he is left on his feet on a floor.
+// A man may learn all five kinds, each from its own master (One Kind Each), so a man who knows every art — every
+// virtue at 20, a combined style — is each master's squire in turn and tries every art at every target of that master's
+// place, each kind's arts on his keys six at a time and his staff in hand (a cut borrows his weapon from it). He
+// stands on the target's own floor (standBefore), his eye behind him. What is asked of each art is read from its own
+// row (paths.js `does`):
+//   · one with a blow for a thing that stands there must land it — on that place's targets, and an art aimed at one
+//     on that one; one with none (a ward, a shout that only staggers, a hush, a mending) strikes for nothing;
+//   · a mind HEARD or spoken into is the place's own master's, his eye turned to him: reached from within the art's
+//     range, walls or no walls, and refused from beyond it. A mind TAKEN is never a master's: refused before him, and
+//     done to a wolf of the bench's stood before the target (its mind his for a while; its body worn, and given back);
+//   · the Shadow Step ends within his reach where a man may stand: out of doors if he began under open sky, in his
+//     own room if he began in one;
+//   · a flight is begun only under open sky (in a room it is refused), and an element is taken in only where one
+//     of the place's own stands within the art's reach (elsewhere it is refused);
+//   · what lasts on him — a shape, a flight, another's body, an element held — is ended by its own key;
+// and every one leaves him on his feet on a floor.
 const atArmsLength = new Set(['whirl', 'rising', 'falling', 'storm', 'push', 'flames', 'shout', 'tempest', 'stormstep']);
-const laid = new Set(['snare', 'caltrops']); // laid on the ground: for what walks into them, which a target never does
-const AIMED = new Set(['lunge', 'flash', 'whirl', 'rising', 'edge', 'storm', 'spark', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild']);
+const AIMED = new Set(['lunge', 'flash', 'whirl', 'rising', 'edge', 'storm', 'spark', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild', 'grasp', 'thorn']);
+const has = (art, ...kinds) => art.does.some((piece) => kinds.includes(piece.kind));
+// laid on the ground: for what walks into them, which a target never does (a snare, caltrops, the Living Grove)
+const laid = new Set(P.ARTS.filter((a) => a.does.every((piece) => piece.kind === 'zone' || piece.kind === 'trap')).map((a) => a.id));
+// What a piece deals to a thing that stands at a place — which neither fights back nor has a mind (arts.js): a
+// thing laid on the ground waits for what walks into it, the Wrath's spears rise under foes alone, and the Aura
+// Blast fells minds. The rest land their own number: a blow's, a bolt's, or the burst it ends in.
+const forFoes = (piece) => piece.kind === 'zone' || piece.kind === 'trap' || piece.kind === 'spikes' || piece.under !== undefined;
+const blowOf = (piece) => (forFoes(piece) ? 0 : Math.max(piece.dmg ?? 0, piece.burst?.dmg ?? 0, piece.bolt?.dmg ?? 0));
+const lands = (art) => art.does.some((piece) => blowOf(piece) > 0);
 const ALL = P.allNumbered().map((a) => a.id);
-const open = ROAD.at(150); // open country on the east road, clear of everything, for the two laid on the ground
-console.log("every art, at every target of each master's place (a man who knows all 24, every virtue at 20):");
+const open = ROAD.at(150); // open country on the east road, clear of everything, for what is laid on the ground
+console.log(`every art, at every target of each master's place (a man who knows all ${ALL.length}, every virtue at 20):`);
 st.rank = 'Lord';
 for (const k of VIRTUES) st.stats[k] = { level: 20, xp: 0 };
-// one cast, and what it did: { cast, blows }
-function tryArt(art, from, at) {
+// one cast, and what it did: { cast, blows } (`before`: what the bench sets by him once he stands there, for the cast)
+function tryArt(art, from, at, before = null) {
   arts.reset();
   arts.readyAll();
+  foes.clear('bench');
   struck.length = 0;
   refused.length = 0;
+  artSaid.length = 0;
+  minded.length = 0;
+  player.hp = player.maxHp;
   put(at.x, at.z, at.x + Math.sin(from), at.z + Math.cos(from), at.y + 0.5);
   step(0.3);
+  before?.();
   let cast = false;
   if (art.slot === 'air') {
     player.launch(9.4);
@@ -377,11 +417,121 @@ function leftWhole(art, where, cast) {
   const floor = groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
   want(Math.abs(player.pos.y - floor) < 0.05, `${art.name} ${where} left him off the floor (his feet at ${player.pos.y.toFixed(2)}, the floor at ${floor.toFixed(2)})`);
 }
+// What the dragic's and the meric's arts are held to at a target (see above). One art, cast as its row asks:
+// → what tryArt gives of the cast to be weighed with the rest, or null where the rule refuses it (and it was refused).
+const tally = { heard: 0, beyond: 0, taken: 0, kept: 0, stepped: 0, flown: 0, roofed: 0, held: 0, bare: 0 };
+function byItsRule(art, t, at, m, where) {
+  const face = Math.atan2(t.x - at.x, t.z - at.z);
+  const room = insides.roomAt(at.x, at.y, at.z)?.id ?? null;
+  const piece = (...kinds) => art.does.find((d) => kinds.includes(d.kind));
+  const master = minds().find((q) => q.master === m);
+  const toMaster = Math.atan2(master.x - at.x, master.z - at.z);
+  const notCast = (r, why, because) => want(!r.cast && refused.join() === `${art.id}: ${why}`, `${art.name} ${where}, ${because}: ${r.cast ? 'it was cast' : `refused “${refused.join('; ')}”`} (“${why}” wanted)`);
+  if (has(art, 'speak', 'read')) {
+    const p = piece('speak', 'read');
+    const off = Math.hypot(master.x - at.x, master.z - at.z);
+    const r = tryArt(art, toMaster, at);
+    if (off > p.range) {
+      notCast(r, 'nomind', `his eye on ${masterWho(m)} ${off.toFixed(1)} paces off, past its reach of ${p.range}`);
+      tally.beyond += 1;
+      return null;
+    }
+    want(minded.length === 1 && minded[0][0] === p.kind && minded[0][1].master === m, `${art.name} ${where}, his eye on ${masterWho(m)} ${off.toFixed(1)} paces off: the mind reached was ${JSON.stringify(minded.map(([how, q]) => [how, q.master ?? q.kind ?? q.name]))} (“${p.kind}”, ${m} wanted)`);
+    tally.heard += 1;
+    return r;
+  }
+  if (has(art, 'thrall', 'swap')) {
+    const p = piece('thrall', 'swap');
+    notCast(tryArt(art, toMaster, at), 'nomind', `his eye on ${masterWho(m)} and no creature near (a master's mind is never taken)`);
+    tally.kept += 1;
+    let wolf = null;
+    let stood = at; // (where he stood as he cast: his own body is left there)
+    const r = tryArt(art, face, at, () => {
+      stood = { x: player.pos.x, z: player.pos.z };
+      const x = at.x + Math.sin(face) * 3;
+      const z = at.z + Math.cos(face) * 3;
+      wolf = foes.spawn('wolf', x, z, { home: { x, z, r: 1 }, band: 'bench', seed: 3 });
+      wolf.wait = 999; // (it does not set off on a prowl)
+      wolf.sleep = 30; // (…nor at him)
+    });
+    const word = artSaid.find((w) => w[0] === 'taken');
+    if (p.kind === 'thrall') want(r.cast && wolf.charm > 0 && wolf.side === 'ally' && word?.[1] === wolf.target && word?.[2] === p.dur, `${art.name} ${where}, on a wolf stood before him: cast ${r.cast}, its mind his for ${wolf.charm.toFixed(1)} s (side: ${wolf.side}), told ${JSON.stringify(artSaid.map((w) => w[0]))}`);
+    else want(r.cast && wolf.worn && arts.lasts().swap?.kind === 'wolf' && Math.hypot(player.pos.x - wolf.x, player.pos.z - wolf.z) < 0.05 && word?.[1] === wolf.target && word?.[3] === true, `${art.name} ${where}, on a wolf stood before him: cast ${r.cast}, its body worn ${wolf.worn}, he ${Math.hypot(player.pos.x - wolf.x, player.pos.z - wolf.z).toFixed(2)} from it, told ${JSON.stringify(artSaid.map((w) => w[0]))}`);
+    if (r.cast) tally.taken += 1;
+    if (art.cast.again && r.cast) {
+      endedByItsKey(art, where);
+      want(!wolf.worn && Math.hypot(player.pos.x - stood.x, player.pos.z - stood.z) < 0.05 && artSaid.some((w) => w[0] === 'back'), `${art.name} ${where}, ended: the wolf's body ${wolf.worn ? 'still worn' : 'its own'}, he ${Math.hypot(player.pos.x - stood.x, player.pos.z - stood.z).toFixed(2)} from where his own stood, told ${JSON.stringify(artSaid.map((w) => w[0]))}`);
+    }
+    foes.clear('bench');
+    return r;
+  }
+  if (has(art, 'port')) {
+    const reach = arts.portReach(art);
+    const sky = !room && Math.abs(groundAt(at.x, at.z) - at.y) <= 0.05; // (in no room, and on the topmost ground: under open sky)
+    const r = tryArt(art, face, at);
+    const now = player.pos;
+    const moved = Math.hypot(now.x - at.x, now.z - at.z);
+    const nowIn = insides.roomAt(now.x, now.y, now.z)?.id ?? null;
+    want(reach > 0 && moved <= reach + 0.01, `${art.name} ${where} set him down ${moved.toFixed(2)} paces on: his reach is ${reach}`);
+    want(!solidAt(world.colliders, now.x, now.z, 0.3, now.y) && standable(now.x, now.z), `${art.name} ${where} set him down at (${now.x.toFixed(2)}, ${now.y.toFixed(2)}, ${now.z.toFixed(2)}): ${standable(now.x, now.z) ? 'inside something solid' : 'where no man may stand'}`);
+    if (sky) want(nowIn === null && Math.abs(groundAt(now.x, now.z) - now.y) <= 0.05, `${art.name} ${where}, begun under open sky, set him down ${nowIn ? `in ${nowIn}` : 'under the ground'} at (${now.x.toFixed(2)}, ${now.y.toFixed(2)}, ${now.z.toFixed(2)})`);
+    else want(nowIn === room, `${art.name} ${where}, begun in ${room ?? 'no room, under the ground'}, set him down ${nowIn ? `in ${nowIn}` : 'out of every room'}`);
+    if (r.cast && moved > 0.5) tally.stepped += 1;
+    return r;
+  }
+  if (has(art, 'fly')) {
+    const r = tryArt(art, face, at);
+    if (room) {
+      notCast(r, 'roof', `in ${room}`);
+      tally.roofed += 1;
+      return null;
+    }
+    want(r.cast && !!arts.lasts().flight && player.pos.y > at.y + 1, `${art.name} ${where}, under open sky: cast ${r.cast}, in flight ${!!arts.lasts().flight}, his feet ${(player.pos.y - at.y).toFixed(2)} over the ground`);
+    if (r.cast) tally.flown += 1;
+    if (r.cast) endedByItsKey(art, where);
+    return r;
+  }
+  if (has(art, 'absorb')) {
+    const p = piece('absorb');
+    const near = elementsBy(at.x, at.z, at.y, p.range).filter((e) => p.elements[e.kind]);
+    const r = tryArt(art, face, at);
+    if (!near.length) {
+      notCast(r, 'nothing', 'with nothing of the place within its reach');
+      tally.bare += 1;
+      return null;
+    }
+    const holds = arts.lasts().held?.kind;
+    want(r.cast && near.some((e) => e.kind === holds) && artSaid.some((w) => w[0] === 'took' && w[1] === holds), `${art.name} ${where}, with ${near.map((e) => e.kind).join(' and ')} within its reach: cast ${r.cast}, he holds ${holds ?? 'nothing'}, told ${JSON.stringify(artSaid.map((w) => w.slice(0, 2)))}`);
+    if (r.cast) tally.held += 1;
+    if (r.cast) endedByItsKey(art, where); // (let out: it strikes as its own kind does)
+    return { cast: r.cast, blows: struck.filter((b) => b[0] === art.id) };
+  }
+  // the rest are cast at the target as any art is — and what its row leaves on him is on him
+  const hurt = has(art, 'heal') ? player.maxHp / 2 : null;
+  const r = tryArt(art, face, at, () => {
+    if (hurt !== null) player.hp = hurt;
+  });
+  const on = arts.lasts();
+  if (hurt !== null) want(player.hp > hurt, `${art.name} ${where}: hurt to ${hurt}, he has ${player.hp} after`);
+  if (has(art, 'hush')) want(on.hush > 0, `${art.name} ${where}: no hush is on him after`);
+  if (has(art, 'decoy')) want(on.doubles === piece('decoy').count && foes.lures().length === on.doubles, `${art.name} ${where}: ${on.doubles} false selves walk (${foes.lures().length} of them hunted), ${piece('decoy').count} wanted`);
+  if (has(art, 'shift')) want(on.shape?.kind === piece('shift').form, `${art.name} ${where}, his eye on no creature: he wears ${on.shape?.kind ?? 'no shape'} (${piece('shift').form} wanted)`);
+  if (art.cast.again && r.cast) endedByItsKey(art, where);
+  return r;
+}
+// what lasts on him is ended by its own key (an element held is let out: a cast of its own)
+function endedByItsKey(art, where) {
+  const ok = useArt(art.id);
+  step(2.5);
+  const on = arts.lasts();
+  want(ok && !on.shape && !on.flight && !on.swap && !on.held, `${art.name} ${where}: its own key did not end it (pressed: ${ok}; on him after: ${JSON.stringify(on)}; ${refused.join('; ')})`);
+}
 for (const m of MASTER_ORDER) {
   const who = masterWho(m);
   const kinds = [];
   let casts = 0;
   let onIt = 0; // casts that struck the very target they were cast at
+  let none = 0; // …and arts the rule refuses there, and that were refused
   masters[m].targets.forEach((t, n) => {
     const name = `${t.kind} ${n + 1}`;
     kinds.push(t.kind);
@@ -391,15 +541,15 @@ for (const m of MASTER_ORDER) {
     // …and it is his: a blow on it is a blow at his place (every blow below is weighed by it)
     want(t.master === m, `${who}'s place: its ${name} is not marked his own (its master: ${t.master})`);
     for (const id of P.PATH_ORDER) {
-      train(ALL, { mentor: m, keys: allOf(id), focus: 'staff' });
       for (const art of P.ARTS.filter((a) => a.path === id && !laid.has(a.id))) {
+        train(ALL, { mentor: m, keys: sixWith(art), focus: 'staff' });
         const d = art.id === 'lunge' || art.id === 'flash' ? 4 : atArmsLength.has(art.id) ? 1.7 : 6;
         const at = spotFor(t, d, m);
         if (!want(at, `${who}'s place: nowhere on the floor of its ${name} to stand ${d} paces from it`)) continue;
         const where = `at ${who}'s ${name}`;
         let r;
         try {
-          r = tryArt(art, Math.atan2(t.x - at.x, t.z - at.z), at);
+          r = byItsRule(art, t, at, m, where);
           // (Starfall's stars fall where chance puts them, anywhere in its round about the mark, and all eight may fall
           // wide of it: it is cast again, up to six times in all, before it is said to strike nothing)
           for (let again = 1; art.id === 'starfall' && !r.blows.length && again < 6; again++) r = tryArt(art, Math.atan2(t.x - at.x, t.z - at.z), at);
@@ -407,11 +557,18 @@ for (const m of MASTER_ORDER) {
           faults.push(`${art.name} ${where}: ${e.stack.split('\n').slice(0, 3).join(' | ')}`);
           continue;
         }
+        if (!r) {
+          none += 1;
+          continue;
+        }
         casts += 1;
         leftWhole(art, where, r.cast);
         const dealt = r.blows.reduce((sum, s) => sum + s[2], 0);
-        // a ward strikes nothing, and a shout only staggers; every other art must land
-        if (art.id !== 'ward' && art.id !== 'shout') want(r.blows.length > 0 && dealt > 0, `${art.name} ${where} struck nothing`);
+        // an art with a blow for what stands there must land it; one with none — a ward, a shout that only staggers,
+        // a hush, a mind heard — deals nothing. (An element held strikes as its own kind does when it is let out,
+        // if anything stands within its round.)
+        if (lands(art)) want(r.blows.length > 0 && dealt > 0, `${art.name} ${where} struck nothing`);
+        else if (!has(art, 'absorb')) want(dealt === 0, `${art.name} ${where}, whose row has no blow for a thing that stands there, dealt ${dealt}`);
         if (r.blows.some((s) => s[3] === t)) onIt += 1;
         want(r.blows.every((s) => s[3]?.master === m), `${art.name} ${where} struck ${r.blows.filter((s) => s[3]?.master !== m).map((s) => s[1]).join(', ')}: not ${who}'s own`);
         if (AIMED.has(art.id)) want(r.blows.some((s) => s[3] === t), `${art.name} ${where} did not strike it (struck ${r.blows.map((s) => s[1]).join(', ') || 'nothing'})`);
@@ -419,16 +576,45 @@ for (const m of MASTER_ORDER) {
       }
     }
   });
+  // …and by each thing the place offers to be taken in (Elder Oswin's grove: water, a fire, a tree, a storm-struck
+  // oak): stood a step and a half off it, his eye on it, Absorb takes THAT one into him — and its own key lets it out
+  for (const e of masters[m].place.elements ?? []) {
+    for (const art of P.ARTS.filter((a) => has(a, 'absorb'))) {
+      train(ALL, { mentor: m, keys: sixWith(art), focus: 'staff' });
+      const at = standBy(e, masters[m].place.post);
+      const where = `by the ${e.kind} of ${who}'s place`;
+      if (!want(at, `${who}'s place: nowhere to stand ${where}`)) continue;
+      const r = tryArt(art, Math.atan2(e.x - at.x, e.z - at.z), at);
+      const holds = arts.lasts().held?.kind;
+      want(r.cast && holds === e.kind && artSaid.some((w) => w[0] === 'took' && w[1] === e.kind), `${art.name} ${where}, his eye on it: cast ${r.cast}, he holds ${holds ?? 'nothing'}, told ${JSON.stringify(artSaid.map((w) => w.slice(0, 2)))}`);
+      if (r.cast) {
+        tally.held += 1;
+        endedByItsKey(art, where);
+      }
+      casts += 1;
+      leftWhole(art, where, r.cast);
+      const blows = struck.filter((b) => b[0] === art.id);
+      want(blows.every((b) => b[3]?.master === m), `${art.name} ${where}, let out, struck ${blows.filter((b) => b[3]?.master !== m).map((b) => b[1]).join(', ')}: not ${who}'s own`);
+    }
+  }
   want(kinds.length > 0, `${who}'s place has no target to try the arts on`);
-  console.log(`  ${who.padEnd(14)} ${kinds.length} targets (${kinds.join(', ')}): ${casts} casts, every blow on the place's own, ${onIt} on the very target cast at`);
+  console.log(`  ${who.padEnd(14)} ${kinds.length} targets (${kinds.join(', ')}): ${casts} casts, every blow on the place's own, ${onIt} on the very target cast at; ${none} refused by their own rule`);
 }
+foes.clear('bench');
+// (the rules above were each met with both their answers, or the table proves less than it says)
+want(tally.heard > 0 && tally.beyond > 0, `a master's mind: reached ${tally.heard} times, and out of reach ${tally.beyond} times (both wanted)`);
+want(tally.taken > 0 && tally.kept > 0, `a mind taken: a wolf's ${tally.taken} times, and a master's refused ${tally.kept} times (both wanted)`);
+want(tally.flown > 0 && tally.roofed > 0, `a flight: begun under open sky ${tally.flown} times, refused in a room ${tally.roofed} times (both wanted)`);
+want(tally.held > 0 && tally.bare > 0, `an element: taken in ${tally.held} times, nothing within reach ${tally.bare} times (both wanted)`);
+want(tally.stepped > 0, 'the Shadow Step carried him nowhere at any target');
+console.log(`  by their own rules: a master's mind reached ${tally.heard} times (${tally.beyond} past the art's reach) and never taken (${tally.kept} refused), a wolf's taken ${tally.taken} times; the Shadow Step ${tally.stepped} times to where a man may stand; a flight begun ${tally.flown} times under open sky (${tally.roofed} refused in a room); an element taken in ${tally.held} times (${tally.bare} with none in reach)`);
 // …and a target is struck only from its own floor (arts.js: within a storey of its `y`) — the rule that lets a
 // place stand a target on a floor (the hall's flags, the workshop's, a floor upstairs). A mark of the bench's own on
 // the open road, three paces before him: given a floor a storey over his or under it, nothing he casts at it strikes
-// it — the arts that reach farthest about him and the ones that fly; given one a step over his (a dais), all do.
+// it — the arts that reach farthest about him and the ones that fly, and the vines and stones that rise where it
+// stands; given one a step over his (a dais), all do.
 {
-  const arts6 = ['tempest', 'firebolt', 'fireball', 'chain', 'push', 'crossbow'];
-  train(ALL, { keys: arts6, focus: 'staff' });
+  const tried = ['tempest', 'firebolt', 'fireball', 'chain', 'push', 'crossbow', 'grasp', 'vines', 'thorn', 'wrath'];
   const floor = groundAt(open.x, open.z);
   const at = { x: open.x, y: floor, z: open.z };
   let hits = 0;
@@ -442,29 +628,31 @@ for (const m of MASTER_ORDER) {
   ]) {
     mark.y = floor + rise;
     let took = 0; // (arts that struck it)
-    for (const id of arts6) {
+    for (const id of tried) {
+      train(ALL, { keys: sixWith(P.artById(id)), focus: 'staff' });
       hits = 0;
       const r = tryArt(P.artById(id), Math.atan2(open.dx, open.dz), at);
       want(r.cast, `${P.artById(id).name} at a mark ${rise} over his floor was not cast (${refused.join('; ')})`);
       want(should ? hits > 0 : hits === 0, `${P.artById(id).name} at a mark ${rise > 0 ? `${rise} over` : `${-rise} under`} his floor struck it ${hits} times${should ? ': it is within a storey of him' : ''}`);
       if (hits) took += 1;
     }
-    told.push(`${rise > 0 ? `${rise} over` : `${-rise} under`} his floor, ${took} of ${arts6.length} struck it`);
+    told.push(`${rise > 0 ? `${rise} over` : `${-rise} under`} his floor, ${took} of ${tried.length} struck it`);
   }
   extra.splice(extra.indexOf(mark), 1);
-  console.log(`  a target on another floor: six arts cast at a mark ${told.join('; ')}`);
+  console.log(`  a target on another floor: ${P.inWords(tried.length)} arts cast at a mark ${told.join('; ')}`);
 }
 // …and nothing is struck through a wall, nor is his aim turned to a target behind one. A place's targets in a room
 // (Lady Basilia's straw man in her hall, Dame Idonea's post and pillar in her house), every door shut as a load finds
 // it — each room closed all round at its floor, so a wall stands between every spot out of it and all within — and
 // he on rings of spots about each, out of its room (and in the hall, facing the straw men out in its court): every art
 // that strikes about him, or about a point it comes to, is cast at it — a fan of fire, a blast, a fireball's burst, a
-// chain of lightning, a rain of stars — and none may strike a target in a room not his, nor may his aim pick one out
-// (arts.aim, his eye turned to it). What stands on his side is struck as ever: the court's straw men from the court.
-// (Master Gervase's shields stand under the ground: no floor out of his rooms is within a storey of them. The Fire Pot
-// is thrown, over a wall: see below.)
+// chain of lightning, a rain of stars, the wood's wrath, a thorn under what he looks at, stones thrown by thought —
+// and none may strike a target in a room not his, nor may his aim pick one out (arts.aim, his eye turned to it). What
+// stands on his side is struck as ever: the court's straw men from the court. (Master Gervase's shields stand under
+// the ground: no floor out of his rooms is within a storey of them. What is thrown high — the Fire Pot, the seeds of
+// the Binding Vines — goes over a wall: see below.)
 {
-  const THROUGH = ['flames', 'push', 'shout', 'tempest', 'fireball', 'chain', 'starfall'];
+  const THROUGH = ['flames', 'push', 'shout', 'tempest', 'fireball', 'chain', 'starfall', 'wrath', 'thorn', 'grasp'];
   const roomOf = (p) => insides.roomAt(p.x, p.y, p.z)?.id ?? null;
   const RINGS = [4, 6.5, 9.5, 12.5];
   const EACH = 2; // spots cast from, of the ones found on a ring about a target (all of them are aimed from)
@@ -545,133 +733,140 @@ for (const m of MASTER_ORDER) {
   want(from > 0 && ours > 0, `through a wall: ${from} spots cast from, ${ours} blows on his side of it (the check would pass by striking nothing)`);
   console.log(`  through a wall: ${casts} casts (${THROUGH.map((id) => P.artById(id).name).join(', ')}) struck ${through ? `${through} times` : 'nothing'} in a room not his, and his aim from ${aimed} spots picked ${peeked ? `${peeked} times` : 'nothing'} out behind a wall (${told.join('; ')}); ${ours} blows on what stood on his side`);
 }
-// …and a Fire Pot thrown in a room comes down in it — under a roof, or under the ground, there is no "over" — while one
-// thrown out of doors flies over a wall as ever, yet never comes down in a room. At each master's bench in a room
-// (where a device is built, and first tried), the place's targets stood aside so that every pot flies its whole reach:
-// thrown from the bench as he stands to build and 24 ways round, and 4 ways from spots about it in the room, its fire
-// must be laid in his room and on his floor (or a step up from it: a stair's tread, no higher than the ground is asked
-// from); thrown out of doors from rings about the room's targets, facing them, its fire must be laid out of doors. And
-// thrown in the open over a wall — at a place's target out of doors, from beyond a wall before it (the court's, before
-// Lady Basilia's straw men) — it comes down past the wall, and strikes it.
+// …and what is thrown high in a room comes down in it — under a roof, or under the ground, there is no "over" — while
+// thrown out of doors it flies over a wall as ever, yet never comes down in a room: the artificer's Fire Pot, and the
+// seeds of the meric's Binding Vines (every art whose row lobs what it throws). At each master's bench in a room
+// (where a device is built, and first tried), the place's targets stood aside so that every throw flies its whole
+// reach: thrown from the bench as he stands to build and 24 ways round, and 4 ways from spots about it in the room,
+// what it leaves on the ground (the pot's fire, the vines) must lie in his room and on his floor (or a step up from
+// it: a stair's tread, no higher than the ground is asked from); thrown out of doors from rings about the room's
+// targets, facing them, it must lie out of doors. And thrown in the open over a wall — at a place's target out of
+// doors, from beyond a wall before it (the court's, before Lady Basilia's straw men) — it comes down past the wall,
+// and strikes it.
 {
   const roomOf = (p) => insides.roomAt(p.x, p.y, p.z)?.id ?? null;
   const f2 = (v) => v.toFixed(2);
-  const fires = []; // where each pot's fire was laid
   const layFire = fx.laid;
-  fx.laid = (kind, x, y, z, radius) => {
-    if (kind === 'fire') fires.push({ x, y, z });
-    return layFire.call(fx, kind, x, y, z, radius);
-  };
-  const pot = P.artById('firepot');
-  // one pot, from s on its floor, facing yaw: → where its fire was laid (or null), and what it struck
-  const throwPot = (s, yaw) => {
-    fires.length = 0;
-    const r = tryArt(pot, yaw, s);
-    const from = `from (${f2(s.x)}, ${f2(s.y)}, ${f2(s.z)}) facing ${f2(yaw)}`;
-    want(r.cast, `the Fire Pot ${from} was not cast (${refused.join('; ') || 'no reason given'})`);
-    want(fires.length === 1, `the Fire Pot ${from} laid ${fires.length} fires`);
-    return { fire: fires[0] ?? null, blows: r.blows, from };
-  };
-  const at = (fire) => `(${f2(fire.x)}, ${f2(fire.y)}, ${f2(fire.z)}) ${roomOf(fire) ? `in ${roomOf(fire)}` : 'out of doors'}`;
-  const aside = fixed.splice(0);
-  let inRoom = 0;
-  let inRoomOk = 0;
-  let outDoors = 0;
-  let outDoorsOk = 0;
-  const told = [];
-  for (const m of MASTER_ORDER) {
-    const who = masterWho(m);
-    const bench = masters[m].place.bench;
-    const room = roomOf(bench);
-    train(ALL, { mentor: m, keys: ['firepot'], focus: 'staff' });
-    if (room) {
-      // from the bench, and from spots about it in its room
-      const spots = [{ x: bench.x, y: bench.y, z: bench.z, ways: Array.from({ length: 24 }, (_, i) => bench.facing + (i * Math.PI) / 12) }];
-      for (const r of [2, 4]) {
-        for (let i = 0; i < 8; i++) {
-          const a = bench.facing + (i * Math.PI) / 4;
-          const x = bench.x + Math.sin(a) * r;
-          const z = bench.z + Math.cos(a) * r;
-          const y = groundAt(x, z, bench.y + 0.5);
-          if (Math.abs(y - bench.y) > 0.3 || roomOf({ x, y, z }) !== room || solidAt(world.colliders, x, z, 0.45, y)) continue;
-          spots.push({ x, y, z, ways: [a, a + Math.PI / 2, a + Math.PI, a - Math.PI / 2] });
+  const lobbed = P.ARTS.filter((a) => a.does.some((piece) => piece.lob));
+  want(lobbed.some((a) => a.id === 'firepot') && lobbed.some((a) => a.id === 'vines'), `the arts thrown high: ${lobbed.map((a) => a.name).join(', ')} (the Fire Pot and the Binding Vines wanted among them)`);
+  for (const pot of lobbed) {
+    const lob = pot.does.find((piece) => piece.lob);
+    const leaves = lob.burst.zone?.look ?? lob.burst.look; // what it lays where it lands: the pot's fire, the vines
+    const fires = []; // where each throw's was laid
+    fx.laid = (kind, x, y, z, radius) => {
+      if (kind === leaves) fires.push({ x, y, z });
+      return layFire.call(fx, kind, x, y, z, radius);
+    };
+    // one throw, from s on its floor, facing yaw: → where it was laid (or null), and what it struck
+    const throwPot = (s, yaw) => {
+      fires.length = 0;
+      const r = tryArt(pot, yaw, s);
+      const from = `from (${f2(s.x)}, ${f2(s.y)}, ${f2(s.z)}) facing ${f2(yaw)}`;
+      want(r.cast, `the ${pot.name} ${from} was not cast (${refused.join('; ') || 'no reason given'})`);
+      want(fires.length === 1, `the ${pot.name} ${from} laid ${fires.length} times`);
+      return { fire: fires[0] ?? null, blows: r.blows, from };
+    };
+    const at = (fire) => `(${f2(fire.x)}, ${f2(fire.y)}, ${f2(fire.z)}) ${roomOf(fire) ? `in ${roomOf(fire)}` : 'out of doors'}`;
+    const aside = fixed.splice(0);
+    let inRoom = 0;
+    let inRoomOk = 0;
+    let outDoors = 0;
+    let outDoorsOk = 0;
+    const told = [];
+    for (const m of MASTER_ORDER) {
+      const who = masterWho(m);
+      const bench = masters[m].place.bench;
+      const room = roomOf(bench);
+      train(ALL, { mentor: m, keys: [pot.id], focus: 'staff' });
+      if (room) {
+        // from the bench, and from spots about it in its room
+        const spots = [{ x: bench.x, y: bench.y, z: bench.z, ways: Array.from({ length: 24 }, (_, i) => bench.facing + (i * Math.PI) / 12) }];
+        for (const r of [2, 4]) {
+          for (let i = 0; i < 8; i++) {
+            const a = bench.facing + (i * Math.PI) / 4;
+            const x = bench.x + Math.sin(a) * r;
+            const z = bench.z + Math.cos(a) * r;
+            const y = groundAt(x, z, bench.y + 0.5);
+            if (Math.abs(y - bench.y) > 0.3 || roomOf({ x, y, z }) !== room || solidAt(world.colliders, x, z, 0.45, y)) continue;
+            spots.push({ x, y, z, ways: [a, a + Math.PI / 2, a + Math.PI, a - Math.PI / 2] });
+          }
         }
+        let n = 0;
+        for (const s of spots) {
+          for (const yaw of s.ways) {
+            const { fire, from } = throwPot(s, yaw);
+            n += 1;
+            if (!fire) continue;
+            const ok = roomOf(fire) === room && Math.abs(fire.y - s.y) <= 1;
+            want(ok, `the ${pot.name} thrown in ${room} ${from} came down at ${at(fire)}, ${f2(fire.y - s.y)} over his floor`);
+            if (ok) inRoomOk += 1;
+          }
+        }
+        inRoom += n;
+        told.push(`${who}'s bench in ${room}: ${n} from ${spots.length} spots`);
       }
+      // out of doors, about the room's targets, facing them
       let n = 0;
-      for (const s of spots) {
-        for (const yaw of s.ways) {
-          const { fire, from } = throwPot(s, yaw);
-          n += 1;
-          if (!fire) continue;
-          const ok = roomOf(fire) === room && Math.abs(fire.y - s.y) <= 1;
-          want(ok, `the Fire Pot thrown in ${room} ${from} laid its fire at ${at(fire)}, ${f2(fire.y - s.y)} over his floor`);
-          if (ok) inRoomOk += 1;
+      for (const t of aside.filter((a) => a.master === m && roomOf(a))) {
+        for (const r of [4, 6.5, 9.5]) {
+          for (let i = 0; i < 24; i += 3) {
+            const x = t.x + Math.sin((i / 24) * Math.PI * 2) * r;
+            const z = t.z + Math.cos((i / 24) * Math.PI * 2) * r;
+            if (REALM_BOUND.clamp({ x, z })) continue;
+            const y = groundAt(x, z, t.y + 0.5);
+            if (Math.abs(y - t.y) > 1 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
+            const { fire, from } = throwPot({ x, y, z }, Math.atan2(t.x - x, t.z - z));
+            n += 1;
+            if (!fire) continue;
+            want(roomOf(fire) === null, `the ${pot.name} thrown out of doors ${from}, at ${who}'s ${t.kind} in ${roomOf(t)}, came down at ${at(fire)}`);
+            if (roomOf(fire) === null) outDoorsOk += 1;
+          }
         }
       }
-      inRoom += n;
-      told.push(`${who}'s bench in ${room}: ${n} from ${spots.length} spots`);
+      outDoors += n;
+      if (n) told.push(`out of doors about ${who}'s: ${n}`);
     }
-    // out of doors, about the room's targets, facing them
-    let n = 0;
-    for (const t of aside.filter((a) => a.master === m && roomOf(a))) {
-      for (const r of [4, 6.5, 9.5]) {
-        for (let i = 0; i < 24; i += 3) {
-          const x = t.x + Math.sin((i / 24) * Math.PI * 2) * r;
-          const z = t.z + Math.cos((i / 24) * Math.PI * 2) * r;
-          if (REALM_BOUND.clamp({ x, z })) continue;
-          const y = groundAt(x, z, t.y + 0.5);
-          if (Math.abs(y - t.y) > 1 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
-          const { fire, from } = throwPot({ x, y, z }, Math.atan2(t.x - x, t.z - z));
-          n += 1;
-          if (!fire) continue;
-          want(roomOf(fire) === null, `the Fire Pot thrown out of doors ${from}, at ${who}'s ${t.kind} in ${roomOf(t)}, laid its fire at ${at(fire)}`);
-          if (roomOf(fire) === null) outDoorsOk += 1;
-        }
+    fixed.push(...aside);
+    // …over a wall in the open: from beyond a wall before a target out of doors, a long throw's length off (his aim
+    // does not pick out what stands behind a wall: it flies its whole reach, past the target, over the wall)
+    let over = 0;
+    let tried = 0;
+    for (const t of fixed.filter((a) => roomOf(a) === null)) {
+      let spot = null;
+      for (let i = 0; i < 48 && !spot; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        const d = lob.range - 1;
+        const x = t.x + Math.sin(a) * d;
+        const z = t.z + Math.cos(a) * d;
+        if (REALM_BOUND.clamp({ x, z })) continue;
+        const y = groundAt(x, z, t.y + 0.5);
+        if (Math.abs(y - t.y) > 0.6 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
+        if (rectOnLine(world.colliders, x, z, t.x, t.z, y) < 0) continue; // (a wall between)
+        if (fixed.some((o) => o !== t && offLine(o, x, z, t.x, t.z) < o.r + 1)) continue; // (nothing else near his line)
+        spot = { x, y, z };
       }
+      if (!spot) continue;
+      tried += 1;
+      train(ALL, { mentor: t.master, keys: [pot.id], focus: 'staff' });
+      const { fire, blows, from } = throwPot(spot, Math.atan2(t.x - spot.x, t.z - spot.z));
+      const past = fire && rectOnLine(world.colliders, spot.x, spot.z, fire.x, fire.z, spot.y) >= 0;
+      const hit = blows.some((b) => b[3] === t);
+      want(past && hit, `the ${pot.name} thrown over a wall ${from} at ${masterWho(t.master)}'s ${t.kind} out of doors: it came down at ${fire ? at(fire) : 'nowhere'}${past ? ', past the wall' : ', short of the wall'}; struck ${blows.map((b) => b[1]).join(', ') || 'nothing'}`);
+      if (past && hit) over += 1;
     }
-    outDoors += n;
-    if (n) told.push(`out of doors about ${who}'s: ${n}`);
+    want(tried > 0, `no target out of doors with a wall before it, to throw the ${pot.name} over at`);
+    console.log(`  the ${pot.name} thrown in a room came down in it, on his floor, ${inRoomOk} of ${inRoom} times; out of doors at a room, out of doors ${outDoorsOk} of ${outDoors} (${told.join('; ')}); over a wall in the open, past it and on the target ${over} of ${tried}`);
   }
-  fixed.push(...aside);
-  // …over a wall in the open: from beyond a wall before a target out of doors, a long throw's length off (his aim
-  // does not pick out what stands behind a wall: the pot flies its whole reach, past the target, over the wall)
-  let over = 0;
-  let tried = 0;
-  for (const t of fixed.filter((a) => roomOf(a) === null)) {
-    let spot = null;
-    for (let i = 0; i < 48 && !spot; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const d = pot.does[0].range - 1;
-      const x = t.x + Math.sin(a) * d;
-      const z = t.z + Math.cos(a) * d;
-      if (REALM_BOUND.clamp({ x, z })) continue;
-      const y = groundAt(x, z, t.y + 0.5);
-      if (Math.abs(y - t.y) > 0.6 || roomOf({ x, y, z }) !== null || solidAt(world.colliders, x, z, 0.45, y)) continue;
-      if (rectOnLine(world.colliders, x, z, t.x, t.z, y) < 0) continue; // (a wall between)
-      if (fixed.some((o) => o !== t && offLine(o, x, z, t.x, t.z) < o.r + 1)) continue; // (nothing else near his line)
-      spot = { x, y, z };
-    }
-    if (!spot) continue;
-    tried += 1;
-    train(ALL, { mentor: t.master, keys: ['firepot'], focus: 'staff' });
-    const { fire, blows, from } = throwPot(spot, Math.atan2(t.x - spot.x, t.z - spot.z));
-    const past = fire && rectOnLine(world.colliders, spot.x, spot.z, fire.x, fire.z, spot.y) >= 0;
-    const hit = blows.some((b) => b[3] === t);
-    want(past && hit, `the Fire Pot thrown over a wall ${from} at ${masterWho(t.master)}'s ${t.kind} out of doors: its fire laid at ${fire ? at(fire) : 'nowhere'}${past ? ', past the wall' : ', short of the wall'}; struck ${blows.map((b) => b[1]).join(', ') || 'nothing'}`);
-    if (past && hit) over += 1;
-  }
-  want(tried > 0, 'no target out of doors with a wall before it, to throw a pot over at');
   fx.laid = layFire;
-  console.log(`  a Fire Pot thrown in a room came down in it, on his floor, ${inRoomOk} of ${inRoom} times; out of doors at a room, out of doors ${outDoorsOk} of ${outDoors} (${told.join('; ')}); over a wall in the open, past it and on the target ${over} of ${tried}`);
 }
 
-// the two laid on the ground, on the open road ahead of him, and a wolf set loose beyond: it comes for him across
-// the thing
+// what is laid on the ground (a snare, caltrops, the Living Grove about his own feet), on the open road, and a wolf
+// set loose beyond: it comes for him across the thing
 {
-  train(ALL, { keys: allOf('artificer') });
   const row = [];
   for (const id of laid) {
     const art = P.artById(id);
+    train(ALL, { mentor: masterOfPath(art.path), keys: sixWith(art) });
     arts.reset();
     arts.readyAll();
     struck.length = 0;
@@ -751,33 +946,38 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     step(3.2);
     return { cast: !!cast, dealt: struck[0]?.[2] ?? null, why: refused.join('; ') };
   };
-  const measure = (id) => P.artById(id).does.find((piece) => piece.dmg > 0).dmg;
+  // an art's measure: the number its first blow lands (a stone thrown by thought is a bolt of its own)
+  const measure = (id) => P.artById(id).does.map((piece) => piece.dmg || piece.bolt?.dmg || 0).find((n) => n > 0);
   const close = (a, b) => a !== null && Math.abs(a - b) < 0.006; // (the page writes two places)
   const same = (a, b) => a !== null && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)); // (the rule's own number)
   // the rule, read from where arts.js reads it: a kind's own virtue's power, his rank's training and power
   const power = (pathId) => 1 + Math.max(0, st.stats[P.PATHS[pathId].virtue].level - 1) * CONFIG.paths.powerPerLevel;
   const edge = () => CONFIG.paths.edge[st.rank] ?? 0;
   const byRank = () => CONFIG.paths.rankPower[st.rank] ?? 1;
-  // A man who knows a cut, a spell, a device and sorcery — a combined style — his four virtues at four levels, so
-  // that a kind struck with another's virtue shows.
-  const LV = { ath: 7, wis: 9, int: 12, inf: 15 };
+  // A man who knows a cut, a spell, a device, a dark art and a meric's — a combined style — his five virtues at five
+  // levels, so that a kind struck with another's virtue shows.
+  const LV = { ath: 7, wis: 9, int: 12, inf: 15, mnd: 18 };
+  want(VIRTUES.every((k) => LV[k]) && new Set(VIRTUES.map((k) => LV[k])).size === VIRTUES.length, `the bench's man has no level of his own for each of ${VIRTUES}`);
   const levels = () => {
     for (const k of VIRTUES) st.stats[k] = { level: LV[k], xp: 0 };
   };
-  const FOUR = ['lunge', 'firebolt', 'crossbow', 'wild'];
+  // one art of each kind, each with a blow for the mark: its kind → [the art, paces off]
+  const ONE = { sword: ['lunge', 4], wizard: ['firebolt', 6], artificer: ['crossbow', 6], dragic: ['grasp', 6], meric: ['thorn', 6] };
+  want(P.PATH_ORDER.every((id) => ONE[id] && P.artById(ONE[id][0])?.path === id), `the bench has no art of its own for each of ${P.PATH_ORDER}`);
+  const FIVE = P.PATH_ORDER.map((id) => ONE[id][0]);
 
   // What the page says he strikes with against what arts.js then deals: his plain swing IS "Your blow" and his
-  // Lunge its own measure of it; a spell, a device and sorcery land their own number times their kind's row — at
-  // every rank, through every spellcaster and with bare hands. And each is the rule's own number (DESIGN §1 rules
-  // 3 and 7): its own measure × (his weapon + his rank's training, for a cut; his rank's power, for the rest) × ITS
-  // OWN virtue's power (× the spellcaster's, or a bare hand's share, for a spell).
+  // Lunge its own measure of it; a spell, a device, a dark art and a meric's land their own number times their
+  // kind's row — at every rank, through every spellcaster and from a bare hand. And each is the rule's own number
+  // (DESIGN §1 rules 3 and 7): its own measure × (his weapon + his rank's training, for a cut; his rank's power, for
+  // the rest) × ITS OWN virtue's power (× the spellcaster's, or a bare hand's share, for a spell).
   let weighed = 0;
   for (const rank of ['Squire', 'Knight', 'Lord', 'King']) {
     st.rank = rank;
     levels();
     for (const weapon of [null, 'sword']) {
       arm(weapon);
-      train(FOUR);
+      train(FIVE);
       const told = rows()['data-blow'] ?? '';
       const n = Number.parseFloat(told);
       const swing = blow(() => arts.swing(), 1.2);
@@ -793,26 +993,23 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     st.chest.hungUp = true;
     want(/^None with empty hands/.test(rows()['data-blow'] ?? ''), `a ${rank} with his weapon on the rack is told “${rows()['data-blow']}”`);
     arm(null);
+    // (a spell: through each spellcaster — and from a bare hand, at ANY rank, at the hand's own share; the page
+    // says which, and by how much)
     for (const focus of [...P.FOCUS_ORDER, null]) {
-      train(FOUR, { focus });
+      train(FIVE, { focus });
       const told = rows()['data-strike="wizard"'] ?? '';
       const fire = blow(() => useArt('firebolt'), 6);
-      const bare = !focus && P.rankStep(rank) < P.rankStep(CONFIG.paths.handsFrom);
-      if (bare) want(/^Not without a spellcaster/.test(told) && !fire.cast && fire.dealt === null, `a ${rank} with empty hands: the page says “${told}”, a Firebolt: ${JSON.stringify(fire)}`);
-      else {
-        const through = focus ? P.FOCI[focus].power : CONFIG.paths.handsPower;
-        want(fire.cast && close(fire.dealt / measure('firebolt'), Number.parseFloat(told.slice(1))), `a ${rank} (${focus ?? 'bare hands'}): the page says “Spells: ${told}”, a Firebolt (${measure('firebolt')}) dealt ${fire.dealt} ${fire.why}`);
-        want(same(fire.dealt, measure('firebolt') * byRank() * power('wizard') * through), `a ${rank} (${focus ?? 'bare hands'}): a Firebolt dealt ${fire.dealt}, the rule makes it ${measure('firebolt') * byRank() * power('wizard') * through} (Wisdom ${st.stats.wis.level})`);
-      }
+      const through = focus ? P.FOCI[focus].power : CONFIG.paths.hands.power;
+      want(fire.cast && close(fire.dealt / measure('firebolt'), Number.parseFloat(told.slice(1))), `a ${rank} (${focus ?? 'a bare hand'}): the page says “Spells: ${told}”, a Firebolt (${measure('firebolt')}) dealt ${fire.dealt} ${fire.why}`);
+      want(same(fire.dealt, measure('firebolt') * byRank() * power('wizard') * through), `a ${rank} (${focus ?? 'a bare hand'}): a Firebolt dealt ${fire.dealt}, the rule makes it ${measure('firebolt') * byRank() * power('wizard') * through} (Wisdom ${st.stats.wis.level})`);
+      want(told.includes(focus ? `the ${P.FOCI[focus].name.toLowerCase()} ×${through}` : `a bare hand ×${through}`), `a ${rank} (${focus ?? 'a bare hand'}): the page's row for his spells does not say what they go through, and its share ×${through}: “${told}”`);
       weighed += 1;
     }
-    train(FOUR);
-    for (const [id, art] of [
-      ['artificer', 'crossbow'],
-      ['sorcerer', 'wild'],
-    ]) {
+    train(FIVE);
+    for (const id of P.PATH_ORDER.filter((k) => k !== 'sword' && k !== 'wizard')) {
+      const [art, from] = ONE[id];
       const told = rows()[`data-strike="${id}"`] ?? '';
-      const shot = blow(() => useArt(art), 6);
+      const shot = blow(() => useArt(art), from);
       want(shot.cast && close(shot.dealt / measure(art), Number.parseFloat(told.slice(1))), `a ${rank} (${id}'s row): the page says “${told}”, the ${P.artById(art).name} (${measure(art)}) dealt ${shot.dealt} ${shot.why}`);
       want(same(shot.dealt, measure(art) * byRank() * power(id)), `a ${rank}: the ${P.artById(art).name} dealt ${shot.dealt}, the rule makes it ${measure(art) * byRank() * power(id)} (${P.PATHS[id].virtue} ${st.stats[P.PATHS[id].virtue].level})`);
       weighed += 1;
@@ -820,19 +1017,14 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
   }
   console.log(`the Character page: ${weighed} blows weighed against what it says of them, at every rank — each the rule's own number`);
 
-  // One virtue raised at a time (by six levels): that kind's blows rise by its own power, and the other three's
+  // One virtue raised at a time (by six levels): that kind's blows rise by its own power, and the other four's
   // stay exactly as they were — each art strikes with its own virtue, whatever his title or his mentor.
   {
     st.rank = 'Lord';
     levels();
     arm('sword');
-    train(FOUR, { mentor: 'basilia', focus: 'staff' });
-    const KINDS = [
-      ['sword', 'lunge', 4],
-      ['wizard', 'firebolt', 6],
-      ['artificer', 'crossbow', 6],
-      ['sorcerer', 'wild', 6],
-    ];
+    train(FIVE, { mentor: 'basilia', focus: 'staff' });
+    const KINDS = P.PATH_ORDER.map((id) => [id, ...ONE[id]]);
     const dealt = () => Object.fromEntries(KINDS.map(([id, art, from]) => [id, blow(() => useArt(art), from).dealt]));
     const was = dealt();
     let alone = 0;
@@ -850,7 +1042,7 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
       }
       if (ok) alone += 1;
     }
-    if (alone === KINDS.length) console.log(`each art by its own virtue: a cut, a spell, a device and sorcery known together — each virtue raised in turn raised its own kind's blow alone (${KINDS.map(([id]) => `${id} ${was[id].toFixed(2)}`).join(', ')})`);
+    if (alone === KINDS.length) console.log(`each art by its own virtue: a cut, a spell, a device, a dark art and a meric's known together — each virtue raised in turn raised its own kind's blow alone (${KINDS.map(([id]) => `${id} ${was[id].toFixed(2)}`).join(', ')})`);
   }
 
   // A cut with a spellcaster in hand borrows his weapon (DESIGN §1 rule 8): his staff in hand, a Lunge is cast all
@@ -862,10 +1054,10 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     st.rank = 'Lord';
     levels();
     arm('sword');
-    train(FOUR);
+    train(FIVE);
     const plain = blow(() => useArt('lunge'), 4);
     want(plain.cast && !shown.includes('weapon'), `a Lunge with no spellcaster in hand: cast ${plain.cast}, his hand shown ${JSON.stringify(shown)}`);
-    train(FOUR, { focus: 'staff' });
+    train(FIVE, { focus: 'staff' });
     const borrowed = blow(() => useArt('lunge'), 4);
     want(borrowed.cast && shown[0] === 'weapon' && shown.at(-1) === null && S.focusInHand() === 'staff', `a Lunge with his staff in hand: cast ${borrowed.cast}, his hand shown ${JSON.stringify(shown)} (his weapon for the cut, then put away), in hand after: ${S.focusInHand()}`);
     want(borrowed.dealt === plain.dealt && same(borrowed.dealt, measure('lunge') * (player.attackDamage + edge()) * power('sword')), `a Lunge with his staff in hand dealt ${borrowed.dealt}; with his weapon alone ${plain.dealt}`);
@@ -874,11 +1066,11 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     player.setUnarmed(true);
     st.chest.hungUp = true;
     for (const focus of ['staff', null]) {
-      train(FOUR, { focus });
+      train(FIVE, { focus });
       const none = blow(() => useArt('lunge'), 4);
       want(!none.cast && none.dealt === null && none.why === 'lunge: unarmed', `a Lunge with his weapon on the rack${focus ? ' and his staff in hand' : ''}: cast ${none.cast}, dealt ${none.dealt}, refused “${none.why}”`);
     }
-    train(FOUR, { focus: 'staff' });
+    train(FIVE, { focus: 'staff' });
     const spell = blow(() => useArt('firebolt'), 6);
     want(spell.cast && spell.dealt > 0, `a Firebolt through his staff with his weapon on the rack: ${JSON.stringify(spell)}`);
     player.setUnarmed(false);
@@ -886,39 +1078,65 @@ const mark = masters.warin.targets[0]; // (the blows are weighed on the first ta
     console.log(`the borrowed weapon: a Lunge with his staff in hand dealt ${borrowed.dealt?.toFixed(2)}, as with his weapon alone (shown: ${borrowed.cast ? 'weapon' : '—'}); none with empty hands`);
   }
 
-  // From Knight, the lesser spells with bare hands (DESIGN §1 rule 9): no spellcaster in hand, below Knight no
-  // spell is cast ('focus'); from Knight a lesser one is (paths.js cast.hands), at CONFIG.paths.handsPower of its
-  // power, a great one never ('great'), and F casts no Spark. A wand in hand casts the great ones.
+  // A spell from a bare hand (The Five Virtues, the owner: "less powerful and more frequent"). With no spellcaster in
+  // his hand every one of the wizard's spells is cast, at every rank — nothing refuses it — at CONFIG.paths.hands'
+  // share of its power, ready again in its share of the spell's wait, for the spell's own cost; through the wand, the
+  // book or the staff it has that spellcaster's own power, wait and cost (paths.js FOCI). Every blow it lands is one of
+  // its row's own numbers × his rank's power × Wisdom's × that share. And F with a bare hand casts no Spark.
   {
     arm('sword');
     st.stats.wis = { level: 20, xp: 0 };
     const spells = P.artsOf('wizard');
+    const hands = CONFIG.paths.hands;
+    want(hands.power > 0 && hands.power < 1 && hands.cooldown > 0 && hands.cooldown < 1, `a bare hand's share: ×${hands.power} of a spell's power, ${hands.cooldown} of its wait (less of each wanted)`);
+    // every number a spell's row can land: a blow's, a bolt's, and the burst it ends in
+    const numbers = (art) => art.does.flatMap((piece) => [piece.dmg, piece.burst?.dmg, piece.bolt?.dmg]).filter((n) => n > 0);
+    const spent = []; // what each cast asked of his stamina
+    const trySpend = player.trySpend;
+    player.trySpend = (n) => (spent.push(n), true);
     let tried = 0;
+    let weighed = 0;
     for (const rank of ['Squire', 'Knight', 'Lord', 'King']) {
       st.rank = rank;
-      train(allOf('wizard'));
-      const hands = P.rankStep(rank) >= P.rankStep(CONFIG.paths.handsFrom);
-      for (const art of spells) {
-        const r = blow(() => useArt(art.id), 6);
-        tried += 1;
-        if (!art.cast.hands) want(!r.cast && r.why === `${art.id}: great`, `a ${rank} with bare hands: ${art.name} (a great spell) ${r.cast ? 'was cast' : `was refused “${r.why}”`} — “great” wanted`);
-        else if (!hands) want(!r.cast && r.why === `${art.id}: focus`, `a ${rank} with bare hands: ${art.name} ${r.cast ? 'was cast' : `was refused “${r.why}”`} — “focus” wanted below ${CONFIG.paths.handsFrom}`);
-        else {
-          want(r.cast, `a ${rank} with bare hands: ${art.name} (a lesser spell) was refused “${r.why}”`);
-          const dmg = art.does.find((piece) => piece.dmg > 0)?.dmg;
-          if (dmg) want(same(r.dealt, dmg * byRank() * power('wizard') * CONFIG.paths.handsPower), `a ${rank} with bare hands: ${art.name} dealt ${r.dealt}, the rule makes it ${dmg * byRank() * power('wizard') * CONFIG.paths.handsPower} (a bare hand's ${CONFIG.paths.handsPower})`);
+      for (const focus of [null, ...P.FOCUS_ORDER]) {
+        const through = focus ? P.FOCI[focus] : { power: hands.power, cooldown: hands.cooldown, cost: 1 };
+        const how = `a ${rank} ${focus ? `through his ${P.FOCI[focus].name.toLowerCase()}` : 'with a bare hand'}`;
+        for (const art of spells) {
+          train(allOf('wizard'), { keys: sixWith(art), focus });
+          arts.reset();
+          arts.readyAll();
+          struck.length = 0;
+          refused.length = 0;
+          spent.length = 0;
+          const from = atArmsLength.has(art.id) ? 1.7 : 6;
+          const at = spotFor(mark, from, 'warin');
+          if (!want(at, `nowhere on the floor of the mark to stand ${from} paces from it`)) continue;
+          put(at.x, at.z, mark.x, mark.z, at.y + 0.5);
+          step(0.3);
+          const cast = useArt(art.id);
+          const wait = arts.state().cooling[art.id] ?? 0; // (as it begins: the whole of its wait)
+          step(art.id === 'starfall' ? 5 : 3.2);
+          tried += 1;
+          if (!want(cast && !refused.length, `${how}: ${art.name} was refused “${refused.join('; ')}”`)) continue;
+          want(wait === +(art.cooldown * through.cooldown).toFixed(2), `${how}: ${art.name} is ready again in ${wait} s (${+(art.cooldown * through.cooldown).toFixed(2)} wanted: its ${art.cooldown} × ${through.cooldown})`);
+          want(spent.length === 1 && spent[0] === Math.max(1, Math.round(art.cost * through.cost)), `${how}: ${art.name} cost ${spent.join(', ') || 'nothing'} stamina (its ${art.cost} × ${through.cost} wanted, in whole points)`);
+          const rule = byRank() * power('wizard') * through.power;
+          // (a spell with a blow for the mark lands it — but Starfall's stars fall where chance puts them)
+          if (lands(art) && art.id !== 'starfall') want(struck.some((x) => x[0] === art.id && x[2] > 0), `${how}: ${art.name} struck nothing`);
+          for (const b of struck.filter((x) => x[0] === art.id)) {
+            want(b[2] === 0 || numbers(art).some((n) => same(b[2], n * rule)), `${how}: ${art.name} dealt ${b[2]} — none of its row's numbers (${numbers(art).join(', ')}) × ${rule} (his rank ${byRank()}, Wisdom ${power('wizard')}, ×${through.power})`);
+            weighed += 1;
+          }
         }
       }
-      // F with bare hands is his plain swing, never a Spark
+      // F with a bare hand is his plain swing, never a Spark
+      train(allOf('wizard'));
       const f = blow(() => arts.attack(), 6);
-      want(!f.cast && f.dealt === null, `a ${rank} with bare hands: F cast ${JSON.stringify(f)} (no Spark without a spellcaster)`);
-      train(allOf('wizard'), { focus: 'wand' });
-      for (const art of spells.filter((a) => !a.cast.hands)) {
-        const r = blow(() => useArt(art.id), 6);
-        want(r.cast, `a ${rank} with a wand in hand: ${art.name} was refused “${r.why}”`);
-      }
+      want(!f.cast && f.dealt === null, `a ${rank} with a bare hand: F cast ${JSON.stringify(f)} (no Spark without a spellcaster)`);
     }
-    console.log(`bare hands: ${tried} spells tried with no spellcaster — the lesser ones from ${CONFIG.paths.handsFrom} at ${CONFIG.paths.handsPower} of their power, the great ones never, none below`);
+    player.trySpend = trySpend;
+    want(weighed >= tried, `a bare hand and the spellcasters: ${weighed} blows weighed over ${tried} casts (the mark was hardly struck)`);
+    console.log(`a bare hand: all ${spells.length} spells cast with no spellcaster at every rank — ×${hands.power} of their power, ready again in ${hands.cooldown} of their wait — and through the wand, the book and the staff at each one's own: ${tried} casts, none refused, ${weighed} blows each the rule's own number`);
   }
   arts.reset();
   disposeCharacter();
@@ -1312,8 +1530,8 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
   // the first thing solid. (From outside the hovel, he stands far enough off that the whole step would end within;
   // at a master's place, three paces short of a wall or rail, as v5 stood him short of the yard's east rail.)
   {
-    st.stats.inf = { level: 20, xp: 0 };
-    train(allOf('sorcerer'));
+    st.stats.wis = { level: 20, xp: 0 };
+    train(['stormstep']);
     const steps = [
       [H.x - 0.3, H.z - 0.55, 1, 0, inHovel, 'out of the hovel through its shut door'],
       [H.x - 0.3, H.z - 0.55, -1, 0, inHovel, 'out of the hovel through its back wall'],
@@ -1346,6 +1564,66 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
     if (stayed === steps.length * 4) console.log(`walls: ${stayed} of ${steps.length * 4} Storm Steps stopped short of a wall, a shut door, a gate or a rail — the hovel's and the masters' places' — at 144, 60, 30 and 20 frames a second`);
   }
 
+  // …and the Shadow Step, which is a step through shadow (The Five Virtues). WITHIN WALLS — he stands in a room, or
+  // under the ground — it is stopped as the Storm Step is: by the first wall or shut door, in his own room. UNDER OPEN
+  // SKY nothing that stands between stops it — a rail, a wall, a house — and it sets him down within his reach where a
+  // man may stand out of doors: never in a room, never in anything solid, never where no man walks. The Storm Step's
+  // own runs, at his first reach (Influence as its row's `from`) and at a long one (Influence 20).
+  {
+    const shadow = P.artById('shadowstep');
+    const port = shadow.does.find((piece) => piece.kind === 'port');
+    const inf = st.stats.inf;
+    train(['shadowstep'], { mentor: 'basilia' });
+    const runs = [
+      [H.x - 0.3, H.z - 0.55, 1, 0, 'out of the hovel, at its shut door', null],
+      [H.x - 0.3, H.z - 0.55, -1, 0, 'out of the hovel, at its back wall', null],
+      [H.x + 7.4, H.z - 0.52, -1, 0, 'at the hovel, toward its shut door', null],
+    ];
+    for (const m of MASTER_ORDER) {
+      for (const e of wallsOf(m, 3, 3)) runs.push([e.x, e.z, e.dx, e.dz, `at ${e.door ? `the shut ${e.door}` : 'a wall or rail'} of ${masterWho(m)}'s place (from ${e.x.toFixed(1)}, ${e.z.toFixed(1)}${e.room ? `, in ${e.room}` : ''})`, e]);
+    }
+    let within = 0; // steps begun within walls, and stopped by them
+    let sky = 0; // steps begun under open sky, and ended where a man may stand out of doors
+    let past = 0; // …of which, those that took him past something solid
+    let tried = 0;
+    for (const level of [port.from, 20]) {
+      st.stats.inf = { level, xp: 0 };
+      const reach = arts.portReach(shadow);
+      want(reach === port.dist + port.more * (level - port.from), `the Shadow Step at Influence ${level}: a reach of ${reach} (its row: ${port.dist}, and ${port.more} a level after ${port.from})`);
+      for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+        for (const [x, z, dx, dz, what, e] of runs) {
+          arts.reset();
+          arts.readyAll();
+          refused.length = 0;
+          put(x, z, x + dx, z + dz, e ? e.y + 0.5 : Infinity);
+          step(0.25, dt);
+          const from = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+          const room = insides.roomAt(from.x, from.y, from.z)?.id ?? null;
+          const underSky = !room && Math.abs(groundAt(from.x, from.z) - from.y) <= 0.05; // (in no room, on the topmost ground)
+          const cast = useArt('shadowstep');
+          step(1.6, dt);
+          tried += 1;
+          const now = player.pos;
+          const where = `the Shadow Step (Influence ${level}) at ${Math.round(1 / dt)} frames a second ${what}`;
+          if (!want(cast && player.mode === 'normal', `${where} was not cast (${refused.join('; ') || 'no reason given'}), or left him in mode ${player.mode}`)) continue;
+          const moved = Math.hypot(now.x - from.x, now.z - from.z);
+          want(moved <= reach + 0.01, `${where} set him down ${moved.toFixed(2)} paces on: his reach is ${reach}`);
+          if (!underSky) {
+            if (want(stoppedShort(from, room), `${where}, begun ${room ? `in ${room}` : 'under the ground'}, set him down past a wall or out of his room, at (${now.x.toFixed(2)}, ${now.y.toFixed(2)}, ${now.z.toFixed(2)})`)) within += 1;
+            continue;
+          }
+          const nowIn = insides.roomAt(now.x, now.y, now.z)?.id ?? null;
+          const ok = nowIn === null && Math.abs(groundAt(now.x, now.z) - now.y) <= 0.05 && !solidAt(world.colliders, now.x, now.z, 0.3, now.y) && standable(now.x, now.z);
+          if (want(ok, `${where}, begun under open sky, set him down at (${now.x.toFixed(2)}, ${now.y.toFixed(2)}, ${now.z.toFixed(2)})${nowIn ? ` in ${nowIn}` : ''}: ${standable(now.x, now.z) ? 'not out of doors on open ground' : 'where no man may stand'}`)) sky += 1;
+          if (ok && !clearLine(collidersNear(from.x, from.z, reach + 2), from.x, from.z, now.x, now.z, from.y)) past += 1;
+        }
+      }
+    }
+    st.stats.inf = inf;
+    want(within > 0 && past > 0, `the Shadow Step: ${within} steps stopped within walls, ${past} taken past something solid under open sky (both wanted, or this checks half its rule)`);
+    if (within + sky === tried) console.log(`walls: ${tried} Shadow Steps at the same walls, at Influence ${port.from} and 20 — ${within} begun within walls stopped by them, in their own room; ${sky} begun under open sky set down out of doors where a man may stand, ${past} of them past what stood between — at 144, 60, 30 and 20 frames a second`);
+  }
+
   // …and a bolt, however thin the wall and however near his hand is to it. A mark stands beyond
   // one of the hovel's walls (they are 0.12 thick) or its shut door; he looses at it from a pace
   // off, and from hard against the wall, where his hand reaches past it. A bolt the wall stops is
@@ -1354,9 +1632,9 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
   let hanging = 0; // bolts still in the air 2.2 s after they were loosed, over every volley
   const mark = { x: 0, z: 0, r: 0.4, top: 1.6, alive: true, hostile: true, name: 'mark', hit: () => ((hits += 1), true) };
   extra.push(mark);
-  const loose = (pathId, artId, from, to, n = 24) => {
+  const loose = (pathId, artId, from, to, n = 24, focus = pathId === 'wizard' ? 'wand' : null) => {
     st.stats[P.PATHS[pathId].virtue] = { level: 20, xp: 0 };
-    train(allOf(pathId), { focus: pathId === 'wizard' ? 'wand' : null });
+    train(allOf(pathId), { keys: sixWith(P.artById(artId)), focus });
     hits = 0;
     let cast = 0;
     let strayed = 0;
@@ -1386,11 +1664,12 @@ const stoppedShort = (from, room) => clearLine(collidersNear(from.x, from.z, 12)
     ['wizard', 'firebolt', [H.x + 0.95, H.z - 0.95], [H.x + 0.95, H.z - 2.2], 'through the south wall from hard against it, at a mark just outside'],
     ['artificer', 'crossbow', [H.x + 0.6, H.z - 0.52], [H.x + 5.5, H.z - 0.52], 'out of the shut hovel through its door'],
     ['sword', 'edge', [H.x + 5.0, H.z - 0.52], [H.x + 0.6, H.z - 0.52], 'into the shut hovel through its door'],
-    ['sorcerer', 'wild', [H.x + 0.95, H.z - 0.95], [H.x + 0.95, H.z - 2.2], 'through the south wall from hard against it, from his open hand'],
+    ['wizard', 'wild', [H.x + 0.95, H.z - 0.95], [H.x + 0.95, H.z - 2.2], 'through the south wall from hard against it, from his open hand', null],
+    ['dragic', 'grasp', [H.x + 0.95, H.z - 0.7], [H.x + 0.95, H.z - 6], 'out of the shut hovel through its south wall, with stones thrown by thought'],
   ];
   let stopped = 0;
-  for (const [pathId, artId, from, to, what] of shots) {
-    const r = loose(pathId, artId, from, to);
+  for (const [pathId, artId, from, to, what, focus] of shots) {
+    const r = loose(pathId, artId, from, to, 24, focus);
     if (want(r.cast === 24 && r.hits === 0, `${P.artById(artId).name} struck a mark ${what}: ${r.hits} of ${r.cast} loosed`)) stopped++;
   }
   // (and the same marks are struck with no wall between: the check is not blind)
@@ -1506,8 +1785,8 @@ delete st.training;
 // (the other numbers he is told are read by the engine as they stand; this one is felt for in steps)
 {
   st.rank = 'Lord';
-  st.stats[P.PATHS.sorcerer.virtue] = { level: 20, xp: 0 };
-  train(allOf('sorcerer'));
+  st.stats[P.PATHS.wizard.virtue] = { level: 20, xp: 0 };
+  train(['stormstep']);
   const stormStep = P.artById('stormstep');
   const told = stormStep.does.find((piece) => piece.kind === 'blink').dist;
   const gone = [];
@@ -1524,13 +1803,44 @@ delete st.training;
     want(cast && Math.abs(moved - told) < 0.01, `Storm Step on open ground at ${Math.round(1 / dt)} frames a second set him down ${moved.toFixed(2)} paces on (cast ${cast}); he is told ${told}`);
   }
   console.log(`Storm Step: told "${P.inWords(told)} paces on" — it set him down ${[...new Set(gone.map((d) => d.toFixed(2)))].join(', ')} paces on, at 144, 60, 30 and 20 frames a second`);
+  // …and the Shadow Step, as far as his Influence carries it: so many paces at the level its row begins at, and so
+  // many more for each level after (the numbers he is told: paths.js `port`) — on the same open ground, where every
+  // pace of its way is ground a man may stand on; below that level it carries him nowhere, and says so ('weak')
+  const shadow = P.artById('shadowstep');
+  const port = shadow.does.find((piece) => piece.kind === 'port');
+  const inf = st.stats.inf;
+  train(['shadowstep'], { mentor: 'basilia' });
+  const reaches = [];
+  for (const level of [port.from - 1, port.from, port.from + 1, port.from + 2]) {
+    st.stats.inf = { level, xp: 0 };
+    const reach = level < port.from ? 0 : port.dist + port.more * (level - port.from);
+    want(arts.portReach(shadow) === reach, `the Shadow Step at Influence ${level}: its reach is ${arts.portReach(shadow)} (${reach} by its row)`);
+    for (let d = 0.4; d <= reach; d += 0.4) want(standable(open.x + open.dx * d, open.z + open.dz * d) && !solidAt(world.colliders, open.x + open.dx * d, open.z + open.dz * d, 0.42), `the bench's open ground is not open ${d.toFixed(1)} paces along the road: the Shadow Step's reach cannot be measured there`);
+    for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
+      arts.reset();
+      arts.readyAll();
+      refused.length = 0;
+      put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+      step(0.2, dt);
+      const [x0, z0] = [player.pos.x, player.pos.z];
+      const cast = useArt('shadowstep');
+      step(1.5, dt);
+      const moved = Math.hypot(player.pos.x - x0, player.pos.z - z0);
+      if (!reach) want(!cast && moved < 0.01 && refused.join() === 'shadowstep: weak', `the Shadow Step at Influence ${level}, below its row's ${port.from}: cast ${cast}, moved ${moved.toFixed(2)}, refused “${refused.join('; ')}” (“weak” wanted)`);
+      else want(cast && Math.abs(moved - reach) < 0.01, `the Shadow Step at Influence ${level} on open ground at ${Math.round(1 / dt)} frames a second set him down ${moved.toFixed(2)} paces on (cast ${cast}); he is told ${reach}`);
+    }
+    reaches.push(`${reach || 'none'} at ${level}`);
+  }
+  st.stats.inf = inf;
+  console.log(`the Shadow Step: told "${P.inWords(port.dist)} paces at Influence ${P.inWords(port.from)}, ${P.inWords(port.more)} more for every level after" — its reach ${reaches.join(', ')}, at 144, 60, 30 and 20 frames a second`);
   arts.reset();
   delete st.training;
 }
 
 // ---------- up a stair or a flight of steps, however fast his art carries him ----------
 // The ground is asked from his feet, and found no more than a step above them. A Flash Step or a Lunge is walked in
-// hops and a Storm Step is felt for in steps, so each must rise with the treads as it goes: a rush that left them out
+// hops and a Storm Step is felt for in steps (as a Shadow Step is within walls: it is run here at its first reach,
+// and under open sky it comes down on the topmost ground), so each must rise with the treads as it goes: a rush that left them out
 // of that reach would set him down on the floor under them — inside the stone of Dame Idonea's stair, or under the
 // flags of Lady Basilia's hall at its sill. Every stair and flight of steps the masters' places built (the floors'
 // ramps, found from what the places give) is run up from a few paces short of it, from its foot and from along it,
@@ -1560,7 +1870,10 @@ delete st.training;
     for (const m of MASTER_ORDER) for (const sp of doorsOf(m)) want(String(sp.label).startsWith(to === 'open' ? 'shut' : 'open'), `${masterWho(m)}'s ${sp.id} is not ${to} (its E: ${String(sp.label)})`);
   };
   st.rank = 'Lord';
-  train(['flash', 'lunge', 'stormstep']);
+  const CARRIES = ['flash', 'lunge', 'stormstep', 'shadowstep'];
+  train(CARRIES);
+  const influence = st.stats.inf;
+  st.stats.inf = { level: P.artById('shadowstep').does.find((piece) => piece.kind === 'port').from, xp: 0 };
   const aside = fixed.splice(0);
   swingAll('open');
   const runs = [];
@@ -1590,7 +1903,7 @@ delete st.training;
   let fine = 0;
   for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
     for (const r of runs) {
-      for (const id of ['flash', 'lunge', 'stormstep']) {
+      for (const id of CARRIES) {
         arts.reset();
         arts.readyAll();
         refused.length = 0;
@@ -1607,7 +1920,8 @@ delete st.training;
       }
     }
   }
-  console.log(`stairs: ${fine} of ${cast} Flash Steps, Lunges and Storm Steps up the places' ${insides.surfaces.filter((f) => f.kind === 'ramp').length} stairs and flights of steps (from ${runs.length} spots short of them and along them, their doors open) left his feet on the floor — under no stair and no floor — at 144, 60, 30 and 20 frames a second`);
+  console.log(`stairs: ${fine} of ${cast} Flash Steps, Lunges, Storm Steps and Shadow Steps up the places' ${insides.surfaces.filter((f) => f.kind === 'ramp').length} stairs and flights of steps (from ${runs.length} spots short of them and along them, their doors open) left his feet on the floor — under no stair and no floor — at 144, 60, 30 and 20 frames a second`);
+  st.stats.inf = influence;
   arts.reset();
   swingAll('shut');
   fixed.push(...aside);
@@ -3021,7 +3335,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
 const deeds = st.history.filter((h) => h.type === 'chapter').map((h) => h.questText);
 want(deeds.length === 4, `${deeds.length} chapter deeds written (4 wanted: the militia and the three pieces of work)`);
 want(st.history.every((h) => h.type !== 'chapter' || h.statTrained == null), 'a chapter deed names a virtue trained');
-for (const k of ['ath', 'int', 'inf']) want(st.stats[k].xp === JSON.parse(xp0)[k].xp, `${k} gained XP from the Ascension`);
+for (const k of VIRTUES.filter((v) => v !== 'wis')) want(st.stats[k].xp === JSON.parse(xp0)[k].xp, `${k} gained XP from the Ascension`);
 want(st.stats.wis.xp === 0, 'Wisdom gained XP from the Ascension');
 console.log(`the deed list: ${deeds.join(' · ')}`);
 
@@ -3136,5 +3450,5 @@ if (faults.length) {
   console.error(`NOT GOOD (${faults.length}):\n  ${faults.join('\n  ')}`);
   process.exit(1);
 }
-console.log("all good: every art cast and landed at every master's place, each by its own virtue, the three pieces of work ended by wits, coin paid and no XP");
+console.log("all good: every art of the five kinds cast at every master's place and held to its own rule, each by its own virtue, the three pieces of work ended by wits, coin paid and no XP");
 process.exit(0);

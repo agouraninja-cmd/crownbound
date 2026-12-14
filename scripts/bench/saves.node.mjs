@@ -332,7 +332,7 @@ for (const [what, t] of [
     else t.since = since;
     const out = load(`since: ${JSON.stringify(since) ?? 'none'}`, 'Squire', { training: t });
     n += 1;
-    if (out) want(S.mentorId() === 'idonea' && typeof out.st.training.since === 'string' && !Number.isNaN(Date.parse(out.st.training.since)), `since ${JSON.stringify(since)}: ${JSON.stringify(out.st.training.since)}`);
+    if (out) want(S.mentorId() === 'idonea' && typeof out.st.training?.since === 'string' && !Number.isNaN(Date.parse(out.st.training?.since)), `since ${JSON.stringify(since)}: ${JSON.stringify(out.st.training?.since)}`);
   }
   // title: one of the five, by his strongest virtue — put right at the load without a word (no history line)
   for (const title of ['__proto__', 'constructor', 'swordsman', 'sorcerer', 7, null, undefined]) {
@@ -340,21 +340,21 @@ for (const [what, t] of [
     if (title === undefined) delete t.title;
     const out = load(`a title of ${JSON.stringify(title) ?? 'none'}, Wisdom the strongest`, 'Squire', { training: t }, { lv: [3, 3, 9, 3, 3] });
     n += 1;
-    if (out) want(out.st.training.title === 'wizard' && !out.st.history.some((h) => h?.type === 'title'), `title ${JSON.stringify(title)}: ${out.st.training.title}, the history ${JSON.stringify(out.st.history.map((h) => h?.type))}`);
+    if (out) want(out.st.training?.title === 'wizard' && !out.st.history.some((h) => h?.type === 'title'), `title ${JSON.stringify(title)}: ${out.st.training?.title}, the history ${JSON.stringify(out.st.history.map((h) => h?.type))}`);
   }
   {
     let out = load('a title another virtue has passed', 'Squire', { training: training('warin', { title: 'sword' }) }, { lv: [3, 3, 9, 3, 3] });
     n += 1;
-    if (out) want(out.st.training.title === 'wizard' && !out.st.history.some((h) => h?.type === 'title'), `the Swordsman whose Wisdom passed: ${out.st.training.title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
+    if (out) want(out.st.training?.title === 'wizard' && !out.st.history.some((h) => h?.type === 'title'), `the Swordsman whose Wisdom passed: ${out.st.training?.title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
     out = load('a title the fifth virtue has passed', 'Squire', { training: training('warin', { title: 'sword' }) }, { lv: [3, 3, 3, 3, 9] });
     n += 1;
-    if (out) want(out.st.training.title === 'meric' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Meric</.test(out.page), `the Swordsman whose Mindfulness passed: ${out.st.training.title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
+    if (out) want(out.st.training?.title === 'meric' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Meric</.test(out.page), `the Swordsman whose Mindfulness passed: ${out.st.training?.title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
     out = load('a title another virtue has caught up with', 'Knight', { training: training('warin', { title: 'dragic' }) }, { lv: [9, 3, 3, 9, 3] });
     n += 1;
-    if (out) want(out.st.training.title === 'dragic', `a tie took the title away: ${out.st.training.title}`);
+    if (out) want(out.st.training?.title === 'dragic', `a tie took the title away: ${out.st.training?.title}`);
     out = load('a title the fifth virtue has caught up with', 'Knight', { training: training('idonea', { title: 'wizard' }) }, { lv: [3, 3, 9, 3, 9] });
     n += 1;
-    if (out) want(out.st.training.title === 'wizard', `a tie with Mindfulness took the title away: ${out.st.training.title}`);
+    if (out) want(out.st.training?.title === 'wizard', `a tie with Mindfulness took the title away: ${out.st.training?.title}`);
   }
   // The sorcerer's title is no title now ('sorcerer' is no path: his arts are the wizard's, and Influence grows the
   // dragic). A save that holds it — written by the build before the fifth virtue, or copied into this one — has a
@@ -376,8 +376,8 @@ for (const [what, t] of [
       const out = load(what, rank, { training: training(mentor, { title: 'sorcerer', learned, keys: ['wild', null, 'push', 'flames', null, null] }) }, { v14, lv: v14 ? lv4 : [...lv4, 1] });
       n += 1;
       if (!out) continue;
-      want(out.st.training.title === title && !out.st.history.some((h) => h?.type === 'title'), `${what}: titled ${out.st.training.title}, not ${title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
-      want(same(out.st.training.learned, learned) && same(out.st.training.keys, ['wild', null, 'push', 'flames', null, null]) && S.knowsWizardArt(), `${what}: his sorcery was not kept as the wizard's spells, on its keys (${JSON.stringify(out.st.training)})`);
+      want(out.st.training?.title === title && !out.st.history.some((h) => h?.type === 'title'), `${what}: titled ${out.st.training?.title}, not ${title} (the history ${JSON.stringify(out.st.history.map((h) => h?.type))})`);
+      want(same(out.st.training?.learned, learned) && same(out.st.training?.keys, ['wild', null, 'push', 'flames', null, null]) && S.knowsWizardArt(), `${what}: his sorcery was not kept as the wizard's spells, on its keys (${JSON.stringify(out.st.training)})`);
       want(new RegExp(`data-ch-title>${P.PATHS[title].name}<`).test(out.page) && !/sorcerer/i.test(out.page.replace(/<[^>]*>/g, ' ')), `${what}: the Character page does not title him ${P.PATHS[title].name}, or still speaks of a sorcerer`);
     }
   }
@@ -385,12 +385,12 @@ for (const [what, t] of [
   for (const learned of [null, [], 'lunge', 7, { lunge: null, whirl: false, rising: 0, edge: '', flash: true, storm: 1 }, { spark: 'd', falling: 'd', nothing: 'd' }, JSON.parse('{"__proto__":"d","constructor":"d","toString":"d"}')]) {
     const out = load(`learned: ${JSON.stringify(learned)}`, 'Squire', { training: training('warin', { learned, keys: ['lunge', 'whirl', 'spark', 'falling', 'constructor', null] }) });
     n += 1;
-    if (out) want(same(out.st.training.learned, {}) && same(out.st.training.keys, NULL6()) && S.artsKnown().length === 0, `learned ${JSON.stringify(learned)}: ${JSON.stringify(out.st.training)}`);
+    if (out) want(same(out.st.training?.learned, {}) && same(out.st.training?.keys, NULL6()) && S.artsKnown().length === 0, `learned ${JSON.stringify(learned)}: ${JSON.stringify(out.st.training)}`);
   }
   {
     const out = load('learned: some days and some not', 'Squire', { training: training('idonea', { learned: { firebolt: '2026-12-01', frost: false, lunge: 7, spark: 'd' }, keys: ['firebolt', 'frost', 'lunge', 'spark', null, null] }) });
     n += 1;
-    if (out) want(same(out.st.training.learned, { firebolt: '2026-12-01' }) && same(out.st.training.keys, ['firebolt', null, null, null, null, null]), `learned in part: ${JSON.stringify(out.st.training)}`);
+    if (out) want(same(out.st.training?.learned, { firebolt: '2026-12-01' }) && same(out.st.training?.keys, ['firebolt', null, null, null, null, null]), `learned in part: ${JSON.stringify(out.st.training)}`);
   }
   // keys: six, each an art he has learned, none twice — put right, never thrown away
   const known = { crossbow: '2026-12-01', firebolt: '2026-12-02', lunge: '2026-12-03' };
@@ -407,24 +407,24 @@ for (const [what, t] of [
   ]) {
     const out = load(`keys: ${JSON.stringify(keys)}`, 'Squire', { training: training('gervase', { learned: known, keys, focus: 'wand' }) });
     n += 1;
-    if (out) want(same(out.st.training.keys, then) && same(out.st.training.learned, known), `keys ${JSON.stringify(keys)} became ${JSON.stringify(out.st.training.keys)}`);
+    if (out) want(same(out.st.training?.keys, then) && same(out.st.training?.learned, known), `keys ${JSON.stringify(keys)} became ${JSON.stringify(out.st.training?.keys)}`);
   }
   // a spellcaster: one of the three, for a man who knows a spell — of whatever title
   for (const focus of ['orb', '__proto__', 'constructor', 'toString', 7, true, ['wand'], '']) {
     const out = load(`a spellcaster called ${JSON.stringify(focus)}`, 'Squire', { training: training('idonea', { learned: { firebolt: 'd' }, keys: ['firebolt', null, null, null, null, null], focus }) });
     n += 1;
-    if (out) want(!('focus' in out.st.training) && S.focusInHand() === null && /In hand<\/span><b>(?!undefined)/.test(out.page), `a spellcaster ${JSON.stringify(focus)}: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('focus' in out.st.training)) && S.focusInHand() === null && /In hand<\/span><b>(?!undefined)/.test(out.page), `a spellcaster ${JSON.stringify(focus)}: ${JSON.stringify(out.st.training)}`);
   }
   {
     let out = load('a wand in the hand of a man who knows no spell', 'Squire', { training: training('warin', { learned: { lunge: 'd' }, keys: ['lunge', null, null, null, null, null], focus: 'wand' }) });
     n += 1;
-    if (out) want(!('focus' in out.st.training) && S.focusInHand() === null, `a wand with no spell is kept: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('focus' in out.st.training)) && S.focusInHand() === null, `a wand with no spell is kept: ${JSON.stringify(out.st.training)}`);
     out = load('a Swordsman who knows a spell, his book in hand', 'Squire', { training: training('warin', { learned: { lunge: 'd', firebolt: 'd' }, keys: ['lunge', 'firebolt', null, null, null, null], focus: 'book' }) }, { lv: [5, 3, 3, 3] });
     n += 1;
-    if (out) want(out.st.training.title === 'sword' && out.st.training.focus === 'book' && S.focusInHand() === 'book', `a Swordsman's book was not kept: ${JSON.stringify(out.st.training)}`);
+    if (out) want(out.st.training?.title === 'sword' && out.st.training?.focus === 'book' && S.focusInHand() === 'book', `a Swordsman's book was not kept: ${JSON.stringify(out.st.training)}`);
     out = load('a man who put his spellcaster away', 'Squire', { training: training('idonea', { learned: { firebolt: 'd' }, keys: ['firebolt', null, null, null, null, null], focus: null }) });
     n += 1;
-    if (out) want(out.st.training.focus === null && S.focusInHand() === null, `his empty hand (focus: null) is not kept as he left it: ${JSON.stringify(out.st.training)}`);
+    if (out) want(out.st.training?.focus === null && S.focusInHand() === null, `his empty hand (focus: null) is not kept as he left it: ${JSON.stringify(out.st.training)}`);
     // …and what he takes up is one of the three too (the test world's `focus` hands him any word it is given)
     if (out) {
       for (const word of ['__proto__', 'constructor', 'toString', 'orb']) want(!S.setFocus(word) && S.focusInHand() === null, `he takes up “${word}”: in hand ${JSON.stringify(S.focusInHand())}`);
@@ -435,15 +435,15 @@ for (const [what, t] of [
   for (const building of ['firebolt', 'spark', 'falling', 'nothing', '__proto__', 7, null, { id: 'caltrops' }, true]) {
     const out = load(`a device waiting called ${JSON.stringify(building)}`, 'Squire', { training: training('gervase', { learned: { crossbow: 'd' }, keys: ['crossbow', null, null, null, null, null], building }) });
     n += 1;
-    if (out) want(!('building' in out.st.training) && S.artToBuild() === null && !/build the /.test(out.page), `building ${JSON.stringify(building)}: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
+    if (out) want((!!out.st.training && !('building' in out.st.training)) && S.artToBuild() === null && !/build the /.test(out.page), `building ${JSON.stringify(building)}: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
   }
   {
     let out = load('a device waiting that is already made', 'Squire', { training: training('gervase', { learned: { crossbow: 'd' }, keys: ['crossbow', null, null, null, null, null], building: 'crossbow' }) });
     n += 1;
-    if (out) want(!('building' in out.st.training) && S.artToBuild() === null, `a device made is kept waiting: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('building' in out.st.training)) && S.artToBuild() === null, `a device made is kept waiting: ${JSON.stringify(out.st.training)}`);
     out = load('a Wizard with a device waiting at Dame Idonea’s table', 'Squire', { training: training('idonea', { learned: { crossbow: 'd', firebolt: 'd' }, keys: ['crossbow', 'firebolt', null, null, null, null], building: 'caltrops' }) }, { lv: [3, 3, 5, 3] });
     n += 1;
-    if (out) want(out.st.training.title === 'wizard' && S.artToBuild() === 'caltrops' && out.ascent.masters.idonea.bench.off === false, `a Wizard's device waiting: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
+    if (out) want(out.st.training?.title === 'wizard' && S.artToBuild() === 'caltrops' && out.ascent.masters.idonea.bench.off === false, `a Wizard's device waiting: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
   }
   // what is learned is read by truth wherever it is read: an entry of false (or null, 0, '') is an art not yet
   // his, and a device of that kind waiting is built at his mentor's bench (the bench is open to it)
@@ -451,7 +451,7 @@ for (const [what, t] of [
     const out = load(`a device waiting whose day reads ${JSON.stringify(no)} in what he has learned`, 'Squire', { training: training('basilia', { learned: { crossbow: 'd', caltrops: no, firepot: no }, keys: ['crossbow', 'caltrops', null, null, null, null], building: 'caltrops' }) });
     n += 1;
     const bench = out?.ascent.masters.basilia.bench;
-    if (out) want(same(out.st.training.learned, { crossbow: 'd' }) && S.artToBuild() === 'caltrops' && bench.off === false && bench.label === 'build the Caltrops', `learned.caltrops ${JSON.stringify(no)}, the Caltrops waiting: to build ${S.artToBuild()}, Lady Basilia's bench ${bench.off ? 'shut' : 'open'} (“${bench.label}”)`);
+    if (out) want(same(out.st.training?.learned, { crossbow: 'd' }) && S.artToBuild() === 'caltrops' && bench.off === false && bench.label === 'build the Caltrops', `learned.caltrops ${JSON.stringify(no)}, the Caltrops waiting: to build ${S.artToBuild()}, Lady Basilia's bench ${bench.off ? 'shut' : 'open'} (“${bench.label}”)`);
   }
   // a device waiting out of its path's order: learnArt builds only a path's next, and while one waits no other
   // device is taught — kept, it would wait at the bench for good, and no device come again. It is dropped at the
@@ -475,11 +475,11 @@ for (const [what, t] of [
       n += 1;
       if (!out) continue;
       if (keep) {
-        want(out.st.training.building === building && S.artToBuild() === building && !!S.learnArt(building), `${what}: the device, its path's next, is not kept and built (to build ${S.artToBuild()})`);
+        want(out.st.training?.building === building && S.artToBuild() === building && !!S.learnArt(building), `${what}: the device, its path's next, is not kept and built (to build ${S.artToBuild()})`);
         continue;
       }
-      want(!('building' in out.st.training) && S.artToBuild() === null && !/build the /.test(out.page), `${what}: a device out of its path's order is kept waiting (${JSON.stringify(out.st.training.building)}; to build ${S.artToBuild()})`);
-      const next = P.nextOf('artificer', out.st.training.learned);
+      want((!!out.st.training && !('building' in out.st.training)) && S.artToBuild() === null && !/build the /.test(out.page), `${what}: a device out of its path's order is kept waiting (${JSON.stringify(out.st.training?.building)}; to build ${S.artToBuild()})`);
+      const next = P.nextOf('artificer', out.st.training?.learned);
       heard.length = 0;
       choose.push(`Teach me ${next.name}`);
       await out.ascent.talkWithMaster('gervase');
@@ -493,15 +493,15 @@ for (const [what, t] of [
   for (const shown of [7, '', true, null, ['2026-12-07']]) {
     const out = load(`the stone shown ${JSON.stringify(shown)}`, 'Squire', { training: training('gervase', { shown }) });
     n += 1;
-    if (out) want(!('shown' in out.st.training) && !S.stoneShown(), `shown ${JSON.stringify(shown)}: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('shown' in out.st.training)) && !S.stoneShown(), `shown ${JSON.stringify(shown)}: ${JSON.stringify(out.st.training)}`);
   }
   {
     let out = load('the stone shown to a squire of Sir Warin', 'Squire', { training: training('warin', { shown: '2026-12-07' }) });
     n += 1;
-    if (out) want(!('shown' in out.st.training) && !S.stoneShown(), `the stone kept shown to Sir Warin's squire: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('shown' in out.st.training)) && !S.stoneShown(), `the stone kept shown to Sir Warin's squire: ${JSON.stringify(out.st.training)}`);
     out = load('the stone shown to a squire of Master Gervase', 'Squire', { training: training('gervase', { shown: '2026-12-07' }) });
     n += 1;
-    if (out) want(out.st.training.shown === '2026-12-07' && S.stoneShown(), `the stone not kept shown to his own squire: ${JSON.stringify(out.st.training)}`);
+    if (out) want(out.st.training?.shown === '2026-12-07' && S.stoneShown(), `the stone not kept shown to his own squire: ${JSON.stringify(out.st.training)}`);
   }
 }
 
@@ -565,21 +565,21 @@ for (const [id, was] of Object.entries(V5)) {
   let out = load('a v5 sorcerer whose Influence leads', 'Squire', v5('sorcerer', { learned: { wild: 'd', push: 'd' } }), { v14: true, lv: [3, 3, 3, 9] });
   n += 1;
   if (out) {
-    want(out.st.training.title === 'dragic' && out.ascent.armor.worn()?.path === 'dragic' && player.armor === CONFIG.paths.armor.dragic[0], `a v5 sorcerer, Influence 9: titled ${out.st.training.title}, dressed as ${out.ascent.armor.worn()?.path}`);
+    want(out.st.training?.title === 'dragic' && out.ascent.armor.worn()?.path === 'dragic' && player.armor === CONFIG.paths.armor.dragic[0], `a v5 sorcerer, Influence 9: titled ${out.st.training?.title}, dressed as ${out.ascent.armor.worn()?.path}`);
     want(S.knowsWizardArt() && S.artsKnown().every((a) => a.path === 'wizard') && S.focusInHand() === null && S.setFocus('wand') && S.focusInHand() === 'wand', `a v5 sorcerer's arts are not the wizard's spells: ${S.artsKnown().map((a) => `${a.id} (${a.path})`)}, in hand ${S.focusInHand()}`);
-    want(P.nextOf('wizard', out.st.training.learned)?.id === 'firebolt' && P.nextOf('dragic', out.st.training.learned)?.id === 'mindspeech', `a v5 sorcerer's next spell is ${P.nextOf('wizard', out.st.training.learned)?.id}, his first dragic art ${P.nextOf('dragic', out.st.training.learned)?.id}`);
+    want(P.nextOf('wizard', out.st.training?.learned)?.id === 'firebolt' && P.nextOf('dragic', out.st.training?.learned)?.id === 'mindspeech', `a v5 sorcerer's next spell is ${P.nextOf('wizard', out.st.training?.learned)?.id}, his first dragic art ${P.nextOf('dragic', out.st.training?.learned)?.id}`);
   }
   out = load('a v5 sorcerer whose Athleticism has caught up', 'Squire', v5('sorcerer', { learned: { wild: 'd' } }), { v14: true, lv: [9, 3, 3, 9] });
   n += 1;
-  if (out) want(out.st.training.title === 'dragic' && !out.st.history.some((h) => h?.type === 'title'), `a v5 sorcerer at a tie: titled ${out.st.training.title} (a tie keeps the title held: the Dragic's)`);
+  if (out) want(out.st.training?.title === 'dragic' && !out.st.history.some((h) => h?.type === 'title'), `a v5 sorcerer at a tie: titled ${out.st.training?.title} (a tie keeps the title held: the Dragic's)`);
   out = load('a v5 sorcerer whose Athleticism leads', 'Squire', v5('sorcerer', { learned: { wild: 'd' } }), { v14: true, lv: [9, 3, 3, 3] });
   n += 1;
-  if (out) want(out.st.training.title === 'sword' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Swordsman</.test(out.page), `a v5 sorcerer with Athleticism 9: titled ${out.st.training.title}`);
+  if (out) want(out.st.training?.title === 'sword' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Swordsman</.test(out.page), `a v5 sorcerer with Athleticism 9: titled ${out.st.training?.title}`);
   out = load('a v5 wizard with his staff in hand', 'Knight', v5('wizard', { learned: { firebolt: 'd', frost: 'd' }, focus: 'staff' }), { v14: true, lv: [6, 6, 7, 6] });
   n += 1;
-  if (out) want(out.st.training.focus === 'staff' && S.focusInHand() === 'staff' && out.ascent.armor.hand() === 'staff' && /In hand<\/span><b>Staff/.test(out.page), `a v5 wizard's staff: ${JSON.stringify(out.st.training)} / in hand ${out.ascent.armor.hand()}`);
+  if (out) want(out.st.training?.focus === 'staff' && S.focusInHand() === 'staff' && out.ascent.armor.hand() === 'staff' && /In hand<\/span><b>Staff/.test(out.page), `a v5 wizard's staff: ${JSON.stringify(out.st.training)} / in hand ${out.ascent.armor.hand()}`);
   // (the wizard's arts are twelve now, and his two stand first and third of them: the next he is taught is the second)
-  if (out) want(same(out.st.training.keys, ['firebolt', 'frost', null, null, null, null]) && P.nextOf('wizard', out.st.training.learned)?.id === 'wild', `a v5 wizard of two spells: keys ${JSON.stringify(out.st.training.keys)}, his next ${P.nextOf('wizard', out.st.training.learned)?.id}`);
+  if (out) want(same(out.st.training?.keys, ['firebolt', 'frost', null, null, null, null]) && P.nextOf('wizard', out.st.training?.learned)?.id === 'wild', `a v5 wizard of two spells: keys ${JSON.stringify(out.st.training?.keys)}, his next ${P.nextOf('wizard', out.st.training?.learned)?.id}`);
   // a device waiting at v5's bench waits at Sir Warin's — and the mark leads there
   out = load('a v5 artificer with a device waiting', 'Squire', v5('artificer', { learned: { crossbow: 'x' }, building: 'caltrops' }), { v14: true, introductions: true });
   n += 1;
@@ -591,15 +591,15 @@ for (const [id, was] of Object.entries(V5)) {
   // a v5 save whose stronger virtue has passed its path takes the title at once — and is not told
   out = load('a v5 wizard whose Athleticism leads', 'Squire', v5('wizard', { learned: { firebolt: 'd' } }), { v14: true, lv: [9, 3, 3, 3] });
   n += 1;
-  if (out) want(out.st.training.title === 'sword' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Swordsman</.test(out.page), `a v5 wizard with Athleticism 9: titled ${out.st.training.title}`);
+  if (out) want(out.st.training?.title === 'sword' && !out.st.history.some((h) => h?.type === 'title') && /data-ch-title>Swordsman</.test(out.page), `a v5 wizard with Athleticism 9: titled ${out.st.training?.title}`);
   // a v5 path beside a good training: the training stands, the path goes
   out = load('a v5 path beside a good training', 'Squire', { training: training('basilia', { learned: { mindspeech: 'd' }, keys: ['mindspeech', null, null, null, null, null] }), ...v5('sword', { learned: { lunge: 'd' } }) });
   n += 1;
-  if (out) want(out.st.training.mentor === 'basilia' && !out.st.training.learned.lunge, `a v5 path written over a good training: ${JSON.stringify(out.st.training)}`);
+  if (out) want(out.st.training?.mentor === 'basilia' && !out.st.training?.learned.lunge, `a v5 path written over a good training: ${JSON.stringify(out.st.training)}`);
   // (and a v5 path a later hand carried into a save of this build's own version is read the same way)
   out = load('a v5 path in a save of this build', 'Squire', v5('sorcerer', { learned: { wild: 'd', flames: 'd' } }));
   n += 1;
-  if (out) want(out.st.training?.mentor === 'warin' && out.st.training.title === 'dragic' && same(out.st.training.keys, ['wild', null, 'flames', null, null, null]), `a v5 path in a v15 save: ${JSON.stringify(out.st.training)}`);
+  if (out) want(out.st.training?.mentor === 'warin' && out.st.training?.title === 'dragic' && same(out.st.training?.keys, ['wild', null, 'flames', null, null, null]), `a v5 path in a v15 save: ${JSON.stringify(out.st.training)}`);
 }
 
 // ---------- a v5 path that is none of v5's four is no path ----------
@@ -627,33 +627,33 @@ for (const [what, path] of [
 {
   let out = load('v5: a device waiting and no table of what is learned', 'Squire', { path: { id: 'artificer', building: 'crossbow' } }, { v14: true });
   n += 1;
-  if (out) want(same(out.st.training.learned, {}) && S.artToBuild() === 'crossbow', `v5, no learned, a Crossbow waiting: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
+  if (out) want(same(out.st.training?.learned, {}) && S.artToBuild() === 'crossbow', `v5, no learned, a Crossbow waiting: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
   for (const learned of [null, [], 'lunge', 7]) {
     out = load(`v5: learned ${JSON.stringify(learned)}`, 'Squire', { path: { id: 'sword', chosenAt: 'x', learned } }, { v14: true });
     n += 1;
-    if (out) want(S.mentorId() === 'warin' && same(out.st.training.learned, {}) && same(out.st.training.keys, NULL6()) && S.artsKnown().length === 0, `v5, learned ${JSON.stringify(learned)}: ${JSON.stringify(out.st.training)}`);
+    if (out) want(S.mentorId() === 'warin' && same(out.st.training?.learned, {}) && same(out.st.training?.keys, NULL6()) && S.artsKnown().length === 0, `v5, learned ${JSON.stringify(learned)}: ${JSON.stringify(out.st.training)}`);
   }
   out = load('v5: a wizard holding a thing that is no spellcaster', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: { firebolt: 'x' }, focus: 'orb' } }, { v14: true });
   n += 1;
-  if (out) want(!('focus' in out.st.training) && S.focusInHand() === null && /In hand<\/span><b>(?!undefined)/.test(out.page), `v5, a wizard's orb: ${JSON.stringify(out.st.training)}`);
+  if (out) want((!!out.st.training && !('focus' in out.st.training)) && S.focusInHand() === null && /In hand<\/span><b>(?!undefined)/.test(out.page), `v5, a wizard's orb: ${JSON.stringify(out.st.training)}`);
   out = load('v5: a wizard holding a thing every table has', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: { firebolt: 'x' }, focus: 'toString' } }, { v14: true });
   n += 1;
-  if (out) want(!('focus' in out.st.training) && S.focusInHand() === null, `v5, a wizard's toString: ${JSON.stringify(out.st.training)}`);
+  if (out) want((!!out.st.training && !('focus' in out.st.training)) && S.focusInHand() === null, `v5, a wizard's toString: ${JSON.stringify(out.st.training)}`);
   out = load('v5: a swordsman with a wand', 'Squire', { path: { id: 'sword', chosenAt: 'x', learned: {}, focus: 'wand' } }, { v14: true });
   n += 1;
-  if (out) want(!('focus' in out.st.training), `v5, a swordsman's wand is kept (he knows no spell): ${JSON.stringify(out.st.training)}`);
+  if (out) want((!!out.st.training && !('focus' in out.st.training)), `v5, a swordsman's wand is kept (he knows no spell): ${JSON.stringify(out.st.training)}`);
   out = load('v5: a wizard who put his spellcaster away', 'Squire', { path: { id: 'wizard', chosenAt: 'x', learned: { firebolt: 'x' }, focus: null } }, { v14: true });
   n += 1;
-  if (out) want(out.st.training.focus === null, `v5, a wizard's empty hand (focus: null) is not kept as he left it: ${JSON.stringify(out.st.training)}`);
+  if (out) want(out.st.training?.focus === null, `v5, a wizard's empty hand (focus: null) is not kept as he left it: ${JSON.stringify(out.st.training)}`);
   // a device waiting is no artificer's alone now: Master Gervase teaches the devices to any squire, and each is built
   // at the squire's own mentor's bench
   out = load('v5: a swordsman with a Crossbow waiting', 'Squire', { path: { id: 'sword', chosenAt: 'x', learned: {}, building: 'crossbow' } }, { v14: true });
   n += 1;
-  if (out) want(out.st.training.building === 'crossbow' && S.artToBuild() === 'crossbow' && out.ascent.masters.warin.bench.off === false, `v5, a swordsman's Crossbow waiting was dropped: ${JSON.stringify(out.st.training)}`);
+  if (out) want(out.st.training?.building === 'crossbow' && S.artToBuild() === 'crossbow' && out.ascent.masters.warin.bench.off === false, `v5, a swordsman's Crossbow waiting was dropped: ${JSON.stringify(out.st.training)}`);
   for (const building of [42, null, { id: 'crossbow' }, 'nothing']) {
     out = load(`v5: an artificer building ${JSON.stringify(building)}`, 'Squire', { path: { id: 'artificer', chosenAt: 'x', learned: {}, building } }, { v14: true });
     n += 1;
-    if (out) want(!('building' in out.st.training) && S.artToBuild() === null, `v5, building ${JSON.stringify(building)}: ${JSON.stringify(out.st.training)}`);
+    if (out) want((!!out.st.training && !('building' in out.st.training)) && S.artToBuild() === null, `v5, building ${JSON.stringify(building)}: ${JSON.stringify(out.st.training)}`);
   }
   // only the six the bench makes: an art of another path's own is no device (nor the dragic's, nor the meric's)
   for (const [what, path] of [
@@ -665,7 +665,7 @@ for (const [what, path] of [
   ]) {
     out = load(`v5: ${what}`, 'Squire', { path }, { v14: true });
     n += 1;
-    if (out) want(!('building' in out.st.training) && S.artToBuild() === null && !/build the |First build/.test(out.page), `v5, ${what}: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
+    if (out) want((!!out.st.training && !('building' in out.st.training)) && S.artToBuild() === null && !/build the |First build/.test(out.page), `v5, ${what}: ${JSON.stringify(out.st.training)} / to build ${S.artToBuild()}`);
   }
   // what is learned is read by truth: a false day is an art not yet his, and its device waits at Sir Warin's bench
   for (const no of [null, false, 0, '']) {
@@ -806,7 +806,7 @@ for (const met of ['warin', ['warin'], 1]) {
       if (!out) continue;
       // (his four virtues level with one another, the fifth behind: the title he held stands — a Sorcerer's, which
       // is none now, is chosen anew among the four that lead: his mentor's own, Lady Basilia's dragic)
-      if (mentor) want(out.st.training.title === titleNow[mentor] && !out.st.history.length, `${what}: titled ${out.st.training.title}, not ${titleNow[mentor]} (the history ${JSON.stringify(out.st.history)})`);
+      if (mentor) want(out.st.training?.title === titleNow[mentor] && !out.st.history.length, `${what}: titled ${out.st.training?.title}, not ${titleNow[mentor]} (the history ${JSON.stringify(out.st.history)})`);
       else want(S.canChooseMentor() === (rank !== 'Peasant'), `${what}: ${S.canChooseMentor() ? 'may' : 'may not'} choose a mentor`);
       want(out.st.coronationAt === (crown.coronationAt ?? null) && S.coronationOwed() === (rank === 'King'), `${what}: his crown — earned ${out.st.coronationAt}, owed ${S.coronationOwed()}`);
     }
@@ -848,7 +848,7 @@ for (const met of ['warin', ['warin'], 1]) {
       const got = out.st.stats.mnd;
       want(got.level === then.level && got.xp === then.xp, `${what}: loaded as ${JSON.stringify(got)}, not ${JSON.stringify(then)}`);
       // (his title: the Meric's he held while Mindfulness is level with the rest or leads; else the first of the four that lead)
-      want(out.st.training.title === (then.level >= 3 ? 'meric' : 'sword'), `${what}: titled ${out.st.training.title}`);
+      want(out.st.training?.title === (then.level >= 3 ? 'meric' : 'sword'), `${what}: titled ${out.st.training?.title}`);
       S.addXp('mnd', 10);
       want(out.st.rank === 'Squire' && out.st.stats.mnd.xp === then.xp + 10 && out.st.stats.mnd.level === then.level, `${what}: after a deed of Mindfulness, a ${out.st.rank} with Mindfulness ${JSON.stringify(out.st.stats.mnd)}`);
     }
@@ -872,8 +872,8 @@ for (const met of ['warin', ['warin'], 1]) {
     const out = load(`the places he has stood in: ${what}`, 'Lord', { training: training('basilia', { learned: { mindspeech: 'd', shadowstep: 'd' }, keys: ['mindspeech', 'shadowstep', null, null, null, null], been }) }, { lv: [12, 12, 12, 20, 12] });
     n += 1;
     if (!out) continue;
-    want(same(out.st.training.been, then) && ('been' in out.st.training) === (then !== undefined) && same(S.placesBeen(), then ?? []), `the places he has stood in, ${what}: ${JSON.stringify(out.st.training.been)?.slice(0, 100)}`);
-    want(same(out.st.training.learned, { mindspeech: 'd', shadowstep: 'd' }) && out.st.training.title === 'dragic', `the places he has stood in, ${what}: the rest of his training was changed (${JSON.stringify(out.st.training).slice(0, 160)})`);
+    want(same(out.st.training?.been, then) && !!out.st.training && ('been' in out.st.training) === (then !== undefined) && same(S.placesBeen(), then ?? []), `the places he has stood in, ${what}: ${JSON.stringify(out.st.training?.been)?.slice(0, 100)}`);
+    want(same(out.st.training?.learned, { mindspeech: 'd', shadowstep: 'd' }) && out.st.training?.title === 'dragic', `the places he has stood in, ${what}: the rest of his training was changed (${JSON.stringify(out.st.training).slice(0, 160)})`);
     // (and a place is noted after it as after any load: once, while there is room)
     const room = (then?.length ?? 0) < 40;
     want(S.notePlace('new-place') === room && S.placesBeen().includes('new-place') === room && S.notePlace('new-place') === false, `the places he has stood in, ${what}: a new place ${room ? 'could not be noted, or was noted twice' : 'was noted past forty'}`);

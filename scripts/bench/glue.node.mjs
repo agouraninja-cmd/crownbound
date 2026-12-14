@@ -177,7 +177,7 @@ const { createInsides } = await import('../../src/scene/insides.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
 const { REALM_BOUND, ROAD, regionAt } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
-const { CONFIG, MASTER_ORDER, masterWho } = await import('../../src/state/config.js');
+const { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const T = await import('../../src/ascent/mentorTalk.js');
 const { createPlayer } = await import('../../src/player/player.js');
@@ -483,13 +483,15 @@ function scriptOf(h) {
 // ---------- the save, set as each check wants it ----------
 const st = S.getState();
 const PEASANT = CONFIG.ranks[0].title;
-const VIRTUES = ['ath', 'int', 'wis', 'inf'];
-// levels with one path's virtue at n, the rest at 3
-const lvFor = (pathId, n) => VIRTUES.map((k) => (k === P.PATHS[pathId].virtue ? n : 3));
-function fresh({ rank = 'Squire', levels = [3, 3, 3, 3], mentor = null, training = {}, met = null, arc = null, crownOwed = false, folk = null } = {}) {
+const VIRTUES = Object.keys(S.STAT_NAMES); // (the five virtues, as the save names them)
+// his levels: every virtue at `rest`, but those given their own — { wis: 16 }
+const lv = (own = {}, rest = 3) => Object.fromEntries(VIRTUES.map((k) => [k, own[k] ?? rest]));
+// …with one path's virtue at n, the rest at 3
+const lvFor = (pathId, n) => lv({ [P.PATHS[pathId].virtue]: n });
+function fresh({ rank = 'Squire', levels = lv(), mentor = null, training = {}, met = null, arc = null, crownOwed = false, folk = null } = {}) {
   for (const k of ['training', 'arc', 'met', 'folk']) delete st[k];
   st.rank = rank;
-  st.stats = Object.fromEntries(VIRTUES.map((k, i) => [k, { level: levels[i], xp: 0 }]));
+  st.stats = Object.fromEntries(VIRTUES.map((k) => [k, { level: levels[k], xp: 0 }]));
   st.coronationAt = crownOwed ? new Date(2026, 5, 1).toISOString() : null;
   if (mentor) st.training = { mentor, since: '2026-06-01', title: P.titleOf(st.stats, null, CONFIG.masters[mentor].path), learned: {}, keys: [null, null, null, null, null, null], ...training };
   if (met) st.met = met;
@@ -1196,7 +1198,7 @@ section('stoop', async () => {
   want(plain.below && plain.crouch < 0.05 && !plain.hatOff, `a man of 5′7″, bare-headed, through the stone's doorway: ${JSON.stringify(plain)} (no stoop, gone down)`);
   // seven feet tall, a Lord wizard in his tall pointed hat
   looks(84, 40);
-  fresh({ rank: 'Lord', levels: [10, 10, 16, 10], mentor: 'gervase', training: { shown: '2026-06-01' } });
+  fresh({ rank: 'Lord', levels: lv({ wis: 16 }, 10), mentor: 'gervase', training: { shown: '2026-06-01' } });
   want(S.titlePath() === 'wizard' && player.headTop > 2.2 && player.bareTop > 1.8 && player.bareTop < player.headTop, `a seven-foot Lord wizard measured: title ${S.titlePath()}, ${r2(player.headTop)} with his hat, ${r2(player.bareTop)} without`);
   const tall = await through();
   want(tall.below && tall.crouch > 0.4 && tall.hatOff && !tall.hatOffBelow && !player.hatOff, `a seven-foot Lord wizard through the stone's doorway: ${JSON.stringify(tall)} (stooped, his hat off under the stone and on again in the room)`);
@@ -1268,7 +1270,7 @@ section('scripts', async () => {
     const other = MASTER_ORDER.find((q) => q !== id);
     const at = G.places()[id];
     for (const [script, setup, policy] of [
-      ['peasant', { rank: PEASANT, levels: [2, 2, 2, 2] }, pick('Goodbye')],
+      ['peasant', { rank: PEASANT, levels: lv({}, 2) }, pick('Goodbye')],
       ['offer', { rank: 'Squire' }, pick('Not today')],
       ['visit', { mentor: id }, pick('Goodbye')],
       ['pupilOf', { mentor: other }, pick('Goodbye')],
@@ -1279,13 +1281,13 @@ section('scripts', async () => {
       want(scriptOf(h) === script, `${id}: ${script} wanted for a ${setup.rank ?? 'Squire'} (mentor ${setup.mentor ?? 'none'}), ${scriptOf(h)} heard`);
     }
     // a crown owed: his mentor asks it first; put off, the visit goes on in his own "What else?"
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: id, crownOwed: true });
     put(at);
     let h = await talk(id, pick('Not yet', 'Goodbye'));
     const menus = h.filter((x) => x.replies);
     want(scriptOf(h) === 'ceremonyAsk' && menus[1]?.text === T.afterCrown(id) && menus[1].replies.includes('What comes next?') && S.coronationOwed(), `${id}: a crown owed and put off — ${scriptOf(h)}, then “${menus[1]?.text}”`);
     // a King with no mentor: the offer — and the crown at his next talk with the mentor he chose
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), crownOwed: true });
     put(at);
     h = await talk(id, choose, 30); // (Master Gervase shows his squire the way in after it: the world is stepped for it)
     want(scriptOf(h) === 'offer' && S.mentorId() === id && S.coronationOwed() && !S.isCrowned(), `${id}: a King with no mentor — ${scriptOf(h)}, mentor ${S.mentorId()}, crowned ${S.isCrowned()}`);
@@ -1303,7 +1305,7 @@ section('lessons', async () => {
   const two = (path) => P.artsOf(path).slice(0, 2).map((a) => a.id);
   for (const full of [false, true]) {
     const ids = full ? [...two('sword'), ...two('wizard'), ...two('sorcerer')] : [two('sword')[0], two('sorcerer')[0]];
-    fresh({ rank: 'Squire', levels: [30, 30, 30, 30], mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
+    fresh({ rank: 'Squire', levels: lv({}, 30), mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
     put(G.places().idonea);
     const art = P.teachable(P.levelsOf(st.stats), st.training.learned, null, 'wizard')[0]; // (her own kind's next: One Kind Each)
     const firstEmpty = S.firstEmptyKey();
@@ -1320,7 +1322,7 @@ section('lessons', async () => {
 // ---------- the narrator, by the world's clock ----------
 section('narrator', async () => {
   // no word over the art his mentor is that moment teaching; the arts that stand ready behind it are told
-  fresh({ rank: 'Squire', levels: [10, 10, 10, 10] });
+  fresh({ rank: 'Squire', levels: lv({}, 10) });
   put(G.places().idonea);
   await step(6); // (the load's own word, said and done with)
   toasts.length = 0;
@@ -1335,7 +1337,7 @@ section('narrator', async () => {
   want(news.length === 1 && behind.every((a) => news[0].includes(behind.length > 2 ? teacherOf(a) : `${a.name} from ${teacherOf(a)}`)), `the arts behind the first lesson (${behind.map((a) => a.name).join(', ')}) are not told, each by its master: ${JSON.stringify(news)}`);
 
   // a rank's word waits on the world's clock (not the wall's), and outlasts a fall and a journey
-  fresh({ rank: PEASANT, levels: [2, 2, 2, 2] });
+  fresh({ rank: PEASANT, levels: lv({}, 2) });
   await step(0.2);
   toasts.length = 0;
   st.rank = 'Squire';
@@ -1825,7 +1827,7 @@ const CROWN_BEATS = [0.8, 3.6, 0.7, 2.7, 4.7, 3.1, 3.4, 4.6, 0.8];
 const CROWNED_AT = ends(CROWN_BEATS)[5]; // (the crown is set on his head as the sixth beat ends)
 const guardUp = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
 async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 10, from = null } = {}) {
-  fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
+  fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: id, crownOwed: true });
   put(from ?? G.places()[id]);
   await step(0.2);
   const m = G.masters[id];
@@ -2084,7 +2086,7 @@ section('waymark', async () => {
     want(G.waymark() === null, 'a mark away from the village\'s world');
     place = 'village';
     // a crown owed: “Your coronation”, at his mentor — put away once he has been to him
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: 'basilia', crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: 'basilia', crownOwed: true });
     put(sp);
     await step(0.1);
     let m = mark('a crown owed');
@@ -2097,7 +2099,7 @@ section('waymark', async () => {
     // kind for him, then the next — each put away once he has been to him (in a glue of its own: a sitting's
     // "been to" is never forgotten, and the choosing below wants two masters he has not been to)
     G = makeGlue({ introductions: true, own: true }).glue;
-    fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
+    fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);
     await step(0.1);
     const from = (id) => Math.hypot(player.pos.x - G.masters[id].spot.x, player.pos.z - G.masters[id].spot.z);
@@ -2113,7 +2115,7 @@ section('waymark', async () => {
     want(mark('after the visits') === null, 'a lesson\'s mark is still shown after he has been to every master with an art for him');
     G = W.glue;
     // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is between the other two)
-    fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
+    fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);
     await talk('idonea', pick('Goodbye'));
     // a choosing owed: the nearest master he has not been to this sitting, then the next

@@ -3,7 +3,7 @@
 // the one room light made as main.js makes them, the place's own builder called as the glue will call it
 // (DESIGN §6) — and one view of it rendered.
 //   place.html?id=house&view=front
-//     id      yard · house · hall · workshop: the module src/scene/masters/<id>.js and its build<Id>
+//     id      yard · house · hall · workshop · grove: the module src/scene/masters/<id>.js and its build<Id>
 //             export (or its default) — or test: the small dark stone room built at the bottom of THIS
 //             file, a pattern for the place builders to copy
 //     view    path (from the path's mouth, LAYOUT.masters) · front (out before its way in) · door (close to
@@ -39,7 +39,7 @@ const askedHour = q.get('hour') ?? '13';
 let hour = askedHour === 'sun' ? 13 : parseFloat(askedHour); // (hour=sun: settled once the front is known)
 const W = 1600;
 const H = 1000;
-const MASTER_OF = { yard: 'warin', house: 'idonea', hall: 'basilia', workshop: 'gervase' };
+const MASTER_OF = { yard: 'warin', house: 'idonea', hall: 'basilia', workshop: 'gervase', grove: 'oswin' };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H);

@@ -224,7 +224,7 @@ function carvedStone(batch, place) {
   batch.add(cup, place);
 }
 
-// Elder Oswin's: a cairn of three mossy stones, one on another, and a hoop of green withy laid on the top one.
+// Elder Oswin's: a cairn of three mossy stones, one on another, and a hoop of green withy laid round the top one.
 function mossCairn(batch, place) {
   let y = -0.1;
   [[0.62, 0.42, 0.56, 7907], [0.46, 0.34, 0.42, 7919], [0.3, 0.26, 0.3, 7927]].forEach(([w, h, d, seed], i) => {
@@ -239,9 +239,10 @@ function mossCairn(batch, place) {
     });
     batch.add(g, place);
   });
-  const hoop = soup(new THREE.TorusGeometry(0.17, 0.022, 3, 10));
-  hoop.rotateX(Math.PI / 2 - 0.25);
-  hoop.translate(0, y + 0.03, 0);
+  // (the hoop lies on the middle stone, round the foot of the top one, a little askew: thick enough to be seen from the path)
+  const hoop = soup(new THREE.TorusGeometry(0.2, 0.032, 4, 10));
+  hoop.rotateX(Math.PI / 2 - 0.1);
+  hoop.translate(0, y - 0.26 * 0.86 + 0.08, 0);
   tintFaces(hoop, flat(WITHY));
   batch.add(hoop, place);
 }

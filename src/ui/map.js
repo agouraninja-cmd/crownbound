@@ -5,7 +5,7 @@
 //    the map is opened, so it can never disagree with the ground: the path,
 //    the lanes, every building and every neighbour's house, the real trees,
 //    the miller's strip as it stands today,
-//    the bounds of the walkable world, the four masters' places in the wood
+//    the bounds of the walkable world, the five masters' places in the wood
 //    about it, and the player as a red arrow.
 // The realm is a picture only — the walkable world is the village, as ever.
 // Names live in CONFIG.realm; everything else here is fixed art.
@@ -425,7 +425,7 @@ const PLAN = 400; // the plan's frame, in its own units
 const VIEWS = {
   green: { cx: 1, cz: 3, r: 16, title: 'The Green' }, // the village's heart
   village: { cx: 0, cz: 3, r: 50, title: 'The Village' }, // every roof, the lanes and the strip
-  bounds: { cx: 0, cz: 0, r: 150, title: 'The Bounds' }, // the whole clearing, and the wood about it with the four masters' places
+  bounds: { cx: 0, cz: 0, r: 150, title: 'The Bounds' }, // the whole clearing, and the wood about it with the five masters' places
   road: { cx: 70, cz: 152, r: 182, title: 'The East Road' }, // out along the road to Hollin Cross (the one world since 2026-12-03)
 };
 const WORLD_RADIUS = 78; // the village's clearing (realm.js VILLAGE_R): beyond it only the east road goes on
@@ -448,11 +448,12 @@ function siteNotes() {
     granary: 'The granary — the miller’s store, and the rats that plague it.',
     shed: `The miller’s shed — he sleeps there from ${hourWords(CONFIG.miller.abed)} to ${hourWords(CONFIG.miller.up)}, with the door shut.`,
     dummy: 'The training dummy — straw to practice a swing on. It pays nothing.',
-    // the four masters' places in the wood (Master Gervase's only ever a clearing: what is there is his secret)
+    // the five masters' places in the wood (Master Gervase's only ever a clearing: what is there is his secret)
     yard: `The training yard — ${honored(MS.warin)}’s, in the wood south of the village. He takes squires.`,
     'stone-house': `${honored(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
     hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
     glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
+    grove: `${honored(MS.oswin)}’s grove — his hut, a spring and a fire in the wood north-west of the village, where he takes squires.`,
     field: `The wheat field — ${CONFIG.folk.farmer.name} the farmer’s: ${CONFIG.farm.rows} ridges, one job a day. He teaches his hand, and pays in coin.`,
     bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
     you: 'You — and the way you are facing.',
@@ -515,7 +516,7 @@ function drawPlan(view, info) {
   if (view === 'bounds') {
     const R = WORLD_RADIUS * k;
     out.push(`<path d="M0,0H${PLAN}V${PLAN}H0ZM${PLAN / 2 - R},${PLAN / 2}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0Z" fill-rule="evenodd" fill="${WOOD}" opacity="0.16" data-place="bounds"/>`);
-    // (out to the sheet's corners since the four masters' places were drawn on it, 2026-12-07)
+    // (out to the sheet's corners since the masters' places were drawn on it, 2026-12-07)
     const rng = makeRng(78);
     const wood = [];
     for (let i = 0; i < 600; i++) {
@@ -607,7 +608,7 @@ function drawPlan(view, info) {
       return `<path d="M${f1(px - s)},${f1(py - s)}l${f1(2 * s)},${f1(2 * s)}M${f1(px + s)},${f1(py - s)}l${f1(-2 * s)},${f1(2 * s)}" stroke="${INK}" stroke-width="1.6"/>`;
     })()),
   ];
-  // The four masters' places in the wood (2026-12-07): each one's open ground and its path in from the
+  // The masters' places in the wood (four, 2026-12-07; Elder Oswin's the fifth, 2026-12-14): each one's open ground and its path in from the
   // clearing's rim, and what is built there as its roof. Master Gervase's is a clearing and no more.
   const MP = L.masters;
   const ground = (m) => m.pieces.filter((q) => !q.under).map((q) => `<path d="${rect(q.x, q.z, q.hx, q.hz, q.yaw)}" fill="#e3cf9c" stroke="${FADED}" stroke-width="0.6" stroke-dasharray="2 1.5"/>`).join('');
@@ -641,6 +642,14 @@ function drawPlan(view, info) {
   }
   // Master Gervase's: a clearing, and a narrow way to it
   marks.push(site('glade', `${way(MP.gervase, true)}${ground({ pieces: [MP.gervase.glade] })}`));
+  // Elder Oswin's: his grove — the round roof of his hut, and his spring
+  {
+    const G = MP.oswin.grove;
+    const hut = turned(G.x, G.z, G.turn, MP.oswin.hut.u, MP.oswin.hut.v);
+    const spring = turned(G.x, G.z, G.turn, MP.oswin.spring.u, MP.oswin.spring.v);
+    const [hx, hy] = P(...hut);
+    marks.push(site('grove', `${way(MP.oswin)}${ground(MP.oswin)}<circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(Math.max(MP.oswin.hut.r * k, 2))}" class="m-roof"/>${dot(...spring, Math.max(MP.oswin.spring.r * k, 1.4), '#6fa3b3')}`));
+  }
   // the neighbours' houses, each turned as it stands
   for (const h of L.houses) marks.push(site(`house-${h.id}`, `<path d="${rect(h.x, h.z, h.length / 2, h.width / 2, h.rotY)}" class="m-roof"/>`));
   out.push(marks.join(''));
@@ -690,7 +699,8 @@ function drawPlan(view, info) {
       out.push(
         label('yard', MP.warin.x, MP.warin.z, `${honored(MS.warin)}’s yard`, 75, 6, faint) +
         label('stone-house', MP.idonea.x, MP.idonea.z, `${honored(MS.idonea)}’s house`, 4, 34, faint) +
-        label('hall', MP.basilia.x, MP.basilia.z, `${honored(MS.basilia)}’s hall`, 0, 40, faint)
+        label('hall', MP.basilia.x, MP.basilia.z, `${honored(MS.basilia)}’s hall`, 0, 40, faint) +
+        label('grove', MP.oswin.x, MP.oswin.z, `${honored(MS.oswin)}’s grove`, 0, 30, faint)
       );
     } else {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
@@ -770,7 +780,7 @@ export function renderMap(body, info) {
   if (!planView) {
     // the closest plan that holds him
     const within = (v) => Math.hypot(info.x - v.cx, info.z - v.cz) < v.r * 0.9;
-    // (at a master's place or on the way there, the plan that holds all four)
+    // (at a master's place or on the way there, the plan that holds them all)
     planView = within(VIEWS.green) ? 'green' : within(VIEWS.village) ? 'village' : within(VIEWS.bounds) || regionAt(info.x, info.z) === 'wood' ? 'bounds' : 'road';
   }
 

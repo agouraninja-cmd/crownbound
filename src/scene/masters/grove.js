@@ -135,8 +135,8 @@ export function buildGrove({ scene, colliders, terrainHeight, fx, seed = 7 }) {
   // z -3.55…6.0 of this frame) and the way in down the glade's middle line.
   const AT = {
     post: [-5.0, -3.3],
-    spring: [-6.6, -0.6],
-    hut: [-6.5, -8.0],
+    spring: [M.spring.u, M.spring.v],
+    hut: [M.hut.u, M.hut.v],
     rack: [-2.4, -8.7],
     skeps: [-9.4, -4.0],
     oak: [5.2, -6.4],
@@ -178,7 +178,7 @@ export function buildGrove({ scene, colliders, terrainHeight, fx, seed = 7 }) {
     g.add(mesh(box(0.92, 0.7, 0.44), STONE, { y: FLOOR - 0.33, z: face + 0.26 }));
     g.add(mesh(box(0.7, 1.4, 0.05), WITHY, { x: 1.1, y: FLOOR + 0.34, z: face - 0.06, rz: -0.12, ry: -0.5 })); // (its foot in the turf)
     for (const y of [0.25, 0.55, 0.85]) g.add(mesh(box(0.72, 0.03, 0.07), tone(WITHY, 0.8), { x: 1.1, y: FLOOR + y, z: face - 0.05, rz: -0.12, ry: -0.5, shadow: false }));
-    solid(...AT.hut, 2.0); // (out to its eaves: they hang at a man's shoulder)
+    solid(...AT.hut, M.hut.r); // (out to its eaves: they hang at a man's shoulder)
     thing('hut', ...AT.hut, R + 0.1, 3.4);
   }
 
@@ -186,7 +186,7 @@ export function buildGrove({ scene, colliders, terrainHeight, fx, seed = 7 }) {
   // Its water lies level with the highest land under it, so the turf never stands in the pool: down the slope
   // the basin's wall shows a hand or two, as a spring's stone trough does.
   const springAt = at(...AT.spring);
-  const SPRING_R = 1.05; // the water's own reach; the wall and its rim stones stand 0.34 beyond
+  const SPRING_R = M.spring.r; // the water's own reach; the wall and its rim stones stand 0.34 beyond
   {
     const R = SPRING_R;
     const g = stand(...AT.spring, 0, under(...AT.spring, R + 0.34).hi + 0.03); // (its origin: the water's face)
@@ -493,7 +493,7 @@ export function buildGrove({ scene, colliders, terrainHeight, fx, seed = 7 }) {
       spring: springAt,
       oak: at(...AT.oak),
       struck: at(...AT.struck),
-      hut: { ...at(...AT.hut), r: 2.0 },
+      hut: { ...at(...AT.hut), r: M.hut.r },
       table: at(...AT.table),
       things,
     },

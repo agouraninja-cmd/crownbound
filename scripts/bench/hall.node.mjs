@@ -46,17 +46,18 @@ const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { terrainHeight, landHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
-const { REALM_BOUND } = await import('../../src/scene/realm.js');
+const { REALM_BOUND, masterGap, walkGap, underGap } = await import('../../src/scene/realm.js');
 const { createInsides } = await import('../../src/scene/insides.js');
 const { createRoomLight, insideMaterial } = await import('../../src/scene/interior.js');
 const { daylight } = await import('../../src/scene/daylight.js');
+const { CONFIG } = await import('../../src/state/config.js');
 const S = await import('../../src/state/state.js');
 const P = await import('../../src/state/paths.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
 const { createArtFx } = await import('../../src/combat/artFx.js');
 const { createArts } = await import('../../src/combat/arts.js');
-const { solidAt } = await import('../../src/combat/bump.js');
+const { solidAt, rectOnLine } = await import('../../src/combat/bump.js');
 const { STATIONS } = await import('../../src/ascent/bodies.js');
 const { SAVE_KEY } = await import('../../src/proving/proving.js');
 const { buildHall } = await import('../../src/scene/masters/hall.js');
@@ -1152,22 +1153,24 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
 {
   const blank = JSON.parse(S.exportSave({ vow: true }));
   const ALL = P.allNumbered().map((a) => a.id);
-  const trained = (keys) => {
-    const stats = Object.fromEntries(['ath', 'int', 'wis', 'inf'].map((k) => [k, { level: 20, xp: 0 }]));
-    const save = { ...structuredClone(blank), rank: 'King', stats, history: [], training: { mentor: 'basilia', since: 'x', title: 'sorcerer', learned: Object.fromEntries(ALL.map((id) => [id, 'd'])), keys: [...keys, null, null, null, null, null, null].slice(0, 6), focus: 'staff' } };
+  const LEVEL = 20; // (every one of the five virtues, but where a check asks for less: a King who knows every art)
+  const trained = (keys, levels = {}) => {
+    const stats = Object.fromEntries(Object.keys(S.STAT_NAMES).map((k) => [k, { level: levels[k] ?? LEVEL, xp: 0 }]));
+    const save = { ...structuredClone(blank), rank: 'King', stats, history: [], training: { mentor: 'basilia', since: 'x', title: 'dragic', learned: Object.fromEntries(ALL.map((id) => [id, 'd'])), keys: [...keys, null, null, null, null, null, null].slice(0, 6), focus: 'staff' } };
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
     S.loadState();
   };
   const struck = [];
   const blocked = [];
+  const told = []; // what an art found out or could not do, as it tells the narrator (hooks.say): [what, …]
   let camYaw = 0;
   const live = place.targets.map((t) => ({ ...t, alive: true, hostile: false, hit: () => true })); // (the glue's springs aside)
   let only = null; // one target standing alone (the others out of the arts' sight), or null for all three
-  // where every bolt flies: its glow, its quarrel, its pot or its crescent, followed from its second frame
+  // where every bolt flies: its glow, its quarrel, its pot, its crescent or its stone, followed from its second frame
   const flying = new Map(); // the thing → its first sight (its position when taken is not yet its own)
   let track = [];
   const fxSeen = Object.create(fx);
-  for (const k of ['takeGlow', 'quarrel', 'pot', 'takeCrescent']) {
+  for (const k of ['takeGlow', 'quarrel', 'pot', 'takeCrescent', 'stone']) {
     fxSeen[k] = (...a) => {
       const o = fx[k](...a);
       flying.set(o, true);
@@ -1182,6 +1185,27 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     flying.delete(o);
     return fx.release(o);
   };
+  // Where a man may stand, as the glue tells the arts (ascent.js: the walkable land, a master's ground — and under
+  // the ground only from under it). A Shadow Step comes down nowhere else. (y: the height of the man who asks.)
+  const mayStand = (x, z, y) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && y < -1);
+  // What of the world a meric may take into his body, as the glue tells the arts (ascent.js elementsNear): what the
+  // place offers of its own — the hall offers nothing — and the nearest tree a man can reach, walls or no walls:
+  // the wood stands close about the court. (The village's fire and its water are the village's: none is near.)
+  const TREES = [...world.mapMarks.trees.filter((t) => Math.hypot(t.x, t.z) < 96), ...(world.roadside?.trees ?? []), ...(world.masterwoods?.trees ?? [])];
+  const elementsNear = (x, z, y, range) => {
+    const out = (place.elements ?? []).filter((e) => Math.hypot(e.x - x, e.z - z) <= range + (e.r ?? 0));
+    let tree = null;
+    let near = range + 0.8;
+    for (const t of TREES) {
+      const d = Math.hypot(t.x - x, t.z - z);
+      if (d < near) {
+        near = d;
+        tree = t;
+      }
+    }
+    if (tree && Math.abs(insides.groundAt(tree.x, tree.z, y + 0.5) - y) < 2.5) out.push({ kind: 'wood', x: tree.x, z: tree.z });
+    return out;
+  };
   const arts = createArts({
     player,
     fx: fxSeen,
@@ -1189,7 +1213,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     colliders: () => solids,
     groundAt: (x, z, fromY) => insides.groundAt(x, z, fromY),
     peaceAt: insides.peaceAt,
-    roomAt: (x, y, z) => insides.roomAt(x, y, z), // (as the game's: a pot thrown in a room comes down in it)
+    roomAt: (x, y, z) => insides.roomAt(x, y, z), // (as the game's: a pot thrown in a room comes down in it; Flight asks for the open sky; a Shadow Step comes down in no room)
     camYaw: () => camYaw,
     hooks: {
       struck: (t, damage, art) => struck.push({ t, damage, art: art?.id ?? 'swing' }),
@@ -1199,6 +1223,9 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       shake: () => {},
       tip: () => null,
       show: () => {},
+      say: (...a) => told.push(a),
+      elements: elementsNear,
+      walkable: (x, z) => mayStand(x, z, player.pos.y),
     },
   });
   const stepArts = (seconds, dt = DT) => {
@@ -1225,40 +1252,269 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     arts.readyAll();
     struck.length = 0;
     blocked.length = 0;
+    told.length = 0;
     track = [];
     player.peaceful = false;
     player.setUnarmed(false);
   };
-  // every art of the four paths at each straw man, from before it (each faces where a man would stand)
-  const NONE = new Set(['ward', 'caltrops', 'snare']); // (a ward strikes nothing; caltrops and a snare wait for a foe)
+
+  // ---------- The Five Virtues: what an art leaves on him, and where a step through shadow sets him down ----------
+  const rowOf = (id, kind) => P.artById(id).does.find((q) => q.kind === kind);
+  // what an art's own number comes to in his hands (arts.js damageOf: his rank's power × the power of its own virtue)
+  const worth = (id, n) => n * (CONFIG.paths.rankPower[S.getState().rank] ?? 1) * S.pathPower(P.artById(id).path);
+  // everything an art has left on him, in the air or on the ground — '' when there is nothing (after a reset)
+  const leftOver = () => {
+    const s = arts.state();
+    const l = arts.lasts();
+    const left = ['bolts', 'zones', 'traps', 'turrets', 'queue', 'stars', 'lingers', 'doubles'].filter((k) => s[k]).map((k) => `${s[k]} ${k}`);
+    if (s.ward) left.push('a ward');
+    if (s.showing) left.push(`${s.showing} in his hand`);
+    for (const k of ['hush', 'shape', 'flight', 'swap', 'held']) if (l[k]) left.push(`${k} on him`);
+    if (player.hushed || player.silent || player.shaped || player.kin || player.aloft || player.unseen || player.swift !== 1 || player.guard !== 0 || player.ghost || player.dropping) {
+      left.push(`he is hushed ${player.hushed}, silent ${player.silent}, shaped ${player.shaped}, kin ${player.kin}, aloft ${!!player.aloft}, unseen ${player.unseen}, swift ${player.swift}, guard ${player.guard}`);
+    }
+    return left.join(', ');
+  };
+  // he is brought low, a moment ago (so that a mending shows — and his own slow mending, which waits five
+  // seconds on a hurt, does not pass for it)
+  const hurt = () => {
+    player.hp = 1;
+    player.lastHurtAt = player.time;
+  };
+  // THE SHADOW STEP (arts.js stepThrough), from where he stood (`was`: x, y, z) the way he LOOKED (the eye's way:
+  // its row is cast.straight, drawn to no target) → '' if he came down as its rule says, else what is wrong:
+  //   · he stands where a man may stand — on his feet, on a floor, in nothing solid — no farther off than his
+  //     reach, on the line he looked along;
+  //   · begun UNDER THE OPEN SKY (on the topmost ground, in no room: the court, the wood about it) nothing that
+  //     stands between stops him, not a straw man, a wall or the hall itself: he is still under the sky, on
+  //     walkable land, in no room — NEVER in the hall — at the FARTHEST such spot within his reach (felt for in
+  //     the art's own steps of 0.4), or where he was if there is none;
+  //   · begun IN THE HALL he goes as the Storm Step goes, as far as the room lets him: nothing solid between where
+  //     he stood and where he stands, the next step of 0.4 not his to take, and (its door shut) in the hall still.
+  const underSky = (x, y, z) => !insides.roomAt(x, y, z) && Math.abs(insides.groundAt(x, z) - y) <= 0.05;
+  const shadowStepped = (was, look, reach) => {
+    const p = player.pos;
+    const sx = Math.sin(look);
+    const sz = Math.cos(look);
+    const along = (p.x - was.x) * sx + (p.z - was.z) * sz;
+    const aside = Math.abs((p.x - was.x) * sz - (p.z - was.z) * sx);
+    const wrong = [];
+    if (player.mode !== 'normal') wrong.push(`in mode ${player.mode}`);
+    if (Math.abs(p.y - player.groundAt(p.x, p.z, p.y + 0.5)) > 1e-6) wrong.push('off the floor');
+    if (solidAt(solids, p.x, p.z, RADIUS - 0.05)) wrong.push('in something solid');
+    if (along < -1e-6 || along > reach + 1e-6 || aside > 1e-6) wrong.push(`${f2(along)} along the way he looked and ${f2(aside)} aside of it (his reach ${reach})`);
+    if (Math.abs(Math.atan2(Math.sin(player.facing - look), Math.cos(player.facing - look))) > 1e-6) wrong.push(`turned to ${f2(player.facing)}, not the way he looked (${f2(look)})`);
+    const free = (d, y) => !solidAt(solids, was.x + sx * d, was.z + sz * d, 0.42) && mayStand(was.x + sx * d, was.z + sz * d, was.y);
+    if (underSky(was.x, was.y, was.z)) {
+      if (!underSky(p.x, p.y, p.z) || inRect(H, p.x, p.z)) wrong.push(`begun under the open sky, set down ${inRect(H, p.x, p.z) ? 'within the hall’s walls' : 'in a room or under a floor'}`);
+      if (!mayStand(p.x, p.z, was.y) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
+      let far = 0;
+      const steps = Math.ceil(reach / 0.4 - 1e-6);
+      for (let i = 1; i <= steps; i++) {
+        const d = Math.min(reach, i * 0.4);
+        const x = was.x + sx * d;
+        const z = was.z + sz * d;
+        if (free(d) && !insides.roomAt(x, insides.groundAt(x, z), z)) far = d;
+      }
+      if (Math.abs(along - far) > 1e-6) wrong.push(`${f2(along)} off, not at the farthest spot a man may stand under the sky within his reach (${f2(far)} of ${reach})`);
+    } else {
+      if (insides.roomAt(p.x, p.y, p.z) !== insides.roomAt(was.x, was.y, was.z)) wrong.push(`begun in ${insides.roomAt(was.x, was.y, was.z)?.id ?? 'no room'}, set down in ${insides.roomAt(p.x, p.y, p.z)?.id ?? 'no room'}`);
+      for (let d = 0; d <= along; d += 0.05) {
+        if (!solidAt(solids, was.x + sx * d, was.z + sz * d, 0)) continue;
+        wrong.push(`through something solid ${f2(d)} along his way`);
+        break;
+      }
+      if (along < reach - 1e-6 && free(Math.min(reach, along + 0.4))) wrong.push(`stopped ${f2(along)} off with the way on clear (his reach ${reach})`);
+    }
+    return wrong.join('; ');
+  };
+
+  // WHAT EACH ART DOES AT A STRAW MAN — a thing with no mind (no XP of its own) that fights no one — by its own
+  // row (paths.js; arts.js carries it out). Every art of the five paths is named below, or it STRIKES: its blow,
+  // its bolt, its burst, its stones or its vines land on the target.
+  //   REFUSED — the key does nothing, and the glue is told why (arts.js refusal): the dragic's four that want a
+  //   mind to look at ('nomind'); Flight under the hall's roof ('roof'); and Absorb ('nothing') wherever neither
+  //   the place nor the wood puts anything in his reach to take in.
+  const NO_MIND = new Set(['mindspeech', 'readmind', 'dominate', 'bodyswitch']);
+  //   QUIET — cast, and nothing struck: what there is of it instead, a second and a half after the key ('' if it
+  //   is all there). A ward strikes nothing; caltrops, a snare and a grove's roots wait for a foe (arts.js: only
+  //   what fights back walks into them); the Hush, False Selves, another shape and a mending are done to HIM;
+  //   and the Aura Blast fells minds, and a straw man has none.
+  const QUIET = {
+    ward: () => (arts.state().ward && player.guard === rowOf('ward', 'ward').guard ? '' : `no ward about him (his guard ${player.guard})`),
+    caltrops: () => (arts.state().zones === 1 ? '' : `${arts.state().zones} scatters of caltrops on the ground`),
+    snare: () => (arts.state().traps === 1 ? '' : `${arts.state().traps} snares set`),
+    hush: () => (arts.lasts().hush > 0 && player.hushed === rowOf('hush', 'hush').hear && player.silent ? '' : `he is not hushed (${f2(arts.lasts().hush)} s of it left, a foe's notice of him ${player.hushed}, silent ${player.silent})`),
+    doubles: () => (arts.lasts().doubles === rowOf('doubles', 'decoy').count ? '' : `${arts.lasts().doubles} false selves walk off, not ${rowOf('doubles', 'decoy').count}`),
+    aura: () => (told.some(([what, felled, stood]) => what === 'aura' && felled === 0 && stood === 0) ? '' : `it told ${JSON.stringify(told)}, not that no mind was near enough to feel it`),
+    shapeshift: () => {
+      const form = rowOf('shapeshift', 'shift').form; // (he looks at no creature: the row's own shape)
+      return arts.lasts().shape?.kind === form && player.shaped && player.kin === form && arts.refusal(P.artById('firebolt')) === 'shape' ? '' : `he wears ${arts.lasts().shape?.kind ?? 'no shape'} (shaped ${player.shaped}, kin ${player.kin}; a spell in it: ${arts.refusal(P.artById('firebolt')) || 'not refused'})`;
+    },
+    mend: () => (Math.abs(player.hp - Math.min(player.maxHp, 1 + worth('mend', rowOf('mend', 'heal').amount))) < 1e-6 ? '' : `brought down to 1, he has ${f2(player.hp)} of ${player.maxHp} (the mending is worth ${f2(worth('mend', rowOf('mend', 'heal').amount))})`),
+    grove: () => {
+      const row = rowOf('grove', 'zone');
+      return arts.state().zones === 1 && player.hp >= Math.min(player.maxHp, 1 + worth('grove', row.mend) * row.tick) - 1e-6 ? '' : `${arts.state().zones} groves about him; brought down to 1, he has ${f2(player.hp)} (a beat of it mends ${f2(worth('grove', row.mend) * row.tick)})`;
+    },
+  };
+  //   AND THREE DONE TO HIM AND TO THE PLACE: the Shadow Step (shadowStepped, above); Flight out in the court
+  //   (flown, below); and Absorb where something does stand in his reach (takenIn, below).
+  const APART = new Set(['shadowstep', 'flight', 'absorb']);
+  // Afterwards, whatever the art: no bolt hangs; he stands on the floor, out of every solid — where he stood, in
+  // the court or in the hall, but for a step through shadow begun in the court, which may set him down beyond
+  // its wall; and after a reset nothing of it is left.
+
+  // FLIGHT, begun under the open sky (`sinceKey` seconds ago): he is `height` over the land and held there, out
+  // of every reach (player.aloft); the same key sets him down (byKey) or its own time does; and only then is he
+  // on the ground again — where he rose, for nothing steered him.
+  const flown = (at, was, byKey, sinceKey) => {
+    const row = rowOf('flight', 'fly');
+    const up = () => player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
+    want(!!arts.lasts().flight && player.aloft?.height === row.height && player.airborne && Math.abs(up() - row.height) < 0.02, `${at}: ${f2(sinceKey)} s after the key he is ${f2(up())} over the land (${row.height} wanted), aloft ${!!player.aloft}, in the air ${player.airborne}`);
+    let t = sinceKey;
+    if (byKey) {
+      const down = arts.use(1);
+      want(down && !arts.lasts().flight && !player.aloft && arts.state().cooling.flight > 0, `${at}: the same key did not end it (${down}; aloft ${!!player.aloft}; its wait ${arts.state().cooling.flight ?? 'not begun'})`);
+    } else {
+      while (arts.lasts().flight && t < row.t + row.dur + 2) {
+        stepArts(DT);
+        t += DT;
+      }
+      want(!arts.lasts().flight && !player.aloft && Math.abs(t - (row.t + row.dur)) < 0.05 && arts.state().cooling.flight > 0, `${at}: left alone it ended ${f2(t)} s after the key (${row.t} + ${row.dur} wanted), aloft ${!!player.aloft}`);
+    }
+    for (let fall = 0; fall < 3 && player.airborne; fall += DT) stepArts(DT);
+    const off = Math.hypot(player.pos.x - was.x, player.pos.z - was.z);
+    want(!player.airborne && player.mode === 'normal' && Math.abs(up()) < 1e-6 && off < 0.05, `${at}: set down ${byKey ? 'by its key' : 'by its time'}, he is ${f2(up())} over the land, ${f2(off)} from where he rose, in the air ${player.airborne}, mode ${player.mode}`);
+  };
+  // ABSORB with something in his reach: one of the kinds that stand near is taken in and is part of him (wood
+  // turns blows aside, lightning quickens him: its row's `held`); the same key lets it out as its row's `out`
+  // says — a burst all round him strikes the target if it stands within the round, no wall between — and he
+  // holds nothing after.
+  const takenIn = (at, near, target) => {
+    const row = rowOf('absorb', 'absorb');
+    const held = arts.lasts().held;
+    if (!want(!!held && near.some((e) => e.kind === held.kind), `${at}: with ${near.map((e) => e.kind).join(', ')} in his reach he holds ${held?.kind ?? 'nothing'}`)) return;
+    const spec = row.elements[held.kind];
+    want(player.guard === (spec.held.guard ?? 0) && player.swift === (spec.held.swift ?? 1), `${at}: with ${held.kind} in him his guard is ${player.guard} and his pace ${player.swift}`);
+    const before = struck.length;
+    const out = arts.use(1);
+    stepArts(0.8);
+    want(out && !arts.lasts().held && player.guard === 0 && player.swift === 1 && arts.state().cooling.absorb > 0, `${at}: the same key let it out: ${out}; he holds ${arts.lasts().held?.kind ?? 'nothing'}; its wait ${arts.state().cooling.absorb ?? 'not begun'}`);
+    if (target && spec.out.kind === 'burst' && (spec.out.arc ?? 360) === 360) {
+      const off = Math.hypot(target.x - player.pos.x, target.z - player.pos.z);
+      const open = Math.abs(target.y - player.pos.y) <= 2 && rectOnLine(solids, player.pos.x, player.pos.z, target.x, target.z) < 0;
+      want(struck.length > before === (open && off <= spec.out.radius + target.r), `${at}: let out ${f2(off)} from the straw man (its round ${spec.out.radius}; in the open from him ${open}), it ${struck.length > before ? 'struck' : 'did not strike'} it`);
+    }
+  };
+
+  // every art of the five paths at each straw man, from before it (each faces where a man would stand)
   const NEAR = new Set(['whirl', 'rising', 'storm', 'push', 'flames', 'stormstep', 'tempest', 'shout']);
+  const tried = [];
+  const stepped = [];
+  const taken = [];
   let casts = 0;
   for (const target of live) {
     const indoors = target.y > floor0 - 0.01;
+    const who = `the straw man at (${f2(target.x)}, ${f2(target.z)})`;
     for (const id of ALL) {
+      const at = `${id} at ${who}`;
       trained([id]);
       clean();
       const d = id === 'lunge' || id === 'flash' ? 4 : NEAR.has(id) ? 1.6 : indoors ? 5 : 6;
       only = target;
       put(target.x + d, target.z, target.x, target.z, target.y + 0.5);
       stepArts(0.25);
+      const was = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      const look = camYaw + Math.PI;
+      // what the place has to say of it: is there a roof over him (the hall's: no Flight), and does anything
+      // stand in his reach to take in (the place offers nothing; a trunk of the wood would do)
+      const roofed = !!insides.roomAt(was.x, was.y, was.z);
+      want(roofed === indoors, `${at}: he stands ${roofed ? 'under a roof' : 'under the sky'} before a straw man ${indoors ? 'of the hall' : 'of the court'}`);
+      const near = id === 'absorb' ? elementsNear(was.x, was.z, was.y, rowOf(id, 'absorb').range).filter((e) => rowOf(id, 'absorb').elements[e.kind]) : [];
+      const why = NO_MIND.has(id) ? 'nomind' : id === 'flight' && roofed ? 'roof' : id === 'absorb' && !near.length ? 'nothing' : null;
+      const strikes = !why && !QUIET[id] && !APART.has(id);
+      if (id === 'mend' || id === 'grove') hurt();
       const cast = arts.use(1);
+      if (why) want(!cast && blocked.length === 1 && blocked[0].why === why && blocked[0].art === id && arts.state().queue === 0 && player.mode === 'normal', `${at} was not refused (${why}): cast ${cast}, the glue told ${blocked.map((b) => b.why).join() || 'nothing'}, mode ${player.mode}`);
+      else want(cast, `${at} was not cast (${blocked.map((b) => b.why).join()})`);
       let t = 0;
+      let shows = null;
       while (t < 6 && !struck.some((s) => s.t === target)) {
         stepArts(DT);
         t += DT;
+        if (shows === null && t >= 1.5 && cast && QUIET[id]) shows = QUIET[id]();
       }
       const landed = struck.some((s) => s.t === target);
+      if (cast && QUIET[id]) want(shows === '', `${at}: ${shows}`);
+      // (of those that strike, a little more is asked of three: the vines of the Binding Vines and of the Wrath of
+      // the Wood lie on the ground while they hold — and, below, every one of the Unseen Hand's stones lands)
+      if (id === 'vines' || id === 'wrath') want(arts.state().lingers === 1, `${at}: ${arts.state().lingers} tangles of vines lie where it struck`);
+      if (cast && id === 'shadowstep') {
+        const wrong = shadowStepped(was, look, arts.portReach(P.artById(id)));
+        want(!wrong, `${at}: ${wrong}`);
+        stepped.push(`${f2(Math.hypot(player.pos.x - was.x, player.pos.z - was.z))} paces from before ${who}, to (${f2(player.pos.x)}, ${f2(player.pos.z)})${indoors ? ' in the hall' : inRect(C, player.pos.x, player.pos.z) ? ' in the court' : ' beyond the court’s wall'}`);
+      }
+      // (set down by its own key at the first straw man of the court, by its own time at the second)
+      if (cast && id === 'flight') flown(at, was, target === live[0], t);
+      if (cast && id === 'absorb') {
+        taken.push(`${arts.lasts().held?.kind ?? '?'} before ${who}`);
+        takenIn(at, near, target);
+      }
+      // (another shape is put off by its own key at the first straw man — and left on at the others, for the reset to take)
+      if (cast && id === 'shapeshift' && target === live[0]) {
+        const back = arts.use(1);
+        want(back && !arts.lasts().shape && !player.shaped && player.kin === null && player.swift === 1 && arts.state().cooling.shapeshift > 0, `${at}: the same key did not turn him back (${back}; shaped ${player.shaped}, kin ${player.kin}, pace ${player.swift})`);
+      }
       stepArts(3.5); // (every bolt flown out, every fire burned down)
       const s = arts.state();
       const onFloor = Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) < 1e-6;
-      const where = indoors ? inRect(inside, player.pos.x, player.pos.z) : inRect(C, player.pos.x, player.pos.z);
-      want(cast, `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}) was not cast (${blocked.map((b) => b.why).join()})`);
-      want(landed === !NONE.has(id), `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}): landed ${landed}`);
-      want(s.bolts === 0, `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}): ${s.bolts} bolt(s) still hanging 3.5 s after`);
-      want(player.mode === 'normal' && onFloor && where && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05), `${id} at the straw man at (${f2(target.x)}, ${f2(target.z)}) left him at (${f2(player.pos.x)}, ${f3(player.pos.y)}, ${f2(player.pos.z)}), mode ${player.mode}, on the floor ${onFloor}, ${indoors ? 'in the hall' : 'in the court'} ${where}`);
+      const where = indoors ? inRect(inside, player.pos.x, player.pos.z) : inRect(C, player.pos.x, player.pos.z) || id === 'shadowstep';
+      want(landed === strikes && (strikes || struck.length === 0 || id === 'absorb'), `${at}: landed ${landed}${strikes ? '' : ` (${struck.length} struck in all: none wanted)`}`);
+      if (id === 'grasp') want(struck.length === rowOf(id, 'hurl').count, `${at}: ${struck.length} of its ${rowOf(id, 'hurl').count} stones landed`);
+      want(s.bolts === 0, `${at}: ${s.bolts} bolt(s) still hanging 3.5 s after`);
+      want(player.mode === 'normal' && onFloor && where && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05), `${at} left him at (${f2(player.pos.x)}, ${f3(player.pos.y)}, ${f2(player.pos.z)}), mode ${player.mode}, on the floor ${onFloor}, ${indoors ? 'in the hall' : 'in the court'} ${where}`);
+      arts.reset();
+      want(!leftOver(), `${at}: after a reset there is still ${leftOver()}`);
+      if (target === live[0] || indoors) tried.push(`${id}${why ? '✗' : landed ? '' : '·'}`);
       casts++;
     }
+    if (target === live[0]) tried.push('| in the hall:');
+  }
+  only = null;
+  // (the instrument: the bench's own ear for what stands in his reach is not deaf. Beside the trunk of the wood
+  // nearest the hall that a man can stand by, the same Absorb takes the wood in, and the same key lets it out)
+  {
+    const row = rowOf('absorb', 'absorb');
+    const mid = { x: (C.minX + C.maxX) / 2, z: (C.minZ + C.maxZ) / 2 };
+    let by = null;
+    for (const tree of [...TREES].sort((a, b) => Math.hypot(a.x - mid.x, a.z - mid.z) - Math.hypot(b.x - mid.x, b.z - mid.z)).slice(0, 60)) {
+      for (let a = 0; a < 16 && !by; a++) {
+        for (let r = 1.2; r <= row.range - 0.4 && !by; r += 0.2) {
+          const p = { x: tree.x + Math.sin((a * Math.PI) / 8) * r, z: tree.z + Math.cos((a * Math.PI) / 8) * r };
+          if (!REALM_BOUND.clamp({ x: p.x, z: p.z }) && !solidAt(solids, p.x, p.z, RADIUS + 0.1) && !insides.roomAt(p.x, terrainHeight(p.x, p.z), p.z)) by = { ...p, tree, r };
+        }
+      }
+      if (by) break;
+    }
+    if (want(!!by, 'no trunk of the wood about the hall has ground a man can stand on within an Absorb’s reach of it')) {
+      const at = `absorb beside the trunk at (${f2(by.tree.x)}, ${f2(by.tree.z)})`;
+      trained(['absorb']);
+      clean();
+      only = live[0];
+      put(by.x, by.z, by.tree.x, by.tree.z);
+      stepArts(0.25);
+      const near = elementsNear(player.pos.x, player.pos.z, player.pos.y, row.range).filter((e) => row.elements[e.kind]);
+      want(near.some((e) => e.kind === 'wood'), `${at}: ${f2(by.r)} from it, the bench hears ${near.map((e) => e.kind).join(', ') || 'nothing'} in his reach`);
+      want(arts.use(1), `${at} was not cast (${blocked.map((b) => b.why).join()})`);
+      stepArts(1.5);
+      takenIn(at, near, only); // (let out, the vines burst all round him: a straw man within their round, no wall between, is struck)
+      stepArts(3.5);
+      want(arts.state().bolts === 0 && player.mode === 'normal', `${at}: ${arts.state().bolts} bolts hanging, mode ${player.mode}`);
+      arts.reset();
+      want(!leftOver(), `${at}: after a reset there is still ${leftOver()}`);
+      taken.push(`wood ${f2(by.r)} from a trunk of the wood at (${f2(by.tree.x)}, ${f2(by.tree.z)})${inRect(C, by.x, by.z) ? ', from within the court' : ''}`);
+    }
+    only = null;
   }
   // ...and from down the line of each of its arms: the Spark (F) and a quarrel from every stand of a sweep 0.9
   // long (so the steps a bolt flies in fall every way about the arm's end), at 60 and 144 frames a second. A
@@ -1313,8 +1569,19 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     }
   }
   only = null;
-  // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it
-  const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild'];
+  // What is THROWN HIGH (a row's `lob`: the artificer's Fire Pot, the seed of the meric's Binding Vines) is stopped
+  // by no wall as it flies: out of doors it goes over a wall and comes down past it, as it was made to; but a room
+  // has a roof — thrown in a room it comes down in it, and thrown out of doors it never comes down in one
+  // (arts.js stepBolts). Told of each below, wherever a wall is asked about; and a fall of stars is out of the sky.
+  const LOBS = ALL.filter((id) => P.artById(id).does.some((q) => q.lob));
+  const SKY = ALL.filter((id) => P.artById(id).does.some((q) => q.kind === 'rain'));
+  want(LOBS.join() === 'firepot,vines' && SKY.join() === 'starfall', `the arts thrown high are ${LOBS.join()}, and out of the sky ${SKY.join()}`);
+  // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it — every art whose
+  // row flies a bolt straight (the Unseen Hand's stones among them: seen rising from the ground about him first,
+  // on his own side of it) — and, at the hall's walls from within, what is thrown high as well
+  const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild', 'grasp'];
+  const straight = ALL.filter((id) => P.artById(id).does.some((q) => (q.kind === 'bolt' && !q.lob) || q.kind === 'hurl'));
+  want([...BOLTS].sort().join() === [...straight].sort().join(), `the arts that fly a bolt straight are ${straight.join()}: the walls are asked about ${BOLTS.join()}`);
   const walls = [
     ['the court’s -x wall', { x: C.minX + 6, z: -110.5 }, { x: C.minX - 10, z: -110.5 }, (p) => p.x > C.minX - 0.01, floor0 + 9],
     ['the hall’s back wall, from within', { x: HX + 2, z: inside.minZ + 5.5 }, { x: HX + 2, z: H.minZ - 10 }, (p) => p.z > inside.minZ - 0.01, floor0 + 0.5],
@@ -1322,8 +1589,10 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     ['the court’s front wall beside the gate', { x: GX + 4, z: C.maxZ - 6 }, { x: GX + 4, z: C.maxZ + 10 }, (p) => p.z < C.maxZ + 0.01, floor0 + 9],
   ];
   let ended = 0;
+  let lobbedWithin = 0;
   for (const [what, from, to, ok, fromY] of walls) {
-    for (const id of BOLTS) {
+    const within = !!insides.roomAt(from.x, insides.groundAt(from.x, from.z, fromY), from.z);
+    for (const id of [...BOLTS, ...(within ? LOBS : [])]) {
       trained([id]);
       clean();
       only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true }; // (nothing to aim at)
@@ -1333,7 +1602,8 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       stepArts(5);
       const through = track.filter((p) => !ok(p));
       want(arts.state().bolts === 0 && track.length > 0 && through.length === 0, `${id} at ${what}: ${arts.state().bolts} hanging; ${through.length} of ${track.length} sightings beyond the wall (first (${through[0] ? `${f2(through[0].x)}, ${f2(through[0].z)}` : ''}))`);
-      ended++;
+      if (LOBS.includes(id)) lobbedWithin++;
+      else ended++;
     }
   }
   only = null;
@@ -1342,35 +1612,60 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     ['a straw man of the court, from without its -x wall', { x: C.minX - T - 4.5, z: place.targets[1].z }, place.targets[1], (p) => p.x < C.minX - T + 0.01],
     ['the straw man of the hall, from the court before its front wall', { x: place.targets[2].x, z: H.maxZ + 2.5 }, place.targets[2], (p) => p.z > H.maxZ - 0.01],
   ];
-  const AREA = new Set(['fireball', 'firepot', 'starfall', 'shout', 'tempest', 'chain']);
+  const AREA = new Set(['fireball', 'firepot', 'starfall', 'shout', 'tempest', 'chain', 'aura', 'vines', 'wrath']);
+  const thrown = [];
   for (const [what, from, aim, ok] of blinds) {
     const target = live.find((t) => t.x === aim.x && t.z === aim.z);
+    const roofed = !!insides.roomAt(target.x, target.y, target.z); // (the straw man stands in a room: the hall's)
     for (const id of ALL) {
       trained([id]);
       clean();
       only = target;
       put(from.x, from.z, target.x, target.z);
       stepArts(0.25);
+      const was = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
       arts.use(1);
       stepArts(5);
       const hit = struck.some((s) => s.t === target);
       const through = track.filter((p) => !ok(p));
-      // what flies is stopped by the wall (none of it seen beyond it: but a pot, thrown high over it, and a
+      // what flies is stopped by the wall (none of it seen beyond it: but what is thrown high over it, and a
       // fall of stars from the sky), and none of it hangs
-      const over = id === 'firepot' || id === 'starfall';
+      const over = LOBS.includes(id) || SKY.includes(id);
       want((over || through.length === 0) && arts.state().bolts === 0, `${id} at ${what}: ${through.length} sightings beyond the wall; ${arts.state().bolts} hanging`);
+      if (LOBS.includes(id)) {
+        // what is thrown high, then: at the court's wall it is OVER it that it goes — seen beyond the wall, and
+        // nowhere over the wall's own stones lower than their top; at the hall it is never seen in the room, nor
+        // deeper in its front wall than the one step of its flight that found the room there (arts.js: 0.4)
+        const row = P.artById(id).does.find((q) => q.lob);
+        if (roofed) {
+          const inRoom = track.filter((p) => inRect(inside, p.x, p.z));
+          const deep = Math.max(0, ...through.map((p) => H.maxZ - p.z));
+          want(inRoom.length === 0 && deep < 0.4 + 1e-6 && deep < H.maxZ - inside.maxZ, `${id} at ${what}: seen ${inRoom.length} times in the hall, ${f2(deep)} deep in its front wall (${f2(H.maxZ - inside.maxZ)} thick)`);
+          thrown.push(`${id} at the hall: ended at its front wall (seen ${through.length} times within the wall's stones, ${f2(deep)} deep at most), nothing struck`);
+        } else {
+          const overWall = track.filter((p) => p.x > C.minX - T && p.x < C.minX);
+          const top = Math.max(...place.wallTops.filter((w) => w.minX < C.minX && w.maxX > C.minX - T && w.minZ < was.z && w.maxZ > was.z).map((w) => w.top));
+          const low = Math.min(...overWall.map((p) => p.y));
+          const last = track.at(-1);
+          want(through.length > 0 && overWall.length > 0 && low > top && inRect(C, last.x, last.z), `${id} at ${what}: seen ${through.length} times beyond the wall, ${overWall.length} over its stones, the lowest ${f2(low)} (their top ${f2(top)}); last seen at (${f2(last.x)}, ${f2(last.z)})`);
+          const off = Math.hypot(last.x - target.x, last.z - target.z);
+          thrown.push(`${id} over the court’s wall: ${f2(low - top)} clear of its top, down ${f2(Math.hypot(last.x - was.x, last.z - was.z))} from him and ${f2(off)} from the straw man (its round ${row.burst.radius} + ${target.r}): ${hit ? 'struck' : 'not struck'}`);
+        }
+      }
       // and nothing is struck through it: not a bolt, and not what strikes all round a point — a blast (a
-      // fireball's at the wall's face, a fall of stars), a shout, a tempest, a chain of lightning — for arts.js
-      // asks a wall of each of those too (the review's combat-02: until it was mended, these were told here). But a
-      // pot thrown over the court's wall from without: in the open a lob flies over a wall or a fence and comes down
-      // past it, as it was made to — on the straw man, if it is thrown at him. (At the hall, a room, a pot thrown
-      // out of doors never comes down: combat-03.)
-      if (id === 'firepot' && aim === place.targets[1]) continue;
+      // fireball's at the wall's face, a fall of stars), a shout, a tempest, a chain of lightning, the Aura Blast,
+      // the vines of the Wrath of the Wood — for arts.js asks a wall of each of those too (the review's combat-02:
+      // until it was mended, these were told here). But what is thrown over the court's wall from without: in the
+      // open a lob flies over a wall or a fence and comes down past it, as it was made to — on the straw man, if
+      // it is thrown at him. (At the hall, a room, what is thrown out of doors never comes down: combat-03.)
+      if (LOBS.includes(id) && !roofed) continue;
       want(!hit, `${id} at ${what}: struck through the wall${AREA.has(id) ? ' (all round a point)' : ''}`);
     }
   }
   only = null;
-  // the carries at the walls: a Flash Step, a Lunge and a Storm Step never take him through one
+  // the carries at the walls: a Flash Step, a Lunge and a Storm Step never take him through one — nor does a
+  // Shadow Step begun in the hall, which goes as the Storm Step goes. Begun in the court, under the open sky, it
+  // is no wall's to stop (shadowStepped, above): it sets him down beyond the wall, in the wood, in no room.
   const carries = [
     ['the court’s -x wall', { x: C.minX + 1.4, z: -110 }, { x: C.minX - 8, z: -110 }, () => inRect(C, player.pos.x, player.pos.z)],
     ['the court’s front wall', { x: GX - 4, z: C.maxZ - 1.4 }, { x: GX - 4, z: C.maxZ + 8 }, () => inRect(C, player.pos.x, player.pos.z)],
@@ -1380,16 +1675,38 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   ];
   let held = 0;
   let runs = 0;
-  trained(['flash', 'lunge', 'stormstep']);
+  let shadowHeld = 0;
+  let shadowOver = 0;
+  const beyond = new Set();
+  trained(['flash', 'lunge', 'stormstep', 'shadowstep']);
+  const fullReach = arts.portReach(P.artById('shadowstep'));
+  {
+    const row = rowOf('shadowstep', 'port');
+    want(fullReach === row.dist + row.more * (LEVEL - row.from), `a Shadow Step at Influence ${LEVEL} reaches ${fullReach}, not ${row.dist} + ${row.more} × (${LEVEL} − ${row.from})`);
+  }
   for (const dt of [1 / 144, 1 / 60, 1 / 30, 1 / 20]) {
     for (const [what, from, to, ok] of carries) {
-      for (const [key, id] of [[1, 'flash'], [2, 'lunge'], [3, 'stormstep']]) {
+      for (const [key, id] of [[1, 'flash'], [2, 'lunge'], [3, 'stormstep'], [4, 'shadowstep']]) {
         clean();
         only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true };
         put(from.x, from.z, to.x, to.z, from.z < inside.maxZ ? floor0 + 0.5 : Infinity);
         stepArts(0.25, dt);
+        const was = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+        const look = camYaw + Math.PI;
         const cast = arts.use(key);
         stepArts(1.6, dt);
+        if (id === 'shadowstep') {
+          const sky = underSky(was.x, was.y, was.z);
+          const wrong = cast ? shadowStepped(was, look, fullReach) : 'not cast';
+          // (in the hall, the wall holds him as it holds the others; in the court, he is past it)
+          const good = !wrong && (sky ? !ok() : ok());
+          want(good, `shadowstep at ${Math.round(1 / dt)} frames a second at ${what}: ${wrong || `begun ${sky ? 'under the sky' : 'in the hall'}, he ended at (${f2(player.pos.x)}, ${f2(player.pos.z)})`}`);
+          if (good && sky) {
+            shadowOver++;
+            beyond.add(`${f2(Math.hypot(player.pos.x - was.x, player.pos.z - was.z))} on past ${what}`);
+          } else if (good) shadowHeld++;
+          continue;
+        }
         const good = cast && ok() && player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05);
         want(good, `${id} at ${Math.round(1 / dt)} frames a second at ${what}: cast ${cast}, he ended at (${f2(player.pos.x)}, ${f2(player.pos.z)}), mode ${player.mode}`);
         if (good) held++;
@@ -1398,9 +1715,109 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     }
   }
   only = null;
-  say(`${casts} casts of every art at the three straw men: each cast, each landed but the ${[...NONE].join(', ')}; no bolt left hanging; he left on his feet where he stood`);
+
+  // THE SHADOW STEP, NEVER INTO THE HALL. From every side of it out of doors — the court before it, the wood
+  // behind and beside it — he looks at five spots within it and steps, at every Influence a Shadow Step can be
+  // thrown with (each has its own reach: from the hall's near wall, to deep within it, to clean over it), the
+  // door shut and the door open. Wherever his whole reach would end, he is set down as shadowStepped asks:
+  // under the sky, in no room — before the hall, or beyond it, or (the door open) on its threshold; never in it.
+  {
+    const row = rowOf('shadowstep', 'port');
+    const spots = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].map(([u, v]) => ({ x: inside.minX + (inside.maxX - inside.minX) * u, z: inside.minZ + (inside.maxZ - inside.minZ) * v }));
+    // the stands: 3 off its outer faces, every 2.5 along them, wherever a man may stand out of doors
+    const OFF = 3;
+    const ring = [];
+    for (let x = H.minX - OFF; x <= H.maxX + OFF + 1e-6; x += 2.5) ring.push({ x, z: H.maxZ + OFF, side: 'before it' }, { x, z: H.minZ - OFF, side: 'behind it' });
+    for (let z = H.minZ - OFF + 2.5; z < H.maxZ + OFF - 1e-6; z += 2.5) ring.push({ x: H.minX - OFF, z, side: 'west of it' }, { x: H.maxX + OFF, z, side: 'east of it' });
+    const stands = ring.filter((p) => {
+      const y = insides.groundAt(p.x, p.z);
+      return mayStand(p.x, p.z, y) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && !solidAt(solids, p.x, p.z, RADIUS + 0.1) && underSky(p.x, y, p.z);
+    });
+    const bySide = (side) => stands.filter((p) => p.side === side).length;
+    want(stands.length >= 12 && bySide('before it') >= 3, `only ${stands.length} stands about the hall where a man may stand out of doors (${bySide('before it')} before it)`);
+    let steps = 0;
+    let intoIt = 0; // (his whole reach ended in the hall: the rule had something to refuse)
+    let stayed = 0;
+    let overIt = 0;
+    let onThreshold = 0;
+    const faults = [];
+    for (const open of [false, true]) {
+      if (open) place.door.open();
+      else place.door.close(away);
+      stepPlace(2.2);
+      want(place.door.state === (open ? 'open' : 'shut'), `the door is ${place.door.state}, not ${open ? 'open' : 'shut'}`);
+      for (let level = row.from; level <= LEVEL; level++) {
+        trained(['shadowstep'], { inf: level });
+        const reach = arts.portReach(P.artById('shadowstep'));
+        for (const stand of stands) {
+          for (const spot of spots) {
+            clean();
+            only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true };
+            put(stand.x, stand.z, spot.x, spot.z);
+            stepArts(DT);
+            const was = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+            const look = camYaw + Math.PI;
+            const end = { x: was.x + Math.sin(look) * reach, z: was.z + Math.cos(look) * reach };
+            if (inRect(inside, end.x, end.z)) intoIt++;
+            const cast = arts.use(1);
+            stepArts(0.4);
+            const p = player.pos;
+            const wrong = cast ? shadowStepped(was, look, reach) : `not cast (${blocked.map((b) => b.why).join()})`;
+            const inHall = !!insides.roomAt(p.x, p.y, p.z) || inRect(inside, p.x, p.z);
+            if (wrong || inHall) faults.push(`at Influence ${level} (reach ${reach}), the door ${open ? 'open' : 'shut'}, from (${f2(was.x)}, ${f2(was.z)}) ${stand.side} looking at (${f2(spot.x)}, ${f2(spot.z)}): ${inHall ? 'SET DOWN IN THE HALL; ' : ''}${wrong}`);
+            const went = Math.hypot(p.x - was.x, p.z - was.z);
+            if (went < 1e-6) stayed++;
+            else if (inRect(H, p.x, p.z)) onThreshold++;
+            else if (rectOnLine(solids, was.x, was.z, p.x, p.z) >= 0) overIt++; // (a wall between where he stood and where he stands)
+            steps++;
+          }
+        }
+      }
+    }
+    place.door.close(away);
+    stepPlace(2.2);
+    want(place.door.state === 'shut', `the door is ${place.door.state} after the Shadow Steps at the hall`);
+    want(faults.length === 0, `${faults.length} of ${steps} Shadow Steps at the hall from without went wrong: ${faults.slice(0, 4).join(' | ')}`);
+    want(intoIt > 0 && overIt > 0, `the Shadow Steps at the hall asked nothing of the rule: in ${intoIt} his whole reach ended in the hall, ${overIt} set him down past a wall`);
+    say(`${steps} Shadow Steps at the hall from ${stands.length} stands out of doors (${['before it', 'behind it', 'west of it', 'east of it'].map((s) => `${bySide(s)} ${s}`).join(', ')}), at Influence ${row.from} to ${LEVEL}, the door shut and open: never set down in the hall (in ${intoIt} his whole reach ended in it; ${overIt} set him down past a wall or the hall itself, ${stayed} left him where he stood, ${onThreshold} on the open door's threshold)`);
+  }
+
+  // A FLIGHT CARRIED UNDER A ROOF ENDS AT ONCE. He rises in the court before the hall's steps; then he is under
+  // its roof (set there by the bench as a wind would carry him: no key of his can be pressed here) — and with
+  // the next frame the flight is over, its wait begun, and he comes down on the hall's own floor.
+  {
+    const row = rowOf('flight', 'fly');
+    trained(['flight']);
+    clean();
+    only = { x: 1e5, z: 1e5, y: 0, r: 0.3, top: 1.6, alive: true, hostile: false, hit: () => true };
+    put(HX + 3, H.maxZ + 4, HX + 3, H.maxZ - 4);
+    stepArts(0.25);
+    want(arts.use(1), `flight before the hall was not cast (${blocked.map((b) => b.why).join()})`);
+    stepArts(row.t + 2);
+    const up = player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
+    want(!!arts.lasts().flight && !!player.aloft && Math.abs(up - row.height) < 0.05, `before the hall he is ${f2(up)} over the court (${row.height} wanted), aloft ${!!player.aloft}`);
+    player.teleport(HX + 3, inside.maxZ - 3);
+    const under = !!insides.roomAt(player.pos.x, insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5), player.pos.z);
+    stepArts(DT);
+    want(under && !arts.lasts().flight && !player.aloft && arts.state().cooling.flight > 0, `carried over the hall's floor (under its roof ${under}), a frame on: in flight ${!!arts.lasts().flight}, aloft ${!!player.aloft}, its wait ${arts.state().cooling.flight ?? 'not begun'}`);
+    for (let t = 0; t < 3 && player.airborne; t += DT) stepArts(DT);
+    const onFloor = Math.abs(player.pos.y - floor0) < 1e-6 || Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5)) < 1e-6;
+    want(!player.airborne && player.mode === 'normal' && onFloor && insides.roomAt(player.pos.x, player.pos.y, player.pos.z) === place.room && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05), `set down from it he is at (${f2(player.pos.x)}, ${f3(player.pos.y)}, ${f2(player.pos.z)}), in the air ${player.airborne}, mode ${player.mode}, in ${insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? 'no room'}`);
+    want(arts.refusal(P.artById('flight')) === 'cooling', `in the hall, its wait on him, Flight is refused for ${arts.refusal(P.artById('flight')) || 'nothing'}`);
+    arts.readyAll();
+    want(arts.refusal(P.artById('flight')) === 'roof', `in the hall, ready again, Flight is refused for ${arts.refusal(P.artById('flight')) || 'nothing'}, not the roof`);
+    arts.reset();
+    want(!leftOver(), `after a flight carried under the roof and a reset there is still ${leftOver()}`);
+    only = null;
+  }
+
+  say(`${casts} casts of every art of the five paths at the three straw men, each as its own row says — ✗ refused, · cast and nothing struck, the rest struck: ${tried.join(' ')}`);
+  say(`no bolt left hanging; he left on his feet where he stood (but for the Shadow Step: ${stepped.join('; ')}); a reset left nothing of any of them`);
+  say(`Absorb: ${taken.join('; ') || 'nothing in his reach at any straw man'}`);
   say(`${alongArms} Sparks (F) and quarrels down the line of each straw man's arms (${ARM_STANDS} stands over ${ARM_SWEEP} a line, at 60 and 144 frames a second): every one landed`);
-  say(`${ended} bolts at the walls ended at their faces; nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
+  say(`${ended} bolts at the walls ended at their faces (and ${lobbedWithin} thrown high in the hall came down in it); nothing else struck through a wall from without the court or before the hall; ${held} of ${runs} carries at the walls held`);
+  say(`thrown high: ${thrown.join('; ')}`);
+  say(`the Shadow Step at the walls (reach ${fullReach}): ${shadowHeld} begun in the hall held by its walls, ${shadowOver} begun in the court set down beyond its wall (${[...beyond].join('; ')})`);
   localStorage.removeItem(SAVE_KEY);
   S.loadState();
 }

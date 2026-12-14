@@ -20,11 +20,17 @@
 //   · THE EYE — the real createOrbitCamera, wired as main.js wires the village, following him on the walk and
 //     swung all round at points over the glade and the path, at every pitch and length: never under the
 //     drawn land, never crowded (the yard has no wall and no door to be crowded against);
-//   · THE ARTS — every art of the four paths cast at a pell and at the butt (src/combat/arts.js, the
-//     targets with their y): each cast, each lands but the ward and the shout (and what is laid on the ground
-//     for a foe to walk into), he is left on his feet, and no bolt is left hanging; bolts loosed out of the
-//     yard over its rails end too; a Flash Step, a Lunge and a Storm Step at every fenced side, at 144, 60, 30
-//     and 20 frames a second, never carry him out through a rail;
+//   · THE ARTS — every art of the five paths (five since The Five Virtues, 2026-12-14) cast at a pell and at
+//     the butt (src/combat/arts.js, the targets with their y), each doing what its own row says it does to a
+//     thing with no mind that fights no one: it strikes; or it is refused (the dragic's arts that want a mind to
+//     look at; Absorb with nothing in reach — and beside a trunk of the wood it takes the wood in); or it is cast
+//     and strikes nothing, its own effect there (a ward, what waits for a foe, the Hush, False Selves, the Aura
+//     Blast, another shape, a mending, a grove); the Shadow Step sets him down the way he looks at the farthest
+//     spot a man may stand under the sky; Flight lifts him, and its key or its time sets him down where he rose.
+//     Whatever the art, no bolt is left hanging, he is left on his feet (in the yard, but for the Shadow Step),
+//     and after a reset nothing of it is left; bolts loosed out of the yard over its rails end too; a Flash
+//     Step, a Lunge and a Storm Step at every fenced side, at 144, 60, 30 and 20 frames a second, never carry
+//     him out through a rail — and a Shadow Step there, which no rail holds, comes down as its rule says;
 //   · THE CORONATION — its mark (the site plan's, ceremony) planned as figures.md §6 plans it: the kneeling
 //     man and the eight of the guard on clear, walkable, level ground with nothing drawn standing there, and
 //     the eye's whole path through the ceremony's beats (the REAL camera, the zoom carried on each glide —
@@ -901,6 +907,8 @@ section('the arts: every art of the five paths cast at a pell and at the butt');
   //   AND THREE DONE TO HIM AND TO THE PLACE: the Shadow Step (shadowStepped, above); Flight (flown, below); and
   //   Absorb where something does stand in his reach (takenIn, below).
   const APART = new Set(['shadowstep', 'flight', 'absorb']);
+  // (the arts of a short reach, cast from 1.6 off; a Lunge and a Flash Step from 4; the rest from 6)
+  const NEAR = new Set(['whirl', 'rising', 'storm', 'push', 'flames', 'stormstep', 'tempest', 'shout']);
   // Afterwards, whatever the art: no bolt hangs; he stands on the land, out of every solid — in the yard, but for
   // a step through shadow, which may set him down beyond its rails; and after a reset nothing of it is left.
 
@@ -982,13 +990,16 @@ section('the arts: every art of the five paths cast at a pell and at the butt');
       }
       const landed = struck.some((s) => s.t === target);
       if (cast && QUIET[id]) want(shows === '', `${at}: ${shows}`);
+      // (of those that strike, a little more is asked of three: the vines of the Binding Vines and of the Wrath of
+      // the Wood lie on the ground while they hold — and, below, every one of the Unseen Hand's stones lands)
+      if (id === 'vines' || id === 'wrath') want(arts.state().lingers === 1, `${at}: ${arts.state().lingers} tangles of vines lie where it struck`);
       if (cast && id === 'shadowstep') {
         const wrong = shadowStepped(was, look, arts.portReach(P.artById(id)));
         want(!wrong, `${at}: ${wrong}`);
         const l = toLocal(player.pos.x, player.pos.z);
         stepped.push(`${f2(Math.hypot(player.pos.x - was.x, player.pos.z - was.z))} paces from before the ${target.kind}, to (${f2(l.x)}, ${f2(l.z)}) in the yard's frame`);
       }
-      if (cast && id === 'flight') flown(at, was, target === live[1], 0.25 + t);
+      if (cast && id === 'flight') flown(at, was, target === live[1], t);
       if (cast && id === 'absorb') {
         takenIn(at, near, target);
         taken.push(`${arts.lasts().held?.kind ?? near[0].kind} before the ${target.kind}`);
@@ -1005,6 +1016,7 @@ section('the arts: every art of the five paths cast at a pell and at the butt');
       const standing = player.mode === 'normal' && !solidAt(solids, player.pos.x, player.pos.z, RADIUS - 0.05) && (inYard || id === 'shadowstep');
       const onLand = Math.abs(player.pos.y - player.groundAt(player.pos.x, player.pos.z, player.pos.y)) < 1e-6;
       want(landed === strikes && (strikes || struck.length === 0 || id === 'absorb'), `${at}: landed ${landed}${strikes ? '' : ` (${struck.length} struck in all: none wanted)`}`);
+      if (id === 'grasp') want(struck.length === rowOf(id, 'hurl').count, `${at}: ${struck.length} of its ${rowOf(id, 'hurl').count} stones landed`);
       want(s.bolts === 0, `${at}: ${s.bolts} bolt(s) still hanging 3.5 s after`);
       want(standing && onLand, `${at} left him at (${f2(l.x)}, ${f2(l.z)}) in the yard's frame, in mode ${player.mode}, ${onLand ? 'on' : 'off'} the ground`);
       arts.reset();
@@ -1037,9 +1049,9 @@ section('the arts: every art of the five paths cast at a pell and at the butt');
       want(near.some((e) => e.kind === 'wood'), `${at}: ${f2(by.r)} from it, the bench hears ${near.map((e) => e.kind).join(', ') || 'nothing'} in his reach`);
       want(arts.use(1), `${at} was not cast (${blocked.map((b) => b.why).join()})`);
       stepArts(1.5);
-      takenIn(at, near, null);
+      takenIn(at, near, alone); // (let out, the vines burst all round him: a pell within their round is struck)
       stepArts(3.5);
-      want(arts.state().bolts === 0 && struck.length === 0 && player.mode === 'normal', `${at}: ${arts.state().bolts} bolts hanging, ${struck.length} struck, mode ${player.mode}`);
+      want(arts.state().bolts === 0 && player.mode === 'normal', `${at}: ${arts.state().bolts} bolts hanging, mode ${player.mode}`);
       arts.reset();
       want(!leftOver(), `${at}: after a reset there is still ${leftOver()}`);
       taken.push(`wood ${f2(by.r)} from a trunk of the wood, ${f2(Math.hypot(by.x - Y.x, by.z - Y.z))} from the yard's middle`);
@@ -1120,7 +1132,6 @@ section('the fast carries at the rails, at 144, 60, 30 and 20 frames a second');
         if (out) through++;
         if (dt === 1 / 60) beyond.push(`${what}: ${f2(Math.hypot(player.pos.x - was.x, player.pos.z - was.z))} on`);
       }
-      runs++;
     }
   }
   // …and it goes the way he LOOKS, drawn to nothing (its row: cast.straight): a pell four paces off, a quarter of
@@ -1143,7 +1154,7 @@ section('the fast carries at the rails, at 144, 60, 30 and 20 frames a second');
     want(drawn && cast && !wrong, `a Shadow Step with a pell ${aside} rad aside of the way he looks (an aimed art drawn to it: ${drawn}): cast ${cast}; ${wrong}`);
     alone = null;
   }
-  say(`${held} of ${held + (runs - held - sides.length * 4)} Flash Steps, Lunges and Storm Steps at the three fenced sides held inside the yard`);
+  say(`${held} of ${runs} Flash Steps, Lunges and Storm Steps at the three fenced sides held inside the yard`);
   say(`${steps} of ${sides.length * 4} Shadow Steps (reach ${reach} at Influence ${LEVEL}) at the same sides came down where a man may stand under the sky, ${through} of them beyond the rail (${beyond.join('; ')}); a pell aside of his line did not draw it`);
 }
 

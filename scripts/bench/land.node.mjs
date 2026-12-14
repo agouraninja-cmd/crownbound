@@ -1,4 +1,4 @@
-// THE FOUR MASTERS — the land, proved in plain node (a dev tool, not the game):
+// THE FOUR MASTERS (and, since The Five Virtues, the fifth) — the land, proved in plain node (a dev tool, not the game):
 //   node scripts/bench/land.node.mjs             every check below; exits 1 if any fails
 //   node scripts/bench/land.node.mjs --mutants   ...and then each guard taken out in turn, each in a node of its
 //                                                own: every one of those runs must FAIL (exits 1 if any passes)
@@ -10,8 +10,8 @@
 //   draws     every draw of the roadside and of Hollin Cross as it was, mesh for mesh
 //   walkgap   walkGap as it was, at 20,000 spots
 //   clamp     REALM_BOUND.clamp: every spot of a place or a path left alone, every spot outside put back on the
-//             land, the same answer as before wherever the places are not the nearest edge, and 864 walks into
-//             the corners: none leaves the land, none sticks
+//             land, the same answer as before wherever the places are not the nearest edge, and 216 walks a
+//             place into the corners: none leaves the land, none sticks
 //   mouths    each path's mouth reached from the hovel (the walk home's planner), and each place's Coronation
 //             ground walked to from there and back (colliders and all)
 //   drawn     the drawn land = the walked within 14 of the places, and as it was past 40; the walked land as it
@@ -24,7 +24,13 @@
 //   woods     the masters' woods: a place ≤ 20,000 triangles and ≤ 3 draw calls; no tree on a place, a path or
 //             in the workshop's thicket; colliders on exactly the trunks a man can reach; the markers (none at
 //             Master Gervase's); scatter's lists untouched
-//   map       The Bounds holds the four places, each drawn and noted in plain words; the workshop never named;
+//   fifth     The Five Virtues' place (Elder Oswin's grove, north-west) moved NOTHING ELSE: the five held
+//             against the FOUR — our own files with the grove taken out of the site plan in memory (?nogrove) —
+//             the masters' ground the old ground and the grove's; the walked land as it was everywhere, the
+//             drawn land and its colours as they were past the grove's hollow (40); every backdrop tree drawn
+//             as before (no re-roll), the only trees gone those the rule gives the grove and its path; the four
+//             older woods mesh for mesh and collider for collider as they were, the grove's planted after them
+//   map       The Bounds holds the five places, each drawn and noted in plain words; the workshop never named;
 //             every note on the Map spelled the American way
 //   plan      the site plan's own promises: square to the map, the sizes, the floors, the doors toward the
 //             paths, the stone and its knock, the stair from the room to the land, the ring
@@ -32,7 +38,9 @@
 // nothing on disk is touched): meshUtils.js hands every batch.add to the bench, and scatter.js names each
 // backdrop tree as soon as its place and size are drawn. The base's modules are loaded from git under
 // file:///__land_base__/ (?nodrill: with the old yard's weeding and paint taken out; ours ?nocarve: without
-// the carves).
+// the carves; ours ?nogrove: without Elder Oswin's grove — a DEEP variant, carried to every module of the game
+// that a module so loaded loads in its turn, so that the realm, the land, the scatter and the woods all read
+// the same site plan of four).
 import { register } from 'node:module';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -53,7 +61,14 @@ const VARIANTS = {
     ['src/scene/terrain.js', '    if (drill < 3) {', '    if (false) {'],
   ],
   nocarve: [['src/scene/terrain.js', 'function carvedAt(x, z) {', 'function carvedAt(x, z) {\n  return null;']],
+  // the site plan as it was before The Five Virtues: Elder Oswin's place out of it, and his wood's row with it
+  nogrove: [
+    ['src/scene/layout.js', 'LAYOUT.masters.oswin.glade = LAYOUT.masters.oswin.pieces[0];', 'delete LAYOUT.masters.oswin;'],
+    ['src/scene/masterwoods.js', "  { id: 'oswin', seed: 7907, marker: { kind: 'cairn', side: -1 } },\n", ''],
+  ],
 };
+VARIANTS.nogrovewood = [VARIANTS.nogrove[1]]; // (not deep: the five-place land, and the grove's own wood not planted)
+const DEEP = ['nogrove']; // the variants carried to all that their modules load
 
 // What later work has changed in the land ON PURPOSE since the base, each change named: the base's own files
 // are given it as they load, so that everything else is still held to the base bit for bit.
@@ -93,7 +108,13 @@ const MUTANTS = {
   'woods-ground': { fails: ['woods'], edits: [['src/scene/masterwoods.js', '  if (Math.min(masterGap(x, z), underGap(x, z)) < 0.45 * s + EDGE) return false;', '']] },
   'woods-colliders': { fails: ['woods'], edits: [['src/scene/masterwoods.js', 'if (Math.min(masterGap(t.x, t.z), walkGap(t.x, t.z)) - 0.45 * t.s < REACH) colliders.push(', 'colliders.push(']] },
   'marker-gervase': { fails: ['woods'], edits: [['src/scene/masterwoods.js', "{ id: 'gervase', seed: 7877, marker: { kind: 'trunks' } },", "{ id: 'gervase', seed: 7877, marker: { kind: 'stone', side: 1 } },"]] },
-  'path-blocked': { fails: ['mouths'], edits: [['src/scene/masterwoods.js', "colliders.push({ x: at.x, z: at.z, r: W.marker.kind === 'stone' ? 0.42 : 0.2 });", 'colliders.push({ x: at.x, z: at.z, r: 4 });']] },
+  'path-blocked': { fails: ['mouths'], edits: [['src/scene/masterwoods.js', "colliders.push({ x: at.x, z: at.z, r: W.marker.kind === 'stone' ? 0.42 : W.marker.kind === 'cairn' ? 0.4 : 0.2 });", 'colliders.push({ x: at.x, z: at.z, r: 4 });']] },
+  // the fifth place's own guards: a tree it takes re-rolled instead of drawn and skipped; its hollow reaching past
+  // its 40; its wood planted before the older four; its marker left out, or put on the other side of its path
+  'fifth-reroll': { fails: ['fifth'], edits: [['src/scene/scatter.js', 'const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;', 'if (Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s)) continue;\n      const into = batch;']] },
+  'fifth-hollow': { fails: ['fifth'], edits: [['src/scene/terrain.js', 'const hollow = w.dv < MASTERS_REACH + 40 ? smoothstep(masterGap(x, z), 14, 40) : 1;', 'const hollow = smoothstep(masterGap(x, z), 14, 90);']] },
+  'fifth-order': { fails: ['fifth'], edits: [['src/scene/masterwoods.js', '  for (const W of WOODS) {', '  for (const W of [...WOODS].reverse()) {']] },
+  'marker-oswin': { fails: ['woods'], edits: [['src/scene/masterwoods.js', "{ id: 'oswin', seed: 7907, marker: { kind: 'cairn', side: -1 } },", "{ id: 'oswin', seed: 7907, marker: { kind: 'cairn', side: 1 } },"]] },
   'map-note': { fails: ['map'], edits: [['src/ui/map.js', "A gruff old man works there.'", "A gruff old man works there, in a workshop under a stone.'"]] },
   'map-bounds': { fails: ['map'], edits: [['src/ui/map.js', "bounds: { cx: 0, cz: 0, r: 150,", "bounds: { cx: 0, cz: 0, r: 100,"]] },
   'map-british': { fails: ['map'], edits: [['src/ui/map.js', 'two stories of dark stone', 'two storeys of dark stone']] },
@@ -154,6 +175,12 @@ export async function resolve(spec, context, next) {
     if (spec.startsWith('.')) return { url: new URL(spec, parent).href, shortCircuit: true };
     if (!spec.startsWith('/') && !/^[a-z]+:/.test(spec)) return next(spec, { ...context, parentURL: D.root + 'package.json' });
   }
+  // a deep variant (of ours) is carried to every module of the game that a module so loaded loads in its turn
+  const deep = D.deep.find((v) => parent.endsWith('?' + v));
+  if (deep && spec.startsWith('.')) {
+    const r = await next(spec, context);
+    return r.url.startsWith(D.root) && r.url.includes('/src/') ? { ...r, url: r.url.split('?')[0] + '?' + deep, shortCircuit: true } : r;
+  }
   return next(spec, context);
 }
 function apply(src, edits, file, why) {
@@ -186,7 +213,7 @@ export async function load(url, context, next) {
 `;
 const MUTANT = process.env.LAND_MUTANT ? MUTANTS[process.env.LAND_MUTANT] : null;
 if (process.env.LAND_MUTANT && !MUTANT) throw new Error(`no such mutant: ${process.env.LAND_MUTANT}`);
-register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, since: SINCE, mutant: MUTANT?.edits ?? [] } });
+register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, deep: DEEP, since: SINCE, mutant: MUTANT?.edits ?? [] } });
 await import('./ascent-dom.mjs');
 const THREE = await import('three');
 const ours = (p, v = '') => import(new URL(p, ROOT).href + (v ? `?${v}` : ''));
@@ -508,7 +535,7 @@ SECTIONS.clamp = async () => {
       }
     }
   }
-  check('clamp', walks === 864 && !escaped && !stuck, `${walks} walks into the corners (from before each mouth, near each path's end, each place's middle; every 5 degrees): ${escaped} left the land, ${stuck} stuck${first ? ' — the first: ' + first : ''}`);
+  check('clamp', walks === 216 * Object.keys(M).length && !escaped && !stuck, `${walks} walks into the corners (from before each mouth, near each path's end, each place's middle; every 5 degrees): ${escaped} left the land, ${stuck} stuck${first ? ' — the first: ' + first : ''}`);
 };
 
 // a man (a circle 0.35 across the middle) pushed out of every collider, then held to the land — as player.js does
@@ -829,15 +856,15 @@ SECTIONS.woods = async () => {
   });
   check('woods', !inThicket && !deep && !grassIn, `the workshop's thicket left to its builder: ${inThicket} trees in it, ${deep} parts of plants more than 3 into it, ${grassIn} blades in it`);
   check('woods', CARVES.every((c) => c.minX >= T_.minX && c.maxX <= T_.maxX && c.minZ >= T_.minZ && c.maxZ <= T_.maxZ), 'the carves lie inside the thicket, so no tree of theirs stands on one');
-  // colliders: on exactly the trunks a man can reach, and the three markers
+  // colliders: on exactly the trunks a man can reach, and the four markers
   const want = new Set(mw.trees.filter((t) => Math.min(realm.masterGap(t.x, t.z), realm.walkGap(t.x, t.z)) - 0.45 * t.s < 1).map((t) => `${t.x},${t.z},${0.45 * t.s}`));
   const got = mw.colliders.filter((c) => mw.trees.some((t) => t.x === c.x && t.z === c.z));
   const gotSet = new Set(got.map((c) => `${c.x},${c.z},${c.r}`));
   const sameSet = want.size === gotSet.size && [...want].every((k) => gotSet.has(k));
-  check('woods', sameSet && mw.colliders.length === got.length + 3, `colliders on the ${want.size} trunks a man can reach (within 1 of where he may stand) and on nothing else but the 3 markers: ${got.length} on trunks, ${mw.colliders.length - got.length} others`);
+  check('woods', sameSet && mw.colliders.length === got.length + 4, `colliders on the ${want.size} trunks a man can reach (within 1 of where he may stand) and on nothing else but the 4 markers: ${got.length} on trunks, ${mw.colliders.length - got.length} others`);
   const markers = mw.colliders.filter((c) => !got.includes(c));
-  const SIDES = { warin: 1, idonea: -1, basilia: 1 };
-  let markersOk = markers.length === 3;
+  const SIDES = { warin: 1, idonea: -1, basilia: 1, oswin: -1 };
+  let markersOk = markers.length === 4;
   for (const [id, side] of Object.entries(SIDES)) {
     const m = M[id];
     const [ax, az] = m.path[0];
@@ -851,8 +878,243 @@ SECTIONS.woods = async () => {
   }
   const g0 = M.gervase.path[0];
   const nearGervase = mw.colliders.filter((c) => Math.hypot(c.x - g0[0], c.z - g0[1]) < 6 && !isGervaseTrunk(c));
-  check('woods', markersOk && !nearGervase.length, "a marker at the mouths of Sir Warin's, Dame Idonea's and Lady Basilia's paths, beside each, a pace out; none at Master Gervase's (only his two trunks)");
+  check('woods', markersOk && !nearGervase.length, "a marker at the mouths of Sir Warin's, Dame Idonea's, Lady Basilia's and Elder Oswin's paths, beside each, a pace out; none at Master Gervase's (only his two trunks)");
 };
+// The Five Virtues (2026-12-14) added a FIFTH place — Elder Oswin's grove, in the wood north-west — after the
+// four were built and proved. The base knows no master's place at all, so every section here already holds the
+// five against it by the places' own rules. This one holds the five against the FOUR: our own files with the
+// grove taken out of the site plan in memory (?nogrove). Whatever differs must be the grove's own — its
+// ground, its hollow, its paint, the trees it and its path take, its wood — and nothing else may have moved.
+SECTIONS.fifth = async () => {
+  const FOUR = 'nogrove';
+  const { FAR_CLEAR } = await ours('src/scene/scatter.js');
+  const fRealm = await ours('src/scene/realm.js', FOUR);
+  const fT = await ours('src/scene/terrain.js', FOUR);
+  const fM = (await ours('src/scene/layout.js', FOUR)).LAYOUT.masters;
+  const O = M.oswin;
+  const older = Object.keys(fM);
+  check('fifth', older.length === 4 && Object.keys(M).join() === [...older, 'oswin'].join() && older.every((id) => plain(M[id]) === plain(fM[id])), `the site plan: the four older places as they were (${older.join(', ')}), Elder Oswin's the last of it`);
+  // how far a spot lies outside the grove's own ground and path (< 0 on them)
+  const groveGap = (x, z) => {
+    let g = Infinity;
+    for (const q of O.pieces) g = Math.min(g, rectGap({ yaw: 0, ...q }, x, z));
+    for (let k = 0; k < O.path.length - 1; k++) {
+      const [ax, az] = O.path[k];
+      const [bx, bz] = O.path[k + 1];
+      const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+      g = Math.min(g, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)) - O.half);
+    }
+    return g;
+  };
+
+  // the realm: the masters' ground is the old ground and the grove's; the village's, the road's and the
+  // workshop's as they were; the regions as they were more than 4 from the grove; the land's far gate unmoved
+  const rnd = rngOf(1214);
+  let gapBad = 0;
+  let restBad = 0;
+  let regionBad = 0;
+  let walkedBad = 0;
+  let farLand = 0;
+  let farBad = 0;
+  let hollow = 0;
+  let nearGrove = 0;
+  let farTiles = 0;
+  let tilesBad = 0;
+  // The drawn land is laid in tiles of 32, each as fine as it must be (terrain.js tileCells): a place makes a tile
+  // fine when the tile's middle is within 14 and half a tile's diagonal of its ground, and a tile that changes
+  // may move the edge of the tile beside it (a fine edge is laid along a coarse one). So the grove cannot have
+  // touched a tile whose middle is farther from it than that and one tile more.
+  const TILE = 32;
+  const TILES_OUT = 14 + TILE * Math.SQRT1_2 + TILE;
+  const tileGap = (x, z) => groveGap((Math.floor((x + 576) / TILE) + 0.5) * TILE - 576, (Math.floor((z + 576) / TILE) + 0.5) * TILE - 576);
+  const N = 60000;
+  for (let i = 0; i < N; i++) {
+    // (a third of the spots about the grove itself, the rest over the whole land)
+    const x = i % 3 ? (rnd() * 2 - 1) * 300 : O.x + (rnd() * 2 - 1) * 80;
+    const z = i % 3 ? (rnd() * 2 - 1) * 300 : O.z + (rnd() * 2 - 1) * 80;
+    const g = groveGap(x, z);
+    if (Math.abs(realm.masterGap(x, z) - Math.min(fRealm.masterGap(x, z), g)) > 1e-9) gapBad++;
+    if (!Object.is(realm.underGap(x, z), fRealm.underGap(x, z)) || !Object.is(realm.walkGap(x, z), fRealm.walkGap(x, z))) restBad++;
+    if (g > 4 + 1e-9 && realm.regionAt(x, z) !== fRealm.regionAt(x, z)) regionBad++;
+    // the land: walked as it was everywhere; drawn as it was past the grove's hollow (40) — and its facets as they
+    // were in every tile the grove cannot have touched (below)
+    if (!Object.is(T.terrainHeight(x, z), fT.terrainHeight(x, z))) walkedBad++;
+    if (g > 40) {
+      farLand++;
+      if (!Object.is(T.landHeight(x, z), fT.landHeight(x, z))) farBad++;
+      if (tileGap(x, z) > TILES_OUT) {
+        farTiles++;
+        if (!Object.is(T.surfaceHeight(x, z), fT.surfaceHeight(x, z))) tilesBad++;
+      }
+    } else if (g < 14) {
+      nearGrove++;
+      if (!Object.is(T.landHeight(x, z), fT.landHeight(x, z))) hollow++;
+    }
+  }
+  check('fifth', !gapBad && !restBad && realm.MASTERS_REACH === fRealm.MASTERS_REACH, `at ${N} spots the masters' ground is the four's and the grove's (${gapBad} wrong); the clearing's, the road's and the workshop's gaps bit for bit (${restBad} wrong); the land's far gate unmoved (MASTERS_REACH ${f2(realm.MASTERS_REACH)})`);
+  check('fifth', !regionBad, `regionAt as it was wherever the grove and its path are more than 4 off: ${regionBad} wrong`);
+  check('fifth', !walkedBad && !farBad && farLand > 20000, `the walked land as it was at every spot (${walkedBad} moved); the drawn land as it was at the ${farLand} spots more than 40 from the grove (${farBad} moved)`);
+  check('fifth', hollow > 100, `(the check sees the grove's hollow: within 14 of it the drawn land moved at ${hollow} of ${nearGrove} spots)`);
+  check('fifth', !tilesBad && farTiles > 20000, `the ground as its facets lie (surfaceHeight) as it was at the ${farTiles} spots in tiles the grove cannot have touched (${tilesBad} moved)`);
+
+  // the ground's facets and colours: as they were, corner for corner, in every tile the grove cannot have touched;
+  // its own ground seen; and what its finer tiles cost
+  const facets = (land, keep) => {
+    const out = [];
+    for (const mesh of land.children) {
+      const p = mesh.geometry.attributes.position.array;
+      const c = mesh.geometry.attributes.color.array;
+      for (let k = 0; k < p.length; k += 9) if (keep((p[k] + p[k + 3] + p[k + 6]) / 3, (p[k + 2] + p[k + 5] + p[k + 8]) / 3)) out.push(...p.slice(k, k + 9), ...c.slice(k, k + 9));
+    }
+    return out;
+  };
+  const count = (land) => land.children.reduce((n, mesh) => n + mesh.geometry.attributes.position.count / 3, 0);
+  const fLand = fT.buildTerrain();
+  const far5 = facets(ourTerrain(), (x, z) => tileGap(x, z) > TILES_OUT);
+  const far4 = facets(fLand, (x, z) => tileGap(x, z) > TILES_OUT);
+  const on5 = facets(ourTerrain(), (x, z) => groveGap(x, z) < 0);
+  const on4 = facets(fLand, (x, z) => groveGap(x, z) < 0);
+  check('fifth', same(far5, far4) && far5.length > 18 * 10000, `the ground's ${far5.length / 18} facets in tiles the grove cannot have touched (a tile's middle more than ${f2(TILES_OUT)} from it): every corner and colour as it was${same(far5, far4) ? '' : ' — NOT'}`);
+  check('fifth', on5.length > 0 && !same(on5, on4), `(the check sees the grove's own ground: ${on5.length / 18} facets on it now, ${on4.length / 18} before; the tiles it makes fine cost ${count(ourTerrain()) - count(fLand)} facets more, of ${count(ourTerrain())})`);
+
+  // the backdrop: every tree of the wood drawn as before, in order (no re-roll); the only trees gone are those
+  // the rule gives the grove and its path; every other as it was, stood on today's drawn land
+  const five = (await bothScatters()).now;
+  const four = watchScatter(await ours('src/scene/scatter.js', FOUR));
+  let order = five.trees.length === four.trees.length;
+  for (let i = 0; order && i < five.trees.length; i++) {
+    const a = four.trees[i];
+    const b = five.trees[i];
+    order = a.x === b.x && a.z === b.z && a.s === b.s && a.near === b.near;
+  }
+  check('fifth', order, `every one of the wood's ${four.trees.length} trees drawn as before the grove, in order, at the same place and size (no re-roll)`);
+  let taken = 0;
+  let takenNear = 0;
+  let wrongTake = 0;
+  let wrongAdds = 0;
+  let worstShape = 0;
+  let off = 0;
+  let kept = 0;
+  for (let i = 0; order && i < five.trees.length; i++) {
+    const a = four.trees[i];
+    const b = five.trees[i];
+    if (!a.adds.length) {
+      if (b.adds.length) wrongTake++; // (a tree the four took out, standing again)
+      continue;
+    }
+    if (!b.adds.length) {
+      taken++;
+      if (b.near) takenNear++;
+      if (!(groveGap(b.x, b.z) < (b.near ? 2.2 * b.s : FAR_CLEAR))) wrongTake++;
+      continue;
+    }
+    kept++;
+    if (a.adds.length !== b.adds.length) {
+      wrongAdds++;
+      continue;
+    }
+    const lift = T.surfaceHeight(b.x, b.z) - fT.surfaceHeight(b.x, b.z);
+    for (let k = 0; k < a.adds.length; k++) {
+      const p = a.adds[k];
+      const q = b.adds[k];
+      if (p.id !== q.id || p.x !== q.x || p.z !== q.z || !same(p.c, q.c) || !same(p.w, q.w) || p.p.length !== q.p.length) {
+        wrongAdds++;
+        continue;
+      }
+      if (Math.abs(q.y - p.y - lift) > 1e-9) off++;
+      if (q.y === p.y) {
+        if (!same(p.p, q.p)) wrongAdds++;
+        continue;
+      }
+      for (let j = 0; j < p.p.length; j++) worstShape = Math.max(worstShape, Math.abs(q.p[j] - (j % 3 === 1 ? q.y : 0) - (p.p[j] - (j % 3 === 1 ? p.y : 0))));
+    }
+  }
+  check('fifth', order && taken > 10 && !wrongTake, `the grove and its path take ${taken} trees of the wood (${takenNear} near, ${taken - takenNear} far), each one the rule gives them (within 2.2 × its size, or a far one within ${FAR_CLEAR}), and no other tree came or went: ${wrongTake} wrong`);
+  check('fifth', order && !wrongAdds && !off && worstShape < 2e-4, `the ${kept} trees kept by both: every add the same batch, place, shape (worst ${worstShape.toExponential(1)}), colour and sway (${wrongAdds} differ), each on today's drawn land (${off} off)`);
+  check('fifth', same(four.adds.map((a) => a.id), five.adds.map((a) => a.id)) && four.adds.every((a, k) => a.x === five.adds[k].x && a.y === five.adds[k].y && a.z === five.adds[k].z && same(a.p, five.adds[k].p) && same(a.c, five.adds[k].c)) && plain(four.out.trees) === plain(five.out.trees) && plain(four.out.rocks) === plain(five.out.rocks) && plain(four.out.colliders) === plain(five.out.colliders), `the clearing's own trees, rocks and pebbles (${five.adds.length} adds) and scatter's lists bit for bit as before the grove`);
+
+  // the masters' woods. Each wood has streams of its own and is planted in the site plan's order, the grove's
+  // last: so (1) with the grove's own wood left unplanted, the four older woods are bit for bit what they are
+  // with it — its trees stand after theirs in the lists, its colliders after theirs.
+  const planted = (mod, sc) => {
+    const adds = [];
+    const batches = []; // (a batch is told by its place in this build: the first one made, the second…)
+    globalThis.__landAdd = (id, geo, x, y, z) => {
+      if (!batches.includes(id)) batches.push(id);
+      adds.push({ id: batches.indexOf(id), x, y, z, p: geo.attributes.position.array.slice(), c: geo.attributes.color?.array.slice() ?? null });
+    };
+    try {
+      return { ...mod.buildMasterwoods({ scene: new THREE.Scene(), wood: sc.out.wood, trees: sc.out.trees }), adds };
+    } finally {
+      globalThis.__landAdd = undefined;
+    }
+  };
+  const mw5 = planted(await ours('src/scene/masterwoods.js'), five);
+  const bare = planted(await ours('src/scene/masterwoods.js', 'nogrovewood'), five);
+  const mw4 = planted(await ours('src/scene/masterwoods.js', FOUR), four);
+  const sub = (mw, id) => mw.group.getObjectByName(`masterwoods-${id}`);
+  const unlike = (a, b) => (a && b ? sameMeshes(meshesOf(a), meshesOf(b)) : 'not built');
+  const disturbed = older.map((id) => [id, unlike(sub(bare, id), sub(mw5, id))]).filter(([, d]) => d);
+  const own = mw5.trees.slice(bare.trees.length);
+  const ownWood = sub(mw5, 'oswin');
+  check('fifth', !disturbed.length && plain(mw5.trees.slice(0, bare.trees.length)) === plain(bare.trees) && plain(mw5.colliders.slice(0, bare.colliders.length)) === plain(bare.colliders), `the four older woods planted before the grove's and untouched by it, mesh for mesh; their ${bare.trees.length} trees and ${bare.colliders.length} colliders the first of the lists${disturbed.map(([id, d]) => ` — ${id}: ${d}`).join('')}`);
+  let astray = 0;
+  for (const t of own) if (groveGap(t.x, t.z) > FAR_CLEAR + 1e-9 || on(t.x, t.z) < 0) astray++;
+  check('fifth', own.length > 30 && !!ownWood && !sub(mw4, 'oswin') && !sub(bare, 'oswin') && mw5.group.children.at(-1) === ownWood && !astray, `the grove's wood planted last: ${own.length} trees and ${mw5.colliders.length - bare.colliders.length} colliders (its cairn among them), every tree within ${FAR_CLEAR} of its ground or path and none on a master's ground (${astray} astray)`);
+
+  // (2) The four older woods against what they were BEFORE the grove. A place far from it (its ground more than
+  // twice the woods' reach off) keeps its wood bit for bit. A neighbor's wood gives way to it only by the woods'
+  // own rule: a tree is gone only within the woods' reach of the grove (nearer its ground than its own place's,
+  // or on it, by its path or over its Coronation's ground) — or because a tree planted before it now stands in
+  // its room; a tree has come only where one that stood in its room is gone. All else planted of it (ferns,
+  // bushes) more than the reach and a tree's room from the grove is as it was.
+  const apart = (id) => {
+    let least = Infinity;
+    const m = M[id];
+    const gap = (x, z) => {
+      let g = Infinity;
+      for (const q of m.pieces) if (!q.under) g = Math.min(g, rectGap({ yaw: 0, ...q }, x, z));
+      for (let k = 0; k < m.path.length - 1; k++) {
+        const [ax, az] = m.path[k];
+        const [bx, bz] = m.path[k + 1];
+        const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)));
+        g = Math.min(g, Math.hypot(x - ax - t * (bx - ax), z - az - t * (bz - az)) - m.half);
+      }
+      return g;
+    };
+    for (let x = O.x - 60; x <= O.x + 60; x += 1) for (let z = O.z - 60; z <= O.z + 60; z += 1) if (groveGap(x, z) <= 0) least = Math.min(least, gap(x, z));
+    return least;
+  };
+  const far = older.filter((id) => apart(id) > 2 * FAR_CLEAR);
+  const neighbors = older.filter((id) => !far.includes(id));
+  const farUnlike = far.map((id) => [id, unlike(sub(mw4, id), sub(bare, id))]).filter(([, d]) => d);
+  check('fifth', far.length >= 3 && !farUnlike.length, `the woods of the places far from the grove (${far.map((id) => `${id} ${f2(apart(id))} off`).join(', ')}): mesh for mesh, bit for bit, as they were before it${farUnlike.map(([id, d]) => ` — ${id}: ${d}`).join('')}`);
+  const keyOf = (t) => `${t.x},${t.z},${t.s},${t.ry},${t.kind}`;
+  const was = new Set(mw4.trees.map(keyOf));
+  const is = new Set(bare.trees.map(keyOf));
+  const gone = mw4.trees.filter((t) => !is.has(keyOf(t)));
+  const come = bare.trees.filter((t) => !was.has(keyOf(t)));
+  const felled = four.out.wood.filter((t) => !five.out.wood.some((k) => k.x === t.x && k.z === t.z)); // (the backdrop's trees the grove took)
+  const inRoom = (t, others) => others.some((o) => Math.hypot(o.x - t.x, o.z - t.z) < 0.8 * (o.s + t.s));
+  const goneWrong = gone.filter((t) => !(groveGap(t.x, t.z) < FAR_CLEAR) && !inRoom(t, come));
+  const comeWrong = come.filter((t) => !inRoom(t, gone) && !inRoom(t, felled));
+  const reach = Math.max(0, ...gone.map((t) => groveGap(t.x, t.z)), ...come.map((t) => groveGap(t.x, t.z)));
+  check('fifth', !goneWrong.length && !comeWrong.length, `the neighbor's wood (${neighbors.map((id) => `${id} ${f2(apart(id))} off`).join(', ') || 'none'}): ${gone.length} of its trees gone to the grove's side, ${come.length} come where one gone or taken left room — none farther than ${f2(reach)} from the grove; every other of the four's ${mw4.trees.length} trees as it was: ${goneWrong.length} gone and ${comeWrong.length} come unaccounted for${[...goneWrong, ...comeWrong].slice(0, 3).map((t) => ` (${f2(t.x)}, ${f2(t.z)})`).join('')}`);
+  const OUT = FAR_CLEAR + 6;
+  const addKey = (a) => `${a.id},${a.x},${a.z},${a.p.length}`;
+  const farAdds = (mw) => mw.adds.filter((a) => groveGap(a.x, a.z) > OUT);
+  const a4 = farAdds(mw4);
+  const a5 = farAdds(bare);
+  let addsBad = a4.length === a5.length ? 0 : Infinity;
+  for (let k = 0; addsBad === 0 && k < a4.length; k++) {
+    const p = a4[k];
+    const q = a5[k];
+    if (addKey(p) !== addKey(q) || !same(p.c, q.c)) addsBad++;
+    else for (let j = 0; j < p.p.length; j++) if (Math.abs(q.p[j] - (j % 3 === 1 ? q.y : 0) - (p.p[j] - (j % 3 === 1 ? p.y : 0))) > 2e-4) { addsBad++; break; }
+  }
+  check('fifth', !addsBad && a4.length > 2000, `all that the four older woods plant more than ${OUT} from the grove (${a4.length} of ${mw4.adds.length} trees, ferns and bushes' parts): the same, in the same order, each its own shape on today's land${addsBad ? ` — ${addsBad === Infinity ? `${a4.length} against ${a5.length}` : 'NOT'}` : ''}`);
+};
+
 // Master Gervase's two trunks stand hard by his narrow way on purpose (masterwoods.js): 3 along it, just off its edge
 function isGervaseTrunk(t) {
   const m = M.gervase;
@@ -893,6 +1155,11 @@ SECTIONS.map = async () => {
   };
   for (const [id, text] of Object.entries(want)) check('map', notes[id] === text, `the note on '${id}': ${notes[id]}`);
   check('map', !/workshop|stone|door|stair|under|cellar|forge/i.test(notes.glade), "Master Gervase's clearing never tells of a workshop, a stone or a door");
+  // Elder Oswin's grove (The Five Virtues): its note is the map's own to word — one sentence, under 150 letters,
+  // that names him, and no year, no country and nothing of religion
+  const grove = notes.grove ?? '';
+  const UNFIT = /\d|\b(?:england|english|britain|british|gods?|pray\w*|priest\w*|bless\w*|spirits?|holy|sacred|saint\w*|church\w*|shrine\w*|druid\w*|monk\w*|heaven\w*|souls?)\b/i;
+  check('map', typeof notes.grove === 'string' && grove.includes(name(MS.oswin)) && grove.length < 150 && /^[^.!?]+[.!?]$/.test(grove) && !UNFIT.test(grove), `the note on 'grove' (one sentence under 150 letters naming ${name(MS.oswin)}; no year, country or religion): ${notes.grove}`);
   // every note on the Map is read by the player: plain modern American English (masters.node.mjs's list, as
   // character.node.mjs carries it — "storey" was made American in The Ten Peaks; its plural too)
   const british = Object.entries(notes).filter(([, note]) => BRITISH.test(note));
@@ -901,11 +1168,11 @@ SECTIONS.map = async () => {
   map.renderMap(body, { x: M.warin.x, z: M.warin.z, facing: 0, trees: [], rocks: [], market: false, looks: [], travel: { at: 'village', destinations: [], note: '' } });
   const html = body.html;
   const opened = (html.match(/data-view="(\w+)" class="on"/) || [])[1];
-  const drawn = ['yard', 'stone-house', 'hall', 'glade'].filter((id) => html.includes(`class="m-site" data-place="${id}"`));
-  check('map', opened === 'bounds' && drawn.length === 4, `The Bounds opens at Sir Warin's yard, and draws the four places (${drawn.join(', ')})`);
+  const drawn = ['yard', 'stone-house', 'hall', 'glade', 'grove'].filter((id) => html.includes(`class="m-site" data-place="${id}"`));
+  check('map', opened === 'bounds' && drawn.length === 5, `The Bounds opens at Sir Warin's yard, and draws the five places (${drawn.join(', ')})`);
   check('map', !/drill/i.test(html), 'the old yard is not drawn');
   // The Bounds holds them: every point of each one's drawing within the plan's square (400 across)
-  for (const id of ['yard', 'stone-house', 'hall', 'glade']) {
+  for (const id of ['yard', 'stone-house', 'hall', 'glade', 'grove']) {
     const at = html.indexOf(`<g class="m-site" data-place="${id}">`);
     const g = at < 0 ? '' : html.slice(at, html.indexOf('</g>', at));
     const pts = [];
@@ -973,7 +1240,7 @@ SECTIONS.plan = async () => {
 };
 
 // ========== run them ==========
-const order = ['plan', 'walkgap', 'clamp', 'drawn', 'regions', 'carves', 'backdrop', 'draws', 'meadow', 'woods', 'map', 'mouths'];
+const order = ['plan', 'walkgap', 'clamp', 'drawn', 'regions', 'carves', 'backdrop', 'draws', 'meadow', 'woods', 'fifth', 'map', 'mouths'];
 for (const name of order) {
   if (ONLY && !ONLY.includes(name)) continue;
   try {

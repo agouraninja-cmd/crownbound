@@ -242,6 +242,10 @@ export const LAYOUT = {
       z: -42.7,
       pieces: [{ x: 105.7, z: -42.7, hx: 11, hz: 11, yaw: -1.186 }],
       grove: { x: 105.7, z: -42.7, turn: -1.186, half: 11 },
+      // his hut and his spring, in the grove's own frame (u, v; r each one's reach): grove.js stands them there,
+      // and the map draws them
+      hut: { u: -6.5, v: -8.0, r: 2.0 },
+      spring: { u: -6.6, v: -0.6, r: 1.05 },
       path: [[71.4, -28.8], [97.4, -39.3]],
       half: 2,
       mouth: { x: 71.4, z: -28.8 },

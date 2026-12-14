@@ -235,7 +235,8 @@ section('the fifth virtue: the ranks over five virtues, and every older save’s
       const what = `v${version}, Mindfulness ${mnd === NONE ? 'missing' : JSON.stringify(mnd)}`;
       const four = version === 9 ? { str: { level: 7, xp: 5 }, agi: { level: 1, xp: 0 }, wis: { level: 6, xp: 0 }, inf: { level: 6, xp: 0 } } : oldStats([7, 1, 6, 6], [5, 0, 0, 0]);
       const st = store({ ...structuredClone(blank), saveVersion: version, rank: 'Squire', stats: mnd === NONE ? four : { ...four, mnd }, history: [] });
-      // (a save older than v15 never held a fifth virtue of its own before v10 rebuilt the table: its is the first level)
+      // (v9 → v10 makes the table of virtues afresh from Strength, Agility, Wisdom and Influence: whatever stood
+      // beside them is gone with the old table, and the fifth is added at its first level)
       const wanted = version < 10 ? { level: 1, xp: 0 } : then;
       const got = st.stats.mnd;
       const table = !!got && typeof got === 'object' && !Array.isArray(got);
