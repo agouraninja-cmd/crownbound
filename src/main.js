@@ -1987,7 +1987,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
 let seatedRoom = null; // the classroom whose desk he sits at
-let seatedAt = null; // a seat in the library he sits at: { kind: 'carrel' | 'computer', index, printer }
+// the seat he sits at: in the library { kind: 'carrel' | 'computer' | 'study', index, printer } (study: a study
+// room's table), or outside it { kind: 'sit', spot } (the theater's)
+let seatedAt = null;
 let librarianSpeaking = false;
 let tutorSpeaking = null; // the Quiet Rooms' tutor whose lips move in a talk ('ines' | 'theo' | 'hana'), or null
 const tray = []; // per printer: the ids of the papers printed there, in the order their sheets come out
