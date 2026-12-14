@@ -3063,3 +3063,128 @@ console.log(parseAmount('abc'));`,
     },
   },
 ];
+
+// The final test: twenty questions of its own, never the lessons’ quick checks.
+// The first ten are on the first unit (lessons 1–5), the last ten on the rest.
+export const EXAM = [
+  {
+    ask: 'You opened a terminal and are not sure which folder you are in. Which command tells you?',
+    replies: ['ls', 'pwd', 'mkdir', 'cd /'],
+    right: 1,
+    why: 'pwd prints the working directory: where you are now. ls lists what is in it, and mkdir makes a new folder.',
+  },
+  {
+    ask: 'You are in /Users/sam/site, and it holds a folder called images. You type cd images. Where are you now?',
+    replies: ['/images', '/Users/sam', '/Users/sam/site/images', '/Users/images'],
+    right: 2,
+    why: 'A relative path starts from where you stand, so images means the folder inside site: /Users/sam/site/images.',
+  },
+  {
+    ask: 'Why should code be written in an editor such as VS Code and not in a word processor?',
+    replies: ['Code is plain text, and a word processor adds formatting and curly quotes', 'Word processors cannot save files', 'Code only runs if it is colorful', 'A word processor runs the code too soon'],
+    right: 0,
+    why: 'Code must be plain text. A word processor hides formatting in the file and swaps straight quotes for curly ones, which breaks code.',
+  },
+  {
+    ask: 'In VS Code, why open the whole project folder (File → Open Folder) and not a single file?',
+    replies: ['Single files cannot be edited', 'It makes the files smaller', 'It turns on git by itself', 'The editor then sees every file, and its terminal starts in the project'],
+    right: 3,
+    why: 'In VS Code a project is a folder. Opened that way, you see all its files and the built-in terminal starts right where node needs to run.',
+  },
+  {
+    ask: 'git status lists rents.js as modified but not staged. What must you do for the next commit to include it?',
+    replies: ['git init', 'git add rents.js', 'git log', 'Nothing: commit takes every change'],
+    right: 1,
+    why: 'Only staged changes go into a commit. git add puts rents.js on the stage, and git commit then takes its snapshot.',
+  },
+  {
+    ask: 'What does git init do in a folder?',
+    replies: ['It uploads the folder to GitHub', 'It deletes the old files', 'It turns the folder into a repository that git watches', 'It makes the first commit for you'],
+    right: 2,
+    why: 'git init starts a repository: git begins keeping history for that folder. Nothing is committed or uploaded until you say so.',
+  },
+  {
+    ask: 'You are on the branch fix-typo and make a commit. Which branch moves to the new commit?',
+    replies: ['Only fix-typo', 'Only main', 'Every branch in the repository', 'No branch: commits sit on their own'],
+    right: 0,
+    why: 'A branch is a label on a commit, and committing moves only the branch you are on. main stays where it was until you merge.',
+  },
+  {
+    ask: 'You edited notes.txt, have not staged or committed it, and want those edits gone. Which command does it?',
+    replies: ['git revert notes.txt', 'git commit notes.txt', 'git push notes.txt', 'git restore notes.txt'],
+    right: 3,
+    why: 'git restore throws away uncommitted edits to a file. revert is for undoing a change that was already committed.',
+  },
+  {
+    ask: 'A teammate pushed new commits to GitHub this morning. How do you bring them onto your computer?',
+    replies: ['git push', 'git pull', 'git init', 'git add .'],
+    right: 1,
+    why: 'pull brings others’ commits down from the remote. push goes the other way, sending your own commits up.',
+  },
+  {
+    ask: 'Your .env file holds an API key. How do you keep git from ever committing it?',
+    replies: ['Rename it to env.txt', 'Commit it once, then delete it', 'Add .env to the .gitignore file', 'Put it in the README'],
+    right: 2,
+    why: '.gitignore lists files git should not track. A key committed even once stays in the history, so ignore it from the start.',
+  },
+  {
+    ask: 'What does head -n 3 rents.csv print?',
+    replies: ['The first three lines of rents.csv', 'The last three lines of rents.csv', 'How many lines rents.csv has', 'The third line only'],
+    right: 0,
+    why: 'head shows the first lines of a file, and -n 3 asks for three. tail would show the last ones, and wc -l counts them.',
+  },
+  {
+    ask: 'Your program stops with “TypeError: Cannot read properties of undefined”. What does that usually mean?',
+    replies: ['A line is not valid JavaScript', 'A file could not be found', 'A name was never defined', 'A value you used as an object was undefined'],
+    right: 3,
+    why: 'A TypeError means a value was used the wrong way, often undefined where an object was expected. A missing name is a ReferenceError.',
+  },
+  {
+    ask: 'git status --short shows the line ?? notes.txt. What does ?? mean?',
+    replies: ['The file has a merge conflict', 'The file is staged', 'Git is not tracking the file yet', 'The file was deleted'],
+    right: 2,
+    why: '?? marks an untracked file: one git has never been told to watch. git add would start tracking it.',
+  },
+  {
+    ask: 'You already pushed your last commit to a shared branch, then spot a typo in its message. Should you use git commit --amend?',
+    replies: ['Yes, amending is always safe', 'No: amending rewrites a commit others already have', 'Yes, as long as only the message changes', 'No: amend only works on new files'],
+    right: 1,
+    why: 'amend replaces the last commit with a new one. That is fine before you push, but once others have it, it rewrites shared history.',
+  },
+  {
+    ask: 'Halfway through a merge you see conflicts everywhere and want to go back to how things were. Which command does it?',
+    replies: ['git push --force', 'git commit -a', 'git restore --staged .', 'git merge --abort'],
+    right: 3,
+    why: 'git merge --abort calls the merge off and puts every file back as it was before you started it.',
+  },
+  {
+    ask: 'You reset a branch by mistake and think some commits are lost. Which command can show where the branch was before?',
+    replies: ['git reflog', 'git status', 'git init', 'git diff'],
+    right: 0,
+    why: 'reflog remembers every place your branch has pointed, so you can find the lost commit’s id and get it back.',
+  },
+  {
+    ask: 'A bug crept in somewhere in the last 128 commits. With git bisect, how many tests at most to find the bad one?',
+    replies: ['64', '128', '7', '12'],
+    right: 2,
+    why: 'Each test halves the commits left: 128, 64, 32, 16, 8, 4, 2, 1. That is seven halvings, so at most seven tests.',
+  },
+  {
+    ask: 'A repo has a file named .env.example next to the ignored .env. What is .env.example for?',
+    replies: ['It holds the real keys as a backup', 'It names the settings the app needs, with no real values', 'It replaces .env when the app runs', 'It lists the people allowed to read the code'],
+    right: 1,
+    why: '.env.example is committed so newcomers know which settings to fill in. The real values stay in .env, which git ignores.',
+  },
+  {
+    ask: 'Your tool is at version 1.0.0. You add a new command, and everything that worked before still works. What is the next version?',
+    replies: ['2.0.0', '1.0.1', '1.0.0-new', '1.1.0'],
+    right: 3,
+    why: 'major.minor.patch: a new feature that breaks nothing raises the minor number. A breaking change would raise the major one.',
+  },
+  {
+    ask: 'You have just cloned a Node project with a package.json. What does running npm install do?',
+    replies: ['Downloads the packages the project depends on', 'Publishes the project to the web', 'Runs the project’s tests', 'Deletes the project’s old files'],
+    right: 0,
+    why: 'npm install reads package.json and fetches the packages listed there, so the project can run. npm test then runs its tests.',
+  },
+];

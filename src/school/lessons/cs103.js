@@ -3642,3 +3642,128 @@ check('streak run', longestStreak([30, 0, 45, 25, 25, 60, 10], 25), 4);
     },
   },
 ];
+
+// The final test: twenty questions of its own, never the lessons’ quick checks.
+// The first ten are on the first unit (lessons 1–5), the last ten on the rest.
+export const EXAM = [
+  {
+    ask: 'Your manager says, “Build a budget app.” Using decomposition, what is the best first move?',
+    replies: ['Write the whole app in one sitting', 'List the smaller jobs it needs, such as recording a purchase', 'Pick colors for the buttons', 'Wait until the whole plan is clear in your head'],
+    right: 1,
+    why: 'Decomposition breaks a big problem into smaller steps, and keeps breaking them until each one is small enough to start now.',
+  },
+  {
+    ask: 'You try to work an example of your plan by hand and cannot get an answer. What does that tell you?',
+    replies: ['The computer will work it out for you', 'Pseudocode was not needed', 'You are not ready to code it yet', 'The problem has no answer'],
+    right: 2,
+    why: 'If you cannot solve an example by hand, you do not yet understand the rule well enough to tell a computer how to do it.',
+  },
+  {
+    ask: 'Trace it: let x = 3; x = x * 2; x = x - 1; What is x at the end?',
+    replies: ['5', '6', '3', '2'],
+    right: 0,
+    why: 'Each = means “becomes”: x becomes 3 * 2, which is 6, then becomes 6 - 1, which is 5.',
+  },
+  {
+    ask: 'Trace it: let s = "ab"; s = s + "c"; s = "x" + s; What is s at the end?',
+    replies: ['"abcx"', '"xab"', '"abc"', '"xabc"'],
+    right: 3,
+    why: 'First s becomes "abc". Then "x" is joined in front of it, so s becomes "xabc".',
+  },
+  {
+    ask: 'let total = 0; for (let i = 1; i <= 3; i++) { total = total + i; } What is total after the loop?',
+    replies: ['3', '6', '4', '0'],
+    right: 1,
+    why: 'i takes the values 1, 2 and 3, and each is added: 0 + 1 + 2 + 3 is 6. The loop stops when i becomes 4.',
+  },
+  {
+    ask: 'You guess the total is wrong because the loop skips the last item. What is the next step of the debugging method?',
+    replies: ['Rewrite the whole loop from scratch', 'Ask someone else to fix it', 'Test the guess, for example by printing each item the loop visits', 'Delete the last item from the list'],
+    right: 2,
+    why: 'The method is reproduce, isolate, hypothesize, test. A guess is only a hypothesis until a test such as console.log proves or disproves it.',
+  },
+  {
+    ask: 'You have been stuck on the same bug for fifteen minutes with no progress. What did the lesson advise?',
+    replies: ['Take a short walk, write down what you tried, and explain it to the duck', 'Keep changing lines at random until it works', 'Give up on the project', 'Start the whole program over'],
+    right: 0,
+    why: 'Stepping away, writing down what you have tried and explaining it aloud often shows the gap. Random changes only add new bugs.',
+  },
+  {
+    ask: 'You want to count how many rents in a list are over 2000. What should the count start at, before the loop?',
+    replies: ['1', 'The first rent', '2000', '0'],
+    right: 3,
+    why: 'The count pattern starts at 0 and adds 1 each time an item matches. Starting at 1 would count one match that never happened.',
+  },
+  {
+    ask: 'You look for the lowest temperature in [-4, -9, -2], but start with best = 0. What wrong answer comes out?',
+    replies: ['-9', '0', '-4', '-2'],
+    right: 1,
+    why: 'No temperature is below 0, so best is never replaced and 0 comes out. Start “find the best” with a real item from the list.',
+  },
+  {
+    ask: 'const rents = [900, 1200, 1100]; Which expression gives 1100?',
+    replies: ['rents[3]', 'rents.length', 'rents[2]', 'rents[1100]'],
+    right: 2,
+    why: 'Counting starts at 0: rents[0] is 900, rents[1] is 1200 and rents[2] is 1100. rents[3] is past the end.',
+  },
+  {
+    ask: 'A function finds the largest number in a list. Which input is an edge case it must be ready for?',
+    replies: ['[]', '[3, 8, 5]', '[10, 2, 7]', '[4, 9, 1]'],
+    right: 0,
+    why: 'An empty list is an allowed input at the edge of normal: there is no largest number, so you must decide what it should give back.',
+  },
+  {
+    ask: 'A form gives you the text "5". What does Number("5") + 5 give?',
+    replies: ['"55"', 'NaN', '"10"', '10'],
+    right: 3,
+    why: 'Number() turns the text into the number 5, so + adds instead of joining. Without it, "5" + 5 would give "55".',
+  },
+  {
+    ask: 'A line reads if (status = "paid") { sendReceipt(); }. What goes wrong?',
+    replies: ['It throws a SyntaxError', 'It never sends a receipt', 'It stores "paid" in status, so the test passes every time', 'It compares the two safely'],
+    right: 2,
+    why: 'One = stores a value. status becomes "paid", which counts as true, so every customer gets a receipt. Use === to compare.',
+  },
+  {
+    ask: 'A function adds up a list but has no return line. What does const t = sum([1, 2]); store in t?',
+    replies: ['3', 'undefined', '0', 'An error'],
+    right: 1,
+    why: 'A function with no return gives back undefined, however much work it did inside. The total was made and then thrown away.',
+  },
+  {
+    ask: 'The rule is “free shipping on orders of $35 or more.” Which set of tests best covers a typical case and the boundary?',
+    replies: ['$10 and $15', '$50 and $80', '$100 only', '$20, $34.99 and $35'],
+    right: 3,
+    why: 'A good set has a typical case and both sides of the exact point where the rule flips: $34.99 pays, $35 ships free.',
+  },
+  {
+    ask: 'Your manager asks for “a list of the big orders.” What is the best first question to ask back?',
+    replies: ['What counts as big: over what amount?', 'Which font should the list use?', 'Can I use a new language for it?', 'May I start tomorrow?'],
+    right: 0,
+    why: 'A vague request hides a rule. Asking for the exact line between big and not big turns it into something you can build and test.',
+  },
+  {
+    ask: 'You are handed a file of code you have never seen. What is the best first move before reading it line by line?',
+    replies: ['Rewrite it in your own style', 'Delete the parts that look odd', 'Run it on one input and see what it does', 'Add comments to every line'],
+    right: 2,
+    why: 'Running it first shows what it really does. Then you can find its entrance and follow one input all the way through.',
+  },
+  {
+    ask: 'A line of a CSV splits into ["rent", "1200"]. Why wrap cells[1] in Number before adding it to a total?',
+    replies: ['Because split removes the numbers', 'Because the cell is text, and + would join it instead of adding', 'Because Number makes it shorter', 'Because CSV files cannot hold numbers'],
+    right: 1,
+    why: 'Everything that comes out of a split is text. Number("1200") turns it into a number, so the total adds up instead of gluing text.',
+  },
+  {
+    ask: 'A teammate’s bug report says only: “The report doesn’t work.” What is it missing most?',
+    replies: ['A longer title', 'The teammate’s full name', 'A list of every file in the project', 'Steps to reproduce, with the expected and the actual result'],
+    right: 3,
+    why: 'Someone else can only fix what they can see. Numbered steps, what should happen and what does happen let them reproduce it.',
+  },
+  {
+    ask: 'Why should you use toFixed only when you print a number, and not in the middle of the math?',
+    replies: ['Because toFixed gives back text, and later math on text goes wrong', 'Because toFixed is slow', 'Because toFixed only works on whole numbers', 'Because toFixed changes the original variable'],
+    right: 0,
+    why: 'toFixed rounds for display but returns a string. Adding to that string joins text, so keep numbers as numbers until you print.',
+  },
+];

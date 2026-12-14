@@ -3195,3 +3195,128 @@ The club only had a group chat, so new people never knew when we met. I planned 
     },
   },
 ];
+
+// The final test: twenty questions of its own, never the lessons’ quick checks.
+// The first ten are on the first unit (lessons 1–5), the last ten on the rest.
+export const EXAM = [
+  {
+    ask: 'Your server crashes while building a page and answers with status 500. Whose problem does that say it is?',
+    replies: ['The visitor’s: they typed a wrong address', 'The server’s: something broke on its side', 'Nobody’s: the page loaded fine', 'The browser’s: it needs updating'],
+    right: 1,
+    why: 'A 5xx code means the server failed. A 4xx code would point at the asker’s mistake, and a 2xx code means it worked.',
+  },
+  {
+    ask: 'You type shop.example.com into the browser. What does DNS do before anything else can happen?',
+    replies: ['It downloads the page’s pictures', 'It checks the page for errors', 'It turns the name into an IP address to connect to', 'It encrypts the password fields'],
+    right: 2,
+    why: 'Computers connect by number. DNS looks up the name and gives back the IP address, and only then can the browser send its request.',
+  },
+  {
+    ask: 'An old page answers with status 301 and a new address. What does the browser do?',
+    replies: ['It goes on to the new address it was given', 'It shows an error page', 'It retries the old address forever', 'It shows a blank page'],
+    right: 0,
+    why: 'A 3xx code means “go elsewhere”. A 301 says the page has moved for good, and the browser follows it to the new address.',
+  },
+  {
+    ask: 'You want a bulleted list of a house’s features: a garden, a garage, a porch. Which HTML fits?',
+    replies: ['Three <h1> elements', 'One <p> with commas', 'Three <img> elements', 'A <ul> holding three <li> elements'],
+    right: 3,
+    why: 'ul is an unordered (bulleted) list, and each li inside it is one item. HTML should say what each part of the page is.',
+  },
+  {
+    ask: 'What is an <img> element’s alt text for?',
+    replies: ['It sets the picture’s size', 'It describes the picture for people who cannot see it', 'It names the file the picture comes from', 'It adds a caption under every picture'],
+    right: 1,
+    why: 'alt text is read aloud by screen readers and shown if the picture fails to load. The file itself is named by src.',
+  },
+  {
+    ask: 'A stylesheet has the rule #price { color: green; }. Which elements turn green?',
+    replies: ['Every element with class="price"', 'Every element that holds a number', 'The one element with id="price"', 'Every element inside a form'],
+    right: 2,
+    why: 'A # selector picks an element by its id, which belongs to one element. A class, written .price, is the way to style many.',
+  },
+  {
+    ask: 'Two cards sit side by side with no gap between their borders. Which property puts space outside the borders?',
+    replies: ['margin', 'padding', 'color', 'font-size'],
+    right: 0,
+    why: 'In the box model, padding is inside the border, around the content; margin is outside it, pushing other boxes away.',
+  },
+  {
+    ask: 'A search form uses method="get" and an input named city. A visitor types Oakley and sends it. Where does the value go?',
+    replies: ['Into a cookie on the visitor’s computer', 'Into the body of the request, out of sight', 'Nowhere: GET sends nothing', 'Into the URL, as ?city=Oakley'],
+    right: 3,
+    why: 'GET puts each name=value pair in the query string of the URL. POST would put them in the body instead.',
+  },
+  {
+    ask: 'Your form’s inputs have required and type="email". Why must the server still check every value it receives?',
+    replies: ['Because browsers check nothing at all', 'Because anyone can send a request that skips the browser’s checks', 'Because email addresses change every day', 'Because the server cannot read form data otherwise'],
+    right: 1,
+    why: 'Browser checks are a convenience. A person or a script can send any request straight to the server, so the server checks again.',
+  },
+  {
+    ask: 'Which element should hold the page’s main content, the part that is not header, nav or footer?',
+    replies: ['<head>', '<div id="stuff">', '<main>', '<title>'],
+    right: 2,
+    why: 'main marks the page’s main content. head holds facts about the page that are not shown, and title is the tab’s name.',
+  },
+  {
+    ask: 'You are signed in, but opening the admin page gives status 403. What does that say?',
+    replies: ['You are not allowed to see this page', 'You need to sign in first', 'The page does not exist', 'The server crashed'],
+    right: 0,
+    why: '403 means forbidden: the server knows who you are and still says no. 401 would mean it wants you to sign in first.',
+  },
+  {
+    ask: 'An h1 is matched by #hero h1 { color: red; } and by a later .title { color: blue; }. What color is it?',
+    replies: ['Blue, because that rule comes later', 'Black, because the two rules cancel out', 'Purple, a mix of the two', 'Red, because an ID beats a class'],
+    right: 3,
+    why: 'Specificity decides first: a selector with an ID outranks one with only a class. Order only breaks a tie between equals.',
+  },
+  {
+    ask: 'With the default box-sizing (content-box), a box has width: 300px, padding: 20px and a 2px border. How wide is it on the page?',
+    replies: ['300px', '320px', '344px', '342px'],
+    right: 2,
+    why: 'Under content-box, width is the content only. Add 20px of padding and 2px of border on each side: 300 + 40 + 4 = 344px.',
+  },
+  {
+    ask: 'Your page has no viewport meta tag. What do you see when you open it on a phone?',
+    replies: ['The phone refuses to load the page', 'A tiny, zoomed-out page made for a wide screen', 'The page in black and white', 'Only the first section of the page'],
+    right: 1,
+    why: 'Without the viewport tag, a phone pretends to be a wide desktop and shrinks the whole page down to fit, so the text is tiny.',
+  },
+  {
+    ask: 'What does new URLSearchParams({ q: "two beds" }).toString() give?',
+    replies: ['q=two beds', 'q:"two beds"', '?q=two_beds', 'q=two+beds'],
+    right: 3,
+    why: 'A query string joins name=value pairs and encodes the space, here as a plus sign: q=two+beds.',
+  },
+  {
+    ask: 'Under the WCAG AA rule, what is the lowest contrast ratio normal body text may have against its background?',
+    replies: ['4.5 to 1', '3 to 1', '2 to 1', '7 to 1'],
+    right: 0,
+    why: 'AA asks normal text for at least 4.5 to 1. Large text may go as low as 3 to 1; 7 to 1 is the stricter AAA level.',
+  },
+  {
+    ask: 'A “Buy” control is a <div> with a click handler. Why do keyboard users struggle with it?',
+    replies: ['A div cannot be clicked with a mouse', 'Divs are hidden from phones', 'A div cannot be reached with Tab or pressed with Enter', 'A div is too small to tap'],
+    right: 2,
+    why: 'A real <button> can be focused with Tab and pressed with Enter or Space for free. A div gets none of that, so use the button.',
+  },
+  {
+    ask: 'You add loading="lazy" to a page’s images. Which one should NOT be lazy-loaded?',
+    replies: ['The photos far down the page', 'The large hero photo at the top', 'The pictures in the footer', 'The thumbnails in a long gallery'],
+    right: 1,
+    why: 'Lazy loading waits until a picture is near the screen. The hero is seen at once, so delaying it makes the page feel slower.',
+  },
+  {
+    ask: 'Your host says to point the bare name example.com at its address 185.199.108.153. Which DNS record do you add?',
+    replies: ['A CNAME record', 'A redirect record', 'An HTTPS record', 'An A record'],
+    right: 3,
+    why: 'An A record points a name at an IP address, a number. A CNAME points a name at another name instead.',
+  },
+  {
+    ask: 'After a site is handed off, the client asks you to add an online booking system that was never in the scope. What do you do?',
+    replies: ['Treat it as new work and give a new quote', 'Build it for free to keep them happy', 'Refuse to talk about it', 'Add it quietly to the old invoice'],
+    right: 0,
+    why: 'A written scope says what is in and what is out. A request beyond it is a change, and a change is a new quote both sides agree to.',
+  },
+];
