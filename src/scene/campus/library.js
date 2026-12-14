@@ -246,7 +246,7 @@ const STUDY_PLATE = 33;
 const TUTORS_PLATE = 35;
 const TUTOR_PLATE = 36;
 // (each the whole of their field, as school/tutors.js has it — a plate that left a field out would send a man to the wrong table)
-const TUTOR_PLATE_LINE = { ines: 'Math, science, engineering, tech, health, farming', theo: 'Writing, languages, history, media, the arts', hana: 'Psychology, society, law, business, building, sports' };
+const TUTOR_PLATE_LINE = { ines: 'Math, science, engineering, tech, health, farming', theo: 'Writing, languages, history, communication, the arts', hana: 'Psychology, society, law, business, building, sports' };
 
 // ---------- the rock: the vault and its ceilings ----------
 

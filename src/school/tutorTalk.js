@@ -56,7 +56,7 @@ const WORDS = {
 const MENU = ['A lesson', 'Getting ready for a test', 'My homework', 'Where can I work in private?', 'Goodbye'];
 const PRIVATE = [
   'Across the passage there are two study rooms, each with its own door and a big whiteboard on the far wall.',
-  'Shut the door, sit at the table and write on the board. It keeps what you write, so you can come back to it.',
+  'Shut the door, then work at the table or stand at the board to write. It keeps what you write for next time.',
   'Sitting at the table there, your homework and your practice are at hand too. And it’s quiet.',
 ];
 const NOTHING_YET = [
