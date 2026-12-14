@@ -470,7 +470,7 @@ export function rulesHtml() {
       A tutor goes over a lesson with you and answers your questions, gets you ready for a test with a practice test
       of ${CONFIG.school.practice.questions} questions from the lessons you've heard (it never counts as the real
       one), and helps with your homework. Their answers come from the game's server, or from the lesson's own words
-      when it's away. None of it pays — no XP, no coins, no stamina, no streak. It is there to make the lessons stick.</p>
+      when the server can't be reached. None of it pays — no XP, no coins, no stamina, no streak. It is there to make the lessons stick.</p>
       <p class="muted"><b>The Great Theater</b> stands on the Commons. Every evening on the hour from 6 to 10 PM by
       your own clock, and on Saturday and Sunday afternoons, there is a show — a play, a concert, a talent night,
       poems, a dance or a debate. The playbill by the door says what is on and what is next. Take any seat (E) and
