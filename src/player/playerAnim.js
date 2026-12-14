@@ -868,12 +868,22 @@ export function createPlayerAnimator(m) {
       mix(pose, DESK.pose, desk);
       pose.chestPitch += breath * 0.015 * desk;
       pose.headYaw += Math.sin(clock * 0.21) * 0.1 * smooth(Math.sin(clock * 0.07), 0.3, 0.9) * desk;
+      // A seat that names its own height (Martia's rooms: hips 0.46, player.js
+      // updateDesk) lifts his frame off the floor; his feet go down that far
+      // again, and back under the knees, so the soles stay on the floor and
+      // the thighs slope down to them. (pos.y − floor is the lift so far, at
+      // `desk` of the way down; over `desk` it is the whole lift, so the blend
+      // below lands the soles on the floor all the way down.) No `hips`, as at
+      // the university's desks: the feet as they were.
+      const d = pl.desk;
+      const sink = d && d.hips !== undefined ? Math.max(0, (pl.pos.y - d.y) / ((pl.bodyScale || 1) * desk)) : 0;
+      const tuck = RIG.thigh - Math.sqrt(Math.max(0, RIG.thigh * RIG.thigh - sink * sink));
       for (let i = 0; i < 2; i++) {
         const f = DESK.feet[i];
         const s0 = seat[i];
         s0.x = f.x;
-        s0.z = f.z;
-        s0.y = RIG.ankle;
+        s0.z = f.z - tuck;
+        s0.y = RIG.ankle - sink;
         s0.pitch = f.pitch;
       }
       mixFeet(ground, seat, desk);

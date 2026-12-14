@@ -10,8 +10,8 @@
 //     to the blow alone with no stats.open), `fromBehind` past 100° off its facing, `stunned` as it was when
 //     struck; one swing or art → at most one onHit; burn, fear and root do nothing to it, and turrets, traps and
 //     zones never touch it; its own blow calls onBlow() and blowTaken(), never a hurt; its bar is never drawn;
-//   · the ring's refusal (R24): with spar.refusal given, a turret, a trap and a zone are refused as 'ring' with
-//     that very line said, nothing spent, no cooldown begun; other arts are cast; once it is gone all three are;
+//   · the ring's refusal (R24): with spar.refusal given, a turret, a trap, a zone and the Fire Pot (R31) are refused
+//     as 'ring' with that very line said, nothing spent, no cooldown begun; other arts are cast; once it is gone all are;
 //   · f.guard(seconds) (untouchable, not striking, backing off) and f.feint() (a windup broken off);
 //   · `stats` overrides take (the five rungs of DESIGN §6: windup, cooldown, speed, open);
 //   · band 'duel' is no business of arc.js (nothing said, nothing finished, nothing counted);
@@ -23,7 +23,7 @@
 //     rect (a roused one too); a spar foe inside stands; an ally follows him in; with no cityGap nothing turns;
 //     the three pieces of work stand far beyond the line's reach (they are proved whole by ascent.node.mjs);
 //   · heights (R10): a lintel is not solid to bump.js solidAt, firstRect / rectOnLine or pushOut; a collider
-//     with no heights is; the baseline's 972 colliders and the world's answer every asker as at the BASE; a
+//     with no heights is; the baseline's 973 colliders and the world's answer every asker as at the BASE; a
 //     spar foe walks out of the fixture's room under its doorway's lintel;
 //   · ascent.addTarget (R19): a post struck by the plain swing with the hand's damage and by an art, no wear,
 //     then taken away; ascent.homeObjects() (R26) and the bars (R28): the three ids, new foes under the root,
@@ -177,7 +177,7 @@ const oldWorld = [...world.colliders]; // (the old world's, before the city's fi
   // the old world: no collider has heights, and every asker answers as at the BASE
   const baseline = JSON.parse(readFileSync(new URL('./martia-baseline.json', import.meta.url), 'utf8'));
   const old = ['colliders.village', 'colliders.roadside', 'colliders.foregate'].flatMap((k) => baseline[k]).map(({ i, shape, ...c }) => c);
-  want(old.length === 972 && old.every((c) => c.y0 === undefined && c.y1 === undefined), `the baseline holds ${old.length} colliders, or one with heights`);
+  want(old.length === 973 && old.every((c) => c.y0 === undefined && c.y1 === undefined), `the baseline holds ${old.length} colliders, or one with heights`); // (973: LAND's land laid in, 5 approach colliders more and 4 Foregate trees weeded — LAND's report)
   want(oldWorld.length === old.length + 8 && oldWorld.every((c) => c.y0 === undefined && c.y1 === undefined), `the world before the city holds ${oldWorld.length} colliders, or one with heights`); // the baseline's and gate.js's wall ring (6 runs, 2 gate bars: CITY_BUILT; CITY-assemble, R2)
   if (!BASE_BUMP) skipped += 1;
   else {
@@ -977,6 +977,23 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   want(worn.takenArgs.every((k) => k === 0) && worn.landed.every((a) => a.length === 1), 'a wear hook was called with other arguments than R5 says');
   foes.remove(duel);
   player.invulnerable = false;
+  // RULINGS R31 (the integration): a spar foe's blow does not touch him while he is a ghost (a Flash Step) — no
+  // onBlow, no blowTaken — as no blow hurts him then; the same duelist touches him again once he is not
+  {
+    const ring2 = mkRing();
+    put(O.x, O.z);
+    player.ghost = true;
+    const d2 = foes.spawn('militia', O.x + 1.3, O.z, { band: 'duel', spar: ring2, stats: RUNGS[4], look: 'duel-3', chance: 6 });
+    const t3 = worn.taken;
+    step(6);
+    want(ring2.blows === 0 && worn.taken === t3, `a spar foe touched a ghost: ${ring2.blows} blows, ${worn.taken - t3} calls of blowTaken`);
+    player.ghost = false;
+    player.invulnerable = true;
+    step(6);
+    want(ring2.blows > 0 && worn.taken - t3 === ring2.blows, `the duelist never touched him once he was no ghost (${ring2.blows} blows)`);
+    foes.remove(d2);
+    player.invulnerable = false;
+  }
 }
 
 // --- one art → one onHit, on the real arts; burn, fear, root, turret, trap, zone; the ring's refusal (R24) ---
@@ -1047,7 +1064,7 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   const loud = mkRing(LINE);
   const g = duelist(loud, 4);
   want(arts.ring() === LINE, `arts.ring() is ${arts.ring()}`);
-  for (const id of ['caltrops', 'snare', 'springald']) {
+  for (const id of ['caltrops', 'snare', 'springald', 'firepot']) { // (the Fire Pot an engine too: RULINGS R31)
     step(3.6); // (a refusal's line is said at most once in 3.5 s)
     settle();
     const art = P.artById(id);
@@ -1059,7 +1076,7 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
     want(cast === false && spent === spent0 && !(id in s.cooling) && s.zones + s.traps + s.turrets === 0 && s.queue === 0, `${id} in the ring: cast ${cast}, ${spent - spent0} spent, cooling ${JSON.stringify(s.cooling)}, something set down`);
     want(seen.toasts.slice(said).includes(LINE), `${id} in the ring: the ring's line was not said (${JSON.stringify(seen.toasts.slice(said))})`);
   }
-  for (const id of ['crossbow', 'firepot']) {
+  for (const id of ['crossbow']) {
     settle();
     look(g.x, g.z);
     want(arts.cast(P.artById(id)) === true, `${id} was refused in the ring`);
@@ -1068,7 +1085,7 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   foes.remove(g);
   want(arts.ring() === null, 'the ring still refuses once its duelist is gone');
   arts.readyAll();
-  for (const id of ['caltrops', 'snare', 'springald']) {
+  for (const id of ['caltrops', 'snare', 'springald', 'firepot']) {
     settle();
     want(arts.cast(P.artById(id)) === true, `${id} is still refused once the duelist is gone`);
     step(0.1);

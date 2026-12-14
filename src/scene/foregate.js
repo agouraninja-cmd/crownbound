@@ -37,8 +37,8 @@ import { skinFigure } from '../folk/skin.js';
 //     horses     every horse here (horse.js): { group, update(dt), hold(pose), grazing, where }
 //     sight      (x, y, z, dx, dy, dz, length) → how much of that line runs clear of the buildings (the camera's guard)
 //     marks      named places in the world ({ x, z, facing }) — for a bench, a cut-scene, a waymark;
-//                marks.gateRoad (the road before the South Gate, facing in) is the SAME object as the old
-//                marks.northRoad, kept as an alias until every reader has moved (RULINGS R6)
+//                marks.gateRoad: the road before the South Gate, facing in (until 2026-12-07 this place was
+//                marks.northRoad; that name is now the city's alone, world.martia.marks.northRoad — RULINGS R6)
 //     setSold    (on) the bay mare in the end stall sold to him: she is gone from her stall (his horse is main.js's)
 //     trees      every tree planted here, in order, on the MAP: { x, z, s, of: 'yard' | 'ring' | 'far', solid } — a
 //                record for the baseline dump (scripts/bench/martia-baseline.mjs); nothing in the game reads it
@@ -1122,15 +1122,15 @@ export function buildForegate({ scene }) {
   const north = toWorld(roadX(-21.2), -21.2);
   // the 'north-road' spot is offered here only while the city is not built: once it is, the road north to
   // Highstrand leaves by the city's North Gate (its own spot, beyond that gate, is the city's), and this
-  // place before the South Gate is the way IN (marks.gateRoad, the same place as marks.northRoad)
+  // place before the South Gate is the way IN (marks.gateRoad)
   const spots = [
     { id: 'dealer', label: 'talk with the horse dealer', x: dealer.x, z: dealer.z, radius: 2.2 },
     ...(CITY_BUILT ? [] : [{ id: 'north-road', label: 'the road north to Highstrand', x: north.x, z: north.z, radius: 2.6 }]),
   ];
   const mark = (x, z, face) => ({ ...toWorld(x, z), facing: mapToWorldFacing(face) });
   // the road before the South Gate, facing in at it: where the east road meets the city. Until 2026-12-07 this was
-  // marks.northRoad, the road on north toward Highstrand; it is the same object under both names (R6), the
-  // old one kept for what reads it until each reader has moved to the name that says what the place is now
+  // marks.northRoad, the road on north toward Highstrand; the integration dropped that alias (R6): the only
+  // northRoad now is the city's, beyond its North Gate (world.martia.marks.northRoad)
   const gateRoad = { x: north.x, z: north.z, facing: mapToWorldFacing(Math.PI) };
   const marks = {
     spawn,
@@ -1144,7 +1144,6 @@ export function buildForegate({ scene }) {
     fountain: mark(FOUNTAIN.x, FOUNTAIN.z, 0),
     holly: mark(HOLLY.x, HOLLY.z, 0),
     signpost: mark(SIGN.x, SIGN.z, Math.PI),
-    northRoad: gateRoad, // (the old name, kept: what reads it still finds the same place — see gateRoad)
     gateRoad,
   };
 

@@ -63,7 +63,7 @@ export const MATERIALS = [
   { id: 'copper', name: 'copper', grade: 'basic', edge: 0.97, keen: 0.1, holds: 30, sword: 1900, share: 0.09, armor: 550, barding: 180, color: 0xb87333, sheen: 0.3 },
   { id: 'chain', name: 'chain mail', grade: 'basic', edge: null, keen: null, holds: null, sword: null, share: 0.1, armor: 650, barding: 220, color: 0x8d9399, sheen: 0.1 },
   { id: 'soft-steel', name: 'soft steel', grade: 'basic', edge: 1.0, keen: 0.08, holds: 60, sword: 2500, share: 0.12, armor: 900, barding: 300, color: 0x9aa3ad, sheen: 0.3 },
-  { id: 'bronze', name: 'bronze', grade: 'rare', edge: 1.1, keen: 0.1, holds: 45, sword: 4000, share: 0.17, armor: 2000, barding: 500, color: 0xb08d57, sheen: 0.5 },
+  { id: 'bronze', name: 'bronze', grade: 'rare', edge: 1.1, keen: 0.1, holds: 45, sword: 4000, share: 0.17, armor: 2000, barding: 500, color: 0xc89a50, sheen: 0.5 }, // (was 0xb08d57: RULINGS R32, moved brighter by the integration, 2026-12-14, so it reads as metal against wool and the bay coat)
   { id: 'tempered-steel', name: 'tempered steel', grade: 'rare', edge: 1.12, keen: 0.08, holds: 90, sword: 5000, share: 0.185, armor: 2600, barding: 650, color: 0x6f7f95, sheen: 0.5 },
   { id: 'titanium', name: 'titanium', grade: 'rare', edge: 1.15, keen: 0.06, holds: 150, sword: 6000, share: 0.2, armor: 3200, barding: 800, color: 0x878c99, sheen: 0.5 },
   { id: 'tungsten-steel', name: 'tungsten steel', grade: 'scarce', edge: 1.25, keen: 0.08, holds: 120, sword: null, share: 0.26, armor: null, barding: null, color: 0x4b5560, sheen: 0.7 },
@@ -390,6 +390,16 @@ export function grantWon(state, which) {
   if (!Array.isArray(state.history)) state.history = [];
   state.history.push({ date: todayStr(), questText: piece.line, statTrained: null, type: 'chapter' });
   return row;
+}
+
+// The one line that tells him a won piece was given (RULINGS R32: never silently): `which` = 'boar' | 'bandits' |
+// 'ladder' → e.g. "You won tungsten steel horse armor." (plain words, under 118 letters), or null for none of the
+// three. state.js tells the pieces given as a save loads; main.js tells one given later, as 'gear' is heard.
+const WON_NOUN = { sword: 'a {m} sword', mace: 'a {m} mace', armor: '{m} armor', barding: '{m} horse armor' };
+export function wonNotice(which) {
+  const piece = Object.hasOwn(WON, which) ? WON[which] : null;
+  const m = piece ? materialById(piece.mat) : null;
+  return m ? `You won ${WON_NOUN[piece.slot].replace('{m}', m.name)}.` : null;
 }
 
 // THE TEST WORLD's gift (R26, R28): a piece of ANY grade, made and worn as buying leaves it (a sword or mace its

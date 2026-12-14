@@ -469,6 +469,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
   api.state = () => ({ lamp: lamp.intensity, where, stance: api.stance(), held, settled: plan.length === 0, steps: plan.length, shown: rig.group.visible, seat: anim.seat01, leaf, leafTo, solid, engaged, pin, sewing: intent.sew, stitch: anim.stitch(), x: pos.x, z: pos.z, y: rig.group.position.y, facing });
   api.places = { SEAT, RISEN, ROUND, DOORSTEP, SILL, WITHIN, door, seat };
   api.rig = rig;
+  api.lights = [lamp, wallFlame]; // what of her stands outside her rig (Martia's hide: main.js homeExtras)
 
   return api;
 }

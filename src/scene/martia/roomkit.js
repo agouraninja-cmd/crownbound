@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { softDotTexture } from '../sprites.js';
 import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp, rack as rackProp, shelf as shelfProp } from '../peaks/props.js';
+import { PALETTE } from './faces.js';
 
 // THE ROOM KIT — src/scene/martia/roomkit.js. Owner: PEOPLE (rooms). LAZY: part of the Martia chunk only.
 // (It reuses five factories of src/scene/peaks/props.js, so that module becomes a chunk Martia and the
@@ -93,7 +94,8 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 // hearth, stair, door or hatch against the open side, a bad emissive or chimney),
 // and raiseRoom checks all of its spec BEFORE its first write, so a throw leaves the kit's stores as they were.
 //
-// SEATS: every seat's top is SEAT_H above the floor (R26) — chair, bench, stool — and its data carries no height.
+// SEATS: every seat's top is SEAT_H above the floor (R26) — chair, bench, stool — and its data carries no height;
+// each seat is a slab SEAT_SLAB (0.12) deep below that top (R30), so a seated man's hem never shows under it.
 // A table's top is TABLE_H: forearm height for the seated pose the university's desks use (seat 0.29 behind the
 // edge, the top 0.30 over the seat). The site registers each seat itself: kit.spot AT the stand point, with
 // seat: { mx, mz, facingMap } (R24). A stand point is chosen when its table or bench is set down, clear by
@@ -113,6 +115,9 @@ import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp,
 
 export const SEAT_H = 0.46; // R26: the top of every seat; folk's and the player's seated poses use the same number
 export const TABLE_H = 0.76; // SEAT_H + 0.30, the university desk's top over its chair
+// RULINGS R30: every seat is a slab this deep below its top, so a seated man's hem (0.115 below the top) never shows
+// under it (was 0.05 a chair and stool, 0.06 a bench; the integration, 2026-12-14). Its legs stand inside it.
+const SEAT_SLAB = 0.12;
 export const COUNTER_H = 1.05;
 export const WALL_T = 0.5;
 export const DOOR_H = 2.2; // a doorway's head: kit.doorway's lintel starts here
@@ -122,24 +127,25 @@ export const GLOW = [0.3, 0.2, 0.1];
 export const VAULT_GLOW = [0.34, 0.22, 0.1];
 export const BUDGET = { shellTris: 1200, furnTris: 4000, colliders: 40 };
 
-// The city's stone, as the shell wears it: the ONLY place its colors are read from (the integration sets each
-// from FACES's PALETTE). Close light greys; the roof a cool slate.
+// The city's stone, as the shell wears it: the ONLY place its colors are read from. RULINGS R24: each is taken
+// from FACES's PALETTE (faces.js; both are in the lazy chunk), so a room's shell beside a terrace is one stone — the
+// keys FACES's report gives (the integration, 2026-12-14). `lid` and `cap` stay the room kit's own, as FACES asked.
 export const ROOM_STONE = {
-  wall: 0xd6d4ce, // the ground storey's face
-  wallUpper: 0xdcdad5, // the storeys over it
-  inner: 0xb9b6b0, // the stone inside (seen while furn is hidden)
-  plinth: 0xa9a7a2,
-  quoin: 0xc8c6c0,
-  band: 0xc4c2bc, // string course, cornice, door surrounds
-  sill: 0xcfcdc7,
-  roof: 0x55606e,
-  roofCourse: 0x4b5562,
-  ridge: 0x454e5a,
-  timber: 0x6b5340, // the beam over an open side
-  shutter: 0x7d8f86,
-  glass: 0x2c3236,
+  wall: PALETTE.wall, // the ground storey's face
+  wallUpper: PALETTE.walls[2], // the storeys over it
+  inner: PALETTE.wallDark, // the stone inside (seen while furn is hidden)
+  plinth: PALETTE.plinth,
+  quoin: PALETTE.quoin,
+  band: PALETTE.band, // string course, cornice, door surrounds
+  sill: PALETTE.trim,
+  roof: PALETTE.roof,
+  roofCourse: PALETTE.roofs[2],
+  ridge: PALETTE.ridge,
+  timber: PALETTE.timber, // the beam over an open side
+  shutter: PALETTE.shutters[3],
+  glass: PALETTE.glass,
   lid: 0x6d6b68, // the underside of the room's ceiling, seen through a door from afar
-  chimney: 0xbcb9b2,
+  chimney: PALETTE.chimney,
   cap: 0xa3a19b,
 };
 
@@ -860,6 +866,21 @@ export function raiseRoom(kit, spec = {}) {
     solids.push({ mx, mz, hx, hz, f });
     return c;
   };
+  // RULINGS R33: a vault's rib feet stand 0.22 into the room from its two long walls (drawInside draws them, the
+  // same numbers): each a thin rect he bumps, written now with the walls (the integration, 2026-12-14)
+  if (vault) {
+    const [ra, rb] = longX ? [ix0, ix1] : [iz0, iz1];
+    const vMid = longX ? (iz0 + iz1) / 2 : (ix0 + ix1) / 2;
+    const ribs = Math.max(1, Math.round((rb - ra) / 2.6));
+    for (let r = 1; r < ribs; r++) {
+      const a = ra + ((rb - ra) * r) / ribs;
+      for (const sg of [-1, 1]) {
+        const w = sg * (vHalf - 0.11);
+        if (longX) solidRect(a, vMid + w, 0.16, 0.11, 0);
+        else solidRect(vMid + w, a, 0.11, 0.16, 0);
+      }
+    }
+  }
   // where a piece stands: given { mx, mz, facingMap }, or against a wall { side, at } with its depth
   const placeOf = (o, depth, what) => {
     if (o.side !== undefined) {
@@ -912,7 +933,7 @@ export function raiseRoom(kit, spec = {}) {
   // a chair at a seat, its back away from where he looks (the seat frame's −z)
   function chair(s, seat, hex) {
     const F = frame(seat.mx, seat.mz, seat.facingMap);
-    box(s, F, 0, SEAT_H - 0.025, 0, 0.42, 0.05, 0.4, hex);
+    box(s, F, 0, SEAT_H - SEAT_SLAB / 2, 0, 0.42, SEAT_SLAB, 0.4, hex); // (a slab SEAT_SLAB deep: R30)
     for (const sx of [-1, 1]) box(s, F, sx * 0.18, (SEAT_H - 0.05) / 2, 0, 0.04, SEAT_H - 0.05, 0.36, shade(hex, 0.8), '-y+y');
     box(s, F, 0, SEAT_H + 0.25, -0.19, 0.4, 0.5, 0.04, shade(hex, 0.9));
   }
@@ -1003,7 +1024,7 @@ export function raiseRoom(kit, spec = {}) {
           box(s, F, 0, 0.3, 0, L - 0.5, 0.07, 0.06, style.woodDark, '-x+x');
           if (benches) {
             for (const side of [1, -1]) {
-              box(s, F, 0, SEAT_H - 0.03, side * zs, L, 0.06, 0.34, style.woodLight);
+              box(s, F, 0, SEAT_H - SEAT_SLAB / 2, side * zs, L, SEAT_SLAB, 0.34, style.woodLight);
               for (const sx of [-1, 1]) box(s, F, sx * (L / 2 - 0.2), (SEAT_H - 0.06) / 2, side * zs, 0.06, SEAT_H - 0.06, 0.28, style.woodDark, '-y+y');
             }
           } else for (const seat of out) chair(s, seat, style.wood);
@@ -1067,7 +1088,7 @@ export function raiseRoom(kit, spec = {}) {
         out.push(seatAt(p.mx, p.mz, facingMap, [[0, 0.72], [0, 0.95], [0.6, 0.7], [-0.6, 0.7], [0, -0.75], [0, -1.0]]));
       }
       pieces.push((s) => {
-        box(s, F, 0, SEAT_H - 0.03, 0, len, 0.06, 0.36, style.woodLight);
+        box(s, F, 0, SEAT_H - SEAT_SLAB / 2, 0, len, SEAT_SLAB, 0.36, style.woodLight);
         for (const sx of [-1, 1]) box(s, F, sx * (len / 2 - 0.15), (SEAT_H - 0.06) / 2, 0, 0.06, SEAT_H - 0.06, 0.3, style.woodDark, '-y+y');
         if (back) box(s, F, 0, SEAT_H + 0.3, -0.17, len, 0.5, 0.05, style.wood);
       });
@@ -1080,7 +1101,7 @@ export function raiseRoom(kit, spec = {}) {
       const seat = seatAt(mx, mz, facingMap);
       const F = frame(mx, mz, facingMap);
       pieces.push((s) => {
-        round(s, F, 'y', [0, SEAT_H - 0.05, 0], 0.17, 0.17, 0.05, 6, style.woodLight);
+        round(s, F, 'y', [0, SEAT_H - SEAT_SLAB, 0], 0.17, 0.17, SEAT_SLAB, 6, style.woodLight);
         for (let i = 0; i < 3; i++) {
           const a = (i / 3) * 2 * PI;
           box(s, frame(...[F.p(Math.sin(a) * 0.1, 0, Math.cos(a) * 0.1)].map((p) => [p[0], p[2]])[0], a), 0, (SEAT_H - 0.05) / 2, 0, 0.04, SEAT_H - 0.05, 0.04, style.woodDark, '-y+y');
@@ -1420,43 +1441,13 @@ export function raiseRoom(kit, spec = {}) {
     },
 
     finish() {
-      if (finished) return furn;
-      finished = true;
-      const s = new Soup();
-      const halos = [];
-      drawInside(s);
-      for (const draw of pieces) draw(s, halos);
-      furnTris = s.tris;
-      const m = new THREE.Mesh(s.geometry(), mat);
-      m.name = `room-${id}-inside`;
-      m.receiveShadow = true;
-      furn.add(m);
-      haloCount = halos.length;
-      if (halos.length) {
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(halos.flatMap((h) => [h.x, h.y, h.z]), 3));
-        geo.setAttribute('tint', new THREE.Float32BufferAttribute(halos.flatMap((h) => h.rgb), 3));
-        geo.setAttribute('size', new THREE.Float32BufferAttribute(halos.map((h) => h.size), 1));
-        haloMat = new THREE.ShaderMaterial({
-          uniforms: { map: { value: softDotTexture() }, uScale: { value: 600 }, uDim: { value: 1 } },
-          vertexShader: HALO_VERT,
-          fragmentShader: HALO_FRAG,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          transparent: true,
-        });
-        const points = new THREE.Points(geo, haloMat);
-        points.name = `room-${id}-halos`;
-        points.frustumCulled = false;
-        const buf = new THREE.Vector2();
-        points.onBeforeRender = (renderer, _scene, camera) => {
-          haloMat.uniforms.uScale.value = renderer.getDrawingBufferSize(buf).y / (2 * Math.tan(((camera.fov ?? 50) * PI) / 360));
-        };
-        furn.add(points);
-      }
-      for (const p of lives) furn.add(p);
-      applyGlow();
-      furn.visible = shown;
+      if (finished || queued) return furn;
+      // the building is handed to the kit: done at once, or — while the city's handle furnishes this site in
+      // play — in a frame of its own (citykit kit.soon; RULINGS R33). Until it is done furn stays empty and hidden.
+      if (typeof kit.soon === 'function') {
+        queued = true;
+        kit.soon(build);
+      } else build();
       return furn;
     },
 
@@ -1506,9 +1497,50 @@ export function raiseRoom(kit, spec = {}) {
     },
   };
   let finished = false;
+  let queued = false; // finish() was asked and its work handed to the kit (kit.soon), not yet done
   let shown = false;
   let furnTris = 0;
   let haloCount = 0;
+  // finish()'s work: the floor, the inside faces, the ceiling and every remembered piece folded into furn, once
+  function build() {
+    if (finished) return;
+    finished = true;
+    const s = new Soup();
+    const halos = [];
+    drawInside(s);
+    for (const draw of pieces) draw(s, halos);
+    furnTris = s.tris;
+    const m = new THREE.Mesh(s.geometry(), mat);
+    m.name = `room-${id}-inside`;
+    m.receiveShadow = true;
+    furn.add(m);
+    haloCount = halos.length;
+    if (halos.length) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(halos.flatMap((h) => [h.x, h.y, h.z]), 3));
+      geo.setAttribute('tint', new THREE.Float32BufferAttribute(halos.flatMap((h) => h.rgb), 3));
+      geo.setAttribute('size', new THREE.Float32BufferAttribute(halos.map((h) => h.size), 1));
+      haloMat = new THREE.ShaderMaterial({
+        uniforms: { map: { value: softDotTexture() }, uScale: { value: 600 }, uDim: { value: 1 } },
+        vertexShader: HALO_VERT,
+        fragmentShader: HALO_FRAG,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        transparent: true,
+      });
+      const points = new THREE.Points(geo, haloMat);
+      points.name = `room-${id}-halos`;
+      points.frustumCulled = false;
+      const buf = new THREE.Vector2();
+      points.onBeforeRender = (renderer, _scene, camera) => {
+        haloMat.uniforms.uScale.value = renderer.getDrawingBufferSize(buf).y / (2 * Math.tan(((camera.fov ?? 50) * PI) / 360));
+      };
+      furn.add(points);
+    }
+    for (const p of lives) furn.add(p);
+    applyGlow();
+    furn.visible = shown;
+  }
 
   // the floor, the inside faces, the ceiling (or the vault), the sills, the open door leaves
   function drawInside(s) {

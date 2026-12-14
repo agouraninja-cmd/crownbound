@@ -32,8 +32,9 @@ import { blowLanded, blowTaken } from '../state/gear.js';
 //   with hostile false (the dummy, the pells, a post: ascent.addTarget).
 //   The ring (a target with `spar`, foes.js): turrets, traps and zones never touch it (a turret does not aim at
 //   it, its bolts pass it by). While one stands whose spar.refusal is a string, refusal(art) answers 'ring' for an
-//   ENGINE — an art one of whose pieces is a turret, a trap or a zone — before anything is spent or cooled;
-//   ring() → that string, or null.
+//   ENGINE — an art one of whose pieces is a turret, a trap or a zone, or leaves a zone where it bursts (the Fire
+//   Pot: thrown, not hands and steel — RULINGS R31) — before anything is spent or cooled; ring() → that string, or
+//   null.
 
 const P = CONFIG.player;
 const TAU = Math.PI * 2;
@@ -521,8 +522,9 @@ export function createArts({ player, fx, targets, colliders, groundAt, camYaw, h
 
   // ---------- the cast ----------
 
-  // an ENGINE: an art one of whose pieces is a turret, a trap or a zone (the fire pot is a bolt: not one)
-  const isEngine = (art) => art.does.some((p) => ENGINES.has(p.kind));
+  // an ENGINE: an art one of whose pieces is a turret, a trap or a zone, or a bolt that leaves a zone burning where
+  // it bursts (the Fire Pot: RULINGS R31 refuses it in the ring — it is thrown, an engine, not hands and steel)
+  const isEngine = (art) => art.does.some((p) => ENGINES.has(p.kind) || p.burst?.zone !== undefined);
   // the ring's line, while a spar foe stands that refuses engines; else null
   function ring() {
     for (const t of live()) if (typeof t.spar?.refusal === 'string') return t.spar.refusal;

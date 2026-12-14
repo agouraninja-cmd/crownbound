@@ -10,7 +10,7 @@
 // heights do not reach a body standing on the ground: the rule is floors.js's own `reaches(c, y)`, asked with
 // `y` the ground under the asker — the one optional LAST argument of each function, 0 when it is not given
 // (the city's ground is 0). A collider with no heights reaches every body, from the ground to the sky, exactly
-// as every collider did before (none of the old world's 972 has any), so nothing outside the city changes.
+// as every collider did before (none of the old world's 973 has any), so nothing outside the city changes.
 // (scripts/bench/spar.node.mjs proves both: a lintel is not solid to any of them; the baseline's colliders
 // answer each of them as at the base.) Owner: CORE-fight.
 import { reaches } from '../scene/floors.js';

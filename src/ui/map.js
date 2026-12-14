@@ -13,7 +13,7 @@ import { hourWords } from '../scene/cartday.js';
 import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
-import { ROAD, MARTIA, walkGap, toWorld } from '../scene/realm.js';
+import { ROAD, MARTIA, legacyWalkGap, cityClears, toWorld } from '../scene/realm.js';
 import { peaksSvg, peakNote, peakFull } from './peaksmap.js';
 import { CAMPUSES } from '../school/catalogue.js';
 
@@ -503,13 +503,18 @@ function drawPlan(view, info) {
     out.push(`<rect width="${PLAN}" height="${PLAN}" fill="${WOOD}" opacity="0.12" data-place="bounds"/>`);
     const rng = makeRng(2026);
     const wood = [];
-    for (let i = 0; i < 900 && wood.length < 330; i++) {
+    // (drawn as it was before the city, by the old walkable land; a tree the city clears is drawn and counted,
+    // then left out, so the stream of chance ends where it always did: CLAUDE.md, never re-roll a stream)
+    let drawn = 0;
+    for (let i = 0; i < 900 && drawn < 330; i++) {
       const x = VIEWS.road.cx + (rng() * 2 - 1) * VIEWS.road.r * 1.4;
       const z = VIEWS.road.cz + (rng() * 2 - 1) * VIEWS.road.r * 1.4;
-      if (walkGap(x, z) < 6) continue; // (the walkable way is open ground)
+      if (legacyWalkGap(x, z) < 6) continue; // (the walkable way is open ground)
       const [px, py] = P(x, z);
       if (px < -8 || py < -8 || px > PLAN + 8 || py > PLAN + 8) continue;
-      wood.push({ px, py, s: 2.2 + rng() * 1.1, pointed: rng() < 0.55 });
+      const t = { px, py, s: 2.2 + rng() * 1.1, pointed: rng() < 0.55 };
+      drawn += 1;
+      if (!cityClears(x, z)) wood.push(t);
     }
     wood.sort((a, b) => a.py - b.py);
     out.push(`<g opacity="0.7">${wood.map((t) => tree(t.px, t.py, t.s, t.pointed)).join('')}</g>`);

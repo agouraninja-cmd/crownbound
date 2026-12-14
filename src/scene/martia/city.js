@@ -88,13 +88,16 @@ import { buildStrip } from './sites/strip.js';
 // terrace; a circle a tower; NONE for the wall's runs (gate.js's ring); a yard wall's rect; at each arcade a LINTEL
 // over the whole covered walk { y0: 2.2, y1: 6 } (a man walks under it, a rider does not: RULINGS R9d, R26), its
 // front's piers and its end walls' jambs; a trunk's circle, the garden's wall and benches; the dressing a man would
-// bump (barrels, benches, planters) and the sign boards. None for lamps. The gates are open.
-// SIGHT BOXES: one a terrace (top: terrace.top), one a wall run (top: WALL.height), one over each arcade's ceiling
-// and one over each gate's arch.
+// bump (barrels, benches, planters) and the sign boards; a lamp's post in a street or square she may be ridden
+// in (a circle of LAMP_R: RULINGS R34), none in a lane. The gates are open.
+// SIGHT BOXES: one a terrace (top: terrace.top), one a wall run (top: WALL.height), one a tower (to its merlons:
+// R34), one over each arcade's ceiling and one over each gate's arch.
 //
 // THE CROWD (RULINGS R8, R29): crowd.js createCrowd({ parent: live, lanes, seed, max: 150 }) — never when quiet
-// (the glue's own rule, quietByAddress below), and dropped when it answers `object: null`; stepped every frame
-// the city is drawn with him = { x, z, speed }, the sky's hour and on = his gap to the CITY rect < CROWD_ON.
+// (the glue's own rule, quietByAddress below), and dropped when it answers `object: null`; made in steps with
+// the city's own pause (R34); stepped every frame the city is drawn with him = { x, z, speed, r } (r = RIDER_R
+// while he rides — the handle's update hands on main.js's { riding }: R33, R34), the sky's hour and on = his gap
+// to the CITY rect < CROWD_ON.
 //
 // The handle's colliders are NOT put into the world here: gate.js appends them to world.colliders, after the
 // Foregate's (so no villager plans a way round them). The wall's own ring of colliders is gate.js's too.
@@ -122,6 +125,8 @@ const TREES_IN = 145; // the garden's trees are drawn within this of the garden'
 const TREES_OUT = 155; // …and kept to this (beyond it they stand behind roofs and walls, or are a few pixels)
 const CROWD_ON = 40; // RULINGS R29: the crowd is on while his gap to the CITY rect is under this
 const CROWD_MAX = 150;
+const RIDER_R = 1.6; // RULINGS R33: the crowd's room for a mounted man, beyond his own point
+const LAMP_R = 0.2; // RULINGS R34: a lamp post's collider in a ride way (plan.js's flood counts a lamp solid at 0.2)
 // the city's own streams of chance (city kit rng seeds: never drawn from elsewhere)
 const SEED_DRESS = 0x64726573; // 'dres'
 const SEED_GARDEN = 0x67617264; // 'gard'
@@ -151,6 +156,20 @@ function boxOf(F, u0, u1, w0, w1) {
 }
 const rectDist = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
 const inRect = (r, x, z, pad = 0) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
+// the pieces of rect `r` that no rect of `holes` covers (cut on the holes' edges; each piece whole in or out)
+function clearOf(r, holes) {
+  const cuts = (lo, hi, a, b) => [...new Set([lo, hi, ...holes.flatMap((h) => [h[a], h[b]]).filter((v) => v > lo && v < hi)])].sort((p, q) => p - q);
+  const xs = cuts(r.x0, r.x1, 'x0', 'x1');
+  const zs = cuts(r.z0, r.z1, 'z0', 'z1');
+  const out = [];
+  for (let i = 0; i + 1 < xs.length; i++) {
+    for (let j = 0; j + 1 < zs.length; j++) {
+      const q = { x0: xs[i], x1: xs[i + 1], z0: zs[j], z1: zs[j + 1] };
+      if (!holes.some((h) => inRect(h, (q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2))) out.push(q);
+    }
+  }
+  return out;
+}
 const overlaps = (a, b, pad = 0) => a.x0 < b.x1 + pad && a.x1 > b.x0 - pad && a.z0 < b.z1 + pad && a.z1 > b.z0 - pad;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -268,7 +287,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   const city = createKit({ root, live, siteId: CITY_KIT });
   const { TERRACES, LOTS, BLOCKS, DISTRICTS, STREETS, SQUARES, WALL, GATES, LAMPS, SIGNS, STALLS, SITES, LANES } = plan;
   const lotById = new Map(LOTS.map((l) => [l.id, l]));
-  const kinds = { terrace: 0, tower: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0 };
+  const kinds = { terrace: 0, tower: 0, lamp: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0 };
   const meshes = []; // every static mesh raised here (for the counts)
   const arcades = []; // the covered walks as written: { terrace, x0, x1, z0, z1 (the walk, its end walls beyond), bays, ends: [cut at the low end, at the high] }
   const tris = { head: 0, tail: 0, far: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
@@ -326,6 +345,18 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   for (const tower of WALL.towers) {
     city.circle(tower.mx, tower.mz, tower.r);
     kinds.tower++;
+    // RULINGS R34: a sight box round each tower, to its merlons' tops (faces.js writeTower: the body WALL.height +
+    // 2.2, the crenels 0.75 over it, the merlons 0.7 more; the parapet's outer radius r + 0.28) — the eye never in one
+    const ro = tower.r + 0.28;
+    city.sightBox({ x0: tower.mx - ro, x1: tower.mx + ro, z0: tower.mz - ro, z1: tower.mz + ro, top: WALL.height + 2.2 + 0.75 + 0.7 });
+  }
+  // RULINGS R34: a lamp in a street or square she may be ridden in is a post that stops her (and him): a circle of
+  // 0.2, as the plan's own flood already counts it. A lamp in a lane he walks stands as it did, with none.
+  const rideWays = [...STREETS, ...SQUARES].filter((w) => w.ride);
+  for (const l of LAMPS) {
+    if (!rideWays.some((w) => inRect(w, l.mx, l.mz))) continue;
+    city.circle(l.mx, l.mz, LAMP_R);
+    kinds.lamp++;
   }
   await pause('towers');
   for (const run of WALL.runs) city.sightBox({ x0: run.x0, x1: run.x1, z0: run.z0, z1: run.z1, top: WALL.height });
@@ -520,7 +551,10 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
         const z0 = g.z0 + ((g.z1 - g.z0) * j) / nz;
         const z1 = g.z0 + ((g.z1 - g.z0) * (j + 1)) / nz;
         const y = 0.02;
-        own.paving.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], greens[Math.floor(rng() * greens.length)], 0.95 + rng() * 0.1);
+        const hex = greens[Math.floor(rng() * greens.length)];
+        const k = 0.95 + rng() * 0.1;
+        // RULINGS R34: laid round the paths, never under them (1 cm below them it fought them for the eye far off)
+        for (const q of clearOf({ x0, x1, z0, z1 }, paths)) own.paving.quad([q.x0, y, q.z1], [q.x1, y, q.z1], [q.x1, y, q.z0], [q.x0, y, q.z0], hex, k);
       }
     }
     // the low wall round it, a gap of 4 at the door (on its south side)
@@ -664,7 +698,9 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // ---------- the dressing: by the house fronts, a block's own group; the read boards; the garden's ----------
   const dressRng = city.rng(SEED_DRESS);
   const dressItems = []; // { block, kind, mx, mz, f, rect } — for the benches' checks (handle.stats().dressing)
+  let planned = 0; // (the planning is paused every dozen terraces: one step of it all was 12–13 ms, R34's 8 ms slice)
   for (const t of TERRACES) {
+    if (++planned % 12 === 0) await pause('dressing-plan');
     if (t.arcade || t.lots.length < 2) continue;
     const blk = B.get(t.block);
     if (!blk) continue;
@@ -695,6 +731,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       dressItems.push({ block: t.block, kind, mx, mz, f: FACING[t.face], rect, seed: Math.floor(dressRng() * 1e9) });
     }
   }
+  await pause('dressing-plan');
   const gardenBlock = BLOCKS.find((b) => b.kind === 'garden');
   for (const p of gardenProps) {
     const half = p.kind === 'bench' ? [0.75, 0.3] : [0.5, 0.3];
@@ -814,7 +851,8 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       return { id: l.id, ax: a.x, az: a.z, bx: b.x, bz: b.z, half: l.half, busy: l.busy, links: l.links };
     });
     try {
-      crowd = createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX });
+      // made in steps of about ten walkers, the city's own pause between them (RULINGS R34: no slice over 8 ms)
+      crowd = await createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX, pause });
       if (!crowd || crowd.object === null) crowd = null;
       const made = crowd;
       if (made) undo.push(() => made.dispose?.());
@@ -906,14 +944,15 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       for (const [, dd] of D) if (dd.dirty && dd.mesh && frustum.intersectsObject(dd.mesh)) repaint(dd);
     }
   }
-  function step(dt, p, camera) {
+  function step(dt, p, camera, opts) {
     if (camera) lastCamera = camera;
     const [mx, mz] = toMapXZ(p.x, p.z);
     if (last && dt > 0) speed = speed * 0.8 + 0.2 * (Math.hypot(p.x - last.x, p.z - last.z) / dt);
     last = { x: p.x, z: p.z };
     if (crowd) {
       try {
-        crowd.update(dt, { x: p.x, z: p.z, speed }, clock ? clockHour(clock()) : 12, cityGapMap(mx, mz) < CROWD_ON);
+        // r: a horse's reach while he rides (RULINGS R33, R34: walkers step aside at r + 1.2 + 0.5 × speed)
+        crowd.update(dt, { x: p.x, z: p.z, speed, r: opts?.riding ? RIDER_R : 0 }, clock ? clockHour(clock()) : 12, cityGapMap(mx, mz) < CROWD_ON);
       } catch (e) {
         console.error('Martia: the crowd failed and is let go; the city stands without it.', e);
         crowd.dispose?.();

@@ -36,6 +36,7 @@ import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
 import { createFoes } from '../combat/foes.js';
 import { blowLanded, blowTaken } from '../state/gear.js';
+import { wornGear } from '../state/gear.js'; // (what he wears of the smith's work, for dress(): GEAR-looks)
 import { buildArmor } from '../player/armor.js';
 import { createTrainer } from './trainer.js';
 import { createArc } from './arc.js';
@@ -311,6 +312,7 @@ export function initAscent(game) {
     const s = getState();
     const id = pathId();
     armor.set({ path: id, tier: armorTier(s.rank), crowned: isCrowned() });
+    armor.setMetal(wornGear(s).armor); // the worn layer of the smith's work over the outfit (GEAR-looks; none: nothing drawn)
     player.armor = armorShare();
     hand();
     setPathLine(id ? PATHS[id].name : null);

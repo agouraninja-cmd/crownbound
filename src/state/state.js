@@ -10,7 +10,7 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { PATHS, FOCI, artById, artStatus, artsOf, rankStep, armorTier, builtAtBench } from './paths.js';
-import { armorShareWith, vetGear, bindGear, owedWon, grantWon, canBuy, canSharpen, canMend, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
+import { armorShareWith, vetGear, bindGear, owedWon, grantWon, wonNotice, canBuy, canSharpen, canMend, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -425,7 +425,8 @@ export function loadState() {
   bindGear({ getState, save, emit });
   // a piece won before it could be given — the boar's or the bandits' work finished in a save older than the
   // smith's work, or the club's ladder beaten — is given now, once (grantWon gives one row however often asked)
-  for (const which of owedWon(state)) grantWon(state, which);
+  // (and told, once, in the load's own words: RULINGS R32)
+  for (const which of owedWon(state)) if (grantWon(state, which)) messages.push({ text: wonNotice(which), style: 'gold' });
   state.lastPlayedAt = new Date().toISOString();
   save();
   return { messages };

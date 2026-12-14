@@ -46,6 +46,7 @@ const { terrainHeight } = await import('../../src/scene/terrain.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
 const { REALM_BOUND, ROAD } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
+const { handDamage } = await import('../../src/state/gear.js');
 const { CONFIG } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const { createPlayer } = await import('../../src/player/player.js');
@@ -275,7 +276,7 @@ want(struck.length === 1 && struck[0][0] === 'swing', `a plain swing at a pell s
     if (id && !st.shop.owned.includes(id)) st.shop.owned.push(id);
     st.chest.wielded = id ?? CONFIG.chest.stick.id;
     delete st.chest.hungUp;
-    player.attackDamage = S.wieldedWeapon().damage ?? CONFIG.player.attackDamage; // (as main.js applyPurchases)
+    player.attackDamage = handDamage(st, S.wieldedWeapon()); // (as main.js applyPurchases: the form's own with no gear)
   };
   // one cast at the pell → the damage of its first blow
   const blow = (how, from) => {
@@ -1901,7 +1902,7 @@ console.log(`the bandits: talked off the road, +${st.coins - coins} coins`);
     const n = faults.length;
     await afresh();
     const far = arc.posts?.find((it) => it !== post);
-    const north = world.foregate.marks.northRoad;
+    const north = world.foregate.marks.gateRoad; // (the Foregate's old northRoad mark: RULINGS R6)
     put(north.x, north.z, camp.x, camp.z);
     step(0.5);
     const mark = arc.waymark();

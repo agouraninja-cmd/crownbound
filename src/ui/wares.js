@@ -17,11 +17,12 @@
 //   read-mores say so. A weapon's damage is the one the swing deals (gear.js handDamage, as main.js
 //   applyPurchases sets it) in the CHEST's read-more (a blade worked by the smith shows what it deals there); the
 //   cart's read-more gives the cart's own numbers, soft steel. With no gear both are the weapon's own number, so
-//   these pages read as they did, byte for byte.
+//   these pages read as they did, byte for byte. In the CHEST a blade of another metal (the smith's work or a
+//   won piece) names that metal in its first lines too (RULINGS R32).
 
 import { CONFIG } from '../state/config.js';
 import { getState } from '../state/state.js';
-import { handDamage } from '../state/gear.js';
+import { handDamage, wornRow, materialById } from '../state/gear.js';
 
 const INK = '#2b2014';
 const WOOD_DARK = '#4f3a25'; // kit.js WOOD_DARK
@@ -407,6 +408,10 @@ const LORE = {
     about:
       'A straight, double-edged blade of soft steel with a plain guard and a wheel pommel: the sword a knight wears. A smith ' +
       'in the city forged it, and the peddler carries it here wrapped in sacking.',
+    // in the chest, a blade of his own metal (the smith's work, or a won piece) says so (RULINGS R32)
+    worked: (metal, won) =>
+      `A straight, double-edged blade of ${metal} with a plain guard and a wheel pommel: the sword a knight wears. ` +
+      (won ? 'You won it, and no shop sells its like.' : 'The smith in Martia worked it for you.'),
     use: (item, inChest) => gatedUse(item, inChest),
     boon: (item, inChest) => {
       const f = weaponFacts(item, inChest);
@@ -423,6 +428,9 @@ const LORE = {
     about:
       'A soft steel head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
       'of his authority as much as a weapon.',
+    worked: (metal, won) =>
+      `${/^[aeiou]/.test(metal) ? 'An' : 'A'} ${metal} head of six flanges on an ash haft, with a brass collar and knob. ` +
+      `A lord carries one as a sign of his authority as much as a weapon. ${won ? 'You won it.' : 'The smith in Martia worked it for you.'}`,
     use: (item, inChest) => gatedUse(item, inChest),
     boon: (item, inChest) => {
       const f = weaponFacts(item, inChest);
@@ -520,11 +528,15 @@ export const hasWareLore = (id) => id in LORE;
 export function wareLore(item, inChest = false) {
   const lore = LORE[item.id];
   if (!lore) return '';
+  // (in the chest, a sword or mace with a row of his own — its metal — is that metal's: gear.js wornRow)
+  const row = inChest && lore.worked ? wornRow(getState(), item.id) : null;
+  const metal = row ? materialById(row.mat) : null;
+  const about = metal && row.mat !== 'soft-steel' ? lore.worked(metal.name, !!row.won) : lore.about;
   return `
     <div class="ware-more">
       <span class="ware-big">${warePicture(item.id, item.name)}</span>
       <div class="ware-more-text">
-        <p class="ware-about">${lore.about}</p>
+        <p class="ware-about">${about}</p>
         <h3>How to use it</h3>
         <p>${lore.use(item, inChest)}</p>
         <h3>What it does for you</h3>

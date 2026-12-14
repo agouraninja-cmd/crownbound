@@ -58,6 +58,7 @@ import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
+import { handDamage } from '../state/gear.js';
 import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
@@ -1700,7 +1701,12 @@ function renderShop() {
 function renderRack() {
   const inHand = wieldedWeapon();
   const hung = weaponHungUp(); // every weapon on the pegs, hands empty
-  const damageOf = (w) => w.damage ?? CONFIG.player.attackDamage;
+  // the damage each would deal in hand, the smith's work on it counted (src/state/gear.js; with no gear the very
+  // number it was), to one decimal as the Character page shows it
+  const damageOf = (w) => {
+    const d = handDamage(getState(), w);
+    return Number.isInteger(d) ? d : Number(d.toFixed(1));
+  };
 
   const weapons = ownedWeapons()
     .map((w) => {

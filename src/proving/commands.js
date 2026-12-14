@@ -237,7 +237,7 @@ function places(world) {
     road: (() => { const p = ROAD.at(ROAD.length * 0.5); return { x: p.x, z: p.z }; })(), // halfway along the east road
     martia: world.foregate.marks.spawn, // the Foregate's street, south of the yard ("tp hollin" and "tp town" still come here: TP_ALSO)
     dealer: { x: world.foregate.dealer.x + Math.sin(world.foregate.dealer.facing) * 1.9, z: world.foregate.dealer.z + Math.cos(world.foregate.dealer.facing) * 1.9 }, // before the horse dealer, at his gate
-    signpost: world.foregate.marks.northRoad, // the road north out of the Foregate, toward Highstrand
+    signpost: world.foregate.marks.gateRoad, // the Foregate's signpost, before the city's South Gate (its old name was northRoad: RULINGS R6)
   };
 }
 

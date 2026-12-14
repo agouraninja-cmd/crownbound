@@ -122,7 +122,7 @@ const METAL_COLOR = {
   copper: 0xb87333,
   chain: 0x8d9399,
   'soft-steel': 0x9aa3ad,
-  bronze: 0xb08d57,
+  bronze: 0xc89a50, // (RULINGS R32: gear.js's own, kept in step)
   'tempered-steel': 0x6f7f95,
   titanium: 0x878c99,
   'tungsten-steel': 0x4b5560,

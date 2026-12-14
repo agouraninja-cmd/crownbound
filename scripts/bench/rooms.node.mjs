@@ -389,7 +389,9 @@ console.log(`1 man: ${floods} floods, ${walks} walks by the real player (${frame
 // 3 · THE RIDER: kept colliders, heights stripped; no door lets her in
 // ----------------------------------------------------------------------------------------------------
 {
-  const kept = handle.colliders.filter((c) => stops(c, 0, BODY_RIDER)).map(flat);
+  // what a rider meets: CORE-body's reaches(c, 0, 2.6) itself (the integration put it in place of the bench's own rule,
+  // RULINGS R10), handed WITHOUT heights: bump.js's pushOut reads heights for a body on the ground
+  const kept = handle.colliders.filter((c) => reaches(c, 0, BODY_RIDER)).map(flat);
   const manKeeps = handle.colliders.filter((c) => reaches(c, 0)).length;
   check(kept.length > manKeeps, 'the rule keeps no more for a rider than for a man (the lintels)');
   // teeth: under a man's rule (floors.js reaches, 1.45) her circle WOULD get in by the first door

@@ -74,7 +74,10 @@ async function fixture(t) {
       p.route = null;
       return { arrived, through, at: city.roomAt(p.pos.x, p.pos.y, p.pos.z)?.id ?? null, moved: Math.hypot(p.pos.x - from.x, p.pos.z - from.z) };
     };
-    const inside = { x: room.x, z: room.z };
+    // a point of the room on the doorway's own line, 2.9 on from the door mark (map (5.5, −28)), clear of the ring
+    // zone inside it (the integration, 2026-12-14, as the contract bench was mended: the room's middle, map (7, −28),
+    // lies exactly on that zone's edge z −28, and LAND's flat ground tipped the float — the check is unchanged)
+    const inside = { x: door.x + fwd.x * 2.9, z: door.z + fwd.z * 2.9 };
     const byDoor = go(door, inside);
     // 1.6 along the wall from the doorway's middle (it is 1.4 wide), then straight at the room
     const aside = { x: door.x + side.x * 1.6, z: door.z + side.z * 1.6 };

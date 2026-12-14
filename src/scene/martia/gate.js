@@ -28,7 +28,7 @@ import { PLAN } from './plan.js';
 //                      crowd's hour (RULINGS R8). Without it the city keeps noon.
 //     What is DRAWN here (first load: plain boxes of three and meshUtils, nothing of faces.js, citykit.js or
 //     city.js): the two leaves of each gate, in the wall's grey, hinged at the jambs on the city side — shut
-//     until the city stands, then swung back against the gatehouse's inner face over LEAF_SWING seconds — and the
+//     until the city stands, then swung back toward the gatehouse's inner face over LEAF_SWING seconds — and the
 //     signpost beyond the North Gate at map (3.5, −314), 1.5 east of marks.northRoad, with NO collider (R6, R19).
 //     They hang from one group 'martia-gates' at the map's anchor, turned by MARTIA.turn, drawn only while his
 //     gap to the walls is under SHOW_WITHIN (citykit.js's 190, copied: gate.js may not import it).
@@ -46,8 +46,9 @@ import { PLAN } from './plan.js';
 //                  northGate  the far gate's sill, looking north, out of it
 //                  northRoad  just beyond the North Gate, looking south at it: where the road to Highstrand is
 //                             taken and where a journey down from it sets him (the only northRoad there will be)
-//     update(dt, playerPos, camera)   world.js calls it every step: starts the load at gap < LOAD_WITHIN (only
-//                when built), and steps the city once there is one (handle.update, and the night told to its panes)
+//     update(dt, playerPos, camera, opts)   world.js calls it every step: starts the load at gap < LOAD_WITHIN
+//                (only when built), and steps the city once there is one (handle.update, and the night told to its
+//                panes); opts = { riding } from main.js, handed on to the handle as it is (RULINGS R34)
 //   }
 //
 // The address flag ?martia=fixture builds the fixture at boot (scripts/smoke-martia.mjs). In plain node there
@@ -58,7 +59,7 @@ export const LOAD_WITHIN = 260; // the city is fetched and built as he comes thi
 const RETRY_AFTER = 10; // seconds before a load that failed (the file could not be had) is tried again
 const SHOW_WITHIN = 190; // the leaves and the signpost are drawn while his gap is under this (citykit.js SHOW_WITHIN's twin)
 const LEAF_SWING = 2.5; // seconds the leaves take to swing open once the city stands
-const LEAF_OPEN = (170 * Math.PI) / 180; // how far a leaf turns: back against the gatehouse's inner face, 10° off it
+const LEAF_OPEN = (140 * Math.PI) / 180; // how far a leaf turns into the city: 40° off the gatehouse's inner face, short of the gate tower's circle (0.15 clear of it; at 170° it stood 0.7 inside the tower: RULINGS R34)
 // the wall's grey and the iron, as faces.js PALETTE has them (rampartDark, iron): gate.js may not import faces.js
 const LEAF_GREY = 0x989c9f;
 const LEAF_IRON = 0x2f3135;
@@ -76,7 +77,7 @@ const addressFlag = () => {
 // THE LEAVES of one gate: two pivots at the jambs on the city side (map numbers, inside the 'martia-gates' group).
 // A leaf is 3.5 wide (the half-opening), its top stepped to sit inside the arch (faces.js writeGate: the arch
 // springs at 4.8 with a radius of half the opening), 0.2 thick toward the passage while shut; it turns about its
-// hinge by up to LEAF_OPEN into the city, and lies back against the gatehouse's inner face (faces.js: the
+// hinge by up to LEAF_OPEN into the city, back toward the gatehouse's inner face, short of the tower (faces.js: the
 // gatehouse's faces stand WALL.thick / 2 + 0.18 from the wall's line).
 function gateLeaves(g, inward) {
   const half = g.width / 2;
@@ -106,7 +107,7 @@ function gateLeaves(g, inward) {
     // iron straps across it, both faces (a little proud of the leaf)
     for (const y of [0.9, 2.6, 4.3]) pivot.add(slab(0.05, half - 0.05, y, y + 0.16, LEAF_IRON, 0.03));
     bake(pivot);
-    leaves.push({ pivot, open: side * inward * LEAF_OPEN }); // (into the city, then back along the inner face)
+    leaves.push({ pivot, open: side * inward * LEAF_OPEN }); // (into the city, then back toward the inner face)
   }
   return leaves;
 }
@@ -214,7 +215,7 @@ export function buildGate({ scene, colliders, interactables = null, clock = null
       northGate: mark(GATES.north.x, GATES.north.z, Math.PI),
       northRoad: mark(NORTH_ROAD.x, NORTH_ROAD.z, 0),
     },
-    update(dt, playerPos, camera) {
+    update(dt, playerPos, camera, opts) {
       if (drawn) drawn.visible = gap(playerPos.x, playerPos.z) < SHOW_WITHIN;
       if (opening) {
         swing = Math.min(1, swing + dt / LEAF_SWING);
@@ -224,7 +225,7 @@ export function buildGate({ scene, colliders, interactables = null, clock = null
       const city = martia.handle;
       if (city) {
         if (daylight.night !== nightTold) city.setNight((nightTold = daylight.night));
-        city.update(dt, playerPos, camera);
+        city.update(dt, playerPos, camera, opts);
         return;
       }
       if (!built || started) return;

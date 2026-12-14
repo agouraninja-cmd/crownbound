@@ -8290,8 +8290,8 @@ try {
     want((await roadAt(76 * Math.cos(N), 76 * Math.sin(N))) === 'campus', 'north out of the village is not the road to Highstrand');
     want((await roadAt(0, -76)) === null, 'the west edge of the village is a road (it is the wood)');
     want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === null, 'the south edge of the village is a road (it is the wood)');
-    const sign = await page.evaluate(() => window.__game.realm.FOREGATE.northRoad);
-    want((await roadAt(sign.x, sign.z)) === 'campus', 'the road north out of Martia’s Foregate is not the road to Highstrand');
+    const sign = await page.evaluate(() => window.__game.realm.northRoad); // beyond the city's North Gate (the Foregate's old northRoad mark is now gateRoad: RULINGS R6)
+    want((await roadAt(sign.x, sign.z)) === 'campus', 'the road north out of Martia is not the road to Highstrand');
     const verge = await page.evaluate(() => { const R = window.__game.realm; const p = R.ROAD.at(R.ROAD.length * 0.5); return { x: p.x - p.dz * 19.5, z: p.z + p.dx * 19.5 }; });
     want((await roadAt(verge.x, verge.z)) === null, 'the verge of the east road is a road');
     // the walkable land itself: the clearing, the whole of the road, the town — and not beyond them

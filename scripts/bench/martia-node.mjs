@@ -11,10 +11,10 @@
 //     wholly inside one 'houses' BLOCK (a yard) or one LOT site's rect (its builder's ground);
 //   · ON HORSEBACK (three circles r 0.31 in line, 0.493 apart — maps/player.md §1, §6 — each tested with
 //     combat/bump.js solidAt(list, x, z, 0.31), on a 0.5 grid in 8 headings): `list` is the colliders a body of
-//     2.6 meets — those with no heights and those whose y0 is under 2.6 — handed over as COPIES WITHOUT their
-//     y0 / y1. THAT FILTER IS THE RULE CORE IS BUILDING (RULINGS R10: solidAt taught to pass over what a man on
-//     the ground does not reach, reaches() given a body); written here once, so a lintel stops her today and
-//     after both land. She reaches every `ride` street and square and the racecourse's gate, and NO arcaded walk;
+//     2.6 meets — floors.js reaches(c, 0, 2.6), CORE-body's rule as player.js's ride probes ask it (RULINGS R10)
+//     — handed over as COPIES WITHOUT their y0 / y1, because FIGHT's solidAt reads heights for a body on the
+//     ground and would pass under a lintel a rider meets. She reaches every `ride` street and square and the
+//     racecourse's gate, and NO arcaded walk;
 //   · every crowd LANE's band is clear of every collider a man meets (the crowd reads no colliders);
 //   · no lamp, read board or piece of the city's dressing stands in a `keep` rect of plan.SITES (RULINGS R28);
 //   · the triangles a block (a housing block ≤ 64 across) and a house's average; the build's time;
@@ -91,9 +91,11 @@ say(`the city: ${city.colliders.length} colliders (${st.cityColliders} its own: 
 // ---------- the colliders a man and a horse meet, bucketed by the world's 4 × 4 cells ----------
 const all = world.colliders;
 const man = all.filter((c) => reaches(c, 0));
-// THE RULE CORE IS BUILDING (RULINGS R10): a body of 2.6 meets what has no heights and what begins under 2.6 — given
-// as copies without their heights, so that a lintel is solid to her whatever solidAt has been taught
-const horse = all.filter((c) => c.y0 === undefined || c.y0 < 2.6).map(({ y0, y1, ...rest }) => rest);
+// RULINGS R10: what a horse with him up meets is CORE-body's reaches(c, 0, body) with the ride probes' body (player.js
+// RIDE_BODY, 2.6; the integration put the real function here in place of the builder's stand-in) — given as copies
+// without their heights, because FIGHT's solidAt reads heights for a body on the ground (a man's 1.45)
+const RIDE_BODY = 2.6; // (player.js's own, not exported: a horse with him up)
+const horse = all.filter((c) => reaches(c, 0, RIDE_BODY)).map(({ y0, y1, ...rest }) => rest);
 const CELL = 4;
 function bucketsOf(list) {
   const map = new Map();

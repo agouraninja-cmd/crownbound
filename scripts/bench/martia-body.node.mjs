@@ -28,9 +28,10 @@
 //     will not let an off one be picked, and draws a talk of strings BYTE FOR BYTE as the old talk.js (--base);
 //   · THE CAMERA: a TURNED room keeps the eye in its own frame; an open zone keeps none; at home, before the city
 //     stands, main.js's own room and guard functions (read out of main.js) give the very eye the hovel's box did;
-//   · HIDE: every entry of world.home, the rats, the two housewives' lamps and flames (found by main.js's own
-//     homeExtras) and a stood-in ascent.homeObjects() hidden by layers while the city holds him, a thing added
-//     under a hidden handle hidden the next step, his horse kept while near, all shown again as he leaves;
+//   · HIDE: every entry of world.home, the rats, the two housewives' lamps and flames (main.js's own homeExtras,
+//     from housewife.js's `lights`) and a stood-in ascent.homeObjects() hidden by layers while the city holds him,
+//     a thing added under a hidden handle hidden the next step (a grandchild within half a second: R31), his
+//     horse kept while near, all shown again as he leaves;
 //     with no homeObjects at all, nothing breaks;
 //   · the test world's `martia` command (door.js); main.js's own lines (facts' name and doneToday, the
 //     panel guard, E's last branch, the R6 road, the edge's words, the gate's word, the step's order); and every
@@ -63,6 +64,7 @@ const { buildWorld } = await import('../../src/scene/world.js');
 const { toWorld, toMap, mapToWorldFacing, MARTIA, ROAD, REALM_BOUND, nearestOnRoad } = await import('../../src/scene/realm.js');
 const { terrainHeight } = await import('../../src/scene/terrain.js');
 const { createPlayer } = await import('../../src/player/player.js');
+const { RIG } = await import('../../src/player/playerMesh.js');
 const { reaches, BODY_HEIGHT } = await import('../../src/scene/floors.js');
 const { CONFIG } = await import('../../src/state/config.js');
 const { createOrbitCamera } = await import('../../src/player/camera.js');
@@ -613,6 +615,12 @@ function standAt(mx, mz) {
   const ground = P.groundAt(chair.seat.x, chair.seat.z);
   want(P.mode === 'desk' && P.desk01 > 0.99 && Math.hypot(P.pos.x - chair.seat.x, P.pos.z - chair.seat.z) < 0.02, `he is not sat on the seat (mode ${P.mode}, ${P.desk01.toFixed(2)})`);
   want(Math.abs(hips.y - ground - M.SEAT_H) < 0.03 && M.SEAT_H === 0.46, `his hips are ${(hips.y - ground).toFixed(3)} above the ground, not on a seat 0.46 high`);
+  // ...and his soles on the floor (R31): each ankle a sole's height over the ground, the knees bent for the seat
+  const ankle = new THREE.Vector3();
+  for (const leg of P.mesh.legs) {
+    leg.foot.getWorldPosition(ankle);
+    want(Math.abs(ankle.y - ground - RIG.ankle * P.bodyScale) < 0.02, `seated, an ankle is ${(ankle.y - ground).toFixed(3)} above the floor, not a sole's ${RIG.ankle} (his feet hang)`);
+  }
   want(ctx.sitDown(chair.seat) === false, 'he was sat twice');
   // a movement key stands him up at seat.stand, and the dining room is told 'stood'
   log.length = 0;
@@ -763,6 +771,14 @@ function standAt(mx, mz) {
   world.home.find((h) => h.id === 'village-live').object.add(late2);
   glue.update(DT);
   want(!late.layers.test(new THREE.Layers()) && !late2.layers.test(new THREE.Layers()), 'a thing added under a hidden handle was drawn');
+  // a grandchild added under a hidden handle's child (no handle's count of children changes) is hidden within
+  // half a second (RULINGS R31: show(false) said again every 0.5 s)
+  const deep = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1));
+  late.add(deep);
+  glue.update(DT);
+  const deepAtOnce = !deep.layers.test(new THREE.Layers());
+  for (let t = 0; t < 0.5; t += DT) glue.update(DT);
+  want(!deep.layers.test(new THREE.Layers()), `a grandchild added under a hidden handle was still drawn half a second later (hidden at once: ${deepAtOnce})`);
   // his horse away at home: hidden
   horse.x = 0;
   horse.z = 0;
@@ -1010,7 +1026,7 @@ let commandNote = '';
   const ids = /const PANEL_IDS = \[([^\]]*)\]/.exec(mainSrc)?.[1].match(/'(\w+)'/g)?.map((s) => s.slice(1, -1)) ?? [];
   const panels = [...source('src/ui/panels.js').matchAll(/classList\.toggle\('hidden', id !== '(\w+)'\)/g)].map((m) => m[1]);
   want(ids.length > 5 && JSON.stringify([...ids].sort()) === JSON.stringify([...new Set(panels)].sort()), `main.js’s PANEL_IDS (${ids}) are not panels.js openPanel’s (${panels})`);
-  has('const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : (world.foregate.marks.gateRoad ?? world.foregate.marks.northRoad));', 'the R6 road');
+  has('const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : world.foregate.marks.gateRoad);', 'the R6 road'); // (the alias and its ?? dropped at the integration: R6)
   want((mainSrc.match(/northRoadMark\(\)/g) ?? []).length >= 2 && !/world\.foregate\.marks\.northRoad;/.test(mainSrc), 'the edge’s road and the journey’s arrival do not both read the R6 road');
   has('createRats(ratsGroup)', 'the rats are not in a group of their own');
   has("toast('The gate is opening…', '');", 'the gate’s word');

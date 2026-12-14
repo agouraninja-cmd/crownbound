@@ -6,7 +6,10 @@ import { makeRng } from '../meshUtils.js';
 // of the city drawn as ONE skinned mesh on the plan's LANES. No colliders, no path-finding, no scan of the world's
 // colliders — lanes only. No light, no shadow cast, no word said.
 //
-//   createCrowd({ parent, lanes, seed, max = 150, mode = CROWD_MODE }) → crowd
+//   createCrowd({ parent, lanes, seed, max = 150, mode = CROWD_MODE, pause }) → crowd, or a Promise of it
+//     pause    OPTIONAL async function: given one, createCrowd answers a Promise of the crowd and awaits
+//              pause('crowd') about every 5 walkers it makes, so a city built in slices never spends one slice
+//              on the whole crowd (RULINGS R34; the integration). None: the crowd itself, made at once.
 //     parent   the group the crowd's one object is put under: the city's UNTURNED group (WORLD coordinates);
 //              none: the caller adds `crowd.object` itself
 //     lanes    WORLD segments { id, ax, az, bx, bz, half, busy, links: { a: [id…], b: [id…] } } — the city turns
@@ -21,7 +24,10 @@ import { makeRng } from '../meshUtils.js';
 //     object          the Group named 'martia-crowd' put under `parent`, holding the one mesh; NULL when there is
 //                     nothing to walk on (no lanes, or max 0) — the city then neither adds nor steps it
 //     update(dt, him, hour, on)
-//                     him = { x, z, speed } (WORLD); hour 0…24 as the sky shows it; on false hides the lot and
+//                     him = { x, z, speed, r? } (WORLD; r: his reach beyond his own point — 1.6 while he rides,
+//                     absent or 0 on foot: walkers step aside at r + 1.2 + 0.5 × his speed and are never left
+//                     within 0.75 + r of him, RULINGS R33); hour
+//                     0…24 as the sky shows it; on false hides the lot and
 //                     steps nothing (the city passes on = his gap to the CITY rect is under 40: RULINGS R29);
 //                     so does a him that is missing or not finite. dt is clamped to 0…0.25.
 //                     Everything moves by `dt` alone; chance comes only from the crowd's own seeded streams.
@@ -55,7 +61,7 @@ import { makeRng } from '../meshUtils.js';
 //     follows a slower walker ahead rather than walking into him, keeps a clear SIDE_GAP from one abeam of him
 //     (and where there is no room beside, the one behind drops back), and steps
 //     aside from HIM at 1.2 + 0.5 × his speed (slowing, waiting and at last turning back where the band is too
-//     narrow to give him room); no walker is ever left within MIN_GAP (0.75) of him: one that would be is pushed
+//     narrow to give him room); no walker is ever left within MIN_GAP (0.75, + r while he rides) of him: one that would be is pushed
 //     along his own band out of the way, and turns to walk off if that pushes him backward.
 //   · DENSITY BY THE CLOCK (crowdCount, pure): all of them from 11 to 23, NIGHT_SHARE (never under 40) from 23 to
 //     7, rising evenly from 7 to 11. It is the mesh's draw range: the walkers shown are the first slots (one who
@@ -492,7 +498,27 @@ function stretches(lane, x, z, rMin, rMax, into) {
 
 // ---------- the crowd ----------
 
-export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE } = {}) {
+export function createCrowd(opts = {}) {
+  const build = crowdBuild(opts ?? {});
+  let r = build.next();
+  if (typeof opts?.pause !== 'function') {
+    while (!r.done) r = build.next();
+    return r.value; // no pause: built at once, the crowd itself (as every bench calls it)
+  }
+  // with a pause: a Promise of the crowd, the work handed back to the caller about every PAUSE_EVERY walkers
+  return (async () => {
+    while (!r.done) {
+      await opts.pause('crowd');
+      r = build.next();
+    }
+    return r.value;
+  })();
+}
+const PAUSE_EVERY = 5; // walkers made between two of the caller's pauses (RULINGS R34: no build slice over 8 ms;
+// at 10 the first, cold ten took 4–9 ms in plain node, and a slice ran to 11 ms: the integration's check)
+
+// the crowd's making, as a generator: it yields where the caller may pause (createCrowd above runs it)
+function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }) {
   const L = prepareLanes(Array.isArray(lanes) ? lanes : []);
   const walkable = L.some((l) => l.len > 0.5);
   const built = Math.max(0, Math.min(Math.floor(Number(max) || 0), CROWD.MAX));
@@ -507,6 +533,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     };
   }
 
+  yield; // (the lanes made ready are a slice of their own)
   const seed32 = Math.floor(Number(seed) || 0) >>> 0;
   const lookRng = makeRng((seed32 ^ 0x9e3779b9) >>> 0); // the crowd's looks
   const walkRng = makeRng((seed32 + 0x51ed270b) >>> 0); // the crowd's walking: every deal and every turning
@@ -529,6 +556,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
       x: 0, z: 0, yaw: 0, walked: 0, stride: 0, glance: 0,
       dist: Infinity, posed: false, leave: false, latV: 0, urgent: false, next: -1, nextDir: 1,
     });
+    if (k % PAUSE_EVERY === PAUSE_EVERY - 1) yield;
   }
 
   const object = new THREE.Group();
@@ -636,7 +664,8 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   let cpuMats = null; // the fallback's bone matrices
   let wantCpu = false;
   let poseDirty = false;
-  function useMode(kind) {
+  // (as steps: the build yields between them, R34; a change of mode in play runs them all at once, useMode)
+  function* useModeSteps(kind) {
     if (current) {
       current.mesh.removeFromParent();
       current.geometry.dispose();
@@ -644,10 +673,17 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     }
     current = makeMesh(kind);
     object.add(current.mesh);
-    for (let k = 0; k < current.cap; k++) writeSlot(k, slots[k]);
+    yield; // (the mesh's buffers are a step of their own: with the first slots it ran to 8 ms, R34)
+    for (let k = 0; k < current.cap; k++) {
+      writeSlot(k, slots[k]);
+      if (k % (PAUSE_EVERY * 5) === PAUSE_EVERY * 5 - 1) yield;
+    }
     cpuMats = kind === 'cpu' ? new Float32Array(current.cap * B * 16) : null;
     if (shown > current.cap) shown = current.cap;
     current.geometry.setDrawRange(0, shown * V);
+  }
+  function useMode(kind) {
+    for (const step of useModeSteps(kind)); // eslint-disable-line no-unused-vars
   }
 
   // ---------- state of the whole ----------
@@ -655,11 +691,12 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   let want = 0;
   let dealt = false;
   let wasOn = false;
-  let himX = 0, himZ = 0, himVX = 0, himVZ = 0, himSpeed = 0, himKnown = false;
+  let himX = 0, himZ = 0, himVX = 0, himVZ = 0, himSpeed = 0, himR = 0, himKnown = false;
   const distBuf = new Float64Array(built);
   let deals = 0, redeals = 0, redealNearest = Infinity, farthestPosed = 0, posedCount = 0;
 
-  useMode(mode === 'cpu' ? 'cpu' : 'skin');
+  yield;
+  yield* useModeSteps(mode === 'cpu' ? 'cpu' : 'skin');
   parent?.add(object);
   object.visible = false;
 
@@ -804,7 +841,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
   const cellOf = (x, z) => ((Math.floor(x / 2) * 92837111) ^ (Math.floor(z / 2) * 689287499)) & (HASH - 1);
 
   function step(dt) {
-    const aside = CROWD.ASIDE + CROWD.ASIDE_PER_SPEED * himSpeed;
+    const aside = himR + CROWD.ASIDE + CROWD.ASIDE_PER_SPEED * himSpeed; // (himR: his horse's reach, R33)
     // 1. who is near whom
     head.fill(-1);
     for (let k = 0; k < shown; k++) {
@@ -940,10 +977,10 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
         w.off = Math.max(-lane.half, Math.min(lane.half, w.off + w.latV * dt));
       } else w.latV = 0;
       place(w, lane);
-      // never left within MIN_GAP of him: pushed along his own band out of the way
+      // never left within MIN_GAP (+ his horse's reach, himR) of him: pushed along his own band out of the way
       const gx = w.x - himX, gz = w.z - himZ;
       const g = Math.hypot(gx, gz);
-      if (g < CROWD.MIN_GAP) shoveFrom(w, lane);
+      if (g < CROWD.MIN_GAP + himR) shoveFrom(w, lane);
       // facing: toward the way he moves (if he moves), else along his lane
       const mx = w.x - lastX, mz = w.z - lastZ;
       const moved = Math.hypot(mx, mz);
@@ -1049,12 +1086,14 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     return m;
   }
 
-  // a walker HE has come within MIN_GAP of: moved along his own band to the nearest place at MIN_GAP from him
-  // (to the side if there is room there, else along the lane); one pushed backward turns and walks off
+  // a walker HE has come within MIN_GAP (+ himR) of: moved along his own band to the nearest place at that gap
+  // from him (to the side if there is room there, else along the lane); one pushed backward turns and walks off.
+  // (himR, 1.6 while he rides: the step aside alone let a walker into the horse's front circle now and then —
+  // the integration's ride down the Strip, RULINGS R33)
   function shoveFrom(w, lane) {
     const hs = (himX - lane.ax) * lane.ux + (himZ - lane.az) * lane.uz;
     const ho = (himX - lane.ax) * lane.nx + (himZ - lane.az) * lane.nz;
-    const gap = CROWD.MIN_GAP + 0.01;
+    const gap = CROWD.MIN_GAP + himR + 0.01;
     const room = lane.half;
     // to the side, at the same s
     const ds = w.s - hs;
@@ -1214,6 +1253,7 @@ export function createCrowd({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD
     himX = hxNow;
     himZ = hzNow;
     himSpeed = Math.max(0, Number(him.speed) || 0);
+    himR = Math.max(0, Number(him.r) || 0); // 1.6 while he rides (the city's word: RULINGS R33), else 0
     himKnown = true;
     want = crowdCount(hour, current.cap);
     if (!dealt || jump >= CROWD.TELEPORT) dealAll(want);

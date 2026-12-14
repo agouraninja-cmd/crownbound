@@ -495,7 +495,8 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     });
   }
 
-  function update(dt, playerPos, camera) {
+  // opts: { riding } — whether he is mounted, handed on to the city (its crowd gives a horse more room: R33, R34)
+  function update(dt, playerPos, camera, opts) {
     stepHens(dt);
     // the wayside house's windows: lit while either of them is up, dark once he is abed and she asleep
     village.setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1);
@@ -526,7 +527,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     const toForegate = Math.hypot(playerPos.x - MARTIA.x, playerPos.z - MARTIA.z);
     foregate.root.visible = toForegate < 260;
     foregate.update(dt, playerPos);
-    martia.update(dt, playerPos, camera); // the gates' leaves, the city's load within 260, then the city (gate.js)
+    martia.update(dt, playerPos, camera, opts); // the gates' leaves, the city's load within 260, then the city (gate.js)
   }
 
   // the village plan on the map draws the real trees and boulders

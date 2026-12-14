@@ -1,8 +1,8 @@
 {
   "what": "The baseline dump of the world before Martia was built: scripts/bench/martia-baseline.mjs --check compares the present world with it.",
-  "from": "the tree of the committed rename (923fd71) with the wiring commit laid in it, Martia dormant; the clock held at 2026-12-07 13:00",
-  "counts": {"colliders.village":783,"colliders.roadside":116,"colliders.foregate":74,"forest":1280,"scatter":108,"foregateTrees":103,"interactables":38,"marks":16,"colliders.all":973},
-  "hashes": {"colliders.village":"232a181730da2412","colliders.roadside":"7929c8934a88e030","colliders.foregate":"4e64f2c4591f808c","forest":"c60e5116a1574cfa","scatter":"4ac23908ca8f177e","foregateTrees":"e4f6e40e9c64d626","interactables":"80a685a933e7f197","marks":"601cde90b9298e13"},
+  "from": "the BASE (cf152f3) with the foundation laid in: LAND's land (5 approach colliders after the old 111, 83 Foregate trees weeded for the walls, marks.foregate.gateRoad) and the integration (2026-12-14: the alias marks.foregate.northRoad gone, the one north-road spot at gate.js's NORTH_ROAD, the city built); the clock held at 2026-12-07 13:00",
+  "counts": {"colliders.village":783,"colliders.roadside":116,"colliders.foregate":74,"forest":1280,"scatter":108,"foregateTrees":103,"interactables":38,"marks":15,"colliders.all":973},
+  "hashes": {"colliders.village":"232a181730da2412","colliders.roadside":"7929c8934a88e030","colliders.foregate":"4e64f2c4591f808c","forest":"c60e5116a1574cfa","scatter":"4ac23908ca8f177e","foregateTrees":"e4f6e40e9c64d626","interactables":"87347b8f598724a6","marks":"86ea8ca0150881b4"},
   "colliders.village": [
     {"i":0,"shape":"circle","x":12.3684,"z":28.2942,"r":0.6882},
     {"i":1,"shape":"circle","x":-24.9301,"z":19.3037,"r":0.6832},
@@ -2517,7 +2517,7 @@
     {"i":34,"id":"woodward","x":36.7332,"z":-3.1417,"radius":0},
     {"i":35,"id":"shop","x":2.2066,"z":8.9535,"radius":2.4},
     {"i":36,"id":"dealer","x":137.2794,"z":299.9708,"radius":2.2},
-    {"i":37,"id":"north-road","x":153.3722,"z":302.6359,"radius":2.6}
+    {"i":37,"id":"north-road","x":415.8705,"z":432.3801,"radius":2.6}
   ],
   "marks": [
     {"name":"foregate.spawn","x":112.4158,"z":284.4255,"facing":1.1208},
@@ -2531,7 +2531,6 @@
     {"name":"foregate.fountain","x":125.8906,"z":286.4179,"facing":-2.0208},
     {"name":"foregate.holly","x":125.7831,"z":281.8126,"facing":-2.0208},
     {"name":"foregate.signpost","x":151.8786,"z":304.1187,"facing":1.1208},
-    {"name":"foregate.northRoad","x":153.3722,"z":302.6359,"facing":1.1208},
     {"name":"foregate.gateRoad","x":153.3722,"z":302.6359,"facing":1.1208},
     {"name":"martia.southGate","x":155.6107,"z":304.4392,"facing":1.1208},
     {"name":"martia.northGate","x":413.1386,"z":428.8393,"facing":1.1208},

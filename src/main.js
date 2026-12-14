@@ -7,7 +7,7 @@ import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layo
 import { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT } from './scene/cartday.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
 import { createPlayer } from './player/player.js';
-import { WEAPON_LOOKS } from './player/playerMesh.js';
+import { WEAPON_LOOKS, setWeaponMetal } from './player/playerMesh.js';
 import { stockOn, setStockAll, daysUntil } from './state/stock.js';
 import { KNOCK_RAPS } from './player/playerAnim.js';
 import { createOrbitCamera } from './player/camera.js';
@@ -52,7 +52,7 @@ import { addCommands } from './proving/commands.js';
 import { initAscent } from './ascent/ascent.js';
 import { martiaDoor, PEACE_WORDS as MARTIA_PEACE_LINE } from './martia/door.js';
 import { CITY_BUILT, LOAD_WITHIN } from './scene/martia/gate.js';
-import { handDamage } from './state/gear.js';
+import { handDamage, wornGear, wonNotice, bindGear } from './state/gear.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
@@ -134,6 +134,11 @@ function applyPurchases() {
   player.attackDamage = handDamage(getState(), w); // (the weapon's own, as the smith's work on it may have left it: src/state/gear.js)
   player.attackReach = CONFIG.player.attackRange + (w.reach ?? 0);
   player.setWeaponTier(w.tier ?? 0);
+  // the blade or head in his hand in the metal he wears of the smith's work (GEAR-looks; nothing is painted when
+  // the metal is the one drawn last, and a save with no gear draws the weapons as they were built)
+  const worn = wornGear(getState());
+  setWeaponMetal(player.mesh, 'sword', worn.sword);
+  setWeaponMetal(player.mesh, 'mace', worn.mace);
   // the rack by the door holds every weapon not in hand (all of them, hands empty)
   player.setUnarmed(weaponHungUp());
   const looks = [];
@@ -146,8 +151,22 @@ function applyPurchases() {
 applyPurchases();
 // …and when what he owns or wears of the smith's work changes: state.js's gear mutators end `emit('gear')`
 // (the hand's damage above is worked out once and kept on the player, so it must be worked out again)
+// The wear waits up to a second to be written (gear.js): written at once as the page goes (RULINGS R32).
+const gearWear = bindGear(); // (no hooks handed: state.js bound them at load; this only asks for flush)
+addEventListener('pagehide', () => gearWear.flush());
+// A won piece given later than the load (finishTask's grant, the club's ladder) is told here, once (RULINGS R32;
+// the load tells its own in bootMessages): every won row there at boot is known already.
+const wonRows = () => (getState().gear?.items ?? []).map((r) => r?.won).filter(Boolean);
+const toldWon = new Set(wonRows());
 onChange((reason) => {
-  if (reason === 'gear') applyPurchases();
+  if (reason !== 'gear') return;
+  applyPurchases();
+  for (const which of wonRows()) {
+    if (toldWon.has(which)) continue;
+    toldWon.add(which);
+    const line = wonNotice(which);
+    if (line) toast(line, 'gold');
+  }
 });
 
 // combat actions draw from the daily stamina pool; walking and running draw on
@@ -1746,6 +1765,7 @@ function makeSteed() {
   };
   s.body = buildHorse({
     ...MARE,
+    barding: wornGear(getState()).barding, // her armor of the smith's work, for show (GEAR-looks; none: as she was)
     onStep: (weight, fore) => {
       if (introPlaying()) return;
       const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
@@ -1767,6 +1787,11 @@ function makeSteed() {
   steed = s;
   return s;
 }
+// a horse already built is dressed again when what he wears of the smith's work changes (set here, after makeSteed:
+// applyPurchases first runs while `steed` is still in its temporal dead zone)
+onChange((reason) => {
+  if (reason === 'gear') steed?.body.setBarding(wornGear(getState()).barding);
+});
 // stood (and her colliders laid) where the ground is, at { x, z, facing }
 function standSteed(at) {
   const s = makeSteed();
@@ -1810,7 +1835,7 @@ const horseHere = () => !!steed;
 
 // What of home world.js's own list (world.home) cannot reach, for Martia's glue to take out of the draw while he
 // is in the city (src/martia/martia.js, HIDE): the rats, the two housewives' lamps and wall flames (housewife.js
-// adds them to the scene itself and keeps them on no handle: found here once, by what they are — a lamp itself
+// adds them to the scene itself, outside her rig, and hands them over as `lights` (RULINGS R31) — a lamp itself
 // is a light, which a hide passes over, so no light is ever added or taken away), and his horse — kept drawn
 // while he rides her, or while she stands within LOAD_WITHIN of the walls (the Foregate, the city: where he may
 // see her).
@@ -1818,11 +1843,8 @@ let houseLights = null;
 function homeExtras() {
   if (!houseLights) {
     houseLights = [];
-    for (const o of scene.children) {
-      const lamp = o.isPointLight && o.color.getHex() === 0xffb060 && o.distance === 4.6;
-      const cone = o.isGroup ? o.children[0]?.geometry : null;
-      const flame = cone?.type === 'ConeGeometry' && cone.parameters?.radius === 0.022;
-      if (lamp || flame) houseLights.push({ id: `${lamp ? 'house-lamp' : 'wall-flame'}-${houseLights.length}`, object: o });
+    for (const wife of [world.flaxwife, world.clerkwife]) {
+      for (const o of wife?.lights ?? []) houseLights.push({ id: `${o.isLight ? 'house-lamp' : 'wall-flame'}-${houseLights.length}`, object: o });
     }
   }
   const list = [{ id: 'rats', object: ratsGroup }, ...houseLights];
@@ -2240,7 +2262,7 @@ function edgeRoad() {
 // Where the road north to Highstrand is taken at Martia's end of the world, and where a journey down from it sets
 // him (RULINGS R6): beyond the city's North Gate once the city is built (world.martia.marks.northRoad, the only
 // northRoad there will be); until then the Foregate's yard (its old northRoad mark, now gateRoad)
-const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : (world.foregate.marks.gateRoad ?? world.foregate.marks.northRoad));
+const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : world.foregate.marks.gateRoad);
 // Martia's gates while the city is still being fetched and built (CITY_BUILT, no handle yet): a word as he comes
 // up to one, once each time he comes (the bars come away as the city stands — gate.js)
 const GATE_NEAR = 5;
@@ -3303,7 +3325,7 @@ if (new URLSearchParams(location.search).has('smoke')) {
 if (window.__game) {
   window.__game.ascent = ascent;
   window.__game.martia = martia; // Martia's door — and, once the city stands, the glue itself puts itself here (src/martia/martia.js)
-  window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, FOREGATE: world.foregate.marks, dealer: world.foregate.dealer, foregate: world.foregate }; // FOREGATE: the Foregate's MARKS (spawn, northRoad, stable…), not realm.js's MARTIA
+  window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, FOREGATE: world.foregate.marks, dealer: world.foregate.dealer, foregate: world.foregate, northRoad: northRoadMark() }; // FOREGATE: the Foregate's MARKS (spawn, gateRoad, stable…), not realm.js's MARTIA; northRoad: where the road north to Highstrand is taken (R6)
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = {
     region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad,
@@ -3383,7 +3405,7 @@ function step(dt) {
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
-  world.update(dt, player.pos, camera);
+  world.update(dt, player.pos, camera, { riding: player.mode === 'ride' }); // (riding: the city's crowd gives a horse more room — RULINGS R33, R34)
 }
 
 // The vow candle burns by the wall clock, panel open or not, game in hand or

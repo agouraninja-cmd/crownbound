@@ -42,10 +42,9 @@ import { makeRng } from '../meshUtils.js';
 //           a doorway he may walk through, `widthAlong` wide in a wall that runs square to `facingMap` (the
 //           way one faces going out by it): the gap is left to the builder (it writes its wall up to the two
 //           jambs returned) and the LINTEL is written — a collider over the gap from y0 to y1, which a man on
-//           foot passes under (floors.js reaches). It is set to stop a rider (a body of 2.6) — but only once the
-//           horse's probes carry a height, which is CORE's to write (the master design §4): today they carry
-//           none and pass every collider that has heights. And what asks combat/bump.js solidAt (arts, foes)
-//           finds a lintel solid from the ground up: solidAt reads no heights.
+//           foot passes under (floors.js reaches). It stops a rider: the horse's probes ask with a body of 2.6
+//           (player.js; the master design §4). combat/bump.js (arts, foes) reads heights too (floors.js reaches,
+//           R10): a lintel is not solid to a body on the ground.
 //           → { site, x, z, facing, width, lintel, jambsMap: [{ mx, mz } × 2] }
 //       kit.siteId, kit.root, kit.live, kit.group, kit.store (what makeHandle reads)
 //
@@ -131,6 +130,15 @@ export function createKit({ root, live, siteId }) {
     live,
     group,
     store,
+
+    // Heavy work a site's furnish() hands on (the room kit's finish()): done at once, unless the city's handle is
+    // furnishing this site as he walks up — then `queue` is the handle's, and the work waits for a frame of its
+    // own (RULINGS R33: at most one room is furnished a frame). makeHandle sets `queue` and clears it again.
+    queue: null,
+    soon(fn) {
+      if (kit.queue) kit.queue.push(fn);
+      else fn();
+    },
 
     rect(mx, mz, halfX, halfZ, rotYMap = 0, { y0, y1, door } = {}) {
       const c = heights(worldRect(mx, mz, halfX, halfZ, rotYMap), y0, y1);
@@ -229,8 +237,8 @@ export function createKit({ root, live, siteId }) {
 //              (RULINGS R20: setNight(k) below tells every sound site's built.setNight the night, and a site
 //              furnished later is told the night in force right after its furnish(); a throw leaves it as it stands)
 //     setNight (k) => void         CITY's: the panes after dark (optional)
-//     step     (dt, playerPos, camera) => void   CITY's own stepping while the city is drawn: the fabric's
-//              far and near, the crowd (optional)
+//     step     (dt, playerPos, camera, opts) => void   CITY's own stepping while the city is drawn: the
+//              fabric's far and near, the crowd (optional; opts = { riding }: R34)
 //     stats    () => object        more for stats() to tell (optional)
 //   }) → {
 //     root, live, plan,
@@ -245,10 +253,12 @@ export function createKit({ root, live, siteId }) {
 //     marks              all of them: the city's own by their bare names, a site's as '<site>.<name>'
 //     spots              all of them, one list (the glue owns who is offered which)
 //     rooms, doorways    all of them (for the camera, the peace rule and the benches)
-//     furnishAll()       every site furnished now (a bench)
+//     furnishAll()       every site furnished now, its rooms finished at once (a bench)
 //     setNight(k)        0 day … 1 night — CITY's panes, then each sound site's built.setNight?.(k) (R20)
-//     update(dt, playerPos, camera)   shows the city only within SHOW_WITHIN of its rect; furnishes a site the
-//                        first time he is within FURNISH_WITHIN of its ground; steps a site within UPDATE_WITHIN
+//     update(dt, playerPos, camera, opts)   shows the city only within SHOW_WITHIN of its rect; furnishes a site
+//                        the first time he is within FURNISH_WITHIN of its ground; steps a site within
+//                        UPDATE_WITHIN; at most ONE heavy piece a frame — one site's furnish(), or one room it
+//                        finished (kit.soon's queue: R33); opts ({ riding }) is handed to CITY's step
 //     stats()            counts, for the benches and the test world
 //   }
 export function makeHandle({ root, live, plan, kits, sites = [], setNight = null, step = null, stats = null }) {
@@ -359,23 +369,39 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     const z1 = Math.max(...rects.map((r) => r.z1));
     const st = s.kit.store;
     siteTable[s.id] = { marks: st.marks, spots: st.spots, places: st.places, rect: rects.length ? spanRect({ x0, x1, z0, z1 }) : null, rects: rects.map(spanRect), rooms: roomsOf(s.id), doorways: st.doorways };
-    siteList.push({ id: s.id, rects, built: s.built ?? {}, furnished: false, dead: false });
+    siteList.push({ id: s.id, kit: s.kit, rects, built: s.built ?? {}, furnished: false, dead: false });
   }
   const faulty = (s, what, e) => {
     if (s.dead) return;
     s.dead = true; // (told once, then left alone: the rest of the city goes on)
     console.error(`Martia: the site '${s.id}' failed in ${what} and is left as it stands.`, e);
   };
-  function furnish(s) {
+  // RULINGS R33: furnishing is spread. In play a site's furnish() is run in a frame of its own, and the rooms it
+  // finishes (roomkit finish() → kit.soon) wait in `jobs`, one a frame — four dining rooms near each other never
+  // cost one frame 20–50 ms. furnishAll() (a bench) does it all at once.
+  const jobs = [];
+  function furnish(s, inPlay = false) {
     if (s.furnished || s.dead) return;
     s.furnished = true;
+    if (inPlay && s.kit) s.kit.queue = jobs;
     try {
       s.built.furnish?.();
     } catch (e) {
       faulty(s, 'furnish()', e);
       return;
+    } finally {
+      if (s.kit) s.kit.queue = null;
     }
     tellNight(s); // RULINGS R20: a site furnished later is told the night in force at once (a room's glow has no other road)
+  }
+  // one job of the queue, inside a guard: one that throws is told of and dropped (the city goes on)
+  function runJob() {
+    const job = jobs.shift();
+    try {
+      job();
+    } catch (e) {
+      console.error('Martia: a room could not be furnished and is left bare.', e);
+    }
   }
   // RULINGS R20: the night reaches a sound site's own setNight, inside the same guard its update has
   function tellNight(s) {
@@ -397,7 +423,8 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
   };
 
   let night = 0;
-  function update(dt, p, camera) {
+  // opts: { riding } (main.js → world.js → gate.js), handed on to CITY's step as it is (RULINGS R34)
+  function update(dt, p, camera, opts) {
     const dx = p.x - MARTIA.x;
     const dz = p.z - MARTIA.z;
     const mx = dx * COS - dz * SIN;
@@ -406,10 +433,16 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     root.visible = shown;
     live.visible = shown;
     if (!shown) return;
+    // at most ONE heavy piece a frame (R33): a room waiting to be finished, or else one site's furnish()
+    let heavy = jobs.length > 0;
+    if (heavy) runJob();
     for (const s of siteList) {
       if (s.dead) continue;
       const d = away(s, mx, mz);
-      if (!s.furnished && d < FURNISH_WITHIN) furnish(s);
+      if (!s.furnished && !heavy && d < FURNISH_WITHIN) {
+        furnish(s, true);
+        heavy = true;
+      }
       if (!s.dead && d < UPDATE_WITHIN && s.built.update) {
         try {
           s.built.update(dt, p);
@@ -418,7 +451,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
         }
       }
     }
-    step?.(dt, p, camera);
+    step?.(dt, p, camera, opts);
   }
 
   return {
@@ -437,6 +470,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     doorways,
     furnishAll() {
       for (const s of siteList) furnish(s);
+      while (jobs.length) runJob(); // (and whatever a furnish in play left waiting)
     },
     setNight(k) {
       night = k;

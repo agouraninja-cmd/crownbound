@@ -199,17 +199,20 @@ export function joinSoups(soups, { ox = 0, oy = 0, oz = 0 } = {}) {
 // the TRIM is `trim` (sills, lintels, cornices, copings; `band` and `quoin` the darker warm dressings), the
 // PAVING is `paving` (flags; `pavingDark` the setts), the TIMBER is `timber` (`timberDark` the darker).
 export const PALETTE = {
-  // the houses' stone
-  wall: 0xc9ccce,
-  walls: [0xc9ccce, 0xc0c4c6, 0xd3d5d4, 0xb9bdc0],
-  wallsWarm: [0xd2cfc8, 0xc8c4bb],
-  wallLight: 0xdcdedd,
-  wallDark: 0xa3a7aa,
-  trim: 0xe2e3e0,
-  band: 0xaeaaa2,
-  quoin: 0xaaa497,
-  quoins: [0xaaa497, 0xa09b90, 0xb4aea3],
-  plinth: 0x8f9396,
+  // the houses' stone. RULINGS R34 (the owner: "the stone reads light grey"): in full sun the first greys read warm
+  // greige, so the integration moved every wall stone a shade cooler and lighter (was 0xc9ccce, 0xc0c4c6, 0xd3d5d4,
+  // 0xb9bdc0; warm 0xd2cfc8, 0xc8c4bb; light 0xdcdedd; dark 0xa3a7aa) and the trims with them (trim 0xe2e3e0, band
+  // 0xaeaaa2, quoins 0xaaa497, 0xa09b90, 0xb4aea3, plinth 0x8f9396); the roofs are as they were
+  wall: 0xcfd2d4,
+  walls: [0xcfd2d4, 0xc6cacd, 0xd9dbdc, 0xbfc3c7],
+  wallsWarm: [0xd5d3ce, 0xcbc9c2],
+  wallLight: 0xe1e3e4,
+  wallDark: 0xa8acb0,
+  trim: 0xe6e7e7,
+  band: 0xb3b2ae,
+  quoin: 0xaeaca5,
+  quoins: [0xaeaca5, 0xa4a29d, 0xb8b5ae],
+  plinth: 0x939799,
   soffit: 0xa3b9ee, // every underside (cornices, a jetty, the arcade's ceiling and arches): the day's fill light
   // paints a face that looks down with the GROUND's warm tan (sky.js hemiGround 0xa98c60), so a pale blue-grey here
   // reads as pale grey stone there

@@ -51,7 +51,8 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
 //                           make it flinch: a parried blow is no blow)
 //               art         the art's row, or null for the plain swing
-//             Its own blow (or rush) that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him. Fear,
+//             Its own blow (or rush) that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him —
+//             but none while he is a ghost (a Flash Step in hand: player.ghost), as no blow hurts him then (R31). Fear,
 //             root and burn do nothing to it; it is no one's but his (no ally seeks it, it seeks no ally); its
 //             HP bar is never drawn; its body stays in `scene`, out of the foes' root. arts.js leaves it to
 //             blows and spells alone (turrets, traps and zones do not touch it) and, while one stands whose
@@ -455,8 +456,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     if (d > f.body.reach + markRadius(m) + 0.35) return; // stepped out of it
     if (facingOff(Math.atan2(dx, dz), f.facing) > 1.05) return; // ...or round behind it
     if (f.spar) {
-      // the ring: a touch on him, never a hurt (the ring hears of it first, then gear's wear)
-      if (m === 'player') {
+      // the ring: a touch on him, never a hurt (the ring hears of it first, then gear's wear); none while he is a
+      // ghost (a Flash Step), as no blow hurts him then (RULINGS R31)
+      if (m === 'player' && !player.ghost) {
         f.spar.onBlow();
         wear.blowTaken();
       }
@@ -672,8 +674,9 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
           if (Math.hypot(p.x - f.x, p.z - f.z) > f.body.radius + markRadius(m) + 0.35) continue;
           ch.hit.add(m);
           if (f.spar) {
-            // (a spar foe deals no hurt, whatever its kind: its rush on him is a touch, as its blow is)
-            if (m === 'player') {
+            // (a spar foe deals no hurt, whatever its kind: its rush on him is a touch, as its blow is — and none
+            // while he is a ghost: R31)
+            if (m === 'player' && !player.ghost) {
               f.spar.onBlow();
               wear.blowTaken();
             }

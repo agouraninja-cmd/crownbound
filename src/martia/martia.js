@@ -65,7 +65,8 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //     PACE   player.paceCap = a district's own cap (ride.paceCap), else null on the course (ride.onCourse(true)),
 //            else CITY_TROT; the first spur of a visit draws ONE friendly word from the nearer gate's guard
 //     HIDE   every entry of world.home, game.homeExtras() and ascent.homeObjects() hidden (homeHandle.show(false),
-//            by layers; said again to one whose children were added to), all shown again as he leaves
+//            by layers; said again at once to one whose children were added to, and to all every 0.5 s, so a
+//            grandchild added later is hidden within half a second: RULINGS R31), all shown again as he leaves
 //   As he leaves (or travels from inside — abortAll('travel')) what was before is put back exactly.
 //
 //   ctx — EXACTLY these members (the master design §3; scripts/bench/martia-contract.node.mjs holds the list):
@@ -389,6 +390,8 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     }
     return list;
   }
+  const HIDE_AGAIN = 0.5; // seconds: while hidden, show(false) is said again this often (something added deep under a handle)
+  let hiddenSaid = 0;
   function hideRule(inside) {
     if (!inside) {
       if (!hidden.size) return;
@@ -396,6 +399,9 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       hidden.clear();
       return;
     }
+    // (said again to every hidden handle each HIDE_AGAIN seconds: RULINGS R31)
+    const again = ran - hiddenSaid >= HIDE_AGAIN;
+    if (again) hiddenSaid = ran;
     for (const { h, keep } of homeList()) {
       let kept = false;
       try {
@@ -414,8 +420,8 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       if (!hidden.has(h)) {
         h.show(false);
         hidden.set(h, n);
-      } else if (hidden.get(h) !== n) {
-        h.show(false); // (something was added under it while hidden: hidden too)
+      } else if (again || hidden.get(h) !== n) {
+        h.show(false); // (something was added under it while hidden — a child at once, a grandchild within HIDE_AGAIN: hidden too)
         hidden.set(h, n);
       }
     }

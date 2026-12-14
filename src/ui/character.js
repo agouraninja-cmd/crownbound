@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import './character.css';
 import { CONFIG, rankProgress } from '../state/config.js';
 import { getState, heroName, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getPath, pathId, pathLevel, pathPower, armorShare, outfitShare, ownsHorse, horseName, focusInHand, artToBuild, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
-import { handDamage, hasGear, gearRows, materialById } from '../state/gear.js';
+import { handDamage, hasGear, gearRows, materialById, wornGear } from '../state/gear.js';
 import { PATHS, PATH_ORDER, FOCI, artById, artsOf, artStatus, armorTier, rankStep } from '../state/paths.js';
-import { buildPlayerMesh } from '../player/playerMesh.js';
+import { buildPlayerMesh, setWeaponMetal } from '../player/playerMesh.js';
 import { buildArmor } from '../player/armor.js';
 
 // The Character page (v5): the second tab of the Esc panel, beside Settings.
@@ -106,6 +106,11 @@ function dressStage() {
   stage.rig.slot.visible = !weaponHungUp() && !item;
   stage.rig.back.visible = false;
   stage.armor.set({ path: pathId(), tier: armorTier(s.rank), crowned: isCrowned() });
+  // what he wears of the smith's work, as the game's own figure wears it (GEAR-looks)
+  const worn = wornGear(s);
+  stage.armor.setMetal(worn.armor);
+  setWeaponMetal(stage.rig, 'sword', worn.sword);
+  setWeaponMetal(stage.rig, 'mace', worn.mace);
   stage.armor.setHand(item);
 }
 

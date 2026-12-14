@@ -194,7 +194,7 @@ const M = (id) => GEAR.materialById(id);
     copper: ['basic', 0.97, 0.1, 30, 1900, 0.09, 550, 180, 0xb87333, 0.3],
     chain: ['basic', null, null, null, null, 0.1, 650, 220, 0x8d9399, 0.1],
     'soft-steel': ['basic', 1.0, 0.08, 60, 2500, 0.12, 900, 300, 0x9aa3ad, 0.3],
-    bronze: ['rare', 1.1, 0.1, 45, 4000, 0.17, 2000, 500, 0xb08d57, 0.5],
+    bronze: ['rare', 1.1, 0.1, 45, 4000, 0.17, 2000, 500, 0xc89a50, 0.5], // (RULINGS R32: bronze's color moved brighter by the integration)
     'tempered-steel': ['rare', 1.12, 0.08, 90, 5000, 0.185, 2600, 650, 0x6f7f95, 0.5],
     titanium: ['rare', 1.15, 0.06, 150, 6000, 0.2, 3200, 800, 0x878c99, 0.5],
     'tungsten-steel': ['scarce', 1.25, 0.08, 120, null, 0.26, null, null, 0x4b5560, 0.7],
@@ -664,6 +664,16 @@ const M = (id) => GEAR.materialById(id);
   // owedWon reads the three
   st = load('Lord', { arc: { boar: { taken: 'x', done: '2026-12-01', how: 'arms' } }, martia: { club: { beaten: true } } });
   want(GEAR.owedWon(st).length === 0 && st.gear.items.length === 2 && st.gear.items.map((r) => r.won).sort().join() === 'boar,ladder', `at load, owed pieces given: ${JSON.stringify(st.gear)}`);
+  // ...and told, once, in the load's own words (RULINGS R32): one line a piece, none on the next load
+  {
+    const told1 = (() => {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...structuredClone(blank), rank: 'Lord', stats: statsOf(LEVELS.Lord), arc: { boar: { taken: 'x', done: '2026-12-01', how: 'arms' } }, martia: { club: { beaten: true } } }));
+      return S.loadState().messages.map((m) => m.text);
+    })();
+    const told2 = S.loadState().messages.map((m) => m.text);
+    const lines = told1.filter((t) => /^You won /.test(t));
+    want(lines.length === 2 && lines.includes('You won tungsten steel horse armor.') && lines.includes('You won cobalt steel armor.') && lines.every((l) => checkLine(l).length === 0) && !told2.some((t) => /^You won /.test(t)), `the load's won-piece lines: first ${JSON.stringify(lines)}, again ${JSON.stringify(told2)}`);
+  }
   want(GEAR.owedWon({ arc: { bandits: { done: 'x' } }, martia: { club: { beaten: 'yes' } } }).join() === 'bandits', 'owedWon: the club\'s beaten is not read as exactly true');
   // finishTask: the boar and the bandits give their pieces and tell 'gear'; the wolves give none
   st = load('Lord', { arc: { wolves: { taken: 'x' }, boar: { taken: 'x' }, bandits: { taken: 'x' } } });
@@ -847,6 +857,14 @@ const M = (id) => GEAR.materialById(id);
   const sword = CONFIG.shop.items.find((i) => i.id === 'sword');
   const dealt = Number(GEAR.handDamage(worked, sword).toFixed(1));
   want(dealt === 4.8 && wareLore(sword, true).includes(`>${dealt} damage a blow`) && wareLore(sword, false).includes(`>${sword.damage} damage a blow`), `a bronze sword's read-more: in the chest ${/>([\d.]+) damage a blow/.exec(wareLore(sword, true))?.[1]}, at the cart ${/>([\d.]+) damage a blow/.exec(wareLore(sword, false))?.[1]}`);
+  // ...and in the chest names HIS metal, not the peddler's soft steel (RULINGS R32), in plain words; the cart's
+  // read-more is still the cart's soft steel; a mace of aluminum reads "An aluminum head"
+  const aboutOf = (html) => /class="ware-about">([^<]*)</.exec(html)?.[1] ?? '';
+  const chestAbout = aboutOf(wareLore(sword, true));
+  want(/ bronze /.test(chestAbout) && !/soft steel/.test(chestAbout) && /soft steel/.test(aboutOf(wareLore(sword, false))) && checkLine(chestAbout, { max: 400 }).length === 0, `a bronze sword's read-more in the chest: “${chestAbout}” ${checkLine(chestAbout, { max: 400 })}`);
+  GEAR.giveGear(worked, 'mace', 'aluminum');
+  const maceAbout = aboutOf(wareLore(CONFIG.shop.items.find((i) => i.id === 'mace'), true));
+  want(maceAbout.startsWith('An aluminum head') && checkLine(maceAbout, { max: 400 }).length === 0, `an aluminum mace's read-more in the chest: “${maceAbout}”`);
 }
 
 // ===== the sacred rule: nothing of GEAR's grants XP, a streak or stamina =====
