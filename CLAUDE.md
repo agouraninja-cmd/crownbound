@@ -2879,9 +2879,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     rather than knowing about things beyond the village (his deeds are real-life work and may name a
     gym or a class), kindly steering him back to his own deeds without scolding or counting days
     missed, no promises of coins, items or XP (talk changes nothing in the game), a decent
-    neighbour's answer to cruelty — and, if he says something that sounds like real danger to
-    himself, a kind, plain answer that urges him to talk to someone he trusts or call or text 988.
-    That last breaks the setting on purpose: safety before period.
+    neighbour's answer to cruelty. (It also had a line urging a man who sounded in danger to call or text
+    988; the owner had it removed on 2026-12-14 — "We will add therapy groups later in the game".)
   - Agnes notches nothing in free talk: the charge tells her to send him to her own choices for
     that, so the day book is only ever written by `logMoney` (her tally) or the Treasury.
   - Memory: each exchange (`{ date, you, them }`) is kept in the SAVE (`folk[id].talk`, the last
@@ -3459,7 +3458,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     scripts/lessons-sync.mjs`, never by hand) says what is on the shelf; a class with no file is "still being written"
     wherever it shows. `node scripts/lessons-check.mjs [class…]` judges every file (shape, lengths, every solve's
     answer, every exercise run or judged, the exam's keys spread); run the sync and then the check after touching a
-    lesson. The 26 old classes keep their five-or-more lessons and have no EXAM: their test is drawn from their
+    lesson. The 26 old classes keep their five-or-more lessons and have no EXAM [STALE: they have since 2026-12-14]: their test is drawn from their
     lessons' quick questions.
   - **How the lessons were written** (so their trust is understood): each room's classes by one writer agent from the
     catalogue's brief (the class's blurb, learn list, four-lesson outline, room, stations, people), judged by
@@ -5253,8 +5252,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     practice question or "Quiz me" question is ever drawn from a class's `EXAM`: homework.js `examGuard` keeps the
     final test's asks back, compared by `plainAsk` (case, spaces and punctuation set aside — two lesson checks differ
     from their EXAM question only by a colon or a comma), and tutor.js `quizPool` uses the same `plainAsk`. The 26
-    first classes have no EXAM (their test is their own checks), so their practice test, Quiz me and homework draw
-    from the final test's own pool — left so, and asked of the owner (below). The `tutors` smoke scenario snapshots
+    first classes have had an EXAM of their own since 2026-12-14 (The Owner's Answers, below), so none of their
+    final test can be seen in practice either. The `tutors` smoke scenario snapshots
     stats, coins, stamina, streak, the daily deeds, the history's length, the rank and `school.tests`, `done` and
     `resume` before and after the whole walk and fails on any change.
   - **The practice test is not the test.** `school.practice[class]` is written (recordPractice), `school.tests` never
@@ -5314,7 +5313,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     answer that timed out is counted). `billedTokens` sums `usage.iterations`, so an answer that fell back is priced
     for both attempts (the server's own centsOf still prices only the top level: asked of the lead, below). An answer
     cut at its ceiling is shown as cut. The charge is the tutor's own (a graduate student standing at her table, no
-    board behind her; short answers, a hint before an answer, the homework his to do, the 988 line, no slang, never
+    board behind her; short answers, a hint before an answer, the homework his to do, no slang, never
     "an AI") over the subject's rules as its professor is given them (teacher.js `subjectRules`, refactored out of the
     professors' charges, byte-for-byte the same for them) and the lesson's own words. With the AI away or spent every
     function resolves with written help from the lesson (`{ text: null, why, written }`); a practice miss gone over
@@ -5336,7 +5335,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     run); everything new draws from `makeRng(1839)`.
   - No saveVersion bump: `school.homework`, `school.practice`, `library.boards` and the tutors' `school.met` keys are
     optional and read defensively.
-  - Asked of the owner/lead, not built: (1) the 26 first classes' practice test, Quiz me and homework draw from their
+  - Asked of the owner/lead (1, 2, 4 and 5 answered on 2026-12-14: The Owner's Answers, below): (1) the 26 first classes' practice test, Quiz me and homework draw from their
     final test's own pool (DESIGN's summary said "never from the final test's pool", its rule "never from a class's
     EXAM" — which is meant?); (2) the device cap of 40 tutor answers a day never bites: the server gives a visitor 25¢
     a day for ALL AI use, so the tutors run out first and the Sage's deed judgments are then refused too — should the
@@ -5351,6 +5350,32 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (gaze 0.95, older than this feature) or after a journey taken while seated (enterPlace clears `seatedAt` without
     `setGaze(null)`; the study table's 1.1 now shares it); (11) from the chair his head covers the lower middle of the
     board; (12) the tutors are stepped whenever he is within 45, even with the wing's door shut.
+
+- The Owner's Answers (2026-12-14), to the Quiet Rooms' questions: "1. for one they have to be separate questions so
+  they don't cheat on the test, for 2 people pay 5 no keep 25 cents per ai use combined. As time goes on the ai will
+  get cheaper with better and cheaper models. NO remove the 988 crises line. We will ad theripy groups later in the
+  game. Fix number 5". What a future session must know:
+  - **Every class has a final test of its own.** The first 26 (CS, SE, ENG) were given an `EXAM` of twenty each
+    (520 questions, written by five agents, each class's ten on its first unit and ten on the rest, every key
+    worked by hand). lessons-check now FAILS one of them without an EXAM, or with an EXAM question that asks what a
+    quick check of its lessons asks (`plainAsk`'s comparison) — the checks are what homework, practice tests and a
+    tutor's quiz are dealt from. lessonLoader.js `hasOwnExam(classId)` (the file's own EXAM) is what tutor.js reads
+    (it was "a first unit of four"); `examFromChecks` stays only as a fallback for a file with none.
+    homework.node.mjs and tutor.node.mjs say "every class has an EXAM of its own". Since then the old classes'
+    tests are 12 drawn from 20, 9 to pass, like the rest.
+  - **The AI budget stays as it is:** 25¢ a visitor a day for all AI use together (server/aiproxy.js), no share
+    of its own for the tutors — the owner expects the models to get cheaper.
+  - **No 988 line** in any charge: the folk's free talk (voices.js) and the tutors' (tutor.js) had one and do not
+    now; the professors never did. tutor.node.mjs, libui.tutor.checks.mjs and the `voices` scenario check it is
+    gone. Therapy groups are the owner's for later (not built; ask first).
+  - **The eye in the narrow rooms** (camera.js, a camera room's `rise`): in the Quiet Rooms' passage and the tutors'
+    room (library.js marks both) a box that pulls the eye in close behind him lifts it toward the ceiling by as much
+    as it took (by 0.8 of the orbit's height, up to 0.2 under the ceiling) and turns the look on past him, 2.6 paces
+    into the room at a standing man's head — so walking in through the archway the tutors stand in full view, not
+    behind his head (pressed hardest, he is out of the picture below it, as the guard leaves him undrawn elsewhere).
+    Eased with the room's own box from room to room; every other room is as it was. The `tutors` scenario checks
+    it walking in at the archway (Theo in view, the eye over his head, his head not in front of Theo) →
+    scripts/smoke-tutors-archway.png.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
