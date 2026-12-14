@@ -890,13 +890,8 @@ function promptScreenPos(a) {
   camera.updateMatrixWorld();
   promptV.set(a.x, (a.y ?? groundHere(a.x, a.z)) + (a.raise ?? PROMPT_RAISE), a.z).project(camera);
   if (promptV.z > 1) return null;
-  const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
-  const py = (-promptV.y * 0.5 + 0.5) * window.innerHeight;
-  // clamped so a close approach can't shove the tag out of the viewport
-  return [
-    Math.min(Math.max(px, 90), window.innerWidth - 90),
-    Math.min(Math.max(py, 50), window.innerHeight - 130),
-  ];
+  // (hud.js placePrompt keeps the tag on the screen: it knows the tag's size)
+  return [(promptV.x * 0.5 + 0.5) * window.innerWidth, (-promptV.y * 0.5 + 0.5) * window.innerHeight];
 }
 
 // Where the waymark hangs: over its target while the camera has that in
