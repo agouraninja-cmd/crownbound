@@ -5341,6 +5341,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     redder, left), the fine speckle kept at 0.3, the change faded in from the island's edge so the neck's seam holds.
     It marks the file with a JPEG comment and leaves a washed file alone; run it after textures.mjs. Before and after:
     scripts/realhero/shots/face-washed-before-after.png.
+    The forehead (the same day, the owner: "the stuff on top of his forehead is still there"): two more things there —
+    a pale stepped patch the texture paints about the eyes and up the brow (cleanface.py v3 now brings what is PALER
+    than the body's skin toward it too, LIFT 0.85, and keeps 0.6 of the middle detail but for the redder features),
+    and a brown band under the fringe from build.mjs 6b's scalp tint (no tint now where the head faces forward, so
+    only the crown and the back under the hair are shaded toward its colour). It must be washed from the UNWASHED
+    texture (a v2 file is not v3's mark): `git show e6d8347:public/hero/skin.jpg > public/hero/skin.jpg` first.
+    Before and after: scripts/realhero/shots/forehead-before-after.png.
 - The Tutors and the Quiet Rooms (2026-12-13), the owner: "Add tutors in the library to help you with a class and
   lesson and prepare you for a test or help you with homework and add homework too in the game to reinforce what you
   already learned. Expand the library to add a more private closed off section and add a couple of private rooms with

@@ -494,7 +494,10 @@ else proxyPart('hairUnder', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.
     const y = BP[k * 3 + 1];
     const d = y > headY ? nearHair(BP[k * 3], y, BP[k * 3 + 2]) : Infinity;
     // only where the hair lies over it (and no hair at all under a coif: its fringe would only darken the brow)
-    const h = hair.name === 'hairUnder' ? 0 : d < 0.004 ? 1 : d < 0.007 ? 1 - (d - 0.004) / 0.003 : 0;
+    // and never on the forehead: the fringe lies close over it, and a tint there showed as a brown band below it
+    const front = body.normal[k * 3 + 2];
+    const brow = front > 0.15 ? 0 : front > -0.1 ? (0.15 - front) / 0.25 : 1;
+    const h = hair.name === 'hairUnder' ? 0 : brow * (d < 0.004 ? 1 : d < 0.007 ? 1 - (d - 0.004) / 0.003 : 0);
     const onHead = y > headY - 0.06 ? 1 : 0;
     const a = onHead ? 1 : 0.9 + 0.1 * Math.min(1, ao[k]); // no creases on the face and neck
     body.color.push(a * (1 + (tint[0] - 1) * h), a * (1 + (tint[1] - 1) * h), a * (1 + (tint[2] - 1) * h));
