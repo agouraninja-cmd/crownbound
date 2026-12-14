@@ -68,10 +68,16 @@ import { buildStrip } from './sites/strip.js';
 //   HEAD of the nearest block instead (≈ 30 triangles a lamp): a lamp is never glass with no post, and the city
 //   still glitters from afar after dark.
 //
+//   · a FAR mesh a district of two blocks or more: the heads of all its blocks again (the kits map §5.3, "the big
+//     faces again"), drawn INSTEAD of the blocks' own meshes while every block of the district is head-only — the
+//     same faces, so the change cannot be seen; one call for a district where there were up to ten.
+//   The fabric, far and paving meshes draw first of the opaque things (renderOrder −1, after the sky's lower
+//   orders): the land under the paving and what stands beyond the walls then fail the depth test, not the shader.
+//
 // THE LOD RULE (CITY's step, every LOD_TICK seconds while the city is drawn): a block within FULL_IN draws its
-// whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; dressing within 90 (± 5); the root
-// (and with it the panes, the paving and the rest) and `live` are shown by makeHandle while his gap to the CITY rect
-// is under SHOW_WITHIN (190).
+// whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; a district all of whose blocks
+// are head-only draws its far mesh instead; dressing within 90 (± 5); the root (and with it the panes, the paving
+// and the rest) and `live` are shown by makeHandle while his gap to the CITY rect is under SHOW_WITHIN (190).
 //
 // COLLIDERS (the city kit's, appended to world.colliders by gate.js after the Foregate's): ONE turned rect a
 // terrace; a circle a tower; NONE for the wall's runs (gate.js's ring); a yard wall's rect; at each arcade a LINTEL
@@ -234,7 +240,7 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
   const kinds = { terrace: 0, tower: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0 };
   const meshes = []; // every static mesh raised here (for the counts)
   const arcades = []; // the covered walks as written: { terrace, x0, x1, z0, z1 (the walk, its end walls beyond), bays, ends: [cut at the low end, at the high] }
-  const tris = { head: 0, tail: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
+  const tris = { head: 0, tail: 0, far: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
 
   // ---------- what may not be stood on by the dressing ----------
   const keeps = Object.values(SITES).flatMap((s) => s.keep ?? []);
@@ -557,6 +563,29 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     await pause('join');
   }
 
+  // ---------- each district's FAR mesh: the heads of all its blocks again (the kits map §5.3, "the big faces
+  // again"), one draw for the whole district while every block of it is drawn head-only ----------
+  for (const [, dd] of D) {
+    const d = dd.d;
+    dd.blocks = [...B.values()].filter((blk) => blk.mesh && blk.b.district === d.id);
+    dd.far = null;
+    dd.farOn = false;
+    if (dd.blocks.length < 2) continue; // (one block: its own mesh is the same one draw)
+    const ox = (d.x0 + d.x1) / 2;
+    const oz = (d.z0 + d.z1) / 2;
+    const m = new THREE.Mesh(joinSoups(dd.blocks.map((blk) => blk.head), { ox, oy: 0, oz }), FABRIC);
+    m.name = `martia-far-${d.id}`;
+    m.position.set(ox, 0, oz);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    m.visible = false; // (the LOD pass shows it)
+    city.add(m);
+    meshes.push(m);
+    dd.far = m;
+    tris.far += m.geometry.attributes.position.count / 3;
+    await pause('far');
+  }
+
   // ---------- each district's paving and panes ----------
   const paveKind = (s) => (s.kind === 'strip' ? 'strip' : s.kind === 'lane' ? 'walk' : 'street');
   for (const s of STREETS) writePaving(dist(s.district).paving, s, paveKind(s), (s.x0 * 31 + s.z0 * 17) | 0);
@@ -785,6 +814,14 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
         if (on !== blk.dressed) blk.dressed = blk.dressing.visible = on;
       }
     }
+    // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop)
+    for (const [, dd] of D) {
+      if (!dd.far) continue;
+      const far = dd.blocks.every((blk) => !blk.full);
+      if (far === dd.farOn) continue;
+      dd.farOn = dd.far.visible = far;
+      for (const blk of dd.blocks) blk.mesh.visible = !far;
+    }
     if (lastCamera) {
       lastCamera.updateMatrixWorld?.();
       frustum.setFromProjectionMatrix(m4.multiplyMatrices(lastCamera.projectionMatrix, lastCamera.matrixWorldInverse));
@@ -810,6 +847,12 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     tick = 0;
     lod(mx, mz);
   }
+
+  // THE CITY DRAWS BEFORE THE LAND: the fabric, the far meshes and the paving go first of the opaque things (after
+  // the sky's, which are lower still), so the terrain under the paving and whatever stands beyond the walls fail
+  // the depth test instead of being shaded and then covered. Set on each mesh, never on a group (a group's order
+  // would put the city before the sky's dome, which is drawn without a depth test).
+  for (const m of meshes) if (m.material === FABRIC || m.material === PAVING) m.renderOrder = -1;
 
   work += now() - sliceAt;
   longest = Math.max(longest, now() - sliceAt);
@@ -846,10 +889,11 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
       terraces: TERRACES.length,
       cityColliders: colliderCount(),
       collidersByKind: { ...kinds },
-      triangles: { ...tris, fabric: tris.head + tris.tail, total: tris.head + tris.tail + tris.panes + tris.paving + tris.dressing + tris.trees + tris.words },
+      // (total: all the city holds in the scene graph, the far meshes' copy of the heads in)
+      triangles: { ...tris, fabric: tris.head + tris.tail, total: tris.head + tris.tail + tris.far + tris.panes + tris.paving + tris.dressing + tris.trees + tris.words },
       meshes: meshes.length,
       calls: drawnMeshes(), // the city's meshes drawn as the LOD stands (before the frustum; the shadow pass aside)
-      blocks: { fabric: blocks.filter((b) => b.mesh).length, full: blocks.filter((b) => b.full).length, dressed: blocks.filter((b) => b.dressed).length },
+      blocks: { fabric: blocks.filter((b) => b.mesh).length, full: blocks.filter((b) => b.full).length, dressed: blocks.filter((b) => b.dressed).length, farDistricts: [...D.values()].filter((dd) => dd.farOn).length },
       dressing: dressItems.map(({ block, kind, mx, mz, rect, garden: g }) => ({ block, kind, mx, mz, rect, garden: !!g })),
       arcades,
       boards: boards.map(({ id, mx, mz, face, text, board, block }) => ({ id, mx, mz, face, text, board, block })),

@@ -14,6 +14,24 @@
 // window.__bench is the report: draw calls and triangles for the picture (the shadow pass and the player's
 // figure counted in), the place's own triangles (sceneTriangles, and by part), colliders, the spots and any
 // outside the bound, the steepest walkable ground, whether the spawn is blocked, and a check of the camera's guard.
+//
+// THE CITY (CITY-assemble, 2026-12-07): martia.html?view=city-<name> — the whole world built, then the city loaded
+// as the game loads it (world.martia.load(): the lazy chunk, the real SITE_TABLE), him stood at the view's place
+// and the eye where the game's chase camera rides (6 behind, pitched 0.38: ≈ 5.6 back and 3.6 up; fov 60, far
+// 1000, as main.js), the sky and the city stepped `t` seconds (the LOD's first pass is at once), then one view:
+//   view=city-south-gate · city-gate-square · city-strip-south · city-strip-middle · city-strip-north-n ·
+//        city-strip-north-s · city-clock-square · city-artificers · city-gear-street · city-north-avenue ·
+//        city-bar-street · city-racecourse-gate · city-over-wall · city-road-180      (CITY_VIEWS below)
+//   &hour=19.3 dusk, &hour=22 night (the panes and lamps lit by the city's own setNight, through gate.js)
+//   &furnish=1  let the sites furnish (default: HELD BACK — the weight is measured before the sites are furnished:
+//               each SITE_TABLE row's builder is wrapped so its furnish() does nothing; the bench's own doing)
+//   &smoke=1    no crowd (city.js quietByAddress, the glue's own rule): the weight is measured before any crowd
+// While he is inside the walls the world's HOME (world.home) is hidden as the glue's hide rule hides it
+// (src/martia/martia.js hideRule: every handle's show(false) while the city holds him) — the bench does it itself.
+// The report: calls and triangles of the view WITH the shadow pass (renderer.info, the whole scene — sky, land,
+// the Foregate, his figure — as the game draws it), the same for the city's own groups alone (cityCalls,
+// cityTriangles: everything else hidden but the lights), the frame's ms (the median of three renders after a warm
+// one, each waited out with a readPixels), and the city's stats (blocks drawn whole and dressed, the LOD's calls).
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
 import { grassTint } from '../../src/scene/terrain.js';
@@ -43,6 +61,29 @@ const clock = () => {
 const report = { view, hour, errors: [] };
 const tag = (text) => (document.getElementById('tag').textContent = text);
 
+// ---------- the city of Martia ----------
+// Each view in MAP numbers (x east, z south; the city's own plan): where he stands, and the mark the eye is
+// turned to (x, z, height). `eye` (x, z, height above the ground) puts the eye there instead of behind him.
+const CITY_VIEWS = {
+  'city-south-gate': { him: [0, -19], look: [0, -70, 3] }, // in the Foregate, at the open gate, looking up Gate Square
+  'city-gate-square': { him: [7, -30], look: [-6, -46, 2] },
+  'city-strip-south': { him: [0, -52], look: [0, -110, 3] },
+  'city-strip-middle': { him: [-3, -100], look: [0, -150, 3] },
+  'city-strip-north-n': { him: [0, -146], look: [0, -200, 4] }, // the Strip's north end, looking on into Clock Square
+  'city-strip-north-s': { him: [0, -150], look: [0, -90, 3] }, // …and back down the Strip
+  'city-clock-square': { him: [-24, -157], look: [0, -179, 4] },
+  'city-artificers': { him: [-60, -162], look: [-80, -185, 3] },
+  'city-gear-street': { him: [-31, -179], look: [-70, -179, 3] },
+  'city-north-avenue': { him: [0, -214], look: [0, -300, 4] },
+  'city-bar-street': { him: [40, -200], look: [60, -205, 2] },
+  'city-racecourse-gate': { him: [44, -123], look: [56, -123, 2.5] },
+  // outside the wall looking over the city: the land round it is flat, so the eye is RAISED (24 over the ground,
+  // as from a rise or a camera pulled up) — the worst case of the city in one wedge
+  'city-over-wall': { him: [60, 10], eye: [75, 20, 24], look: [0, -170, 0] },
+  // from the road 180 off the city's rect (inside the 190 it is drawn within): him on the road, found below
+  'city-road-180': { him: 'road-180', look: [0, -167, 6] },
+};
+
 // every triangle the scene holds (the sky's dome and stars left out: they are the game's own, not this place's)
 function countTriangles(root, skip = () => false) {
   let tris = 0;
@@ -56,6 +97,7 @@ function countTriangles(root, skip = () => false) {
 
 try {
   if (view === 'horse') await horseBench();
+  else if (view.startsWith('city-')) await cityBench();
   else await placeBench();
 } catch (err) {
   report.errors.push(String(err.stack || err));
@@ -270,6 +312,179 @@ async function placeBench() {
   report.calls = renderer.info.render.calls;
   report.drawnTriangles = renderer.info.render.triangles;
   tag(`${view}  ${report.calls} calls (${report.placeCalls} without him)  ${report.sceneTriangles} tris in the scene  ${report.colliders} colliders  ${report.horses} horses${report.spotsOutside.length ? '  OUTSIDE: ' + report.spotsOutside.join(',') : ''}`);
+}
+
+async function cityBench() {
+  const [{ buildWorld }, { terrainHeight }, realm, land, cityModule] = await Promise.all(
+    ['../../src/scene/world.js', '../../src/scene/terrain.js', '../../src/scene/realm.js', '../../src/scene/martiaLand.js', '../../src/scene/martia/city.js'].map((m) =>
+      import(/* @vite-ignore */ m),
+    ),
+  );
+  const { MARTIA, toWorld, ROAD } = realm;
+  const spec = CITY_VIEWS[view];
+  if (!spec) throw new Error(`no view "${view}" — try ${Object.keys(CITY_VIEWS).join(', ')}`);
+  const COS = Math.cos(MARTIA.turn);
+  const SIN = Math.sin(MARTIA.turn);
+  const toMap = (x, z) => [(x - MARTIA.x) * COS - (z - MARTIA.z) * SIN, (x - MARTIA.x) * SIN + (z - MARTIA.z) * COS];
+
+  // BEFORE THE SITES ARE FURNISHED: city.js's own SITE_TABLE (the module the lazy chunk loads, the one instance the
+  // dev server serves) has each builder wrapped so what it builds answers a furnish() that does nothing
+  report.furnishHeld = q.get('furnish') !== '1';
+  if (report.furnishHeld) {
+    for (const row of cityModule.SITE_TABLE) {
+      const build = row.build;
+      row.build = (kit, plan) => ({ ...(build(kit, plan) ?? {}), furnish() {} });
+    }
+  }
+
+  const scene = new THREE.Scene();
+  const t0 = performance.now();
+  const world = buildWorld(scene, 'clock', clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
+  report.worldMs = Math.round(performance.now() - t0);
+  const t1 = performance.now();
+  const built = await Promise.race([world.martia.load(), new Promise((resolve) => setTimeout(() => resolve('late'), 90000))]);
+  if (built === 'late' || !world.martia.handle) throw new Error('the city did not build within 90 s');
+  report.cityWallMs = Math.round(performance.now() - t1);
+  const city = world.martia.handle;
+
+  // him, and the eye
+  let himMap = spec.him;
+  if (himMap === 'road-180') {
+    // the first point on the road, walking back from the sill, whose gap to the city's rect is 180
+    for (let d = ROAD.length; d > 0; d -= 0.5) {
+      const p = ROAD.at(d);
+      const [mx, mz] = toMap(p.x, p.z);
+      if (land.cityGapMap(mx, mz) >= 180) {
+        himMap = [mx, mz];
+        break;
+      }
+    }
+  }
+  const hw = toWorld(himMap[0], himMap[1]);
+  const him = new THREE.Vector3(hw.x, terrainHeight(hw.x, hw.z), hw.z);
+  const lw = toWorld(spec.look[0], spec.look[1]);
+  const look = new THREE.Vector3(lw.x, terrainHeight(lw.x, lw.z) + spec.look[2], lw.z);
+  const eye = new THREE.Vector3();
+  if (spec.eye) {
+    const ew = toWorld(spec.eye[0], spec.eye[1]);
+    eye.set(ew.x, terrainHeight(ew.x, ew.z) + spec.eye[2], ew.z);
+  } else {
+    const dx = look.x - him.x;
+    const dz = look.z - him.z;
+    const len = Math.hypot(dx, dz) || 1;
+    eye.set(him.x - (dx / len) * 5.6, 0, him.z - (dz / len) * 5.6);
+    eye.y = Math.max(terrainHeight(eye.x, eye.z), him.y) + 3.6;
+  }
+  report.him = { map: himMap.map((v) => +v.toFixed(1)), gap: +land.cityGapMap(himMap[0], himMap[1]).toFixed(1) };
+
+  // his figure, for scale (and drawn, as the game draws him)
+  const man = buildPlayerMesh();
+  man.group.position.copy(him);
+  man.group.rotation.y = Math.atan2(look.x - him.x, look.z - him.z);
+  scene.add(man.group);
+
+  // the glue's hide rule, done here: while the city holds him the world's home is out of the draw
+  report.homeHidden = world.martia.gap(him.x, him.z) < 0;
+  if (report.homeHidden) for (const h of world.home ?? []) h.show(false);
+
+  const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 1000);
+  camera.position.copy(eye);
+  camera.lookAt(look);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  const t = parseFloat(q.get('t') ?? '1');
+  for (let s = 0; s < t; s += 0.05) {
+    world.sky.update(0.05, him, camera);
+    world.martia.update(0.05, him, camera);
+  }
+  world.sky.update(0.001, him, camera);
+  world.martia.update(0.3, him, camera); // a whole LOD tick: the panes in view repainted for the hour
+
+  // the view: once warm (shaders), then three timed, each waited out
+  renderer.info.autoReset = true;
+  renderer.render(scene, camera);
+  const gl = renderer.getContext();
+  const px = new Uint8Array(4);
+  const times = [];
+  for (let i = 0; i < 3; i++) {
+    const a = performance.now();
+    renderer.render(scene, camera);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    times.push(performance.now() - a);
+  }
+  report.calls = renderer.info.render.calls;
+  report.triangles = renderer.info.render.triangles;
+  report.frameMs = Math.round(times.sort((a, b) => a - b)[1]);
+
+  // the city's own share: everything else out of the draw but the lights (and so the shadow they cast)
+  const kept = new Map();
+  for (const c of scene.children) {
+    if (c === city.root || c === city.live || c.isLight) continue;
+    kept.set(c, c.visible);
+    c.visible = false;
+  }
+  renderer.render(scene, camera);
+  report.cityCalls = renderer.info.render.calls;
+  report.cityTriangles = renderer.info.render.triangles;
+  for (const [c, v] of kept) c.visible = v;
+
+  // the same view with the city out of the draw (its root and live): what the land, the sky, the Foregate and his
+  // figure cost here on this machine, so the city's own share of the frame can be read off
+  const wasShown = [city.root.visible, city.live.visible];
+  city.root.visible = city.live.visible = false;
+  renderer.render(scene, camera);
+  const bare = [];
+  for (let i = 0; i < 3; i++) {
+    const a = performance.now();
+    renderer.render(scene, camera);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    bare.push(performance.now() - a);
+  }
+  report.callsWithoutCity = renderer.info.render.calls;
+  report.frameMsWithoutCity = Math.round(bare.sort((a, b) => a - b)[1]);
+  [city.root.visible, city.live.visible] = wasShown;
+
+  // &parts=1 — where the view's weight is: each of the scene's own children drawn alone (the lights kept), and the
+  // frame again with the shadow map left as it stands (the shadow pass's share of the ms)
+  if (q.get('parts') === '1') {
+    const all = scene.children.filter((c) => !c.isLight && c.visible);
+    const parts = [];
+    for (const c of all) {
+      for (const o of all) o.visible = o === c;
+      renderer.render(scene, camera);
+      const { calls, triangles } = renderer.info.render;
+      if (calls) parts.push({ name: c.name || c.type, calls, triangles });
+    }
+    for (const o of all) o.visible = true;
+    report.parts = parts.sort((a, b) => b.triangles - a.triangles);
+    renderer.render(scene, camera);
+    renderer.shadowMap.autoUpdate = false;
+    const still = [];
+    for (let i = 0; i < 3; i++) {
+      const a = performance.now();
+      renderer.render(scene, camera);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      still.push(performance.now() - a);
+    }
+    report.frameMsNoShadowPass = Math.round(still.sort((a, b) => a - b)[1]);
+    renderer.shadowMap.autoUpdate = true;
+  }
+  renderer.render(scene, camera); // (the picture is the whole view again)
+
+  const st = city.stats();
+  report.city = {
+    shown: city.root.visible,
+    furnished: st.furnished,
+    night: st.night,
+    blocks: st.blocks,
+    lodCalls: st.calls,
+    meshes: st.meshes,
+    trianglesBuilt: st.triangles?.total,
+    buildMs: st.buildMs,
+    longestSliceMs: st.longestSliceMs,
+    crowd: st.crowd ? { walkers: st.crowd.walkers ?? null, shown: st.crowd.shown ?? null } : null,
+  };
+  tag(`${view}  hour ${hour}  ${report.calls} calls  ${Math.round(report.triangles / 1000)}k tris  (the city: ${report.cityCalls} calls, ${Math.round(report.cityTriangles / 1000)}k)  ${report.frameMs} ms${report.homeHidden ? '  home hidden' : ''}`);
 }
 
 // is (x, z) within `pad` of collider k?
