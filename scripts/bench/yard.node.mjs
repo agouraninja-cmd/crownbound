@@ -749,9 +749,19 @@ const told = []; // what an art found out or could not do, as it tells the narra
 let camYaw = 0;
 const live = place.targets.map((t) => ({ ...t, alive: true, hostile: false, hit: () => true })); // (the glue's springs aside)
 let alone = null; // one target standing alone (the others taken out of the arts' sight), or null for all four
-// Where a man may stand, as the glue tells the arts (ascent.js: the walkable land, a master's ground — and under
-// the ground only from under it). A Shadow Step comes down nowhere else. (y: the height of the man who asks.)
-const mayStand = (x, z, y) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && y < -1);
+// Where a man may stand, as the glue tells the arts — the glue's OWN line, lifted out of ascent.js's text as
+// main.js's lines are above (ascent.js cannot be loaded in node either): the walkable land, a master's ground,
+// and under the ground only from under it. A Shadow Step comes down nowhere else. (`from`: the man who asks,
+// where he stood when he asked — the glue's line reads its `player`.)
+const GLUE = readFileSync(new URL('../../src/ascent/ascent.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const asker = { pos: { x: 0, y: 0, z: 0 } };
+const glueWalkable = lifted(`const hooks = {\n${piece(GLUE, 'walkable: (x, z) =>')}\n};`, { walkGap, masterGap, underGap, player: asker }, 'hooks.walkable');
+const mayStand = (x, z, from) => {
+  asker.pos.x = from.x;
+  asker.pos.y = from.y;
+  asker.pos.z = from.z;
+  return glueWalkable(x, z) !== false;
+};
 // What of the world a meric may take into his body, as the glue tells the arts (ascent.js elementsNear): what the
 // place offers of its own — the yard offers nothing — and the nearest tree a man can reach, and the wood stands
 // all round the glade. (The village's fire and its water are the village's: none of them is near.)
@@ -788,7 +798,7 @@ const arts = createArts({
     show: () => {},
     say: (...a) => told.push(a),
     elements: elementsNear,
-    walkable: (x, z) => mayStand(x, z, player.pos.y),
+    walkable: (x, z) => mayStand(x, z, player.pos),
   },
 });
 const stepArts = (seconds, dt = DT) => {
@@ -859,7 +869,7 @@ function shadowStepped(was, look, reach) {
   if (angleTo(player.facing, look) > 1e-6) wrong.push(`turned to ${f2(player.facing)}, not the way he looked (${f2(look)})`);
   if (!underSky(was.x, was.y, was.z)) wrong.push('he did not begin under the open sky (the yard has no roof)');
   if (!underSky(p.x, p.y, p.z)) wrong.push('set down in a room, or under a floor');
-  if (!mayStand(p.x, p.z, was.y) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
+  if (!mayStand(p.x, p.z, was) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
   let far = 0;
   const steps = Math.ceil(reach / 0.4 - 1e-6);
   for (let i = 1; i <= steps; i++) {
@@ -867,7 +877,7 @@ function shadowStepped(was, look, reach) {
     const x = was.x + sx * d;
     const z = was.z + sz * d;
     const y = insides.groundAt(x, z);
-    if (!solidAt(solids, x, z, 0.42, y) && mayStand(x, z, was.y) && !insides.roomAt(x, y, z)) far = d;
+    if (!solidAt(solids, x, z, 0.42, y) && mayStand(x, z, was) && !insides.roomAt(x, y, z)) far = d;
   }
   if (Math.abs(along - far) > 1e-6) wrong.push(`${f2(along)} off, not at the farthest spot a man may stand under the sky within his reach (${f2(far)} of ${reach})`);
   return wrong.join('; ');

@@ -477,6 +477,7 @@ export function initAscent(game) {
     groundAt,
     peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule: upstairs among Dame Idonea's books)
     roomAt: (x, y, z) => insides.roomAt(x, y, z), // (a pot thrown in a room comes down in it)
+    skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up), // (Flight is not begun under a lintel)
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),
@@ -522,8 +523,9 @@ export function initAscent(game) {
       mind: mindTouched,
       elements: elementsNear,
       choosePlace,
-      // (where a man may stand: the walkable land, a master's ground — and under the ground only from under it)
-      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && player.pos.y < -1),
+      // (where a man may stand: the walkable land, a master's ground — and under the ground only from under it:
+      // from the stair's own head down, where his feet are hardly below the turf yet)
+      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && underGap(player.pos.x, player.pos.z) < 0),
       sound,
       shake: (k) => orbitCam.shake(k),
       tip: (out) => armor.tip(out),

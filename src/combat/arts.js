@@ -56,7 +56,7 @@ const SHAPES = { wolf: { kin: 'wolf', swift: 1.5 }, boar: { kin: 'boar', swift: 
 const BITE = { time: 0.36, lands: 0.5, wait: 0.7 }; // F in another shape: its blow, and how soon the next
 const CHARGED = 6; // seconds the air holds lightning he has loosed (the meric may take it in)
 
-export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, camYaw, hooks, foes = null }) {
+export function createArts({ player, fx, targets, colliders, groundAt, peaceAt = () => null, roomAt = () => null, skyAt = () => true, camYaw, hooks, foes = null }) {
   // foes: src/combat/foes.js's handle, for what the dragic's and the meric's arts ask of it (lure, wear,
   //   unwear, turnOn, mend) — left out (a bench), those arts do what they can without it
   // hooks: struck(target, damage, art) · used(art) · sound(name, k) · shake(k)
@@ -78,6 +78,8 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   // groundAt(x, z, fromY) — the floor at (x, z) at or under fromY · peaceAt(x, y, z) → a line, or null
   // roomAt(x, y, z) — the room ({ id }) of a man whose feet are there, or null out of doors (insides.roomAt): a pot
   //   thrown in a room comes down in it (none given: everywhere is out of doors)
+  // skyAt(x, y, z, up) — whether nothing stands over (x, y, z) for `up` paces (insides.skyAt: a doorway's lintel, the
+  //   wall over it, a floor, a roof of rock): Flight wants it (none given: open sky everywhere)
   let clock = 0;
   const cooling = {}; // art id → { left, total }
   const queue = []; // pieces of the cast in hand, waiting for their moment
@@ -804,8 +806,13 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
   }
 
   // Flight: off the ground and held there, out of every reach. Only under open sky: it is not begun in a
-  // room, and a man who flies in at a door is set down on its floor (stepLasting).
-  const underRoof = () => !!roomAt(px(), groundAt(px(), pz(), feet() + 0.5), pz());
+  // room, nor where anything stands between a man's shoulders and the height he would fly at (a doorway is
+  // in no room, but its lintel and the wall over it are no sky) — and a man who flies in at a door is set
+  // down before it, or on its floor (stepLasting).
+  const underRoof = (height) => {
+    const floor = groundAt(px(), pz(), feet() + 0.5);
+    return !!roomAt(px(), floor, pz()) || !skyAt(px(), floor + 1.2, pz(), height + 0.8);
+  };
   function fly(piece, power, art) {
     flight = { art, left: piece.dur };
     player.aloft = { height: piece.height, swift: piece.swift ?? 1 };
@@ -1145,7 +1152,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       if ((piece.kind === 'thrall' || piece.kind === 'swap') && !mindAt(piece.range, 'beast')) return 'nomind';
       if (piece.kind === 'absorb' && !elementAt(piece)) return 'nothing';
       // (flight wants open sky: under a roof there is nowhere to rise to)
-      if (piece.kind === 'fly' && underRoof()) return 'roof';
+      if (piece.kind === 'fly' && underRoof(piece.height)) return 'roof';
     }
     return '';
   }
@@ -1469,7 +1476,7 @@ export function createArts({ player, fx, targets, colliders, groundAt, peaceAt =
       b.update(dt, { speed: Math.hypot(player.vel.x, player.vel.y), windup: 0, attack: biteT >= 0 ? Math.min(1, biteT / BITE.time) : -1, hurt: 0, dead: 0, alert: true });
       if ((shape.left -= dt) <= 0 || taken) endShape();
     }
-    if (flight && ((flight.left -= dt) <= 0 || taken || player.dropping || !player.airborne || player.mode === 'swim' || underRoof())) endFlight();
+    if (flight && ((flight.left -= dt) <= 0 || taken || player.dropping || !player.airborne || player.mode === 'swim' || underRoof(player.aloft?.height ?? 0))) endFlight();
     if (swap) {
       const f = swap.foe;
       f.x = px();

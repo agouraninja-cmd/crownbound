@@ -93,6 +93,7 @@ const arts = createArts({
   groundAt,
   peaceAt: (x, y, z) => insides.peaceAt(x, y, z),
   roomAt: (x, y, z) => insides.roomAt(x, y, z),
+  skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up),
   camYaw: () => camYaw,
   hooks: {
     struck: (target, damage, art) => struck.push([art?.id ?? 'swing', target.kind ?? 'thing', damage, target]),
@@ -543,6 +544,30 @@ section('the dragic: Shape Shift, Flight');
   cast('flight');
   step(fl.dur + 3);
   want(!player.airborne && !player.aloft, `after ${fl.dur} seconds he comes down of himself`);
+
+  // only under open sky: a doorway is in no room, but its lintel is no sky (a stone laid over his head here, as
+  // a door's is; the camera's own boxes say what stands over a man — insides.skyAt)
+  clear();
+  man({ levels: { inf: 16 }, mentor: 'basilia' });
+  put(A.x, A.z, B.x, B.z);
+  const floor = groundAt(A.x, A.z, player.pos.y);
+  const lintel = { minX: A.x - 0.6, maxX: A.x + 0.6, minY: floor + 2.1, maxY: floor + 2.5, minZ: A.z - 0.4, maxZ: A.z + 0.4 };
+  insides.addBoxes([lintel]);
+  want(!insides.roomAt(A.x, floor, A.z) && !insides.skyAt(A.x, floor + 1.2, A.z, fl.height + 0.8), 'a stone over his head, and no room about him');
+  refused.length = 0;
+  want(!cast('flight') && refused.includes('flight: roof'), `under a lintel Flight is refused: ${refused}`);
+  step(1);
+  want(!player.airborne && !player.aloft && !(arts.state().cooling.flight > 0), 'he has not left the ground, and the art is not spent');
+  // …and begun a few paces off, a man who flies in under it is set down
+  put(A.x, A.z - 4, B.x, B.z);
+  want(cast('flight'), `four paces from it, under the sky, it is cast: ${refused}`);
+  step(3);
+  want(player.airborne && !!player.aloft, 'and he hangs in the air');
+  player.teleport(A.x, A.z, player.pos.y);
+  step(2.5);
+  want(!player.airborne && !player.aloft && arts.lasts().flight === null, 'carried in under the stone he is set down');
+  insides.boxes.splice(insides.boxes.indexOf(lintel), 1);
+  want(insides.skyAt(A.x, floor + 1.2, A.z, fl.height + 0.8), 'the stone taken away, the sky is open again');
 }
 
 // ====================================================================================================

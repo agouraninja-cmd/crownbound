@@ -60,13 +60,15 @@
 //     and what the arts found out (a mind taken, a mind too strong with both XP, a shape, his own body
 //     again); a master's mind answered and read and never taken, a villager's handed to main.js (which
 //     gives the glue `minds`, `mindRead`, `mindSpeak`); the Shadow Step's last reach — a place noted as he
-//     stands in it, the question asked only of a man crouched at that Influence, every answer kept;
+//     stands in it, the question asked only of a man crouched at that Influence who has stood somewhere,
+//     every answer kept — and a step ahead from the grove's middle never out among the trees;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
 //   · the Coronation at each of the five marks: the master stood on his mark (never at the work of his
-//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post) and put back, the man
+//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post — and Elder Oswin,
+//     whose staff never leaves his hands, leaning on it there as at his post) and put back, the man
 //     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
 //     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
 //     beat — and cut short at every beat: still owed before the crown, crowned after it, the place put
@@ -151,6 +153,23 @@ const MUTANTS = [
   ['showing-eased', 'src/ascent/ascent.js', '      orbitCam.snap?.(); // (set down there under the fade, not eased across the glade from the master\'s table)\n', '', 'showing', 'not set down before the stone'],
   ['bench-unready', 'src/ascent/ascent.js', "    const why = notYet(art);\n    if (why) {\n      say('bench', why);\n      return false;\n    }\n", '', 'bench', 'told why'],
   ['man-not-lowered', 'src/ascent/coronation.js', '    player.pos.y = floor + 0.05;\n', '', 'crown', 'on a dais'],
+  // The Five Virtues: the title's health, the new arts' refusals and tiles, whose mind is whose, the places stood in
+  ['health-untitled', 'src/ascent/ascent.js', 'const most = CONFIG.player.maxHp * healthShare();', 'const most = CONFIG.player.maxHp;', 'five', 'his squire by Mindfulness'],
+  ['health-kept-over', 'src/ascent/ascent.js', '      player.hp = Math.min(player.hp, most);\n', '', 'five', "Influence past a meric's Mindfulness"],
+  ['any-kind-taught', 'src/state/state.js', 'if (from !== null && pathOfMaster(from) !== art.path) return false; // (a master teaches his own kind only)', '', 'five', 'an art of another kind'],
+  ['shape-silent', 'src/ascent/ascent.js', "        else if (why === 'shape') say(why, 'Not in this shape. The same key turns you back.');\n", '', 'five', "another art's key in a"],
+  ['aloft-silent', 'src/ascent/ascent.js', "        else if (why === 'aloft') say(why, 'Not from the air. The same key sets you down.');\n", '', 'five', "another art's key in the air"],
+  ['roof-silent', 'src/ascent/ascent.js', "        else if (why === 'roof') say(why, 'Not under a roof. Flight wants open sky.');\n", '', 'five', "in Lady Basilia's hall"],
+  ['nomind-silent', 'src/ascent/ascent.js', "        else if (why === 'nomind') say(why, 'There is no mind there to reach. Look at the one you mean.');\n", '', 'five', "a master's mind is never taken"],
+  ['mount-in-shape', 'src/ascent/ascent.js', ' || on.shape || on.flight || on.swap)) {', ')) {', 'five', 'mounted in a'],
+  ['folk-unheard', 'src/ascent/ascent.js', '      ...(game.minds?.() ?? []),\n', '', 'five', "a villager's mind"],
+  ['folk-misheard', 'src/ascent/ascent.js', "      if (how === 'read') game.mindRead?.(m);\n      else game.mindSpeak?.(m);\n", '      game.mindSpeak?.(m);\n', 'five', "a villager's mind"],
+  ['main-mindless', 'src/main.js', '  mindRead: (m) => readFolkMind(m),\n', '', 'five', "main.js's handle to the glue"],
+  ['places-unnoted', 'src/ascent/ascent.js', '    stepBeen(dt);\n', '', 'five', 'places stood in'],
+  ['asked-of-nowhere', 'src/ascent/ascent.js', '    if (!been.length) return false;\n', '', 'five', 'has stood nowhere'],
+  ['walked-anywhere', 'src/ascent/ascent.js', '      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && player.pos.y < -1),\n', '', 'five', 'out in the trees'],
+  ['tile-unsaid', 'src/ascent/ascent.js', "const tileNote = (b) => (b.state === 'on' ? (b.holds ? `${b.holds}: let out` : `${Math.max(1, Math.ceil(b.left))}s — end`) : '');", "const tileNote = () => '';", 'grove', 'with his eye on it'],
+  ['wells-dry', 'src/ascent/ascent.js', '    ...houseWater,\n', '', 'grove', 'the water at the'],
 ].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
 
 if (process.argv.includes('--mutants')) {
@@ -1517,7 +1536,9 @@ section('narrator', async () => {
   await step(2.2);
   const news = toasts.filter((x) => /[Nn]ew arts? (?:for you|wait for you)/.test(x));
   const teacherOf = (a) => masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === a.path));
-  want(taught.length === 1 && taught[0].path === 'wizard' && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught (${taught.map((a) => a.id)}): ${news.join(' / ')}`);
+  // (one word at most, as the talk ends: a second is the word of the choosing itself, which counts the art she is
+  // that moment teaching among the new ones — by her name alone, once more than two arts are told)
+  want(taught.length === 1 && taught[0].path === 'wizard' && news.length <= 1 && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught (${taught.map((a) => a.id)}): ${news.join(' / ')}`);
   // (two or fewer: each art beside its master; more: the masters who have them)
   want(news.length === 1 && behind.every((a) => news[0].includes(behind.length > 2 ? teacherOf(a) : `${a.name} from ${teacherOf(a)}`)), `the arts behind the first lesson (${behind.map((a) => a.name).join(', ')}) are not told, each by its master: ${JSON.stringify(news)}`);
 
@@ -1675,18 +1696,28 @@ section('knock', async () => {
 });
 
 // A master stood off his post by a scene (on his Coronation mark; beside the stone at the showing): what his idle
-// works at — her lectern, her brazier, his table — is not there, so he must not be at it, nor a blow of it heard.
-// Counted over the step just taken (`heard`: the sounds' length before it) into r.idleOff { at (s), taps, first }.
+// works at — her lectern, her brazier, his table: whatever bodies.js STATIONS stands at his post for him — is
+// not there, so he must not be at it, nor a blow of it heard. Counted over the step just taken (`heard`: the
+// sounds' length before it) into r.idleOff { at (s), taps, first, bare (s) }.
+// (Nothing stands at Sir Warin's post, nor at Elder Oswin's: the one stands; the other leans on the staff that
+// never leaves his hands, idle and talking alike — bodies.js. What goes with a master in his hands is not work
+// left at his post: off it he is at it still. For him the seconds are counted that he stood there NOT at it,
+// or with what he holds not drawn: `bare`.)
 function awayFromWork(m, r, heard, t, dt) {
   if (dist(m.where(), m.place.post) < 0.01) return;
   const layer = m.body.rig.chores; // (Sir Warin's body has none: he stands)
-  const atIt = !!layer && !!m.body.idle.chore && layer.name === m.body.idle.chore && layer.k > 0.5;
+  const chore = m.body.idle.chore ?? null;
+  const doing = !!layer && !!chore && layer.name === chore && layer.k > 0.5;
+  const stationed = Object.keys(STATIONS[m.id]).length > 0; // (his idle's work stands at his post)
+  const carried = !stationed && !!chore && m.body.talk.chore === chore; // (…or is in his hands, wherever he stands)
+  const atIt = doing && !carried;
   const taps = sounds.slice(heard).filter((s) => s[0] === 'tap').length;
   if (atIt) r.idleOff.at += dt;
+  if (carried && !(doing && Object.values(m.body.extras).every((o) => o.visible))) r.idleOff.bare += dt;
   r.idleOff.taps += taps;
   if ((atIt || taps) && r.idleOff.first === null) r.idleOff.first = t;
 }
-const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in`;
+const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in; ${r2(r.idleOff.bare)} s without what he holds in his hands`;
 
 // ---------- the showing ----------
 const SHOW_BEATS = [0.8, 0.9, 3.2, 0.8, 2.8, 3.2, 4.2, 0.8];
@@ -1702,7 +1733,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   cam.length = 0;
   answer = once('Show me the way in');
   const g = G.masters.gervase;
-  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null } };
+  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null, bare: 0 } };
   const p = G.talkWithMaster('gervase');
   let done = false;
   p.then(() => (done = true));
@@ -2229,6 +2260,66 @@ section('five', async () => {
   want(r.asked.length === 0 && r.moved > 0.5 && r.moved <= r.reach + 0.01, `on his feet at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere}: asked ${r.asked.length} times, moved ${r2(r.moved)} (a step ahead, unasked)`);
   r = await step1(true, () => 0, port.anywhere - 1);
   want(r.asked.length === 0 && r.moved > 0.5 && r.moved <= r.reach + 0.01, `crouched a level short of it (${port.anywhere - 1}): asked ${r.asked.length} times, moved ${r2(r.moved)} (a step ahead, unasked)`);
+  // …and a step ahead never sets him down where no man walks: the glue tells the arts where a man may stand
+  // (the realm's own bound). From the middle of Elder Oswin's glade, deep in the wood, every way round: where
+  // his reach would end out among the trees he comes out short of them, on the glade's ground or its path, and
+  // on his own line — not out there and dragged back to the land's edge by the bound (looked at as he lands)
+  {
+    const GR = LAYOUT.masters.oswin.grove;
+    knowing('basilia', lvFor('dragic', port.from + 4), shadow);
+    const reach = G.arts.portReach(shadow);
+    let beyond = 0;
+    let kept = 0;
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      put(GR);
+      await step(0.2);
+      const from = { x: player.pos.x, z: player.pos.z };
+      const end = { x: from.x + Math.sin(a) * reach, z: from.z + Math.cos(a) * reach };
+      eyeOn(end);
+      G.arts.readyAll();
+      player.crouching = false;
+      press(`Digit${keyOf(shadow)}`);
+      let at = null;
+      for (let t = 0; t < shadow.cast.time + 0.4 && !at; t += 1 / 30) {
+        await stepOnce(1 / 30);
+        if (dist(player.pos, from) > 0.3) at = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      }
+      await step(shadow.cast.time + 0.2);
+      if (!REALM_BOUND.clamp(end)) continue; // (that way his whole reach lies on the land)
+      beyond += 1;
+      const aside = at ? Math.abs((at.x - from.x) * Math.cos(a) - (at.z - from.z) * Math.sin(a)) : 0; // (off the line he looked along)
+      const ok = !at || (!REALM_BOUND.clamp({ x: at.x, z: at.z }) && !solidAt(world.colliders, at.x, at.z, 0.3, at.y) && dist(at, from) <= reach + 0.01 && aside < 0.3);
+      want(dist(from, GR) < 0.3 && ok, `the ${shadow.name} from the middle of the grove (he stood ${r2(dist(from, GR))} off it), ${reach} paces toward (${r2(end.x)}, ${r2(end.z)}), out in the trees: he lands at ${at ? `${r2(at.x)}, ${r2(at.z)}, ${r2(dist(at, from))} off and ${r2(aside)} aside of his line — ${REALM_BOUND.clamp({ x: at.x, z: at.z }) ? 'where no man walks' : 'on the land'}` : 'nowhere'}`);
+      if (ok && at) kept += 1;
+    }
+    want(beyond >= 8 && kept > 0, `the ${shadow.name} from the middle of the grove, 16 ways round: ${beyond} would end out in the trees, ${kept} of them brought him out short of them, on the land`);
+  }
+  // …and a squire who has stood in none of them is not asked: he steps ahead (out on the road, far from them all)
+  {
+    const known = [world.wakeSpot, LAYOUT.campfire, ...Object.values(G.places())];
+    const free = (k) => !solidAt(world.colliders, k.x, k.z, 0.5, landAt(k)) && !REALM_BOUND.clamp({ x: k.x, z: k.z });
+    let lone = null;
+    for (let d = 20; d < 200 && !lone; d += 2) {
+      const p = ROAD.at(d);
+      const on = ROAD.at(d + 5);
+      if (known.every((k) => dist(k, p) > 16) && free(p) && free(on)) lone = { x: p.x, z: p.z, on: { x: on.x, z: on.z } };
+    }
+    if (want(!!lone, 'no stretch of the road is far from every named place')) {
+      knowing('basilia', lvFor('dragic', port.anywhere), shadow);
+      put(lone);
+      await step(1.6);
+      eyeOn(lone.on);
+      const none = S.placesBeen();
+      heard.length = 0;
+      answer = () => 0;
+      player.crouching = true;
+      press(`Digit${keyOf(shadow)}`);
+      await step(shadow.cast.time + 0.6);
+      const asked = heard.filter((x) => x.replies).length;
+      want(none.length === 0 && asked === 0 && dist(player.pos, lone) > 0.5, `crouched at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere}, a squire who has stood nowhere (${JSON.stringify(none)}: out on the road): asked ${asked} times, moved ${r2(dist(player.pos, lone))} (a step ahead, unasked)`);
+    }
+  }
   eyeYaw = 0;
   answer = () => -1;
   fresh();
@@ -2404,7 +2495,7 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
   cam.length = 0;
   calls.length = 0;
   toasts.length = 0;
-  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null } };
+  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null, bare: 0 } };
   const p = G.crown();
   let done = false;
   let answered = null;
@@ -2480,7 +2571,7 @@ section('crown', async () => {
     const men = G.masters[id].place.standIn ? 6 : 8;
     want(r.kneeling && r.guard >= men && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard (${men} wanted), a deed's lock held off ${r.busy}`);
     want(r.home && r.guardAfter === 0 && !r.busyAfter && r.mode === 'normal', `${id}: after it the master is not put back (home ${r.home}), ${r.guardAfter} of the guard left, busy ${r.busyAfter}, mode ${r.mode}`);
-    want(r.idleOff.at === 0 && r.idleOff.taps === 0, `${id}: at his idle's work off his post, on his mark: ${idleWords(G.masters[id], r)}`);
+    want(r.idleOff.at === 0 && r.idleOff.taps === 0 && r.idleOff.bare === 0, `${id}: at his idle's work off his post, on his mark (or without what never leaves his hands): ${idleWords(G.masters[id], r)}`);
     want(r.calls.includes(`${masterWho(id)}: ${words.kneel}`) && r.calls.includes(`${masterWho(id)}: ${words.rise}`), `${id}: his words over him: ${r.calls.join(' / ')}`);
     // the eye: on the mark's side (−1, his right: v5's moves), every zoom carried on its glide
     const glides = r.cam.filter((c) => c[0] === 'glideTo');
@@ -2664,7 +2755,7 @@ section('waymark', async () => {
     want(!m || (m.label !== 'Your coronation' && m.id !== 'basilia'), `the coronation mark is still shown after he has been to his mentor (${m?.id} “${m?.label}”)`);
     // a lesson waiting (One Kind Each): his mentor first, then the nearest other master with an art of his own
     // kind for him, then the next — each put away once he has been to him (in a glue of its own: a sitting's
-    // "been to" is never forgotten, and the choosing below wants two masters he has not been to)
+    // "been to" is never forgotten, and the choosing below wants masters he has not been to)
     G = makeGlue({ introductions: true, own: true }).glue;
     fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);

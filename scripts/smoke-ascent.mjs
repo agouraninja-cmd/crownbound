@@ -34,6 +34,8 @@ import { VOICE as GERVASE } from '../src/ascent/voices/gervase.js';
 import { VOICE as BASILIA } from '../src/ascent/voices/basilia.js';
 import { VOICE as OSWIN } from '../src/ascent/voices/oswin.js';
 import { KNOCK_RAPS } from '../src/player/playerAnim.js'; // (the knock's three raps of the fist)
+import { LAYOUT, houseToWorld } from '../src/scene/layout.js';
+import { HOUSES } from '../src/scene/houses/index.js'; // (a house's own water: the well, the goose-wife's pond)
 
 export const ASCENT_SCENARIOS = ['paths', 'character', 'ascension', 'coronation', 'masters'];
 
@@ -2083,6 +2085,51 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       }, [key.absorb, [W.places.yard, W.warin.at, W.basilia.at, W.idonea.at].map((s) => ({ x: s.x, z: s.z, y: s.y + 0.5 }))]);
       console.log('absorb, elsewhere:', JSON.stringify(elsewhere));
       want(elsewhere.green === 'fire', `beside the fire on the village green, Absorb took in ${elsewhere.green}`);
+      // …and water that always stands is water wherever it stands: the village well, the goose-wife's pond and
+      // the butt by his own wall (as the glue lists them — ascent.js STANDING: a house's water is given in the
+      // house's own measures, and carried out into the world's). He is stood by each on the first free ground
+      // found round it, beginning on the side away from the house, and looks at it.
+      const WATERS = [
+        ...LAYOUT.houses.flatMap((h) => {
+          const w = HOUSES[h.id]?.water;
+          return w ? [{ name: h.id, ...houseToWorld(h, w.u, w.v), r: w.r, from: { x: h.x, z: h.z } }] : [];
+        }),
+        { name: 'hovel', x: LAYOUT.hovel.x + 1.1, z: LAYOUT.hovel.z + 1.75, r: 0, from: { x: LAYOUT.hovel.x, z: LAYOUT.hovel.z } },
+      ];
+      want(WATERS.map((w) => w.name).sort().join() === 'goosewife,hovel,wellhouse', `the water that always stands in the village: ${WATERS.map((w) => w.name)}`);
+      const waters = await g(([k, waters]) => {
+        const G = window.__game;
+        const V = window.__v5;
+        const A = G.ascent;
+        const p = G.player;
+        const out = {};
+        for (const w of waters) {
+          const away = Math.atan2(w.x - w.from.x, w.z - w.from.z);
+          let stood = null;
+          for (const turn of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+            const x = w.x + Math.sin(away + turn) * (w.r + 2);
+            const z = w.z + Math.cos(away + turn) * (w.r + 2);
+            V.put(x, z, w.x, w.z);
+            V.run(0.3);
+            if (Math.hypot(p.pos.x - x, p.pos.z - z) > 0.05) continue; // (shouldered aside: something stands there)
+            stood = { x: +x.toFixed(2), z: +z.toFixed(2) };
+            break;
+          }
+          if (!stood) {
+            out[w.name] = { stood };
+            continue;
+          }
+          V.put(stood.x, stood.z, w.x, w.z);
+          const s0 = V.stamina();
+          V.art(k);
+          V.run(1.1);
+          out[w.name] = { stood, held: A.arts.lasts().held?.kind ?? null, spent: s0 - V.stamina(), holds: A.arts.bar()[k - 1].holds ?? null };
+          V.tidy();
+        }
+        return out;
+      }, [key.absorb, WATERS]);
+      console.log('absorb, the village’s water:', JSON.stringify(waters));
+      for (const w of WATERS) want(waters[w.name]?.stood && waters[w.name].held === 'water' && waters[w.name].holds === 'water' && waters[w.name].spent === taken.cost, `by the water at ${w.name === 'hovel' ? 'the butt by his own wall' : w.name === 'wellhouse' ? 'the village well' : 'the goose-wife’s pond'} (${w.x.toFixed(1)}, ${w.z.toFixed(1)}), Absorb: ${JSON.stringify(waters[w.name])}`);
       want(elsewhere.bare && elsewhere.bare.mode === 'normal' && elsewhere.bare.spent === 0 && elsewhere.bare.held === null && elsewhere.bare.waits === 0, `with nothing near to take in, Absorb should be refused and cost nothing: ${JSON.stringify(elsewhere.bare)}`);
       want((await toasts()).includes(SAYS.nothing), `he is not told “${SAYS.nothing}”`);
       // seen: fire in his body, by the grove's fire ring

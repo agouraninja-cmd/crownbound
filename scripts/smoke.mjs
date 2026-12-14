@@ -3269,7 +3269,7 @@ try {
     });
     console.log('gap:', JSON.stringify(gap));
     const gv = gap.rolls.map((r) => r.verdict);
-    if (gap.version !== 14 || gap.laid) errors.push(`reckoning: v12 save migrated to ${gap.version}, laid kept: ${gap.laid}`);
+    if (gap.version !== CONFIG.saveVersion || gap.laid) errors.push(`reckoning: v12 save migrated to ${gap.version}, not ${CONFIG.saveVersion}; laid kept: ${gap.laid}`);
     if (gv.length !== 4 || gv[1] !== 'unreckoned' || gv[2] !== 'unreckoned' || gv[3] !== 'held')
       errors.push(`reckoning: the months owed closed as ${JSON.stringify(gv)}`);
     if (gap.rolls[3]?.saved !== 120 || gap.rolls[3]?.counted !== 1220 || 'earned' in (gap.rolls[3] ?? {}))
@@ -8708,7 +8708,8 @@ try {
     console.log('her menu:', JSON.stringify(menu1?.replies));
     const KIND = await state(() => window.__game.bonds.words.MAIDENS.weaver.kind);
     const EARLY = await state(() => window.__game.bonds.words.MAIDENS.weaver.early);
-    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
+    // (the kind word is the day's own of her five, and one of them speaks of his walk: it is not the asking)
+    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => !KIND.includes(r) && /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
     let c = await state(() => window.__game.bonds.courtOf('weaver'));
     want(c.visits === 1 && c.stage === 'friend' && (await state(() => window.__game.folk.folkMet('weaver'))), `not met, or the day not counted ${JSON.stringify(c)}`);
     // 3) a kind word too soon: laughed off

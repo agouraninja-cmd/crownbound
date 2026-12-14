@@ -1190,9 +1190,19 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     flying.delete(o);
     return fx.release(o);
   };
-  // Where a man may stand, as the glue tells the arts (ascent.js: the walkable land, a master's ground — and under
-  // the ground only from under it). A Shadow Step comes down nowhere else. (y: the height of the man who asks.)
-  const mayStand = (x, z, y) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && y < -1);
+  // Where a man may stand, as the glue tells the arts — the glue's OWN line, lifted out of ascent.js's text as
+  // main.js's lines are above (ascent.js cannot be loaded in node either): the walkable land, a master's ground,
+  // and under the ground only from under it. A Shadow Step comes down nowhere else. (`from`: the man who asks,
+  // where he stood when he asked — the glue's line reads its `player`.)
+  const GLUE = readFileSync(new URL('../../src/ascent/ascent.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const asker = { pos: { x: 0, y: 0, z: 0 } };
+  const glueWalkable = lifted(`const hooks = {\n${piece(GLUE, 'walkable: (x, z) =>')}\n};`, { walkGap, masterGap, underGap, player: asker }, 'hooks.walkable');
+  const mayStand = (x, z, from) => {
+    asker.pos.x = from.x;
+    asker.pos.y = from.y;
+    asker.pos.z = from.z;
+    return glueWalkable(x, z) !== false;
+  };
   // What of the world a meric may take into his body, as the glue tells the arts (ascent.js elementsNear): what the
   // place offers of its own — the hall offers nothing — and the nearest tree a man can reach, walls or no walls:
   // the wood stands close about the court. (The village's fire and its water are the village's: none is near.)
@@ -1230,7 +1240,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       show: () => {},
       say: (...a) => told.push(a),
       elements: elementsNear,
-      walkable: (x, z) => mayStand(x, z, player.pos.y),
+      walkable: (x, z) => mayStand(x, z, player.pos),
     },
   });
   const stepArts = (seconds, dt = DT) => {
@@ -1310,10 +1320,10 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     if (solidAt(solids, p.x, p.z, RADIUS - 0.05)) wrong.push('in something solid');
     if (along < -1e-6 || along > reach + 1e-6 || aside > 1e-6) wrong.push(`${f2(along)} along the way he looked and ${f2(aside)} aside of it (his reach ${reach})`);
     if (Math.abs(Math.atan2(Math.sin(player.facing - look), Math.cos(player.facing - look))) > 1e-6) wrong.push(`turned to ${f2(player.facing)}, not the way he looked (${f2(look)})`);
-    const free = (d, y) => !solidAt(solids, was.x + sx * d, was.z + sz * d, 0.42) && mayStand(was.x + sx * d, was.z + sz * d, was.y);
+    const free = (d) => !solidAt(solids, was.x + sx * d, was.z + sz * d, 0.42) && mayStand(was.x + sx * d, was.z + sz * d, was);
     if (underSky(was.x, was.y, was.z)) {
       if (!underSky(p.x, p.y, p.z) || inRect(inside, p.x, p.z)) wrong.push(`begun under the open sky, set down ${inRect(inside, p.x, p.z) ? 'in the hall' : 'in a room or under a floor'}`);
-      if (!mayStand(p.x, p.z, was.y) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
+      if (!mayStand(p.x, p.z, was) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
       let far = 0;
       const steps = Math.ceil(reach / 0.4 - 1e-6);
       for (let i = 1; i <= steps; i++) {
@@ -1749,7 +1759,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     for (let z = H.minZ - OFF + 2.5; z < H.maxZ + OFF - 1e-6; z += 2.5) ring.push({ x: H.minX - OFF, z, side: 'west of it' }, { x: H.maxX + OFF, z, side: 'east of it' });
     const stands = ring.filter((p) => {
       const y = insides.groundAt(p.x, p.z);
-      return mayStand(p.x, p.z, y) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && !solidAt(solids, p.x, p.z, RADIUS + 0.1) && underSky(p.x, y, p.z);
+      return mayStand(p.x, p.z, { x: p.x, y, z: p.z }) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && !solidAt(solids, p.x, p.z, RADIUS + 0.1) && underSky(p.x, y, p.z);
     });
     const bySide = (side) => stands.filter((p) => p.side === side).length;
     want(stands.length >= 12 && bySide('before it') >= 3, `only ${stands.length} stands about the hall where a man may stand out of doors (${bySide('before it')} before it)`);

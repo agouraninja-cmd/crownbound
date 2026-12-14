@@ -11,8 +11,9 @@
 //     aimed at, for an art aimed at one — strike nothing if it has none, and leave him on his feet on a
 //     floor. The dragic's and the meric's are held to their own rules there: a master's mind heard and
 //     spoken into from within the art's reach (and never taken), a wolf's taken and its body worn, the
-//     Shadow Step ending where a man may stand, a flight begun only under open sky, an element taken in
-//     only where one stands within reach, and what lasts ended by its own key;
+//     Shadow Step ending where a man may stand, a flight begun only under open sky (and one carried
+//     under a roof ended at once), an element taken in only where one stands within reach, and what
+//     lasts ended by its own key;
 //   · each art strikes with its own virtue: for a man who knows a cut, a spell, a device, a dark art and
 //     a meric's, every blow is the rule's own number (its measure × his weapon and training, or his
 //     rank, × ITS virtue's power), and one virtue raised raises its own kind's blows alone; the
@@ -306,13 +307,28 @@ function offLine(p, ax, az, bx, bz) {
   const k = Math.max(0, Math.min(1, ((p.x - ax) * lx + (p.z - az) * lz) / (lx * lx + lz * lz || 1)));
   return Math.hypot(p.x - (ax + lx * k), p.z - (az + lz * k));
 }
+// is the whole fan a bolt may fly in from (x, z) to target t — `spread` to either side of the straight way, by the
+// bolt's own girth and a hand's breadth more (it leaves his hand, not his middle) — clear of everything solid but
+// the target's own post?
+function fanClear(list, x, z, t, y, { spread, radius }) {
+  const rest = list.filter((c) => !solidAt([c], t.x, t.z, 0.02, t.y));
+  const to = Math.atan2(t.x - x, t.z - z);
+  const far = Math.hypot(t.x - x, t.z - z) + t.r;
+  for (const a of [to - spread, to, to + spread]) {
+    for (let s = 0.6; s <= far; s += 0.1) if (solidAt(rest, x + Math.sin(a) * s, z + Math.cos(a) * s, radius + 0.25, y)) return false;
+  }
+  return true;
+}
 // Where he stands to try an art on target t from about d paces: on its floor (within 0.3 of its `y` — the land,
 // the hall's flags, the workshop's carved floor), where a man may stand (not past the land's edge: Elder Oswin's
 // glade lies in a wood no man walks, and one set down in it is put back on the walked land, wherever that is),
 // clear of anything solid by more than his girth, with nothing solid between him and it and no other target within
 // a pace of his line to it. Tried at d first (then a little nearer or farther), every way round, the way toward
 // `toward` first. → { x, y, z }, or null.
-function standBefore(t, toward, d) {
+// `fan` — { spread, radius }, for a bolt thrown wide of its mark (its row's `spread`: the Wild Bolt): the whole fan
+// it may fly in is clear too. A stump two hands off his line stops one such bolt in six, and that is the stump's
+// doing, not the art's: the table below wants the art to strike on its one cast.
+function standBefore(t, toward, d, fan = null) {
   const floor = t.y ?? groundAt(t.x, t.z);
   const base = Math.atan2(toward.x - t.x, toward.z - t.z);
   const list = collidersNear(t.x, t.z, d + 2);
@@ -326,6 +342,7 @@ function standBefore(t, toward, d) {
       if (Math.abs(y - floor) > 0.3 || solidAt(list, x, z, 0.5, y) || REALM_BOUND.clamp({ x, z })) continue;
       if (!clearLine(list, x, z, t.x, t.z, y, t.r + 0.4)) continue; // (short of the target's own post and arms)
       if (others.some((o) => offLine(o, x, z, t.x, t.z) < o.r + 1)) continue;
+      if (fan && !fanClear(list, x, z, t, y, fan)) continue;
       return { x, y, z };
     }
   }
@@ -347,11 +364,16 @@ function standBy(e, toward) {
 }
 const stands = new Map();
 // …from the side of the place its master `m` stands on (toward his post), found once
-function spotFor(t, d, m) {
-  const key = `${fixed.indexOf(t)}@${d}`;
-  if (!stands.has(key)) stands.set(key, standBefore(t, masters[m].place.post, d));
+function spotFor(t, d, m, fan = null) {
+  const key = `${fixed.indexOf(t)}@${d}${fan ? `~${fan.spread}/${fan.radius}` : ''}`;
+  if (!stands.has(key)) stands.set(key, standBefore(t, masters[m].place.post, d, fan));
   return stands.get(key);
 }
+// the fan an art's bolt may fly in, if its row throws it wide of its mark — { spread, radius } — or null
+const fanOf = (art) => {
+  const wide = art.does.find((piece) => piece.spread > 0);
+  return wide ? { spread: wide.spread, radius: wide.radius ?? 0 } : null;
+};
 
 // ---------- every art, at every target of each master's place ----------
 // A man may learn all five kinds, each from its own master (One Kind Each), so a man who knows every art — every
@@ -544,7 +566,8 @@ for (const m of MASTER_ORDER) {
       for (const art of P.ARTS.filter((a) => a.path === id && !laid.has(a.id))) {
         train(ALL, { mentor: m, keys: sixWith(art), focus: 'staff' });
         const d = art.id === 'lunge' || art.id === 'flash' ? 4 : atArmsLength.has(art.id) ? 1.7 : 6;
-        const at = spotFor(t, d, m);
+        const fan = fanOf(art); // (a bolt thrown wide wants the whole of its way clear — where the place has such a spot)
+        const at = (fan && spotFor(t, d, m, fan)) ?? spotFor(t, d, m);
         if (!want(at, `${who}'s place: nowhere on the floor of its ${name} to stand ${d} paces from it`)) continue;
         const where = `at ${who}'s ${name}`;
         let r;
@@ -608,6 +631,39 @@ want(tally.flown > 0 && tally.roofed > 0, `a flight: begun under open sky ${tall
 want(tally.held > 0 && tally.bare > 0, `an element: taken in ${tally.held} times, nothing within reach ${tally.bare} times (both wanted)`);
 want(tally.stepped > 0, 'the Shadow Step carried him nowhere at any target');
 console.log(`  by their own rules: a master's mind reached ${tally.heard} times (${tally.beyond} past the art's reach) and never taken (${tally.kept} refused), a wolf's taken ${tally.taken} times; the Shadow Step ${tally.stepped} times to where a man may stand; a flight begun ${tally.flown} times under open sky (${tally.roofed} refused in a room); an element taken in ${tally.held} times (${tally.bare} with none in reach)`);
+// …and a flight carried under a roof ends at once. Begun under the open sky in Sir Warin's yard, he is set — as high
+// over the topmost floor there as he flew over the yard — over each target of every place. Where that floor is a
+// room's (Dame Idonea's house, Lady Basilia's hall, Master Gervase's workshop under its rock) a moment of the world
+// ends the flight; over open ground (the yard's pells and butt, the court's straw men, the grove's figures) he
+// flies on.
+{
+  const fly = P.ARTS.find((a) => has(a, 'fly'));
+  const pell = masters.warin.targets[0];
+  const from = spotFor(pell, 6, 'warin');
+  let ended = 0;
+  let flewOn = 0;
+  for (const m of MASTER_ORDER) {
+    masters[m].targets.forEach((k, n) => {
+      if (!from) return;
+      train(ALL, { mentor: 'basilia', keys: sixWith(fly) });
+      const r = tryArt(fly, Math.atan2(pell.x - from.x, pell.z - from.z), from);
+      const up = player.pos.y - groundAt(player.pos.x, player.pos.z);
+      const flying = r.cast && !!arts.lasts().flight && up > 1;
+      const top = groundAt(k.x, k.z); // (the topmost floor there)
+      const roof = insides.roomAt(k.x, top, k.z)?.id ?? null;
+      player.teleport(k.x, k.z);
+      player.pos.y = top + up;
+      step(0.1);
+      const still = !!arts.lasts().flight;
+      want(flying && still === !roof, `${fly.name}, begun in Sir Warin's yard (flying ${flying}, ${up.toFixed(2)} up) and carried over ${masterWho(m)}'s ${k.kind} ${n + 1} — ${roof ? `under a roof, in ${roof}` : 'over open ground'}: ${still ? 'he flies on' : 'the flight ended'}`);
+      if (flying && roof && !still) ended += 1;
+      if (flying && !roof && still) flewOn += 1;
+      step(3); // (he comes down, or flies on a while)
+    });
+  }
+  want(!!from && ended > 0 && flewOn > 0, `a flight carried under a roof: ended ${ended} times over a room's floor, flown on ${flewOn} times over open ground (both wanted)`);
+  console.log(`  a flight carried over every target of the five places: ended at once ${ended} times under a roof, flown on ${flewOn} times over open ground`);
+}
 // …and a target is struck only from its own floor (arts.js: within a storey of its `y`) — the rule that lets a
 // place stand a target on a floor (the hall's flags, the workshop's, a floor upstairs). A mark of the bench's own on
 // the open road, three paces before him: given a floor a storey over his or under it, nothing he casts at it strikes
@@ -1830,6 +1886,40 @@ delete st.training;
       else want(cast && Math.abs(moved - reach) < 0.01, `the Shadow Step at Influence ${level} on open ground at ${Math.round(1 / dt)} frames a second set him down ${moved.toFixed(2)} paces on (cast ${cast}); he is told ${reach}`);
     }
     reaches.push(`${reach || 'none'} at ${level}`);
+  }
+  // …and it goes the way he LOOKS, drawn to nothing (its row's cast.straight). A wolf lies asleep off his line by
+  // half the cone an art turns itself in (CONFIG.paths.aimCone), past where either step ends: the Storm Step, cast
+  // from the same spot with his eye the same way, turns to it — the Shadow Step sets him down his whole reach on,
+  // along the way he looked
+  {
+    st.stats.inf = { level: port.from, xp: 0 };
+    train(['stormstep', 'shadowstep'], { mentor: 'basilia' });
+    const reach = arts.portReach(shadow);
+    const to = Math.atan2(open.dx, open.dz) + CONFIG.paths.aimCone / 2;
+    const off = Math.max(reach, told) + 2;
+    const went = {};
+    for (const id of ['stormstep', 'shadowstep']) {
+      arts.reset();
+      arts.readyAll();
+      foes.clear('bench');
+      put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+      const [wx, wz] = [open.x + Math.sin(to) * off, open.z + Math.cos(to) * off];
+      const wolf = foes.spawn('wolf', wx, wz, { home: { x: wx, z: wz, r: 1 }, band: 'bench', seed: 3 });
+      wolf.wait = 999; // (it does not set off on a prowl)
+      wolf.sleep = 30; // (…nor at him)
+      step(0.2);
+      const [x0, z0] = [player.pos.x, player.pos.z];
+      const cast = useArt(id);
+      step(1.5);
+      const [mx, mz] = [player.pos.x - x0, player.pos.z - z0];
+      // (how far on along the way he looked, how far off that line, and how far off the line to the wolf)
+      went[id] = { cast, on: mx * open.dx + mz * open.dz, aside: Math.abs(mx * open.dz - mz * open.dx), wide: Math.abs(mx * Math.cos(to) - mz * Math.sin(to)) };
+    }
+    foes.clear('bench');
+    const [storm, shade] = [went.stormstep, went.shadowstep];
+    want(storm.cast && storm.wide < 0.05 && storm.aside > 1, `a wolf asleep ${off} paces off, ${(CONFIG.paths.aimCone / 2).toFixed(2)} rad aside of where he looks: the Storm Step did not turn to it (cast ${storm.cast}; ${storm.aside.toFixed(2)} off the way he looked, ${storm.wide.toFixed(2)} off the way to the wolf) — this bench's wolf draws nothing, and proves nothing of the Shadow Step`);
+    want(shade.cast && shade.aside < 0.01 && Math.abs(shade.on - reach) < 0.01, `the Shadow Step with a wolf asleep near his line (where the Storm Step turns to it): set down ${shade.on.toFixed(2)} paces on and ${shade.aside.toFixed(2)} off the way he looked (cast ${shade.cast}); it goes the way he looks, ${reach} paces on`);
+    if (storm.cast && shade.cast) console.log(`  …and the way he looks, drawn to nothing: with a wolf ${storm.aside.toFixed(1)} paces aside of a Storm Step's end (it turned to it), the Shadow Step came down ${shade.aside.toFixed(2)} off his line, ${shade.on.toFixed(2)} paces on`);
   }
   st.stats.inf = inf;
   console.log(`the Shadow Step: told "${P.inWords(port.dist)} paces at Influence ${P.inWords(port.from)}, ${P.inWords(port.more)} more for every level after" — its reach ${reaches.join(', ')}, at 144, 60, 30 and 20 frames a second`);
