@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mesh, bake } from '../meshUtils.js';
+import { paintGround } from '../../school/boardmodel.js';
 
 // A whiteboard on a study room's wall in the Quiet Rooms (library.js; The Tutors and the Quiet
 // Rooms, 2026-12-13): a white face he writes on, in a frame of brushed metal with a tray for the
@@ -12,7 +13,8 @@ import { mesh, bake } from '../meshUtils.js';
 //
 //   createWhiteboardFace({ width = 3.2, height = 1.6, frame = true }) → {
 //     group      faces +z about the face's middle, its back at z 0 (stand it against a wall)
-//     canvas     the 2048 × 1024 canvas, painted a plain white with a faint sheen
+//     canvas     the 2048 × 1024 canvas, painted a plain white with a faint sheen (boardmodel.js paintGround:
+//                the one look of a blank board, the editor's and the wall's)
 //     texture    its CanvasTexture (SRGB, anisotropy 4)
 //     refresh()  texture.needsUpdate = true — after the canvas has been drawn on
 //     blank()    paint the canvas plain again (and refresh)
@@ -30,30 +32,6 @@ export const BOARD_PX = { w: 2048, h: 1024 };
 const FACE_Z = 0.034; // the face stands this far out from the back, inside the frame's lip
 const METAL = 0xb9bec2;
 const METAL_DARK = 0x8f959a;
-
-// the white of the board, and a sheen across it (so it reads as a board, not a hole of light)
-export function paintBlank(ctx, w = BOARD_PX.w, h = BOARD_PX.h) {
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#fbfbf9';
-  ctx.fillRect(0, 0, w, h);
-  const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, 'rgba(255,255,255,0)');
-  g.addColorStop(0.42, 'rgba(255,255,255,0)');
-  g.addColorStop(0.5, 'rgba(232,238,244,0.28)');
-  g.addColorStop(0.58, 'rgba(255,255,255,0)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  // a breath of grey toward the edges, where the frame's lip shades it
-  const v = ctx.createLinearGradient(0, 0, 0, h);
-  v.addColorStop(0, 'rgba(120,128,136,0.06)');
-  v.addColorStop(0.08, 'rgba(120,128,136,0)');
-  v.addColorStop(0.92, 'rgba(120,128,136,0)');
-  v.addColorStop(1, 'rgba(120,128,136,0.07)');
-  ctx.fillStyle = v;
-  ctx.fillRect(0, 0, w, h);
-}
 
 export function whiteboardFrame(width = 3.2, height = 1.6) {
   const g = new THREE.Group();
@@ -110,7 +88,7 @@ export function createWhiteboardFace({ width = 3.2, height = 1.6, frame = true }
     texture.needsUpdate = true;
   };
   function blank() {
-    paintBlank(ctx, canvas.width, canvas.height);
+    paintGround(ctx, canvas.width, canvas.height);
     refresh();
   }
   blank();
