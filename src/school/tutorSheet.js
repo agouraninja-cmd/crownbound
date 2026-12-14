@@ -1,5 +1,6 @@
 import './school.css';
 import './tutor.css';
+import './homework.css'; // (a quiz's lab reading is shown in the homework's own lab box)
 import { esc, rich } from './rich.js';
 import { highlightCode } from './computer.js';
 import { SCHOOL } from './session.js';
@@ -214,7 +215,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
     tab: ['lesson', 'test', 'homework'].includes(mode) ? mode : 'lesson',
     cid,
     lid: lessonId && classOfLesson(lessonId) === cid && lessonById(lessonId) ? lessonId : null,
-    quiz: null, // { items, at, right, picked }
+    quiz: null, // { pool, items, at, right, picked, marks } (pool: what the items were drawn from, by `from`)
     steps: {}, // the real-life homework's steps shown: { lessonId: n }
     helped: {}, // its hints given: { lessonId: n }
     helping: new Set(), // what is being asked now (a lesson's homework, a part said again, the plan): one ask each
@@ -381,8 +382,11 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       }
       const it = q.items[q.at];
       const picked = q.picked;
+      // (a lab's reading is asked with its lab before it, as the homework asks it: drawTest keeps only `from`)
+      const lab = q.pool[it.from]?.context;
       return `<div class="lib-box-head">Quiz me · question ${q.at + 1} of ${q.items.length}</div>
         <div class="lib-pips">${q.items.map((_, i) => `<i class="${i < q.at ? (q.marks[i] ? 'ok' : 'miss') : i === q.at ? 'on' : ''}"></i>`).join('')}</div>
+        ${lab ? `<div class="hw-context" data-quiz-lab><span class="hw-context-head">In the lab · ${inline(lab.title)}</span>${lab.lines.map((l) => `<p>${inline(l)}</p>`).join('')}</div>` : ''}
         <p class="lib-ask">${inline(it.ask)}</p>
         <div class="lib-replies">${it.replies
           .map((r, i) => {
@@ -397,8 +401,9 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       if (box) box.innerHTML = quizHtml();
     };
     function startQuiz() {
-      const t = drawTest(quizPool(lesson(), st.cid), { questions: QUIZ });
-      st.quiz = { items: t.items, at: 0, right: 0, picked: null, marks: [] };
+      const pool = quizPool(lesson(), st.cid);
+      const t = drawTest(pool, { questions: QUIZ });
+      st.quiz = { pool, items: t.items, at: 0, right: 0, picked: null, marks: [] };
       redrawQuiz();
       $('[data-tutor-quiz]')?.scrollIntoView({ block: 'nearest' });
     }

@@ -126,7 +126,8 @@ function dealReplies(item, rng) {
 const okReplies = (replies, right) => Array.isArray(replies) && replies.length >= 2 && Number.isInteger(right) && right >= 0 && right < replies.length;
 
 // what a lab's reading is asked in the middle of: the lab, the steps just before it, the one in hand
-function labContext(lab, k) {
+// (the tutors' "Quiz me" shows it too: a reading alone — "What is f(10)?" — has nothing to answer from)
+export function labContext(lab, k) {
   const lines = [];
   const steps = lab.steps ?? [];
   for (let j = Math.max(0, k - 2); j < k; j++) {

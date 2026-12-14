@@ -399,6 +399,7 @@ skew += CONFIG.ai.restMs * 3 + 1000;
   let lessons = 0;
   let quizzed = 0;
   let items = 0;
+  let readings = 0;
   const bad = [];
   for (const c of cat.CLASSES) {
     // (compared as the homework compares them: no case, marks or doubled spaces — a colon or a comma is no other question)
@@ -414,10 +415,15 @@ skew += CONFIG.ai.restMs * 3 + 1000;
       for (const q of pool) {
         if (exam.has(HW.plainAsk(q.ask))) bad.push(`${l.id} asks the test: ${q.ask.slice(0, 40)}`);
         if (!(q.right >= 0 && q.right < q.replies.length) || q.replies.length < 2) bad.push(`${l.id} reply`);
+        // a lab's reading ("What is f(10)?") is nothing without its lab: it carries it, as the homework's does
+        if (q.source === 'reading') {
+          readings++;
+          if (!(q.context?.title && q.context.lines?.length)) bad.push(`${l.id} a reading with no lab: ${q.ask.slice(0, 40)}`);
+        }
       }
     }
   }
-  ok(`“Quiz me” over every lesson: no question the final test asks (${lessons} lessons, ${quizzed} with three or more, ${items} questions)`, !bad.length && lessons > 9000 && quizzed > lessons * 0.95, bad.slice(0, 3).join(' | '));
+  ok(`“Quiz me” over every lesson: no question the final test asks, every lab reading with its lab (${lessons} lessons, ${quizzed} with three or more, ${items} questions, ${readings} readings)`, !bad.length && lessons > 9000 && quizzed > lessons * 0.95 && readings > 10000, bad.slice(0, 3).join(' | '));
 
   // the helper a homework set is handed: his typed words are no count, each press the next rung, never the answer
   const l = lesson('math101-1');
@@ -599,6 +605,7 @@ ok('…and nothing recorded as a test', !S.getState().school.tests);
   const sheet = readFileSync(join(ROOT, 'src/school/tutorSheet.js'), 'utf8');
   ok('the sheet hands practice and homework to homeworkSheet.js, by a dynamic import, with the tutor as helper', /import\('\.\/homeworkSheet\.js'\)/.test(sheet) && /openPractice\(\{ classId: c\.id, helper \}\)/.test(sheet) && /openHomework\(\{ lessonId, helper \}\)/.test(sheet) && !/examOf\(classId\)\.map[\s\S]{0,80}push/.test('') /* (the quiz's exam filter: below) */);
   ok('the sheet’s quiz is tutor.js’s quizPool (checked over every lesson above), and its helper tutor.js’s tutorHelper', /quizPool\(lesson\(\), st\.cid\)/.test(sheet) && /tutorHelper\(\{ tutor: T, prof, cls, lesson \}\)/.test(sheet) && !/function quizPool|function partOfItem/.test(sheet));
+  ok('…and the sheet shows a reading’s lab above its question (the pool kept, the item found by `from`)', /st\.quiz = \{ pool,/.test(sheet) && /q\.pool\[it\.from\]\?\.context/.test(sheet) && /data-quiz-lab/.test(sheet));
   ok('the sheet lets the words heard fall when it shuts (never asked after), and asks nothing once shut', /st\.closed = true;\s*listenCancel\(\);/.test(sheet) && /if \(!q \|\| st\.asking \|\| st\.closed\) return;/.test(sheet));
 }
 

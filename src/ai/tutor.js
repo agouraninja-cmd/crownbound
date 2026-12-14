@@ -43,7 +43,7 @@ import { spentToday, keepSpend, lastTutorCost, keepCost } from './tutorLedger.js
 import { ROOMS } from '../school/catalogue.js';
 import { unitOf, UNITS, lessonById, lessonsOf, examOf, firstUnitLength } from '../school/lessonLoader.js';
 import { passMarkFor } from '../school/progress.js';
-import { plainAsk } from '../school/homework.js';
+import { plainAsk, labContext } from '../school/homework.js';
 
 export { spentToday, lastTutorCost };
 
@@ -804,6 +804,7 @@ export const hasOwnExam = (classId) => firstUnitLength(classId) === 4;
 
 // Five quick questions from the lesson's own checks (then its lab readings, its listenings, its words) —
 // never one the final test asks. Pure, once the class's lessons are loaded. → [{ ask, replies, right, why }]
+// (a lab reading carries its lab too, as the homework's does: { source: 'reading', context: { title, lines } })
 export function quizPool(lesson, classId) {
   if (!lesson) return [];
   // (the final test's asks compared as the homework compares them, marks set aside: a check that is the
@@ -812,7 +813,13 @@ export function quizPool(lesson, classId) {
   const items = [];
   const push = (q) => q.replies?.length >= 2 && Number.isInteger(q.right) && q.right >= 0 && q.right < q.replies.length && !exam.has(plainAsk(q.ask)) && !items.some((x) => norm(x.ask) === norm(q.ask)) && items.push(q);
   for (const s of lesson.steps ?? []) if (s.check) push({ ask: s.check.ask, replies: [...s.check.replies], right: s.check.right, why: s.check.why });
-  if (items.length < QUIZ) for (const s of lesson.steps ?? []) for (const st of s.lab?.steps ?? []) if (st.ask) push({ ask: st.ask, replies: [...st.replies], right: st.right, why: st.why ?? '' });
+  if (items.length < QUIZ) {
+    for (const s of lesson.steps ?? []) {
+      (s.lab?.steps ?? []).forEach((st, k) => {
+        if (st?.ask) push({ ask: st.ask, replies: [...(st.replies ?? [])], right: st.right, why: st.why ?? '', source: 'reading', context: labContext(s.lab, k) });
+      });
+    }
+  }
   if (items.length < QUIZ) for (const s of lesson.steps ?? []) if (s.listen) push({ ask: `“${s.listen.text}” — ${s.listen.ask}`, replies: [...s.listen.replies], right: s.listen.right, why: s.listen.why ?? '' });
   if (items.length < QUIZ) {
     // a word: its meaning among the others' (this lesson's words, then the class's)
