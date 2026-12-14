@@ -51,7 +51,11 @@ const T = () => CONFIG.tutor;
 export const BRIEF_MAX = 12000; // letters of a lesson brief at most (the longest lesson is ~10,000)
 export const QUESTION_MAX = 600; // as the professors' question box takes
 
-export const tutorReady = () => aiReady() && spentToday().replies < T().perDay;
+// answers asked and not yet back: a sheet's question, "say that another way", a hint and a plan each have their
+// own guard and can be out at once, so the day's cap counts them as they go, not only when they come back
+let inFlight = 0;
+const capReached = () => spentToday().replies + inFlight >= T().perDay;
+export const tutorReady = () => aiReady() && !capReached();
 
 // ---------- the room's professor, as the professors' charge wants him ----------
 
@@ -253,12 +257,13 @@ export const tutorFallbackRefused = () => fallbackRefused;
 // One answer: priced, counted, asked, read from its TEXT blocks. → { text, cents } | { text: null, why }
 async function ask(system, messages) {
   if (!aiReady()) return { text: null, why: 'away' };
-  if (spentToday().replies >= T().perDay) return { text: null, why: 'spent' };
+  if (capReached()) return { text: null, why: 'spent' };
   let msgs = messages;
   // a long session: its oldest exchanges let go until the answer is priced under the limit, and its
   // body fits the server's (a body over it would be refused, and every question after it too)
   while (msgs.length > 1 && (estimateCents(system, msgs) >= T().maxCents || bodyBytes(system, msgs) > BODY_MAX)) msgs = msgs.slice(2);
   if (estimateCents(system, msgs) >= T().maxCents || bodyBytes(system, msgs) > BODY_MAX) return { text: null, why: 'tooDear' };
+  inFlight++;
   try {
     let response;
     const fallback = withFallbacksAllowed() && !fallbackRefused;
@@ -284,11 +289,16 @@ async function ask(system, messages) {
     return { text, cents };
   } catch (err) {
     console.warn('[tutor] no answer:', err);
+    // given up on at the timeout, it is still answered and paid for on the server (a sleeping one can take that
+    // long to wake): counted as an answer at its estimate, which is reckoned high
+    if (err instanceof Anthropic.APIConnectionTimeoutError) keepSpend(estimateCents(system, msgs));
     noteTrouble(err);
     if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError || err?.status === 502 || err?.status === 503) return { text: null, why: 'away' };
     if (err instanceof Anthropic.RateLimitError) return { text: null, why: 'busy' };
     if (err instanceof Anthropic.APIConnectionError) return { text: null, why: 'offline' };
     return { text: null, why: 'error' };
+  } finally {
+    inFlight--;
   }
 }
 

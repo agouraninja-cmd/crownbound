@@ -301,6 +301,42 @@ ok('every NO_TUTOR reason has its line', ['away', 'busy', 'offline', 'refused', 
   await ask0('spent', null, { expectReq: false });
   localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify(before));
   ok('…and ready again with answers left', T.tutorReady());
+  // one answer left, four asked at once (a question, "say that another way", two hints): only one goes out
+  {
+    localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify({ date: before.date, replies: CONFIG.tutor.perDay - 1, cents: 12 }));
+    reqs.length = 0;
+    let release;
+    const gate = new Promise((r) => (release = r));
+    respond = async () => (await gate, msg('One at a time.'));
+    const l1 = lesson('math101-1');
+    const c1 = classOf('math101-1');
+    const sv = l1.steps.find((s) => s.solve).solve;
+    const asks = [
+      T.askTutor({ tutor: ines, cls: c1, lesson: l1, question: 'One?' }),
+      T.explainAgain({ tutor: ines, cls: c1, lesson: l1, part: T.partsOf(l1)[0] }),
+      T.hintFor({ tutor: ines, cls: c1, lesson: l1, task: { kind: 'solve', ask: sv.prompt, solve: sv, hints: sv.hints, solution: sv.solution }, given: 0 }),
+      T.hintFor({ tutor: ines, cls: c1, lesson: l1, task: { kind: 'solve', ask: sv.prompt, solve: sv, hints: sv.hints, solution: sv.solution }, given: 1 }),
+    ];
+    await new Promise((r) => setTimeout(r, 30));
+    const out = reqs.length;
+    release();
+    const got = await Promise.all(asks);
+    respond = null;
+    ok(`one answer left and four asked at once: one goes out, the rest are told the day is spent (${out} out, the device at ${ledger.spentToday().replies} of ${CONFIG.tutor.perDay})`, out === 1 && got.filter((g) => g.text).length === 1 && got.filter((g) => g.why === 'spent').length === 3 && ledger.spentToday().replies === CONFIG.tutor.perDay);
+  }
+  // an answer given up on at its timeout is still paid for on the server: counted, at its estimate
+  {
+    localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify({ date: before.date, replies: 3, cents: 2 }));
+    const was = CONFIG.tutor.timeoutMs;
+    CONFIG.tutor.timeoutMs = 60;
+    respond = (req) => new Promise((_, reject) => req.signal?.addEventListener('abort', () => reject(Object.assign(new Error('The operation was aborted'), { name: 'AbortError' }))));
+    const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'Too slow?' });
+    respond = null;
+    CONFIG.tutor.timeoutMs = was;
+    const s = ledger.spentToday();
+    ok(`a timed-out answer counted as one, at its estimate (${(s.cents - 2).toFixed(2)}¢)`, r.why === 'offline' && s.replies === 4 && s.cents - 2 > 0.5 && s.cents - 2 < CONFIG.tutor.maxCents);
+  }
+  localStorage.setItem(ledger.SPEND_STORAGE, JSON.stringify(before));
   const was = CONFIG.tutor.maxCents;
   CONFIG.tutor.maxCents = 3.05; // (the reply's ceiling alone is 3¢: any lesson tips it over)
   await ask0('tooDear', null, { expectReq: false });
