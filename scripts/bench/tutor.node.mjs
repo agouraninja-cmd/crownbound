@@ -278,6 +278,18 @@ await ask0('offline', () => {
   ok('…while the professors still ask with theirs (a flag of the tutors’ own)', reqs.length === 1 && reqs[0].body.fallbacks === 'default' && reqs[0].url.includes('beta=true'));
   respond = null;
 }
+// a decline that fell back: both attempts billed (usage.iterations), the top-level usage only the one that answered
+{
+  const before = ledger.spentToday();
+  const usage = { input_tokens: 4000, output_tokens: 400, iterations: [{ type: 'message', input_tokens: 4000, output_tokens: 800 }, { type: 'fallback_message', input_tokens: 4000, output_tokens: 400 }] };
+  respond = () => msg('Answered by the fallback.', { usage });
+  const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'Fall back?' });
+  respond = null;
+  const both = T.centsFor(8000, 1200);
+  const after = ledger.spentToday();
+  ok(`a fallback’s two attempts both counted: ${both.toFixed(2)}¢ shown, kept and noted (the top-level usage alone ${T.centsFor(4000, 400).toFixed(2)}¢)`, r.text === 'Answered by the fallback.' && Math.abs(r.cents - both) < 1e-9 && Math.abs(after.cents - before.cents - both) < 1e-9 && after.replies === before.replies + 1 && ledger.lastTutorCost()?.inTok === 8000 && ledger.lastTutorCost()?.outTok === 1200);
+  ok('…and an answer with no iterations priced from its top-level usage', T.billedTokens({ input_tokens: 10, output_tokens: 2 }).inTok === 10 && T.billedTokens({ input_tokens: 10, output_tokens: 2, iterations: [] }).outTok === 2 && T.billedTokens(undefined).inTok === 0);
+}
 ok('every NO_TUTOR reason has its line', ['away', 'busy', 'offline', 'refused', 'long', 'empty', 'error', 'blank', 'spent', 'tooDear'].every((w) => typeof T.NO_TUTOR[w] === 'string' && T.NO_TUTOR[w].length > 20 && T.NO_TUTOR[w].length <= 140));
 
 // ---------- 5. refused before asking: the device's cap, the price, the switch ----------

@@ -197,7 +197,8 @@ export function tokensIn(text) {
   for (const ch of String(text ?? '')) ch.charCodeAt(0) < 128 ? plain++ : other++;
   return Math.ceil(plain / 3) + other;
 }
-// reckoned HIGH: the tokens as above, framing, and the reply at its ceiling
+// reckoned HIGH: the tokens as above, framing, and the reply at its ceiling. (It bounds ONE attempt: a decline
+// that falls back to another model bills a second, which billedTokens counts once the answer is back.)
 export function estimateCents(system, messages) {
   const tokens = tokensIn(textOf(system)) + messages.reduce((n, m) => n + tokensIn(textOf(m.content)), 0);
   return centsFor(tokens + 16 + messages.length * 8, T().maxTokens);
@@ -238,6 +239,14 @@ function request(system, messages, withFallbacks) {
   return client().messages.create(body);
 }
 
+// What an answer was billed: with the fallback on, a decline that falls back bills both attempts, and the
+// top-level usage covers only the attempt that answered — usage.iterations holds each (both Sonnets are
+// priced alike, so the tutor's price stands for either)
+export function billedTokens(usage) {
+  const each = Array.isArray(usage?.iterations) && usage.iterations.length ? usage.iterations : [usage ?? {}];
+  return each.reduce((t, u) => ({ inTok: t.inTok + (Number(u?.input_tokens) || 0), outTok: t.outTok + (Number(u?.output_tokens) || 0) }), { inTok: 0, outTok: 0 });
+}
+
 let fallbackRefused = false; // this module's own (never teacher.js's)
 export const tutorFallbackRefused = () => fallbackRefused;
 
@@ -261,8 +270,7 @@ async function ask(system, messages) {
       fallbackRefused = true;
       response = await request(system, msgs, false);
     }
-    const inTok = response.usage?.input_tokens ?? 0;
-    const outTok = response.usage?.output_tokens ?? 0;
+    const { inTok, outTok } = billedTokens(response.usage);
     const cents = centsFor(inTok, outTok);
     keepSpend(cents);
     keepCost({ cents, model: response.model ?? T().model, inTok, outTok });
