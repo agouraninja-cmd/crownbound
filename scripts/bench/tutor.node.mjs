@@ -303,6 +303,29 @@ await ask0('offline', () => {
   ok('…while the professors still ask with theirs (a flag of the tutors’ own)', reqs.length === 1 && reqs[0].body.fallbacks === 'default' && reqs[0].url.includes('beta=true'));
   respond = null;
 }
+// a practice question gone over with the AI away: the lesson's own lines around it, not the why already printed
+{
+  const was = localStorage.getItem('crownbound_ai');
+  localStorage.setItem('crownbound_ai', 'off');
+  const helper = T.tutorHelper({ tutor: ines, cls: () => cat.classById('cs101') });
+  let same = 0;
+  let near = 0;
+  let said = 0;
+  let n = 0;
+  for (const l of L.lessonsOf('cs101')) {
+    for (const s of l.steps.filter((x) => x.check)) {
+      const c = s.check;
+      const out = await helper.explain({ id: `c:${l.id}:x`, kind: 'pick', from: l.id, ask: c.ask, replies: c.replies, right: c.right, why: c.why ?? '' });
+      n++;
+      if ((out.written ?? '').trim() === String(c.why ?? '').trim()) same++;
+      if (/what the lesson says around it/.test(out.written ?? '')) near++;
+      if (out.said === T.NO_TUTOR.away) said++;
+    }
+  }
+  if (was === null) localStorage.removeItem('crownbound_ai');
+  else localStorage.setItem('crownbound_ai', was);
+  ok(`a practice miss gone over with the AI away: the lesson’s lines around it, never only the why printed beside it (${near} of ${n} from the lesson, ${same} the why)`, n > 20 && same === 0 && near > n * 0.9 && said === n);
+}
 // a decline that fell back: both attempts billed (usage.iterations), the top-level usage only the one that answered
 {
   const before = ledger.spentToday();

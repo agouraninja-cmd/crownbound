@@ -632,7 +632,9 @@ export async function openPractice({ classId, helper = null, rand = Math.random 
         out = null;
       }
       if (box.dataset.ask !== mine || !box.isConnected) return;
-      box.innerHTML = `<b>${esc(helper.name)}:</b> ${prose(out?.text ?? out?.written ?? r.item.why)}`;
+      // (no answer from the AI: her word that she can't look anything up, then her notes)
+      const away = !out?.text && out?.said ? `${esc(out.said)} ` : '';
+      box.innerHTML = `<b>${esc(helper.name)}:</b> ${away}${prose(out?.text ?? out?.written ?? r.item.why)}`;
     }
 
     root.addEventListener('click', (e) => {

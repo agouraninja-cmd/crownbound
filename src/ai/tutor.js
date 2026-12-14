@@ -525,8 +525,14 @@ export function writtenAgain(part, lesson = null) {
     case 'recap':
       return `What it all adds up to — by now you can:\n\n${(lesson?.goals ?? part.lines).map(oneLine).join('\n\n')}`;
     case 'check':
-    case 'pick':
       return part.why ? oneLine(part.why) : `The answer is “${oneLine(part.replies?.[part.right])}”.`;
+    case 'pick': {
+      // a homework or practice question gone over after it was answered: its why is already printed beside
+      // it, so the written help is what the lesson says around it (the why only where the lesson has nothing)
+      const near = lesson ? lookUp(lesson, part.ask, { avoid: { ask: part.ask }, max: 2 }).lines : [];
+      if (near.length) return `Here’s what the lesson says around it:\n\n${near.join('\n\n')}`;
+      return part.why ? oneLine(part.why) : `The answer is “${oneLine(part.replies?.[part.right])}”.`;
+    }
     case 'solve-item':
       return oneLine(part.solution ?? '');
     default:

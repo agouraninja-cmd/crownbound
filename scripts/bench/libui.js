@@ -52,6 +52,9 @@ import '../../src/ui/ui.css';
 import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName, assignHomework, homeworkOf, recordHomework, finishLesson, keepBoard, boardOf } from '../../src/state/state.js';
 import { openHomework, openPractice, openDesk } from '../../src/school/homeworkSheet.js';
 import { homeworkSet } from '../../src/school/homework.js';
+import { tutorHelper } from '../../src/ai/tutor.js';
+import { tutorById } from '../../src/school/tutors.js';
+import { classById } from '../../src/school/catalogue.js';
 import { lessonsOf, examOf } from '../../src/school/lessons/index.js';
 import { openWhiteboard, paintBoard } from '../../src/school/whiteboard.js';
 import { SCHOOL } from '../../src/school/session.js';
@@ -580,6 +583,32 @@ const SCENES = {
     asks[1]?.click();
     await tick(500);
     report.boxes = $$('.hw-review [data-help]').filter((b) => !b.hidden).map((b) => b.textContent.replace(/[ \n\t]+/g, ' ').trim());
+  },
+  async 'hw-review-away'() {
+    // a practice test's misses gone over with a tutor whose AI is away (the real helper): her word that she
+    // can't look anything up, and the lesson's lines around the question — not the why already printed above
+    localStorage.setItem('crownbound_ai', 'off');
+    for (const l of lessonsOf('cs101')) finishLesson(l.id);
+    const helper = tutorHelper({ tutor: tutorById('ines'), cls: () => classById('cs101') });
+    openPractice({ classId: 'cs101', rand, helper });
+    await tick(150);
+    $('[data-act="begin"]').click();
+    await tick(40);
+    let n = 0;
+    while ($('[data-hw-item]') && n < 30) {
+      const count = $$('.lib-reply[data-pick]').length;
+      $(`[data-pick="${n % 3 === 0 ? 0 : count - 1}"]`).click();
+      $('[data-act="next"]').click();
+      await tick(30);
+      n++;
+    }
+    const first = $('[data-act="explain"]');
+    const li = first?.closest('li');
+    first?.click();
+    await tick(300);
+    const box = li?.querySelector('[data-help]');
+    report.why = li?.querySelector('.hw-whyline')?.textContent.trim() ?? '';
+    report.box = box?.textContent.replace(/[ \n\t]+/g, ' ').trim() ?? '';
   },
   async 'hw-desk'() {
     assignHomework('cs101-1');

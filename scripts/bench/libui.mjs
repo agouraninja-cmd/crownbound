@@ -109,6 +109,7 @@ const SCENES = {
     ['THE REAL TEST’S RECORD UNTOUCHED; the practice kept', r.testsSame && r.practice?.tries === 1 && r.practice.of === 12],
     ['nothing paid', r.paidNothing === true],
   ],
+  'hw-review-away': (r) => [['a miss gone over with the AI away: she says so, and gives the lesson’s lines, not the why printed above', /can’t look anything up/.test(r.box ?? '') && /what the lesson says around it/.test(r.box ?? '') && !!r.why && !r.box.includes(r.why)]],
   'hw-review-ask': (r) => [['a tutor asked about two misses at once: both answered, each in its own box', r.asks >= 2 && r.boxes.length === 2 && r.boxes.every((b) => /^Ines: About c:cs101-/.test(b))]],
   'hw-desk': (r) => [
     ['a study room’s desk: homework waiting, practice a lesson, study cards, the notebook', r.where === 'study' && r.waiting === 2 && r.options === 4 && ['homework', 'practice', 'study', 'notebook'].every((a) => r.acts.includes(a))],
