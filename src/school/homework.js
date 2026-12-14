@@ -56,6 +56,7 @@ import { classOfLesson, lessonsOf } from './lessons/index.js';
 
 export const HOMEWORK_ITEMS = () => CONFIG.school?.homework?.items ?? 5;
 export const PRACTICE_QUESTIONS = () => CONFIG.school?.practice?.questions ?? CONFIG.school?.test?.questions ?? 12;
+export const PRACTICE_MIN = 4; // fewer questions than this from the lessons heard: hear more first (the sheet and the tutors)
 
 // a question's words as they are compared with the final test's: no case, marks or doubled spaces
 // (the same words are compared again and again — every set reads its class's checks — so each is read once)

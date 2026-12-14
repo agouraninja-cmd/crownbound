@@ -3,7 +3,7 @@ import './homework.css';
 import { esc, rich } from './rich.js';
 import { mountSheet, unmountSheet, holdKeys, openShelf, openStudy } from './library.js';
 import { openNotebook } from './notebook.js';
-import { homeworkSet, judgeItem, practicePool, drawPractice, weakLessons, numberWord, HOMEWORK_ITEMS, PRACTICE_QUESTIONS } from './homework.js';
+import { homeworkSet, judgeItem, practicePool, drawPractice, weakLessons, numberWord, HOMEWORK_ITEMS, PRACTICE_QUESTIONS, PRACTICE_MIN } from './homework.js';
 import { classById } from './catalogue.js';
 import { loadLessons, loadAll, lessonsOf, lessonById, lessonCount, examOf, classOfLesson } from './lessons/index.js';
 import { grade } from './study.js';
@@ -466,8 +466,6 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
 }
 
 // ---------- a practice test ----------
-
-const PRACTICE_MIN = 4; // fewer questions than this from the lessons heard: hear more first
 
 export async function openPractice({ classId, helper = null, rand = Math.random } = {}) {
   const c = classById(classId);

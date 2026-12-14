@@ -468,7 +468,7 @@ export function rulesHtml() {
       table and a big whiteboard — press E at the board to write on it full screen with a marker, an eraser and typed
       words, and what you write stays on the board in the room — and the <b>tutors' room</b>. ${TUTORS.map((t) => `${t.name} takes ${t.field}`).join('; ')}.
       A tutor goes over a lesson with you and answers your questions, gets you ready for a test with a practice test
-      of ${CONFIG.school.practice.questions} questions from the lessons you've heard (it never counts as the real
+      of up to ${CONFIG.school.practice.questions} questions from the lessons you've heard (it never counts as the real
       one), and helps with your homework. Their answers come from the game's server, or from the lesson's own words
       when the server can't be reached. None of it pays — no XP, no coins, no stamina, no streak. It is there to make the lessons stick.</p>
       <p class="muted"><b>The Great Theater</b> stands on the Commons. Every evening on the hour from 6 to 10 PM by

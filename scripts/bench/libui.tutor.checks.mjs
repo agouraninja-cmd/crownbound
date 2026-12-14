@@ -20,6 +20,8 @@ export const TUTOR_CHECKS = {
     ['the Test tab with his record', r.tabOn === 'test' && /^3 of \d+$/.test(r.record?.heard ?? '') && /not taken yet/.test(r.record?.test ?? '') && r.record?.practice === 'none yet'],
     ['a weak lesson marked to go over', r.weakRows >= 1],
     ['the practice test handed on to openPractice', r.practiceEnabled && r.handed === 'practice:cs101' && /left before the end/.test(r.said ?? '')],
+    ['…“up to” twelve questions (with few lessons heard it is shorter)', /A practice test is up to 12 questions/.test(r.note ?? '')],
+    ['a class whose lessons heard give too few questions: no practice test offered, and why', /^1 of/.test(r.few?.heard ?? '') && r.few.enabled === false && /Hear a few more lessons/.test(r.few.wait)],
     ['the plan, from his record (the AI away)', /own notes/.test(r.plan ?? '') && /Go over|hear the rest|practice/i.test(r.plan ?? '')],
     ['school.tests untouched, no practice written by the tutor, nothing paid', r.tests === '{}' && r.practiceSaved === 'null' && r.paid === 0],
   ],
@@ -30,6 +32,7 @@ export const TUTOR_CHECKS = {
     ['a set handed on to openHomework', r.handed === 'homework:cs101-2'],
     ['the real-life homework a step at a time', r.steps?.length === 2 && /^\S/.test(r.steps[0] ?? '')],
     ['“I’m stuck” from the notes: the next step', /own notes/.test(r.helped ?? '') && /Step 3 of/.test(r.helped ?? '') && r.stepsAfter === 3],
+    ['a set done before, tried again and left: “your best still stands”, not “it waits”', /Nothing was kept of that try\. Your best still stands\./.test(r.leftDone ?? '') && !/waits for you/.test(r.leftDone ?? '')],
   ],
   'tutor-ask': (r) => [
     ['the AI away: a written answer from the lesson', /own notes/.test(r.away ?? '') && /lesson says|heart of it/.test(r.away ?? '') && r.awayReqs === 0],

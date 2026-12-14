@@ -6,7 +6,8 @@ import { highlightCode } from './computer.js';
 import { SCHOOL } from './session.js';
 import { classById } from './catalogue.js';
 import { classProgress, drawTest, passMarkFor } from './progress.js';
-import { lessonsOf, lessonById, loadLessons, lessonIds, classOfLesson, unitOf, UNITS } from './lessons/index.js';
+import { lessonsOf, lessonById, loadLessons, lessonIds, classOfLesson, unitOf, UNITS, examOf } from './lessons/index.js';
+import { practicePool, PRACTICE_MIN } from './homework.js';
 import { TUTORS, tutorById, tutorOfClass } from './tutors.js';
 import { hisClasses, sendTo } from './tutorTalk.js';
 import { voiceSupported, listen } from './voice.js';
@@ -433,6 +434,9 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       const rec = recordOf(c.id, st.last);
       const weak = new Set(planFrom(rec, c).lessons);
       const anyHeard = rec.lessons.some((l) => l.heard);
+      // (the button only where openPractice will deal a test: a lesson or two of some classes give fewer than
+      // PRACTICE_MIN questions, and the sheet would only say "not enough yet")
+      const ready = anyHeard && practicePool(c.id, { lessons: lessonsHere(), heard: lessonsDone().filter((id) => classOfLesson(id) === c.id), exam: examOf(c.id) }).length >= PRACTICE_MIN;
       const q = CONFIG.school.practice?.questions ?? CONFIG.school.test.questions;
       return `<h3 class="tut-lesson-title">Getting ready for the ${esc(c.code)} final test</h3>
         <dl class="tut-record" data-tutor-record>
@@ -441,9 +445,9 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
           <dt>Practice tests here</dt><dd data-rec-practice>${pr?.tries ? `best ${pr.best} of ${pr.of}, ${pr.tries} ${pr.tries === 1 ? 'try' : 'tries'}` : 'none yet'}</dd>
         </dl>
         ${st.last ? `<p class="tut-result" data-tutor-practice-result>That practice test: <b>${st.last.right} of ${st.last.of}</b> — ${st.last.passed ? 'a passing mark.' : `${passMarkFor(st.last.of)} would pass. Not yet.`}</p>` : ''}
-        <p class="sc-note">A practice test is ${q} questions drawn from the lessons you’ve heard — never from the final test — and it never counts as the real one.</p>
-        <div class="tut-row"><button class="sc-btn primary" data-act="practice"${anyHeard ? '' : ' disabled'}>Take a practice test</button><button class="sc-btn" data-act="plan">What should I go over?</button></div>
-        ${anyHeard ? '' : '<p class="tut-small">Hear a lesson of this class first: the practice test is drawn from the lessons you’ve heard.</p>'}
+        <p class="sc-note">A practice test is up to ${q} questions drawn from the lessons you’ve heard — never from the final test — and it never counts as the real one.</p>
+        <div class="tut-row"><button class="sc-btn primary" data-act="practice"${ready ? '' : ' disabled'}>Take a practice test</button><button class="sc-btn" data-act="plan">What should I go over?</button></div>
+        ${ready ? '' : `<p class="tut-small" data-practice-wait>Hear ${anyHeard ? 'a few more lessons' : 'a lesson'} of this class first: the practice test is drawn from the lessons you’ve heard.</p>`}
         <div class="tut-plan" data-tutor-plan>${st.plan ?? ''}</div>
         <h4 class="tut-h4">Lesson by lesson</h4>
         <table class="tut-lessons"><tbody>${rec.lessons
@@ -602,6 +606,8 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       const res = await handOff(`homework:${lessonId}`, ({ openHomework }) => openHomework({ lessonId, helper }));
       if (st.closed) return;
       if (res && res.of) tell(`Lesson ${lessonN(lessonId)}’s practice set: ${res.right} of ${res.of}.`);
+      // (a set done before and tried again does not wait: the notebook files it under "Done")
+      else if (homeworkOf(lessonId)?.done) tell('Nothing was kept of that try. Your best still stands.');
       else tell('The set was left before the end. It waits for you in your notebook.');
       draw();
       setTimeout(() => sheet.focus({ preventScroll: true }), 40);

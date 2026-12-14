@@ -1,8 +1,9 @@
 // The tutors' scenes of the library bench (scripts/bench/libui.js gathers them):
 //   libui.html?scene=tutor-lesson     a tutor's sheet on a lesson: its parts, "say that another way" (the AI
 //                                     away: the lesson's own words), "Quiz me" answered to the end
-//   ?scene=tutor-test                 the Test tab: his record, a practice test handed on (the stub
-//                                     homeworkSheet.js resolves at once), the plan, school.tests untouched
+//   ?scene=tutor-test                 the Test tab: his record, a practice test handed on (and left at its
+//                                     intro), the plan, school.tests untouched; a class with too few
+//                                     questions heard offers no practice test
 //   ?scene=tutor-homework             the Homework tab: a set waiting handed on, the journal's deed,
 //                                     the real-life homework a step at a time, "I’m stuck" from the notes
 //   ?scene=tutor-ask                  the question panel: the AI away (the written answer), then the AI
@@ -113,7 +114,11 @@ export function tutorScenes({ report, tick, $, $$ }) {
       report.record = { heard: $('[data-rec-heard]')?.textContent, test: $('[data-rec-test]')?.textContent, practice: $('[data-rec-practice]')?.textContent };
       report.weakRows = $$('.tut-lessons tr.weak').length;
       report.practiceEnabled = !$('[data-act="practice"]').disabled;
+      report.note = $('[data-tutor-pane] .sc-note')?.textContent ?? '';
       $('[data-act="practice"]').click();
+      // (the real practice sheet, laid over the tutor's: left at its intro with "Not now")
+      await until(() => !!$('[data-practice="cs101"] [data-act="close"]'));
+      $('[data-practice="cs101"] [data-act="close"]')?.click();
       await until(() => /left before the end/.test($('[data-tutor-said]')?.textContent ?? ''));
       report.handed = $('[data-tutor]').dataset.handed;
       report.said = $('[data-tutor-said]').textContent;
@@ -123,6 +128,14 @@ export function tutorScenes({ report, tick, $, $$ }) {
       report.tests = JSON.stringify(school().tests ?? {});
       report.practiceSaved = JSON.stringify(school().practice ?? null);
       report.paid = getState().coins - coins;
+      // CS 102, one lesson heard: two questions from it, too few for a practice test — no button offered
+      const pick = $('[data-tutor-class]');
+      if ([...(pick?.options ?? [])].some((o) => o.value === 'cs102')) {
+        pick.value = 'cs102';
+        pick.dispatchEvent(new Event('change', { bubbles: true }));
+        await until(() => /^1 of/.test($('[data-rec-heard]')?.textContent ?? ''));
+      }
+      report.few = { heard: $('[data-rec-heard]')?.textContent, enabled: !$('[data-act="practice"]')?.disabled, wait: $('[data-practice-wait]')?.textContent ?? '' };
     },
     async 'tutor-homework'() {
       aiOff();
@@ -150,6 +163,14 @@ export function tutorScenes({ report, tick, $, $$ }) {
       await until(() => $('[data-hw-helped="cs101-2"]') && !/thinks for a moment/.test($('[data-hw-helped="cs101-2"]').textContent));
       report.helped = $('[data-hw-helped="cs101-2"]')?.textContent.replace(/\s+/g, ' ').trim();
       report.stepsAfter = $$('[data-hw-steps="cs101-2"] li').length;
+      // a set done before, tried again and left at its intro: it does not "wait" (the notebook files it as done)
+      $('[data-hw="cs101-2"] [data-act="close"]')?.click();
+      await until(() => !$('[data-tutor]').hidden);
+      $('[data-tutor-hw="cs101-1"]')?.click();
+      await until(() => !!$('[data-hw="cs101-1"] [data-act="close"]'));
+      $('[data-hw="cs101-1"] [data-act="close"]')?.click();
+      await until(() => /best still stands/.test($('[data-tutor-said]')?.textContent ?? ''));
+      report.leftDone = $('[data-tutor-said]')?.textContent ?? '';
       $('[data-real="cs101-2"]')?.scrollIntoView({ block: 'center' });
     },
     async 'tutor-ask'() {
@@ -209,6 +230,9 @@ export function tutorScenes({ report, tick, $, $$ }) {
       const seen = [];
       new MutationObserver(() => seen.push(root.hidden)).observe(root, { attributes: true, attributeFilter: ['hidden'] });
       $('[data-act="practice"]').click();
+      // (the real practice sheet, laid over the tutor's: left at its intro with "Not now")
+      await until(() => !!$('[data-practice="cs101"] [data-act="close"]'));
+      $('[data-practice="cs101"] [data-act="close"]')?.click();
       await until(() => /left before the end/.test($('[data-tutor-said]')?.textContent ?? ''));
       await tick(30);
       report.hiddenWhileHanded = seen.includes(true);
