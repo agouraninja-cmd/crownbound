@@ -296,6 +296,8 @@ ok('every NO_TUTOR reason has its line', ['away', 'busy', 'offline', 'refused', 
   const l = lesson('math101-1');
   const cls = classOf('math101-1');
   const system = T.tutorCharge({ tutor: ines, prof: T.profOf(cls), cls }) + '\n\n' + T.lessonBrief(l, cls);
+  // (as the room is built: the tutors stand behind their tables, and the only whiteboards are in the study rooms)
+  ok('the charge puts the tutor where the room does: standing at a table, no board of her own to draw on', /You stand at your table/.test(system) && !/You sit\b/.test(system) && !/whiteboard on the wall behind you/.test(system) && /no board at your table/.test(system));
   const alone = T.estimateCents(system, [{ role: 'user', content: 'His question: and now?' }]);
   CONFIG.tutor.maxCents = alone + 0.05;
   reqs.length = 0;

@@ -1,5 +1,5 @@
 // The library's tutors (The Tutors and the Quiet Rooms, 2026-12-13): three graduate
-// students of the Graduate College who sit at their tables in the Tutors' Room of
+// students of the Graduate College who stand at their tables in the Tutors' Room of
 // the Quiet Rooms, the closed-off wing of the Library under the Falls. Each takes
 // the classes of one broad field, by the hall that teaches them (the Commons) or
 // the peak (the other nine), so that between the three of them every class at
