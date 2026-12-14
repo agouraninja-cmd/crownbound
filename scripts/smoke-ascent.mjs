@@ -2942,23 +2942,53 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await until(() => window.__game.ascent.arc.state().spawned.boar, null, 15000), 'the boar never came (by arms)');
       const coins0 = (await vitals()).coins;
       const xp0 = (await vitals()).xp;
-      // the first blow is the Crossbow's: a quarrel from twelve paces, as much as the table says
+      // the first blow is the Crossbow's: a quarrel from twelve paces, as much as the table says. (Where the boar
+      // has wandered to on its ground is the world's business, and a hedge runs by that ground and a tree stands on
+      // it: twelve paces west of the boar is, two times in five, behind one of them, and a quarrel is stopped by a
+      // hedge or a trunk as it should be. So he is stood on the first side of the boar — west of it first — where
+      // he is not shouldered aside, the game's own aim finds the boar in the open and no trunk stands on the line;
+      // the boar is held off by a truce while he finds that ground, and no longer.)
       const shot = await g(() => {
         const G = window.__game;
         const V = window.__v5;
         const A = G.ascent;
         const R = A.rules;
+        const p = G.player;
         const boar = A.foes.alive('boar')[0];
-        V.put(boar.x - 12, boar.z, boar.x, boar.z);
+        const art = R.artById('crossbow');
+        // how far a round thing's middle stands from the line between him and the boar
+        const off = (c) => {
+          const dx = boar.x - p.pos.x;
+          const dz = boar.z - p.pos.z;
+          const k = Math.max(0, Math.min(1, ((c.x - p.pos.x) * dx + (c.z - p.pos.z) * dz) / (dx * dx + dz * dz)));
+          return Math.hypot(c.x - (p.pos.x + dx * k), c.z - (p.pos.z + dz * k));
+        };
+        A.foes.truce(true);
+        let stood = null;
+        for (let i = 0; i < 16 && !stood; i++) {
+          const a = -Math.PI / 2 + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * (Math.PI / 8); // (west; then a little to either side of it, and so on round)
+          const x = boar.x + Math.sin(a) * 12;
+          const z = boar.z + Math.cos(a) * 12;
+          V.put(x, z, boar.x, boar.z);
+          V.run(0.25);
+          const free = Math.hypot(p.pos.x - x, p.pos.z - z) < 0.05;
+          const open = A.arts.aim(art.does[0].range).target === boar.target;
+          const trunk = G.colliders.some((c) => c.r !== undefined && off(c) < c.r + 0.4);
+          if (free && open && !trunk) stood = { x, z, side: i };
+        }
+        A.foes.truce(false);
+        if (!stood) return { stood };
+        V.put(stood.x, stood.z, boar.x, boar.z);
+        const from = +Math.hypot(boar.x - p.pos.x, boar.z - p.pos.z).toFixed(2);
         const hp0 = boar.hp;
         V.art(6);
         V.run(0.3);
         const shown = A.state().hand;
         V.run(1.2);
-        const art = R.artById('crossbow');
-        return { shown, full: hp0, took: +(hp0 - boar.hp).toFixed(3), dmg: +(art.does[0].dmg * G.CONFIG.paths.rankPower.Knight * R.pathPower('artificer')).toFixed(3) };
+        return { stood, from, shown, full: hp0, took: +(hp0 - boar.hp).toFixed(3), dmg: +(art.does[0].dmg * G.CONFIG.paths.rankPower.Knight * R.pathPower('artificer')).toFixed(3) };
       });
       console.log('the crossbow at the boar:', JSON.stringify(shot));
+      want(!!shot.stood && Math.abs(shot.from - 12) < 0.5, `no open ground twelve paces from the boar on any side of it: ${JSON.stringify(shot)}`);
       want(shot.full === C.foes.boar.hp && shot.shown === 'crossbow' && near(shot.took, shot.dmg, 0.05), `the Crossbow's quarrel at the boar: ${JSON.stringify(shot)}`);
       const fight = await g(([s]) => {
         const V = window.__v5;
