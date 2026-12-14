@@ -5296,7 +5296,11 @@ try {
     let s = await st();
     const hudRank = await page.evaluate(() => document.getElementById('hud-rank').textContent);
     console.log('rank squire:', JSON.stringify(squire), s.rank, JSON.stringify(s.stats));
-    want(s.rank === 'Squire' && Object.values(s.stats).every((v) => v.level === 3) && hudRank === 'Squire', `rank squire gave ${s.rank} / HUD ${hudRank}`);
+    // (the rank's own levels — CONFIG.ranks — shared out over the virtues as evenly as they go: 13 over five is 3·3·3·2·2)
+    const squireAt = CONFIG.ranks.find((r) => r.title === 'Squire').totalLevels;
+    const shared = Object.values(s.stats).map((v) => v.level);
+    const even = shared.reduce((a, b) => a + b, 0) === squireAt && Math.max(...shared) - Math.min(...shared) <= 1 && shared.every((l, i) => i === 0 || l <= shared[i - 1]);
+    want(s.rank === 'Squire' && even && Object.values(s.stats).every((v) => v.xp === 0) && hudRank === 'Squire', `rank squire gave ${s.rank} / HUD ${hudRank} / levels ${shared.join()} of ${squireAt}`);
     const sage = await cmd('rank sage');
     want(sage.bad && sage.text.includes('not a rank') && sage.text.includes('King') && (await st()).rank === 'Squire', `rank sage answered "${sage.text}"`);
     await cmd('level wis 10');

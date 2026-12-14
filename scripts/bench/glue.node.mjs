@@ -1,12 +1,12 @@
-// The glue of The Four Masters, stepped in plain node (a dev tool, not the game):
+// The glue of The Four Masters and The Five Virtues, stepped in plain node (a dev tool, not the game):
 //   node scripts/bench/glue.node.mjs              every check
 //   node scripts/bench/glue.node.mjs --mutants    each guard taken out in turn (in a child of its own):
 //                                                 every one must be caught by a check, or this fails
 //                                                 (GLUE_MUTANTS=a,b: only those)
 // src/ascent/ascent.js — initAscent, as main.js calls it — built on the real world with main.js's handle
-// stood in, the four masters at their places as built (src/scene/masters/: Sir Warin's yard, Dame Idonea's
-// stone house, Master Gervase's glade and workshop, Lady Basilia's hall and court), every talk run through
-// a speech box that answers as it is told, and the world stepped by hand. It proves:
+// stood in, the five masters at their places as built (src/scene/masters/: Sir Warin's yard, Dame Idonea's
+// stone house, Master Gervase's glade and workshop, Lady Basilia's hall and court, Elder Oswin's grove),
+// every talk run through a speech box that answers as it is told, and the world stepped by hand. It proves:
 //   · the real places wired: nothing builds v5's old yard; the hall's gate and door open and shut on E,
 //     creaking as the game's doors do, refused in their own words on a man in their way, barred to a
 //     rider; a device built at the bench in her hall; Lady Basilia at her brazier, tending it; the
@@ -25,8 +25,15 @@
 //     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
 //     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
 //     stands there;
-//   · the praise: an art just taught, tried at each target of the four places, praised by a master on its
+//   · the grove (The Five Virtues): built for real and reached from main.js, open to the sky — no door, no
+//     room, nothing low overhead, its bench out of doors; Elder Oswin's three straw figures tipped and struck
+//     as the other masters' targets are; a device built at his split-log table by his own squire; what a
+//     meric may take into his body, as the glue gives it to the arts — the grove's four elements, the
+//     village's well, the goose-wife's pond, the butt by his own wall, the campfire, a tree — each taken in
+//     where it stands, its word said, and let out again by the same key;
+//   · the praise: an art just taught, tried at each target of the five places, praised by a master on its
 //     floor — never by Master Gervase from his glade over the gallery (it is praised when tried before him);
+//     Lady Basilia's first reaches a mind, so his eye is on her as he tries it;
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -40,12 +47,25 @@
 //     the way in is still to be shown, after it it is his; the world held (Esc) at every beat holds it;
 //     Master Gervase beside the stone never at his work (its table is at his post), no tap of it heard;
 //   · his title re-dresses him on 'title' alone; X is refused before a spell and cycles after (a
-//     Swordsman who learned one); an empty key says so and blinks; a room's peace is said in its words;
+//     Swordsman who learned one), and with his weapon back in his hand the spell's key throws it from his
+//     bare hand, softer and sooner ready (CONFIG.paths.hands); an empty key says so and blinks; a room's
+//     peace is said in its words;
+//   · The Five Virtues through the glue: Elder Oswin taken as mentor, Mending his first lesson on the key
+//     the narrator names; he teaches no kind but his own (his menu never offers another, state.js refuses
+//     it) and its own master does; the meric's title's health and armor (CONFIG.paths.health and .armor:
+//     the most of any title's, at every rank), both lost with the title when another virtue passes
+//     Mindfulness — the dragic's then, its outfit and its word; a key's tile 'on' while an art that lasts
+//     is on him, its note, and its ending by the same key; each refusal of the new arts in the narrator's
+//     words (no mind, nothing to take in, under a roof, in another shape, from the air, a step too weak)
+//     and what the arts found out (a mind taken, a mind too strong with both XP, a shape, his own body
+//     again); a master's mind answered and read and never taken, a villager's handed to main.js (which
+//     gives the glue `minds`, `mindRead`, `mindSpeak`); the Shadow Step's last reach — a place noted as he
+//     stands in it, the question asked only of a man crouched at that Influence, every answer kept;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
-//   · the Coronation at each of the four marks: the master stood on his mark (never at the work of his
+//   · the Coronation at each of the five marks: the master stood on his mark (never at the work of his
 //     idle there, nor a tap of it heard: its lectern, brazier or table is at his post) and put back, the man
 //     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
 //     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
@@ -53,9 +73,11 @@
 //     back either way;
 //   · and v5's: E waits for an art, an art tried before his mentor is praised, the militia offered once,
 //     nothing of his fights on from the saddle, the crossbow put away when its shot is cut short.
+// (Every new art cast, and the bare hand's rule measured, is scripts/bench/virtues.node.mjs's and
+// ascent.node.mjs's: here only what the GLUE does with them.)
 // Exits 1 on any fault. Run it after touching ascent.js, mentors.js, coronation.js, hudArts.js,
-// src/scene/masters/, voices/gervase.js's showing, or the tp and crown commands — and --mutants after
-// adding or moving a guard.
+// src/scene/masters/, voices/gervase.js's showing, the arts' hooks (arts.js `hooks`), or the tp and crown
+// commands — and --mutants after adding or moving a guard.
 import './ascent-dom.mjs';
 import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -268,6 +290,13 @@ const LEFT = Symbol('the talk was left');
   document.getElementById = (id) => (id === 'fade' ? fade : byId(id));
 }
 
+// where the eye looks from (the orbit's yaw: he looks along yaw + π — arts.js aims, and finds a mind, by it).
+// 0 unless a check turns it: `eyeOn` turns it on a spot, as a man looks at the one he means
+let eyeYaw = 0;
+const eyeOn = (p) => (eyeYaw = Math.atan2(p.x - player.pos.x, p.z - player.pos.z) - Math.PI);
+// the village's folk as minds (main.js gives the glue its own), and what was asked of main.js about one
+let folk = [];
+const folkAsked = []; // [how, the mind]
 // (`own`: a glue of a sitting of its own — the waymark's — builds its places into a scene and lists of its own,
 // so that its yard and hall, gate and door, stand in nobody else's way: one game boots one glue)
 function makeGlue({ introductions = true, own = false } = {}) {
@@ -293,7 +322,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
       rats,
       dummy,
       orbitCam: {
-        getYaw: () => 0,
+        getYaw: () => eyeYaw,
         shake() {},
         setView: (...a) => cam.push(['setView', ...a]),
         glideTo: (...a) => cam.push(['glideTo', ...a]),
@@ -305,7 +334,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
       terrainHeight,
       toast: (text) => toasts.push(text),
       caption() {},
-      callOut: (who, text) => calls.push({ who, text }),
+      callOut: (who, text, o = {}) => calls.push({ who, text, ...(o.aside ? { aside: o.aside } : {}) }),
       sfx: new Proxy({}, { get: (t, name) => (...a) => sounds.push([name, ...a]) }),
       showDamage: (x, y, z, damage) => numbers.push({ x, y, z, damage }),
       // (as ui/talk.js runs one: a talk LEFT stops its script at the line it was waiting on)
@@ -357,6 +386,9 @@ function makeGlue({ introductions = true, own = false } = {}) {
       hour: () => 13,
       introductions,
       insides,
+      minds: () => folk,
+      mindRead: (m) => folkAsked.push(['read', m]),
+      mindSpeak: (m) => folkAsked.push(['speak', m]),
     });
   } finally {
     document.createElement = createElement;
@@ -377,7 +409,9 @@ const row = MAIN.made.find((e) => e.id === 'hud-arts');
 const titleLine = MAIN.made.find((e) => e.id === 'hud-path');
 let barMarkup = '';
 let barHidden = null;
+let barTiles = []; // the tiles as last drawn, by key: { el, note() } — hudArts.js writes each one's state and its small word
 const nudged = [];
+const tileOn = (key) => ({ state: barTiles[key - 1]?.el.dataset.state ?? null, note: barTiles[key - 1]?.note()?.textContent ?? '' });
 {
   const fill = Object.getOwnPropertyDescriptor(row, 'innerHTML').set;
   Object.defineProperty(row, 'innerHTML', {
@@ -386,6 +420,12 @@ const nudged = [];
       fill.call(row, markup);
       row.children.forEach((tile, i) => {
         tile.classList = { add: (c) => c === 'nudge' && nudged.push(i + 1), remove() {}, toggle() {}, contains: () => false };
+      });
+      // (what a tile is asked for — its veil, its note — is the same thing each time it is asked)
+      barTiles = row.children.map((tile) => {
+        const parts = {};
+        tile.querySelector = (what) => (parts[what] ??= document.createElement('span'));
+        return { el: tile, note: () => parts['.art-note'] ?? null };
       });
     },
     get: () => barMarkup,
@@ -581,7 +621,7 @@ async function strikeTargets(id, kinds, wayOf) {
   }
 }
 
-// ---------- the four masters in the world ----------
+// ---------- the five masters in the world ----------
 section('world', async () => {
   const PL = G.places();
   for (const id of MASTER_ORDER) {
@@ -607,7 +647,10 @@ section('world', async () => {
   const rocked = Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z);
   await step(4);
   want(rocked > 0.01 && Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z) < 0.01 && sounds.some((s) => s[0] === 'art' && s[1] === 'thud'), `a post struck: rocked ${r2(rocked)}, then ${r2(Math.abs(pivot.rotation.x))}`);
-  console.log('the four masters at their places: their spots, benches, marks and posts');
+  // one master to each kind, one kind to each virtue (The Five Virtues: Elder Oswin the meric's, by Mindfulness)
+  const kinds = MASTER_ORDER.map(pathOfMaster);
+  want(MASTER_ORDER.length === VIRTUES.length && new Set(kinds).size === P.PATH_ORDER.length && kinds.every((k, i) => P.PATH_ORDER.includes(k) && masterOfPath(k) === MASTER_ORDER[i]) && new Set(P.PATH_ORDER.map((k) => P.PATHS[k].virtue)).size === VIRTUES.length, `the masters and their kinds: ${MASTER_ORDER.map((id) => `${id} ${pathOfMaster(id)}`).join(', ')} — one master wanted to each of ${P.PATH_ORDER.join(', ')}, one kind to each of ${VIRTUES.join(', ')}`);
+  console.log(`the ${P.inWords(MASTER_ORDER.length)} masters at their places: their spots, benches, marks and posts`);
 });
 
 // ---------- the real places (run 2a): Sir Warin's yard, Lady Basilia's hall and court ----------
@@ -1214,7 +1257,8 @@ section('praise', async () => {
   const Y = LAYOUT.masters.warin.yard;
   const hp = G.masters.idonea.place.post;
   // where a blow at each is struck from (strikeTargets' own ways): a pace before it, on its floor
-  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }) };
+  const GR = LAYOUT.masters.oswin.grove; // (the glade's middle: his figures are struck from its side)
+  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }), oswin: (t) => ({ x: GR.x - t.x, z: GR.z - t.z }) };
   // each master's own kind's first art (One Kind Each) — Master Gervase's a device, built at his bench
   const FIRST = Object.fromEntries(MASTER_ORDER.map((q) => [q, P.artsOf(CONFIG.masters[q].path)[0]]));
   const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(FIRST[id]).includes(c.text));
@@ -1245,8 +1289,12 @@ section('praise', async () => {
       const below = r2(m.where().y - player.pos.y);
       calls.length = 0;
       G.arts.readyAll();
+      // (an art that reaches a mind wants his eye on one — Lady Basilia's first is Mind Speech: he looks at
+      // her, from wherever in her court or her hall he stands)
+      if (art.does.some((d) => d.kind === 'speak' || d.kind === 'read')) eyeOn(m.spot);
       const cast = G.arts.use(S.keysOf().indexOf(art.id) + 1);
       await step(1.2);
+      eyeYaw = 0;
       tried += 1;
       if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${art.name}, just built, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
       else want(cast && praised(id), `the ${art.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
@@ -1261,7 +1309,7 @@ section('praise', async () => {
     await step(1.2);
     want(cast && praised(id), `the ${FIRST.gervase.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
   }
-  console.log(`the praise: each master's own first art just taught (Master Gervase's built at his bench), tried at each of the ${tried} targets of the four places, praised by that master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
+  console.log(`the praise: each master's own first art just taught (Master Gervase's built at his bench), tried at each of the ${tried} targets of the ${P.inWords(MASTER_ORDER.length)} places, praised by that master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
 });
 
 // ---------- which script each master runs ----------
@@ -1304,7 +1352,7 @@ section('lessons', async () => {
   const learnedOf = (ids) => Object.fromEntries(ids.map((id) => [id, '2026-06-01']));
   const two = (path) => P.artsOf(path).slice(0, 2).map((a) => a.id);
   for (const full of [false, true]) {
-    const ids = full ? [...two('sword'), ...two('wizard'), ...two('sorcerer')] : [two('sword')[0], two('sorcerer')[0]];
+    const ids = full ? [...two('sword'), ...two('wizard'), ...two('dragic')] : [two('sword')[0], two('dragic')[0]];
     fresh({ rank: 'Squire', levels: lv({}, 30), mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
     put(G.places().idonea);
     const art = P.teachable(P.levelsOf(st.stats), st.training.learned, null, 'wizard')[0]; // (her own kind's next: One Kind Each)
@@ -1730,15 +1778,15 @@ section('tp', async () => {
   want(/\bworkshop\b/.test(reply) && /\bstone\b/.test(reply), `tp to nowhere, shown the way in: the list leaves out the stone or the workshop — ${reply}`);
   // The test world's counts of the arts (the `mentor` reply, `art`'s about and its refusal) are each the one
   // paths.js holds, as it is said: so they are read as shipped, and again with paths.js re-tuned as it loads
-  // (a seventh art in every path, a copy of its last) — each in a node of its own, its commands made there.
+  // (one more art in every path, a copy of its last) — each in a node of its own, its commands made there.
   const RETUNE = `export async function load(url, context, next) {
   const out = await next(url, context);
   if (!url.endsWith('/src/state/paths.js')) return out;
   const text = (typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source)).replace(/\\r\\n/g, '\\n'); // (a Windows checkout's line ends)
   const end = text.indexOf('\\n];\\n', text.indexOf('export const ARTS = ['));
   if (end < 0) throw new Error('the end of ARTS is not found in paths.js');
-  const seventh = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'seventh-' + p, name: 'Seventh ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
-  return { ...out, source: text.slice(0, end + 4) + seventh + text.slice(end + 4) };
+  const more = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'more-' + p, name: 'One More ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
+  return { ...out, source: text.slice(0, end + 4) + more + text.slice(end + 4) };
 }`;
   const url = (path) => JSON.stringify(new URL(path, import.meta.url).href);
   const counting = (retuned) => `
@@ -1760,18 +1808,19 @@ section('tp', async () => {
     };
     S.loadState();
     const blank = JSON.parse(S.exportSave({ vow: true }));
-    const stats = { ath: { level: 4, xp: 0 }, int: { level: 4, xp: 0 }, wis: { level: 4, xp: 0 }, inf: { level: 4, xp: 0 } };
+    const stats = Object.fromEntries(Object.keys(blank.stats).map((k) => [k, { level: 4, xp: 0 }])); // (every virtue the save holds)
     localStorage.setItem(SAVE_KEY, JSON.stringify({ ...blank, rank: 'Squire', stats, history: [] }));
     S.loadState();
     run('mentor warin');
     const taught = run('art all');
-    console.log(JSON.stringify({ total: P.allNumbered().length, perPath: P.PATH_ORDER.map((id) => P.artsOf(id).length), known: S.artsKnown().length, keys: S.keysOf().length, taught, mentor: run('mentor'), about: COMMANDS.find((c) => c.name === 'art').about, refused: run('art all nowhere') }));`;
+    console.log(JSON.stringify({ virtues: Object.keys(stats), total: P.allNumbered().length, perPath: P.PATH_ORDER.map((id) => P.artsOf(id).length), known: S.artsKnown().length, keys: S.keysOf().length, taught, mentor: run('mentor'), about: COMMANDS.find((c) => c.name === 'art').about, refused: run('art all nowhere') }));`;
+  const shipped = P.PATH_ORDER.map((id) => P.artsOf(id).length); // (each path's arts, as paths.js holds them here)
   for (const retuned of [false, true]) {
-    const how = retuned ? 'with a seventh art in every path' : 'as shipped';
+    const how = retuned ? 'with one more art in every path' : 'as shipped';
     const r = spawnSync(process.execPath, ['--input-type=module', '-e', counting(retuned)], { encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 24 });
     const got = r.status === 0 ? JSON.parse(r.stdout.trim().split('\n').at(-1)) : null;
     if (!want(got, `the test world's commands ${how} would not run in a node of their own: ${String(r.stderr).split('\n').slice(0, 4).join(' | ')}`)) continue;
-    want(got.perPath.every((n) => n === (retuned ? 7 : 6)) && got.known === got.total, `the test world ${how}: ${got.perPath.join(' / ')} arts a path, ${got.known} of ${got.total} taught by “art all” — the re-tune did not take`);
+    want(got.virtues.join(' ') === VIRTUES.join(' ') && got.perPath.length === shipped.length && got.perPath.every((n, i) => n === shipped[i] + (retuned ? 1 : 0)) && got.known === got.total, `the test world ${how}: a save of ${got.virtues.join(', ')}; ${got.perPath.join(' / ')} arts a path (${shipped.map((n) => n + (retuned ? 1 : 0)).join(' / ')} wanted), ${got.known} of ${got.total} taught by “art all” — the re-tune did not take`);
     for (const [what, says, words] of [
       ['the mentor reply’s “of the N arts”', got.mentor.match(/of the (\d+) arts/)?.[1], got.mentor],
       ['art’s about, “or all N”', got.about.match(/or all (\d+)\)/)?.[1], got.about],
@@ -1822,7 +1871,7 @@ section('home', async () => {
   console.log('the walk home: within each master\'s walls (two storeys, a court, a hall, a workshop and its stair) and not beside them; main.js hurries him home from there');
 });
 
-// ---------- the Coronation at each of the four marks ----------
+// ---------- the Coronation at each of the five marks ----------
 const CROWN_BEATS = [0.8, 3.6, 0.7, 2.7, 4.7, 3.1, 3.4, 4.6, 0.8];
 const CROWNED_AT = ends(CROWN_BEATS)[5]; // (the crown is set on his head as the sixth beat ends)
 const guardUp = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
@@ -1946,7 +1995,7 @@ section('crown', async () => {
     }
   }
   // the mark's floor, whatever floor he came from: on a dais a stride over the land, a man brought from the land
-  // below kneels on it, not under it. (None of the four marks has one: each is on the open land, where he lands
+  // below kneels on it, not under it. (None of the five marks has one: each is on the open land, where he lands
   // from upstairs or from below all the same — the house section — so one is laid here, at Sir Warin's.)
   {
     const mark = G.masters.warin.place.ceremony;
@@ -1987,7 +2036,7 @@ section('crown', async () => {
     }
     n += 1;
   }
-  console.log(`the Coronation at the four marks: the master on his mark and put back, the man kneeling on its floor, the eye on its side; crowned ${r2(CROWNED_AT)} s in, by the world's clock; cut short at each of its ${marks.length} beats, owed or crowned as it stood`);
+  console.log(`the Coronation at the ${P.inWords(MASTER_ORDER.length)} marks: the master on his mark and put back, the man kneeling on its floor, the eye on its side; crowned ${r2(CROWNED_AT)} s in, by the world's clock; cut short at each of its ${marks.length} beats, owed or crowned as it stood`);
 });
 
 // ---------- v5's: E, praise, the militia, the saddle, the crossbow ----------
@@ -2104,8 +2153,8 @@ section('waymark', async () => {
     await step(0.1);
     const from = (id) => Math.hypot(player.pos.x - G.masters[id].spot.x, player.pos.z - G.masters[id].spot.z);
     const teachers = new Set(MASTER_ORDER.filter((q) => P.teachable(P.levelsOf(st.stats), st.training?.learned ?? {}, null, CONFIG.masters[q].path).length));
-    want(teachers.size === 4, `a Squire of 10 in every virtue has an art waiting with ${teachers.size} masters (four wanted)`);
-    for (let i = 0; teachers.size && i < 4; i++) {
+    want(teachers.size === MASTER_ORDER.length, `a Squire of 10 in every virtue has an art waiting with ${teachers.size} masters (every one of the ${P.inWords(MASTER_ORDER.length)} wanted)`);
+    for (let i = 0; teachers.size && i < MASTER_ORDER.length; i++) {
       m = mark(`a lesson waiting (${i + 1})`);
       const nearestOne = teachers.has('idonea') ? 'idonea' : [...teachers].sort((a, b) => from(a) - from(b))[0];
       want(m?.id === nearestOne && m.label === masterWho(nearestOne), `a lesson waiting: the mark ${m?.id} “${m?.label}” (${nearestOne}, ${nearestOne === 'idonea' ? 'his mentor' : 'the nearest other master with an art for him not yet been to'}, wanted)`);
@@ -2114,24 +2163,25 @@ section('waymark', async () => {
     }
     want(mark('after the visits') === null, 'a lesson\'s mark is still shown after he has been to every master with an art for him');
     G = W.glue;
-    // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is between the other two)
+    // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is among the others)
     fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);
     await talk('idonea', pick('Goodbye'));
-    // a choosing owed: the nearest master he has not been to this sitting, then the next
+    // a choosing owed: the nearest master he has not been to this sitting, then the next, to the last of them
     fresh({ rank: 'Squire' });
     put(sp);
     await step(0.1);
     const nearest = (ids) => [...ids].sort((a, b) => dist(player.pos, G.masters[a].spot) - dist(player.pos, G.masters[b].spot))[0];
-    m = mark('a choosing owed');
-    const first = nearest(['warin', 'gervase']);
-    want(m?.id === first && m.label === masterWho(first), `a choosing owed: the mark ${m?.id} (${first}, the nearest not yet been to, wanted)`);
-    await talk(m?.id ?? first, pick('Not today'));
-    const second = first === 'warin' ? 'gervase' : 'warin';
-    m = mark('the next');
-    want(m?.id === second, `then the mark ${m?.id} (${second} wanted)`);
-    await talk(second, pick('Not today'), 30);
-    want(mark('all four been to') === null, 'all four been to: a mark is still shown');
+    const notBeen = MASTER_ORDER.filter((q) => !G.state().seen[q]);
+    want(notBeen.length === MASTER_ORDER.length - 2 && notBeen.includes('oswin'), `this sitting he has been to two masters: not yet to ${notBeen.join(', ')}`);
+    while (notBeen.length) {
+      const next = nearest(notBeen);
+      m = mark('a choosing owed');
+      want(m?.id === next && m.label === masterWho(next), `a choosing owed, not yet been to ${notBeen.join(', ')}: the mark ${m?.id} “${m?.label}” (${next}, the nearest of them, wanted)`);
+      await talk(next, pick('Not today'), 30);
+      notBeen.splice(notBeen.indexOf(next), 1);
+    }
+    want(mark('every master been to') === null, 'every master been to: a mark is still shown');
     // the work in hand: out on the road, its site; in the village only once he has asked after it
     fresh({ rank: 'Squire', mentor: 'warin', arc: { wolves: { taken: '2026-06-01' } } });
     put(sp);

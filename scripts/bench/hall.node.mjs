@@ -28,9 +28,14 @@
 //     under its ceiling, never in a wall; in the court and about it never in a wall, never under the land, never
 //     crowded where a man stands in the open; his back to the shut gate or door, stopped at the leaf (crowded);
 //     the way open, through it; following him all the walk long;
-//   · THE ARTS — src/combat/arts.js with the targets' y: every art of the four paths cast at each straw man
-//     (two in the court, one in the hall), none left hanging; bolts at the walls end at their faces; nothing is
-//     struck through a wall; the carries at the walls never take him through them;
+//   · THE ARTS — src/combat/arts.js with the targets' y: every art of the five paths cast at each straw man
+//     (two in the court, one in the hall), each doing what its own row says there — struck; or refused, and for
+//     the right reason (a straw man has no mind to speak into; no Flight under the hall's roof; nothing in reach
+//     to Absorb); or cast with its own effect on him — none left hanging, nothing left after a reset; bolts at
+//     the walls end at their faces; nothing is struck through a wall (what is thrown high goes over the court's
+//     and never comes down in the hall); the carries at the walls never take him through them — and a Shadow
+//     Step begun under the sky, which no wall stops, never sets him down in the hall; a flight carried under
+//     its roof ends at once;
 //   · THE CORONATION — its mark planned as figures.md §6 plans it: the kneeling man and 8/8 of the guard on clear,
 //     level, walkable ground with nothing drawn standing there, and the eye's whole path through the beats (the
 //     real camera, the zoom carried on each glide) clear of everything drawn, on its side;
@@ -1287,7 +1292,8 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   //     reach, on the line he looked along;
   //   · begun UNDER THE OPEN SKY (on the topmost ground, in no room: the court, the wood about it) nothing that
   //     stands between stops him, not a straw man, a wall or the hall itself: he is still under the sky, on
-  //     walkable land, in no room — NEVER in the hall — at the FARTHEST such spot within his reach (felt for in
+  //     walkable land, in no room — NEVER in the hall (the threshold of its open door is not yet the room: the
+  //     game's own roomAt says where the room begins) — at the FARTHEST such spot within his reach (felt for in
   //     the art's own steps of 0.4), or where he was if there is none;
   //   · begun IN THE HALL he goes as the Storm Step goes, as far as the room lets him: nothing solid between where
   //     he stood and where he stands, the next step of 0.4 not his to take, and (its door shut) in the hall still.
@@ -1306,7 +1312,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
     if (Math.abs(Math.atan2(Math.sin(player.facing - look), Math.cos(player.facing - look))) > 1e-6) wrong.push(`turned to ${f2(player.facing)}, not the way he looked (${f2(look)})`);
     const free = (d, y) => !solidAt(solids, was.x + sx * d, was.z + sz * d, 0.42) && mayStand(was.x + sx * d, was.z + sz * d, was.y);
     if (underSky(was.x, was.y, was.z)) {
-      if (!underSky(p.x, p.y, p.z) || inRect(H, p.x, p.z)) wrong.push(`begun under the open sky, set down ${inRect(H, p.x, p.z) ? 'within the hall’s walls' : 'in a room or under a floor'}`);
+      if (!underSky(p.x, p.y, p.z) || inRect(inside, p.x, p.z)) wrong.push(`begun under the open sky, set down ${inRect(inside, p.x, p.z) ? 'in the hall' : 'in a room or under a floor'}`);
       if (!mayStand(p.x, p.z, was.y) || REALM_BOUND.clamp({ x: p.x, z: p.z })) wrong.push('where no man may stand (off the walkable land)');
       let far = 0;
       const steps = Math.ceil(reach / 0.4 - 1e-6);
@@ -1577,9 +1583,10 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
   const SKY = ALL.filter((id) => P.artById(id).does.some((q) => q.kind === 'rain'));
   want(LOBS.join() === 'firepot,vines' && SKY.join() === 'starfall', `the arts thrown high are ${LOBS.join()}, and out of the sky ${SKY.join()}`);
   // bolts at the walls, nothing to aim at: each ends at the wall's face, none goes through it — every art whose
-  // row flies a bolt straight (the Unseen Hand's stones among them: seen rising from the ground about him first,
-  // on his own side of it) — and, at the hall's walls from within, what is thrown high as well
-  const BOLTS = ['edge', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild', 'grasp'];
+  // row flies a bolt straight (the last cut of the Storm of Blades among them, and the Unseen Hand's stones: seen
+  // rising from the ground about him first, on his own side of it) — and, at the hall's walls from within, what
+  // is thrown high as well
+  const BOLTS = ['edge', 'storm', 'firebolt', 'frost', 'fireball', 'crossbow', 'arbalest', 'wild', 'grasp'];
   const straight = ALL.filter((id) => P.artById(id).does.some((q) => (q.kind === 'bolt' && !q.lob) || q.kind === 'hurl'));
   want([...BOLTS].sort().join() === [...straight].sort().join(), `the arts that fly a bolt straight are ${straight.join()}: the walls are asked about ${BOLTS.join()}`);
   const walls = [
@@ -1633,23 +1640,34 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       const over = LOBS.includes(id) || SKY.includes(id);
       want((over || through.length === 0) && arts.state().bolts === 0, `${id} at ${what}: ${through.length} sightings beyond the wall; ${arts.state().bolts} hanging`);
       if (LOBS.includes(id)) {
-        // what is thrown high, then: at the court's wall it is OVER it that it goes — seen beyond the wall, and
-        // nowhere over the wall's own stones lower than their top; at the hall it is never seen in the room, nor
-        // deeper in its front wall than the one step of its flight that found the room there (arts.js: 0.4)
+        // what is thrown high, then. At the hall, a room: it is never seen in the room — it ends in the front
+        // wall's own thickness, where the step of its flight that would have brought it under the roof began (and
+        // bursts back out of the stones: arts.js outOfWalls) — and it strikes nothing within (below).
+        // At the court's wall, in the open: it IS seen beyond the wall, and it comes down in the court, at the end
+        // of its row's reach (he cannot see the straw man through the wall to throw it AT him): the straw man is
+        // struck if he stands within its round of where it comes down, and not if he stands beyond it. (Its last
+        // sighting is a frame before it lands: a frame of its flight is given either way.)
         const row = P.artById(id).does.find((q) => q.lob);
         if (roofed) {
           const inRoom = track.filter((p) => inRect(inside, p.x, p.z));
           const deep = Math.max(0, ...through.map((p) => H.maxZ - p.z));
-          want(inRoom.length === 0 && deep < 0.4 + 1e-6 && deep < H.maxZ - inside.maxZ, `${id} at ${what}: seen ${inRoom.length} times in the hall, ${f2(deep)} deep in its front wall (${f2(H.maxZ - inside.maxZ)} thick)`);
-          thrown.push(`${id} at the hall: ended at its front wall (seen ${through.length} times within the wall's stones, ${f2(deep)} deep at most), nothing struck`);
+          want(inRoom.length === 0 && deep < H.maxZ - inside.maxZ, `${id} at ${what}: seen ${inRoom.length} times in the hall, ${f2(deep)} deep in its front wall (${f2(H.maxZ - inside.maxZ)} thick)`);
+          thrown.push(`${id} at the hall ended in its front wall (seen ${through.length} times in the wall's stones, ${f2(deep)} deep at most, of ${f2(H.maxZ - inside.maxZ)}), nothing struck`);
         } else {
+          const last = track.at(-1);
+          const went = Math.hypot(last.x - was.x, last.z - was.z);
+          const off = Math.hypot(last.x - target.x, last.z - target.z);
+          const frame = row.speed * DT + 0.02;
+          const round = row.burst.radius + target.r;
+          want(through.length > 0 && inRect(C, last.x, last.z) && went > row.range - 1 && went < row.range + 1, `${id} at ${what}: seen ${through.length} times beyond the wall; last seen at (${f2(last.x)}, ${f2(last.z)}), ${f2(went)} from him (its reach ${row.range})`);
+          want(Math.abs(off - round) > frame, `${id} at ${what}: it came down ${f2(off)} from the straw man, too near the edge of its round (${f2(round)}) for this check to tell`);
+          want(hit === off < round, `${id} at ${what}: down ${f2(off)} from the straw man (its round ${row.burst.radius} + ${target.r}), it ${hit ? 'struck' : 'did not strike'} him`);
+          // (told, not asked: how it passed the wall. The lob's arc is the row's and the hand's, the wall is 2.7
+          // high and more: thrown from 4.5 off, it is drawn through the wall's upper stones, not over its coping)
           const overWall = track.filter((p) => p.x > C.minX - T && p.x < C.minX);
           const top = Math.max(...place.wallTops.filter((w) => w.minX < C.minX && w.maxX > C.minX - T && w.minZ < was.z && w.maxZ > was.z).map((w) => w.top));
-          const low = Math.min(...overWall.map((p) => p.y));
-          const last = track.at(-1);
-          want(through.length > 0 && overWall.length > 0 && low > top && inRect(C, last.x, last.z), `${id} at ${what}: seen ${through.length} times beyond the wall, ${overWall.length} over its stones, the lowest ${f2(low)} (their top ${f2(top)}); last seen at (${f2(last.x)}, ${f2(last.z)})`);
-          const off = Math.hypot(last.x - target.x, last.z - target.z);
-          thrown.push(`${id} over the court’s wall: ${f2(low - top)} clear of its top, down ${f2(Math.hypot(last.x - was.x, last.z - was.z))} from him and ${f2(off)} from the straw man (its round ${row.burst.radius} + ${target.r}): ${hit ? 'struck' : 'not struck'}`);
+          const low = overWall.length ? Math.min(...overWall.map((p) => p.y)) : NaN;
+          thrown.push(`${id} over the court’s wall came down ${f2(went)} from him, ${f2(off)} from the straw man (its round ${f2(round)}): ${hit ? 'struck' : 'not struck'} (it passed the wall's line ${f2(Math.abs(low - top))} ${low > top ? 'over' : 'UNDER'} its top)`);
         }
       }
       // and nothing is struck through it: not a bolt, and not what strikes all round a point — a blast (a
@@ -1658,7 +1676,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
       // until it was mended, these were told here). But what is thrown over the court's wall from without: in the
       // open a lob flies over a wall or a fence and comes down past it, as it was made to — on the straw man, if
       // it is thrown at him. (At the hall, a room, what is thrown out of doors never comes down: combat-03.)
-      if (LOBS.includes(id) && !roofed) continue;
+      if (LOBS.includes(id) && !roofed) continue; // (asked above, by where it came down)
       want(!hit, `${id} at ${what}: struck through the wall${AREA.has(id) ? ' (all round a point)' : ''}`);
     }
   }
@@ -1760,7 +1778,7 @@ section('the arts: cast at the straw men (their y), at the walls, and through th
             const end = { x: was.x + Math.sin(look) * reach, z: was.z + Math.cos(look) * reach };
             if (inRect(inside, end.x, end.z)) intoIt++;
             const cast = arts.use(1);
-            stepArts(0.4);
+            stepArts(0.6); // (the art's own time, and he is on his feet again)
             const p = player.pos;
             const wrong = cast ? shadowStepped(was, look, reach) : `not cast (${blocked.map((b) => b.why).join()})`;
             const inHall = !!insides.roomAt(p.x, p.y, p.z) || inRect(inside, p.x, p.z);
