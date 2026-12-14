@@ -525,7 +525,7 @@ export function brief(text, max = 30) {
 }
 
 // what each virtue is, in a villager's mouth
-const VIRTUE_WORDS = { ath: 'your strength', int: 'your judgment', wis: 'your learning', inf: 'your way with folk' };
+const VIRTUE_WORDS = { ath: 'your strength', int: 'your judgment', wis: 'your learning', inf: 'your way with folk', mnd: 'your daily habits' };
 const JOB_DOING = { sow: 'sowing', tend: 'weeding', reap: 'reaping' };
 const JOB_DONE = { till: 'tilled', sow: 'sown', tend: 'weeded', reap: 'reaped' };
 
@@ -540,7 +540,7 @@ const JOB_DONE = { till: 'tilled', sow: 'sown', tend: 'weeded', reap: 'reaped' }
 //   weekly, monthly  { text, done }        epic     { text, pct }
 //   deedsDone        today's deeds done    waiting  [{ text, plan }] today's deeds not yet done
 //   leftOver         deeds left undone, waiting to be settled
-//   stats            { ath, int, wis, inf } each level + the part of the next won
+//   stats            { ath, int, wis, inf, mnd } each level + the part of the next won
 //   met, unmet       how many of the village he knows · the ids of those he does not (not the speaker)
 //   days             days he has played    rats     rats killed today
 //   job              the wheat field's job owed him today (null: done, or he is no hand of the farmer's) · ridges, rows: done of how many

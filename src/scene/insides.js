@@ -18,6 +18,9 @@
 //   insides.addBoxes(list)           { minX, maxX, minY, maxY, minZ, maxZ } each: what the eye may not pass
 //   insides.sight(x, y, z, dx, dy, dz, length)   how far a line runs clear of them (the camera's guard)
 //   insides.peaceAt(x, y, z)         a room's `peace` — the words an art is refused with there — or null
+//   insides.skyAt(x, y, z, up)       whether a line straight up from there runs `up` clear of every box
+//                                    (nothing over a man's head: no lintel, no floor, no rock — the
+//                                    dragic's Flight is begun and held only so)
 //
 // A ROOM is { id, minX, maxX, minZ, maxZ, minY?, maxY?, ceilY, dist, peace?, light? }:
 //   minX … maxZ  its inside, square to the map (the camera boxes the eye in an upright box)
@@ -89,6 +92,7 @@ export function createInsides(land) {
   }
 
   const peaceAt = (x, y, z) => roomAt(x, y, z)?.peace ?? null;
+  const skyAt = (x, y, z, up) => sight(x, y, z, 0, 1, 0, up) >= up - 1e-6;
 
   return {
     floors,
@@ -104,5 +108,6 @@ export function createInsides(land) {
     addBoxes,
     sight,
     peaceAt,
+    skyAt,
   };
 }

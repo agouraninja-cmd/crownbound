@@ -1,5 +1,5 @@
-// The Proving Ground's commands for the Four Masters and the Ascension: his mentor, his title,
-// the arts of all four paths and the six he carries on his keys, the spellcaster in his hand,
+// The Proving Ground's commands for the masters (five, since The Five Virtues) and the Ascension: his mentor, his title,
+// the arts of every path and the six he carries on his keys, the spellcaster in his hand,
 // the knocking stone, the work along the east road, the militia and the Coronation.
 // commands.js spreads these into its table (so `help` lists them); it hands over `fail` (a
 // command refused) so this file imports nothing of it. (`tp` to the masters' places is
@@ -31,7 +31,7 @@ const masterWord = (word) => {
   const path = pathWord(w);
   return path ? MASTER_ORDER.find((id) => CONFIG.masters[id].path === path) : null;
 };
-// one of the 24 numbered arts, by its id or its name (or the start of its name)
+// one of the numbered arts, by its id or its name (or the start of its name)
 const artWord = (word) => {
   const w = (word ?? '').toLowerCase();
   const all = allNumbered();
@@ -68,14 +68,14 @@ export function ascentCommands({ fail }) {
     {
       name: 'mentor',
       also: ['master'],
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: `mentor | mentor ${MASTER_ORDER.join(' | ')} | mentor none`,
       about: 'Show his mentor, take one (here at any rank — the game itself waits for a Squire), or have none, so the masters offer themselves again.',
       run([word]) {
         const s = getState();
         if (!word) {
           const t = getTraining();
-          if (!t) return `No mentor yet. ${canChooseMentor() ? 'Any of the four masters will take him: he is a Squire or better.' : `The masters take a squire at the rank of ${CONFIG.paths.minRank}.`}`;
+          if (!t) return `No mentor yet. ${canChooseMentor() ? 'Any of the masters will take him: he is a Squire or better.' : `The masters take a squire at the rank of ${CONFIG.paths.minRank}.`}`;
           return `The squire of ${masterWho(t.mentor)} since ${t.since.slice(0, 10)}. Title: ${PATHS[t.title].name}. Knows ${artsKnown().length} of the ${allNumbered().length} arts.`;
         }
         if (word.toLowerCase() === 'none') {
@@ -83,7 +83,7 @@ export function ascentCommands({ fail }) {
           commit('training');
           return `He has no mentor. The masters will offer themselves again (to a ${CONFIG.paths.minRank}).`;
         }
-        const id = masterWord(word) ?? fail(`Which master? ${MASTER_ORDER.join(', ')} (or sword, wizard, artificer, sorcerer) — or none.`);
+        const id = masterWord(word) ?? fail(`Which master? ${MASTER_ORDER.join(', ')} (or ${PATH_ORDER.join(', ')}) — or none.`);
         let note = '';
         if (canChooseMentor()) {
           chooseMentor(id); // the game's own choosing
@@ -93,7 +93,7 @@ export function ascentCommands({ fail }) {
           commit('training');
         } else {
           // (his title by the rule — or his mentor's own path, when a hand-edited save wrote his levels as words
-          // and no virtue's level is a number to lead: the title is always one of the four, as state.js keeps it)
+          // and no virtue's level is a number to lead: the title is always one of the paths, as state.js keeps it)
           const own = CONFIG.masters[id].path;
           s.training = { mentor: id, since: new Date().toISOString(), title: titleOf(s.stats, null, own) ?? own, learned: {}, keys: [null, null, null, null, null, null] };
           commit('training');
@@ -104,7 +104,7 @@ export function ascentCommands({ fail }) {
     },
     {
       name: 'title',
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: 'title',
       about: 'His title — the path of his strongest virtue (a tie keeps the title he has) — and the share of a blow its outfit turns aside.',
       run() {
@@ -118,10 +118,10 @@ export function ascentCommands({ fail }) {
     {
       name: 'art',
       also: ['arts'],
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: `art | art <name> | art all [${PATH_ORDER.join(' | ')}] | art none`,
       // (every count of the arts read from paths.js, as it is said: a re-tune of the arts never leaves these lying)
-      about: `List the arts of all four paths and how each stands, or teach one (a path’s arts, or all ${allNumbered().length}) whatever his levels, or forget them all. A new art goes on the first empty key. “cool” makes every art ready at once.`,
+      about: `List the arts of every path and how each stands, or teach one (a path’s arts, or all ${allNumbered().length}) whatever his levels, or forget them all. A new art goes on the first empty key. “cool” makes every art ready at once.`,
       run([word, which]) {
         const t = needMentor();
         if (!word) {
@@ -162,7 +162,7 @@ export function ascentCommands({ fail }) {
     {
       name: 'keys',
       also: ['key'],
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: 'keys | keys <1–6> <art> | keys <1–6> none | keys clear',
       about: 'Show what he carries on the keys 1–6, put an art he knows on one (an art already on another key changes places with it), empty one, or empty them all.',
       run([k, word]) {
@@ -188,7 +188,7 @@ export function ascentCommands({ fail }) {
     {
       name: 'cool',
       also: ['ready'],
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: 'cool',
       about: 'Every art is ready again at once (no cooldown left).',
       run(args, game) {
@@ -198,7 +198,7 @@ export function ascentCommands({ fail }) {
     },
     {
       name: 'focus',
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: `focus ${FOCUS_ORDER.join(' | ')} | none`,
       about: 'Put a spellcaster in his hand (X does it in play), or his weapon back — for anyone who knows a wizard’s spell.',
       run([word]) {
@@ -211,7 +211,7 @@ export function ascentCommands({ fail }) {
     },
     {
       name: 'stone',
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: 'stone | stone shown | stone hidden',
       // (help lists this to anyone: nothing of the knock or of what is under the stone, which he shows only to his own)
       about: 'Whether Master Gervase has shown his squire his stone — have it shown now, or forgotten.',
@@ -235,7 +235,7 @@ export function ascentCommands({ fail }) {
     // one a master: he no longer knows him (also “forget <master>”: console.js hands it on here)
     ...MASTER_ORDER.map((id) => ({
       name: id,
-      group: 'The Four Masters',
+      group: 'The Masters',
       usage: `${id} forget`,
       about: `${masterWho(id)} no longer knows him: the first meeting comes again. (Also “forget ${id}”.)`,
       forgets: true,
@@ -344,7 +344,7 @@ export function ascentCommands({ fail }) {
         }
         inVillage(game);
         if (!coronationOwed()) fail(isCrowned() ? 'He is crowned already. “crown reset” takes it off again.' : 'He has not reached King. “rank king” first.');
-        const id = mentorId() ?? fail('He has no mentor to crown him. “mentor warin” (or idonea, gervase, basilia) first.');
+        const id = mentorId() ?? fail(`He has no mentor to crown him. “mentor warin” (or ${MASTER_ORDER.slice(1).join(', ')}) first.`);
         if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
         const a = needAscent(game);
         const spot = a.places()?.[id] ?? fail(`${masterWho(id)}’s place is not built here.`);

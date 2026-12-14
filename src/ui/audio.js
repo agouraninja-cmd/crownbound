@@ -204,7 +204,7 @@ export const sfx = {
     return () => bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   },
 
-  // ---------- the arts of the Four Paths, and what they are used on (v5) ----------
+  // ---------- the arts of the Five Paths, and what they are used on (v5; five since The Five Virtues) ----------
   // art(name, k): the sound an art makes (src/combat/arts.js names them); k its loudness
   art: (name, k = 1) => (ART_SOUNDS[name] ?? ART_SOUNDS.cast)(k),
   // a wolf: a snarl as it comes, a yelp struck, a howl from the pack's leader

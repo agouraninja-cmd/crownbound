@@ -10,7 +10,8 @@ twenty-six neighbours' houses about a green, someone at home in every one and hi
 (lifting, tennis, business, learning, saving), writes them as deeds in his journal (Esc → Journal), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
 The Epic Quest is the year's great work, and **the Coronation is earned, not scheduled: it
-happens the moment the character reaches King** (70 total virtue levels).
+happens the moment the character reaches King** (71 total virtue levels over the five virtues; 70 over four, until
+The Five Virtues, 2026-12-14).
 
 ## Tech
 - Vite + vanilla JS + Three.js (^0.169). No frameworks. ES modules.
@@ -26,7 +27,7 @@ happens the moment the character reaches King** (70 total virtue levels).
   round dot (sprites.js), the sun's disc and the moon's face (sky.js). Pictures in the UI
   (the Map, the shop's wares) are SVG built in code.
 - UI is DOM overlay (HTML/CSS), parchment-and-ink styling, font: IM Fell English (Google Fonts, serif fallback).
-- Persistence: localStorage key `crownbound_save`, `saveVersion: 14`, migration hook in `state.js`
+- Persistence: localStorage key `crownbound_save`, `saveVersion: 15`, migration hook in `state.js`
   (v1→v2 adds the monthly campaign; v2→v3 adds sleep tracking; v3→v4 the sleep ledger log;
   v4→v5 the chapman's shop; v5→v6 the earned Coronation — drops the epic deadline;
   v6→v7 the monthly reckoning — grows the treasury; v7→v8 the Chronicler's weekly chronicle;
@@ -34,7 +35,7 @@ happens the moment the character reaches King** (70 total virtue levels).
   str→ath, agi→int; v10→v11 Intelligence reset to level 1, rank recounted; v11→v12 the
   miller's strip — the field begins fallow; v12→v13 the day book — coin laid in by month
   becomes day-book entries; v13→v14 several deeds a day — the one daily slot becomes the
-  day's list). His name and the folk he has met (`name`, `folk`) came after, as optional
+  day's list; v14→v15 the fifth virtue — Mindfulness, `stats.mnd`, begins at level 1). His name and the folk he has met (`name`, `folk`) came after, as optional
   fields: no version bump. The test world (`?test=1`, The Proving Ground)
   keeps a save of its own under `crownbound_test_save` and never writes the true one.
 - Target 60fps on mid-range laptop: merged static geometry (props are baked — meshUtils.bake),
@@ -44,6 +45,8 @@ happens the moment the character reaches King** (70 total virtue levels).
   once at load (src/scene/occlusion.js), and additive glows for lit windows (src/scene/halos.js).
 
 ## File structure
+(Since The Five Virtues, 2026-12-14, the paths and the masters are FIVE: wherever a line below says "four paths" or
+"four masters" of a file, read five — that Noted decision says what each file gained. The new files are listed.)
 ```
 index.html            DOM skeleton: canvas mount, HUD, panels
 server.js             the game's one server (npm start): a .env loader and Node's http, serving server/aiproxy.js — holds ANTHROPIC_API_KEY (the Sage's House)
@@ -93,6 +96,10 @@ src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, C
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/trainingYard.js  Sir Warin's training yard, built (buildTrainingYard: rails open to the west, three pells, a straw butt, a rack of spears and wooden swords, a trestle workbench, a striped arming pavilion and its cresset — in world coordinates, on the real ground; its colliders and named spots: post, bench, pells, butt) and the knight himself (buildKnight: a man of the village's rig in mail and a surcoat) — unchanged inside since v5; since The Four Masters stood in a glade south of the village by src/scene/masters/yard.js, which turns it
 src/scene/masters/    the four masters' places (The Four Masters), built by the glue (src/ascent/mentors.js) once world.js has taken `statics`: index.js (buildPlaces — each place's builder called with the seed its own bench proved: yard 7, house 7, workshop 7, hall 61), yard.js (Sir Warin's training yard, trainingYard.js's turned into its glade, its pells and butt rocking unturned), house.js (Dame Idonea's stone house of two storeys, west of the village), hall.js (Lady Basilia's hall on its plinth behind a gated court, south-west), workshop.js (Master Gervase's glade, the knocking stone that sinks, and the workshop down a stair under the thicket, south-east). Each gives a PLACE { id, group, post, bench, targets, ceremony, spots, within(x, z, y, pad), update(dt, player), stone? }; its colliders go on after the world's, its walls last; it adds no light (its rooms name theirs: interior.js)
+src/scene/masters/grove.js  Elder Oswin's grove (The Five Virtues; buildGrove, LAYOUT.masters.oswin): a glade in the wood north-west of the village — his round hut, a spring in a ring of stones, a fire ring, a great oak and a storm-struck oak (`elements`: water, fire, wood, lightning — what the meric's Absorb takes in), two herb beds, a split-log table (the bench), three figures of straw and withy (targets), two stones at the way in; no door and no peace
+src/ascent/voices/oswin.js  Elder Oswin's own words (the meric's master; no religion in him): every part mentorTalk.js reads, as the other four voices have
+scripts/bench/virtues.node.mjs  The Five Virtues' own check (plain node): the five virtues and the ranks one level higher, the save's step to v15, the hand rule measured (0.7 of a spell's power, 0.6 of its wait), and every art of the dragic and the meric carried out in the real engine — the XP gates both ways, Shadow Step's reach by level and its chooser, each element taken in and let out — and everything given back at a reset
+scripts/bench/grove.node.mjs  Elder Oswin's grove proved in plain node, as yard/hall/house/workshop.node.mjs prove the other four places
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery; the masters' woods built last (masterwoods.js), after `statics` is taken
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
 src/player/heroLook.js  which body the hero wears (The Realistic Hero, a test): 'classic' | 'real' — a device preference (localStorage crownbound_hero) or ?hero=, read once at load; REAL_HERO, heroLookId, setHeroLook; and which outfit the realistic body wears (HERO_OUTFITS: hood, ploughman, harvester, shepherd — localStorage crownbound_hero_outfit or ?outfit=): heroOutfitId, heroOutfitFile, setHeroOutfit
@@ -215,10 +222,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 ## Data model (localStorage `crownbound_save`)
 ```
 {
-  saveVersion: 14,
+  saveVersion: 15,
   createdAt, lastPlayedAt, lastQuestDate,        // lastQuestDate = last day a DAILY was completed
   rank: "Peasant",
-  stats: { ath|int|wis|inf: { level, xp } },     // Athleticism, Intelligence, Wisdom, Influence;
+  stats: { ath|int|wis|inf|mnd: { level, xp } }, // Athleticism, Intelligence, Wisdom, Influence, Mindfulness (v15);
                                                  //   next level costs 100 × current level XP
   coins,
   treasury: {                                    // real savings, manual, never converts with coins
@@ -417,9 +424,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   // last answer's { cents, model, inTok, outTok, at }).
   // The Four Masters (2026-12-07; v5's `path` reshaped) and the Ascension (v5) — optional, absent = none (no
   // version bump):
-  training: { mentor: 'warin'|'idonea'|'gervase'|'basilia', // his MENTOR, chosen at Squire: once, for the whole game
+  training: { mentor: 'warin'|'idonea'|'gervase'|'basilia'|'oswin', // his MENTOR, chosen at Squire: once, for the whole game
               since,                                    //   the day he became that master's squire (an ISO time)
-              title: 'sword'|'wizard'|'artificer'|'sorcerer', // his TITLE: the path of his strongest virtue, kept
+              title: 'sword'|'wizard'|'artificer'|'dragic'|'meric', // his TITLE: the path of his strongest virtue, kept
+                                                        //   ('sorcerer' until The Five Virtues: settled anew at a load)
+              been?: [ <place id> ],                    //   the named places he has stood in since he had a mentor
+                                                        //   (Shadow Step at Influence 20; state.js notePlace)
                                                         //   by settleTitle (a tie keeps it)
               learned: { <art id>: 'YYYY-MM-DD' },      //   the numbered arts of ANY path he has been taught (a
                                                         //   device: built at his mentor's bench)
@@ -461,12 +471,14 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 ```
 
 ## Core rules (tuned in config.js)
-- The four virtues (keys in `STAT_NAMES`, state.js): Athleticism `ath` (lifting, sport,
-  labour), Intelligence `int` (planning, strategy, discipline, judgment, money), Wisdom `wis`
+- The five virtues (keys in `STAT_NAMES`, state.js): Athleticism `ath` (lifting, sport,
+  labour), Intelligence `int` (strategy, judgment, solving problems, decisions, money), Wisdom `wis`
   (learning, study, coursework, reading, coding), Influence `inf`
-  (business, people).
+  (business, people), and — since The Five Virtues, 2026-12-14 — Mindfulness `mnd` (making the bed, meditating,
+  planning the day, eating well, showering, chores, journaling, discipline).
 - Stats start level 1. Next level = 100 × level XP. Rank by total stat levels:
-  Peasant (4+) → Squire (12) → Knight (25) → Lord (45) → King (70). v1 renders only Peasant visuals.
+  Peasant (5+) → Squire (13) → Knight (26) → Lord (46) → King (71) (each one level higher than with four virtues, so
+  the fifth virtue's first level moved no save's rank). v1 renders only Peasant visuals.
 - The Coronation fires in `addXp()` the moment rank first reaches King: `coronationAt` is set,
   a history entry (type "coronation") is appended, and `emit('coronation')` rings the bells
   (toasts in main.js). Once only — the timestamp guards re-triggering. The journal and Tome show the
@@ -648,6 +660,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   IS FOR SALE and nothing of it pays XP: an art is bought with real deeds alone, and a master teaches, he neither
   sells nor pays. No arts at Highstrand, on horseback, or upstairs among Dame Idonea's books. See "The Four Masters"
   (and, for v5 as it was built, "The Four Paths and the Ascension") under Noted decisions.
+- The Five Virtues (2026-12-14) — WHAT THE BULLET ABOVE SAYS OF FOUR IS NOW FIVE, and this supersedes it where they
+  differ: five kinds (`PATH_ORDER`: sword · wizard · artificer · dragic · meric) and five masters (`MASTER_ORDER`: Sir
+  Warin · Dame Idonea · Master Gervase · Lady Basilia · Elder Oswin), each master teaching only their own kind to any
+  squire. **Sorcery is the WIZARD's** (Wisdom): twelve spells at Wisdom 1 · 2 · 3 · 4 · 5 · 6 · 8 · 10 · 12 · 14 · 16 ·
+  18, ANY of them cast from a bare hand at any rank at `CONFIG.paths.hands` (0.7 of its power, ready again in 0.6 of
+  its wait) or through a wand, book or staff at the spellcaster's own numbers; `handsFrom` / `handsPower` and the
+  "greater spells" are gone. **Influence grows the DRAGIC** (dark magic; Lady Basilia): eleven arts at Influence 1 · 2
+  · 3 · 4 · 5 · 7 · 9 · 11 · 13 · 15 · 18 — Mind Speech, Shadow Step (none at 1; 10 paces at 2, +3 a level; any place
+  he has stood in at 20), Hush, Read Mind, Unseen Hand, False Selves, Aura Blast (minds under four fifths of his XP
+  senseless 10 s), Dominion and Body Switch (a foe under half his XP), Shape Shift, Flight. A creature's mind has an
+  XP (`CONFIG.minds`), weighed against everything his five virtues have earned (state.js `totalXp`). **Mindfulness
+  grows the MERIC** (Elder Oswin, in his grove north-west of the village): six arts at 1 · 3 · 5 · 8 · 12 · 18 —
+  Mending, Binding Vines, Absorb (wood, water, fire or lightning taken into his body and let out again), Thorn Spear
+  (kills a foe held fast or senseless, all but the greatest), Living Grove, Wrath of the Wood — the best outfit
+  (`CONFIG.paths.armor.meric` 36 / 52 / 68%) and, while Meric is his title, 1.5 × health (`CONFIG.paths.health`). The
+  titles are Swordsman, Wizard, Artificer, Dragic and Meric. Still nothing of it for sale, nothing that pays XP. See
+  "The Five Virtues" under Noted decisions.
 - The Ascension (v5): his mentor has work for those who rise (whichever master it is: the same work in
   the same words), met out along the east road and given one at a time, in this order — the wolves in
   the Brackenwood (work for a Squire, 60 coins), the great boar in the open country (a Knight's, 120),
@@ -5495,6 +5524,101 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     it walking in at the archway (Theo in view, the eye over his head, his head not in front of Theo) →
     scripts/smoke-tutors-archway.png.
 
+- The Five Virtues (2026-12-14) — **sorcery merged into the Wizard, the DRAGIC, a fifth virtue and the MERIC.** The
+  owner, in one message: "Combine sorcery and wizardy into the Wizdom section the fighting sytle will just be called
+  wizard. You can still cast spells with your hands however they will be less powerfull and more frequent. For
+  Influence now there will be a Dragic short for dark magic user that can shape ship, Read NPC minds, and even control
+  NPCs that have xp less then half of theirs. they can create allusions of themselves and can telliport anywhere theve
+  been before but they have to get to level 20before they can do that. Influence level one they cant telliport at all
+  influnece level 2 they can telliport 10 then each level increases the amount of paces they can teliport but at level
+  20 they can teliport anywhere they have allready been. They can move objects around them just by thinking about it
+  and they can become completly silent by affecting peaples hearing around them, they can do an aura blast that anyone
+  with xp less then 80% of theirs goes unconsious for 10 seconds. They can fly, they can switch bodies with npcs,
+  telipathically communicate with people. The 5th virtue will be Mindfullness, this will include things like Making
+  your bed, meditating, planning, eating, showering, chores, journaling, displyn related stuff and the fighting style
+  for this will be called a Meric They can heal anything or anyone. They have the highest defence and health out of
+  any fighting style, they can manipulate the envirment he can throw seeds then make vines tie you to the ground to
+  allow you to attack. or just make the vins stab them and with a clean hit can kill them. you can absorb the envirment
+  or element of your choosing and use it to your advantage and it becomes part of your body until you let it out, and
+  use it. if you are around trees the trees go back into the ground and through the ground into your body as you touch
+  them same with water, and fire, and electriciy". Nothing was asked back: every choice below is a default, made to
+  fit his words and the rules already here, and each is a row or a number he can change.
+  - **Five virtues.** `ath`, `int`, `wis`, `inf` and the new `mnd` — **Mindfulness** (green, `#3f7d4e`): making the
+    bed, meditating, planning the day, eating well, showering, chores, journaling, discipline, habits. Planning and
+    discipline left Intelligence for it: Intelligence is strategy, judgment, solving problems, decisions, money (the
+    Sage's prompt, src/ai/sage.js; the journal's pickers, the calendar's colors, the lock, the Tome and the Character
+    page all carry five). **Ranks stand one level higher** — 5 · 13 · 26 · 46 · 71 (`CONFIG.ranks`) — so that the new
+    virtue's first level moves no save's rank. **saveVersion 15**: v14→v15 adds `stats.mnd` at level 1 (and it is
+    vetted at any version); nothing else in a save is touched.
+  - **Five kinds, five masters** (`PATH_ORDER` = sword · wizard · artificer · dragic · meric; `MASTER_ORDER` = warin ·
+    idonea · gervase · basilia · oswin). The id `sorcerer` is gone: a save titled Sorcerer has its title settled anew
+    by its virtues (`titleFor`), every art it had learned is kept (the six sorcery arts kept their ids and are the
+    wizard's now), and a v5 save's single `path` migrates through `V5_KEYS` / `V5_TITLE` (paths.js). One Kind Each
+    still holds: each master teaches only their own kind, to any squire.
+  - **The Wizard (Wisdom) — twelve spells**, Dame Idonea's: Firebolt 1 · Wild Bolt 2 · Frost Shard 3 · Force Push 4 ·
+    Ward 5 · Burning Hands 6 · Fireball 8 · Commanding Shout 10 · Chain Lightning 12 · Storm Step 14 · Tempest 16 ·
+    Starfall 18, and the Spark on F. **The hand rule** ("less powerfull and more frequent"): ANY spell is cast from a
+    bare hand, at any rank, at `CONFIG.paths.hands` = { power 0.7, cooldown 0.6 } — seven tenths as hard, ready again
+    in six tenths of the time, the same stamina; through a wand, book or staff the spellcaster's own numbers apply
+    (`FOCI`, unchanged). `handsFrom` / `handsPower`, `cast.hands`, the refusals `great` / `focus` and the tile state
+    `nofocus` are gone.
+  - **The Dragic (Influence) — eleven arts**, Lady Basilia's (she was the sorcerer's master; her hall and court are
+    as they were, her words rewritten): Mind Speech 1 (a mind up to 40 paces off answers: a foe's thought, a
+    villager's own visit held from afar if he knows them, a master's word on what they teach next) · Shadow Step 2
+    (none at Influence 1; 10 paces at 2, +3 a level; the way he LOOKS — `cast.straight`, never drawn to a foe — and
+    under open sky past whatever stands between, to the farthest open ground in reach, never into a room; within
+    walls it is bounded as the Storm Step is; at **Influence 20**, crouched (C) as he casts, a chooser of the
+    places he has stood in) · Hush 3 (20 s: foes notice him only at three tenths of their reach; ended by his own
+    blow) · Read Mind 4 (what it means to do, its XP beside his, whether it would bend) · Unseen Hand 5 (three stones
+    lifted and thrown by thought) · False Selves 7 (two illusions of him walk off for 12 s and draw foes as he does) ·
+    Aura Blast 9 (9 paces round: every mind under **four fifths** of his XP senseless for **10 s**) · Dominion 11 (a
+    foe under **half** his XP fights for him for 20 s) · Shape Shift 13 (the shape of the creature he looks at — a
+    wolf's if none — for 30 s; its kind take him for their own until he strikes; F is its bite) · Flight 15 (12 s,
+    five paces up, out of reach; open sky only — refused in a room and under anything that stands over his head,
+    a doorway's lintel too: `insides.skyAt`, the camera's own boxes) · Body Switch 18 (a foe under half his XP:
+    15 s in its body, his own stood safe). **A mind's XP** is `CONFIG.minds` (rat 15 · wolf 400 · alpha 1,500 · militia 2,500 · bandit 5,000 ·
+    boar 6,000 · chief 20,000 · folk 2,000), weighed against HIS whole XP — everything his five virtues have earned
+    (state.js `totalXp`). A villager's or a master's mind is read and spoken to, never taken: only a foe's.
+  - **The Meric (Mindfulness) — six arts**, taught by the new fifth master: Mending 1 (heals him and every friend
+    within 6 paces) · Binding Vines 3 (seeds thrown 10 paces; vines root every foe there 5 s) · Absorb 5 (see below)
+    · Thorn Spear 8 (a vine stabs up under the foe he looks at; one held fast or senseless it KILLS — "a clean hit" —
+    all but the greatest: the alpha, the boar, the chief are only hurt) · Living Grove 12 (5 paces round for 10 s: he
+    and his friends healed, foes slowed) · Wrath of the Wood 18 (8 paces round: every foe held 6 s, then run
+    through). **The best defense and the most health:** `CONFIG.paths.armor.meric` = 36 / 52 / 68% (over the
+    swordsman's 30 / 45 / 60), and `CONFIG.paths.health.meric` = 1.5 × health while Meric is his TITLE (when
+    the title's health changes — a load, another virtue passing — a whole man is whole still, and a hurt man keeps
+    what he has and never more than he can hold: ascent.js `dress()`).
+    **Absorb** takes the nearest of what stands within 5 paces into his body for up to 90 s, and the same key lets it
+    out: **wood** (any tree he can reach) — +35% of every blow turned aside; out as roots that hold all round him ·
+    **water** (the village well, the goose-wife's pond, the butt by his own wall, the grove's spring) — slow healing;
+    out as a wave that throws foes back · **fire** (the fire on the green, the grove's fire ring, ground he has set
+    burning) — sears what comes close; out as a burst of flame · **lightning** (his own just cast, the grove's
+    storm-struck oak) — 35% swifter; out as chain lightning.
+  - **Where things are told.** Once, at the first load after this change (localStorage `crownbound_five_told`, never
+    during the opening), a toast names the fifth virtue, Elder Oswin and where he is, and says that sorcery is the
+    Wizard's and Lady Basilia teaches the Dragic's arts. How to Play (src/ui/rules.js) has a row a virtue and the
+    minds' XP; the Character page shows five masters, five kinds, his health and his whole XP; the Guide is rebuilt.
+    The grove is on The Bounds (src/ui/map.js: its glade, the way in, his hut's round roof and his spring — the
+    layout says where the hut and the spring stand, `LAYOUT.masters.oswin.hut` / `.spring`, and grove.js reads them).
+    The meric's water is also the village well and the goose-wife's pond (each house's `water`, wellhouse.js /
+    goosewife.js).
+  - **Elder Oswin**, the fifth master: an old healer and grower — NOT a monk, a hermit-saint or anything of religion
+    (the owner's rule) — calm, plain, unhurried, a little dry, who holds that strength is small things done on purpose
+    every day. **His grove** lies in the wood north-west of the village (bearing 312°, 114 from the middle;
+    `LAYOUT.masters.oswin`, src/scene/masters/grove.js): a round hut, a spring in a ring of stones, a fire ring, a
+    great oak and an oak the lightning struck — all four elements within a few paces, to learn Absorb on — two herb
+    beds, a split-log table (his squire's bench), three figures of straw and withy to try an art on, and a mossy cairn
+    where his path leaves the green. No door, no gate, no peace: it is open ground.
+  - **What is not there, said plainly.** Absorb does not take a baked tree out of the picture (the tree stands; the
+    green of it is drawn going into him). Flight moves over the land as walking does: a house, a fence or a tree
+    still stops him, and under a roof or a lintel it is refused (a tree's crown or the yard's pavilion is no box:
+    he rises through those). Dominion and Body Switch take foes only (wolves, the boar,
+    bandits), never a villager or a master; Shape Shift has the wolf's, the boar's and the bandit's shapes. "Anywhere
+    he has been" is eleven named places — his hovel, the green, Hollin Cross, the five masters' places, the wolves'
+    wood, the boar's ground, the bandits' road — counted from the day he has a mentor (`training.been`). Lightning
+    to take in is his own or the struck oak's: there is no weather that strikes. None of the arts is used on
+    horseback, at Highstrand or in a place of peace, as before; none is for sale; none pays XP.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -5511,7 +5635,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - **v4 — Bonds & Bloodline** — **COMPLETE (2026-12-03; carried onto `main` and deployed 2026-12-12)**: relationships, courtship, marriage, family — gated by
   sustained streaks (built as days kept, not the streak — see "Bonds & Bloodline" under Noted decisions:
   two young women, a courtship never told of, a wedding, a wife who holds him to tomorrow, a child).
-- **v5 — The Ascension Arc** — **BUILT (2026-12-06, "The Four Paths and the Ascension")**: Squire /
+- **v5 — The Ascension Arc** — **BUILT (2026-12-06, "The Four Paths and the Ascension"; five virtues, kinds and
+  masters since The Five Virtues, 2026-12-14)**: Squire /
   Knight / Lord chapters, real enemies (wolves, boar, bandits), Wisdom-based alternate solutions,
   militia, the Coronation ceremony — and, at the owner's word, the Four Paths chosen at Squire, their
   outfits, Sir Warin who teaches them, and the Character page. See "The Four Paths and the Ascension"
@@ -7098,6 +7223,47 @@ headlessly; everything else covered by the regression suite below.
   and `peaks` pass; the libui browser bench (all 56 scenes: the homework's, the whiteboard's and the tutors'
   together) passes; `npx vite build`, `npm run ai-check`, `lessons-check --full`, `catalogue-check` (17 warnings, as
   before) and every node bench in scripts/bench pass. Not seen on the owner's screen or a real GPU.
+
+- [x] Post-v5 — "The Five Virtues" (2026-12-14), the owner, in one message: sorcery and wizardry combined under Wisdom
+  as the WIZARD ("You can still cast spells with your hands however they will be less powerfull and more frequent"),
+  Influence growing the DRAGIC ("short for dark magic user"), and "The 5th virtue will be Mindfullness … the fighting
+  style for this will be called a Meric". Built whole, nothing asked back: five virtues (`mnd`, green; the ranks one
+  level higher, 5 · 13 · 26 · 46 · 71; saveVersion 15), five kinds and five masters (Elder Oswin, the meric's, in a
+  new grove in the wood north-west of the village, drawn on The Bounds), the wizard's twelve spells from a bare hand
+  at 0.7 of their power and 0.6 of their wait, the dragic's eleven arts (minds weighed by XP — `CONFIG.minds` against
+  his whole XP — for Dominion and Body Switch under half and the Aura Blast under four fifths; Shadow Step by
+  Influence, to any place he has stood in at 20) and the meric's six (the best outfit, 1.5 × health, vines that hold
+  and a Thorn Spear that kills what is held, Absorb of wood, water, fire and lightning). How to Play, the Character
+  page, the journal's pickers, the Sage's prompt, the map and CROWNBOUND-Guide.docx (rebuilt) say so; a toast tells
+  it once at the first load. Found and fixed on the way: a Shadow Step begun at the head of the workshop's stair did
+  nothing (the glue let a man under the ground only from a pace below the turf); Flight could be begun on an open
+  door's threshold and rose through the lintel (now `insides.skyAt`); a freshly loaded Meric stood at 20 of 30
+  health (a whole man is whole still when his title's health changes); a v10 save with a stray or missing virtue
+  could be thrown away at its recount; the fifth virtue is vetted at every load (a level that was a word or a list
+  made a Lord a Peasant, or a King, at his next deed). Two checks of the browser suite that failed for reasons of
+  their own were put right: `bonds` failed one day in five (the weaver's kind word of the day, "the best part of my
+  walk", was taken for the asking — on `main` too), and `proving`, `farm` and `reckoning` counted four virtues or
+  save version 14.
+  Checks (a cloud container, plain node 22 and headless Chromium in software, 2026-12-14). Plain node, on the final
+  tree: all sixteen of `npm run ascent-check` pass — rules (11.6 million titles), masters, bodies, insides, land (97),
+  the new grove, yard, hall, house, workshop, character (82,296), glue (and its 73 guards, each taken out in
+  turn and caught), ascent, saves (256 saves, each loaded whole), held and the new
+  virtues; `npm run ai-check` passes; `npm run build` is clean. The browser suite, one scenario a process: all 47 of
+  smoke.mjs (the render pass and its 46 scenarios) passed on the build one fix before the last — 45 of them run three
+  at a time, where `farmer` and `undone` failed on timing alone (a key not yet taken, a toast not yet raised, with
+  three software-rendered browsers on four cores) and both passed run alone. The last fix after that (the Meric
+  whole at a load — ascent.js `dress()`, reached only under the Meric's title, which no scenario of smoke.mjs wears)
+  was then checked on the FINAL build: the five Ascension scenarios (`paths`, `character`, `ascension`, `coronation`,
+  `masters` — all moved to five, Elder Oswin's grove and the new arts in them) and the render pass, `crown`,
+  `proving`, `combat`, `keys`, `settings`, `map`, `farmer` and `undone` — fourteen runs, all passing, two at a time.
+  NOT checked: nothing of it has been seen on the owner's screen or a real GPU (how the new arts, the outfits and
+  the grove LOOK and sound is judged only from headless screenshots and a software rasteriser); `npm run smoke` as
+  one command was not run (the scenarios were run one a process, as above); `node scripts/lessons-check.mjs` and the campus, slate, Hollin and swim benches were not run
+  (nothing of theirs was touched); land.node.mjs `--mutants` was run one mutant at a time, not whole. Known and left:
+  the camera's eye can pass inside Elder Oswin's hut (18 looks of 8,959, as the yard's pavilion); a King's Shadow
+  Step toward a straw figure carries him out of the glade; a lob does not clear Lady Basilia's court wall (as the
+  Fire Pot before); the other four virtues are still not vetted at a load as `mnd` now is (a level written as a word
+  in a hand-edited save — older than this change). Details: "The Five Virtues" under Noted decisions.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
