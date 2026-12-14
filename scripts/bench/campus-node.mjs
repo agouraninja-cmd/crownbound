@@ -252,6 +252,12 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
       const got = campus.sight(x, 1.6, z, dx, 0, dz, len);
       say(got > len - 0.01, `the eye is stopped in ${what} after ${got.toFixed(2)} of ${len}`);
     }
+    // …but a case of books stops it, as the hall's do: a man with his back to one, the eye behind him stops at its
+    // face (the follow camera would back into the shelves and fill the screen with them)
+    for (const [x, z, dx, what] of [[4.0, -62.2, 1, 'the passage’s case'], [-4.9, -65.55, -1, 'Study Room I’s case'], [4.0, -65.55, 1, 'Study Room II’s case'], [-4.9, -58.85, -1, 'the tutors’ room’s west case'], [4.0, -58.85, 1, 'the tutors’ room’s east case']]) {
+      const got = campus.sight(x, 2.2, z, dx, 0.1, 0, 3);
+      say(got < 0.75, `the eye is not stopped by ${what}: clear ${got.toFixed(2)} of 3 from ${x}`);
+    }
   }
   // a door is not shut on a man who stands where it sweeps, and E's spot is offered from both sides of it
   for (const d of lib.doors ?? []) {

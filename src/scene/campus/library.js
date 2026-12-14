@@ -1717,7 +1717,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     furnish.add(mesh(box(AX1 - AX0 - 0.7, 0.025, 0.9), CLOTH_TEAL, { x: (AX0 + AX1) / 2 + 0.1, y: F + 0.015, z: PZ, shadow: false }));
     // at its east end, a case of books; along it, lamps on the walls
     bookcase(AX1 - 0.08, F, PZ, -Math.PI / 2, { w: 1.5, h: 2.4, rngB: rngA, soup: booksA });
+    // (each of the wing's cases is solid to the eye too, as the hall's are: the follow camera would back into it)
     solid(AX1 - 0.6, AX1, PZ - 0.8, PZ + 0.8, -1, F + 2.5);
+    boxes.push({ minX: AX1 - 0.6, maxX: AX1, minY: F, maxY: F + 2.4, minZ: PZ - 0.8, maxZ: PZ + 0.8 });
     for (const x of [-4.2, 3.3]) sconce(x, F + 2.15, PASS.z0 + 0.06, 0);
     for (const x of [-4.4, 2.6]) sconce(x, F + 2.15, PASS.z1 - 0.06, Math.PI);
     // what is through each doorway, on the passage's walls
@@ -1767,6 +1769,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       const caseZ = -65.55;
       bookcase(outer + 0.08 * inward, F, caseZ, inward > 0 ? Math.PI / 2 : -Math.PI / 2, { w: 1.8, h: 2.2, rngB: rngA, soup: booksA });
       solid(Math.min(outer, outer + 0.6 * inward), Math.max(outer, outer + 0.6 * inward), caseZ - 0.95, caseZ + 0.95, -1, F + 2.3);
+      boxes.push({ minX: Math.min(outer, outer + 0.6 * inward), maxX: Math.max(outer, outer + 0.6 * inward), minY: F, maxY: F + 2.2, minZ: caseZ - 0.95, maxZ: caseZ + 0.95 });
       const fern = { x: outer + 0.5 * inward, z: AZ0 + 0.5 };
       flowerPot(furnish, { x: fern.x, y: F, z: fern.z, r: 0.3, bloom: 0x4f8a3c, rng: rngA });
       colliders.push({ x: fern.x, z: fern.z, r: 0.34, y0: -1, y1: F + 1.2 });
@@ -1809,6 +1812,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         bookcase(x, F, -58.85, f, { w: 2.6, h: 2.4, rngB: rngA, soup: booksA });
         const x0 = f > 0 ? AX0 : AX1 - 0.6;
         solid(x0, x0 + 0.6, -58.85 - 1.35, -58.85 + 1.35, -1, F + 2.5);
+        boxes.push({ minX: x0, maxX: x0 + 0.6, minY: F, maxY: F + 2.4, minZ: -58.85 - 1.35, maxZ: -58.85 + 1.35 });
       }
       for (const x of [(TUTOR_X[0] + TUTOR_X[1]) / 2, (TUTOR_X[1] + TUTOR_X[2]) / 2]) sconce(x, F + 2.2, AZ1 - 0.06, Math.PI);
       furnish.add(mesh(box(AX1 - AX0 - 1.6, 0.02, 2.7), CLOTH_GOLD, { x: (AX0 + AX1) / 2, y: F + 0.01, z: TUTOR_TABLE_Z - 0.35, shadow: false }));
