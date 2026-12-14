@@ -379,6 +379,19 @@ ok('the Markdown: ## Homework, the practice sets in the game (waiting, done), th
 // school/ui.js: what main.js and the tutors load
 const ui = await import(`${W}/school/ui.js`);
 ok('school/ui.js exports the homework’s sheets and what they are made of', ['openHomework', 'openPractice', 'openDesk', 'homeworkSet', 'lessonItems', 'judgeItem', 'practicePool', 'drawPractice', 'weakLessons'].every((n) => typeof ui[n] === 'function'));
+// a map that came into the save as an array (a hand-edited or foreign save): JSON keeps no string keys of
+// an array, so the writers replace it, and what they write is still there after a reload
+{
+  const saved = JSON.parse(store.get('crownbound_save'));
+  saved.school.homework = [];
+  saved.school.practice = [];
+  saved.library = { ...(saved.library ?? {}), boards: [] };
+  store.set('crownbound_save', JSON.stringify(saved));
+  S.loadState();
+  const wrote = S.assignHomework('cs101-5') && !!S.recordPractice('cs101', { right: 6, of: 12 }) && S.keepBoard('study:0', { v: 1, items: [] });
+  S.loadState();
+  ok('the homework, the practice tests and the boards an array in the save: what is written is kept over a reload', wrote && !!S.homeworkOf('cs101-5') && S.practiceOf('cs101')?.best === 6 && !!S.boardOf('study:0'));
+}
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good');
 process.exit(fails ? 1 : 0);

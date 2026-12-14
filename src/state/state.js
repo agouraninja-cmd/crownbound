@@ -2804,7 +2804,9 @@ export function homeworkAll() {
 export function assignHomework(lessonId) {
   if (!lessonId || homeworkOf(lessonId)) return false;
   const book = schoolBook();
-  if (!book.homework || typeof book.homework !== 'object') book.homework = {};
+  // (an array is an object too, but the save drops the string keys of one: a map that came in as an array,
+  // from a hand-edited or foreign save, is replaced, or what is written here would be gone at the next load)
+  if (!book.homework || typeof book.homework !== 'object' || Array.isArray(book.homework)) book.homework = {};
   book.homework[lessonId] = { set: todayStr(), best: 0, of: 0, tries: 0 };
   save();
   emit('school');
@@ -2856,7 +2858,7 @@ export function practiceOf(classId) {
 export function recordPractice(classId, { right = 0, of = 0 } = {}) {
   if (!classId || !of) return null;
   const book = schoolBook();
-  if (!book.practice || typeof book.practice !== 'object') book.practice = {};
+  if (!book.practice || typeof book.practice !== 'object' || Array.isArray(book.practice)) book.practice = {};
   const p = (book.practice[classId] = practiceOf(classId) ? book.practice[classId] : { best: 0, of, tries: 0 });
   p.tries += 1;
   if (right >= p.best) {
@@ -3041,7 +3043,7 @@ export function keepBoard(id, model) {
   }
   if (text.length > BOARD_MAX) return false;
   const book = libraryBook();
-  if (!book.boards || typeof book.boards !== 'object') book.boards = {};
+  if (!book.boards || typeof book.boards !== 'object' || Array.isArray(book.boards)) book.boards = {};
   const prev = book.boards[id];
   book.boards[id] = JSON.parse(text);
   try {
