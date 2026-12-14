@@ -2932,3 +2932,226 @@ export const ENG303 = [
     },
   },
 ];
+
+export const EXAM = [
+  {
+    ask: 'You are building a writing portfolio. By the first lesson, what should you decide before you choose a single piece?',
+    replies: [
+      'Which fonts and colors the portfolio will use',
+      'What it must prove to its one reader: a job, a school or a business',
+      'How many pieces your classmates are including',
+      'Which of your pieces are the longest',
+    ],
+    right: 1,
+    why: 'A portfolio is your best writing gathered for one reader. Decide what it must prove to them, and then make every piece prove something.',
+  },
+  {
+    ask: 'How many pieces do the lessons suggest for a portfolio, and in what order?',
+    replies: [
+      'Every piece you have written, newest first',
+      'One long piece, so the reader is not overwhelmed',
+      'Three to six, strongest first, with some range',
+      'Ten or more, grouped by the year written',
+    ],
+    right: 2,
+    why: 'Three to six pieces, the strongest first, with range: something persuasive, something personal, something professional.',
+  },
+  {
+    ask: 'Each portfolio piece gets a short frame of two lines. What should those lines say?',
+    replies: [
+      'Your full résumé, shortened',
+      'How long the piece took and what grade it got',
+      'Why the reader should hire you right away',
+      'What it is, who it was for, and what it did',
+    ],
+    right: 3,
+    why: 'Framing tells the reader what they are looking at: what the piece is, its audience, and what it achieved. Keep private details out.',
+  },
+  {
+    ask: 'A student plans a personal essay titled "My Whole High School Experience." What is the main problem?',
+    replies: [
+      'It is far too big; a strong essay is one small, true moment',
+      'High school is not a serious enough subject',
+      'It should be written in the third person instead',
+      'Personal essays should never cover school',
+    ],
+    right: 0,
+    why: 'Write about one small, true moment, not your whole life. Four years cannot be shown in a few pages; one afternoon can.',
+  },
+  {
+    ask: 'Which opening best follows the lesson on the personal essay?',
+    replies: [
+      'Since the dawn of time, people have faced hard choices.',
+      'This essay will be about a time I learned something.',
+      'The radiator in Room 114 clanked twice before Ms. Ortiz called my name.',
+      'Courage is one of the most important things in life.',
+    ],
+    right: 2,
+    why: 'Open inside the scene, with specific sensory details only you would know. Big general openings and announcements tell the reader nothing.',
+  },
+  {
+    ask: 'By the op-ed lesson, when should the thesis, your one main argument, appear?',
+    replies: [
+      'In the very last paragraph, as a surprise',
+      'By the second or third paragraph, after the lede',
+      'Only in the headline, never in the text',
+      'Halfway through, once all the background is given',
+    ],
+    right: 1,
+    why: 'The lede ties the piece to a news peg, and the thesis follows by the second or third paragraph, so the reader knows the argument early.',
+  },
+  {
+    ask: 'An op-ed says: "To be sure, conversions are expensive. But the buildings that can be converted..." What is "To be sure" doing?',
+    replies: [
+      'Granting what is true in the other side before turning with "But"',
+      'Showing that the writer is unsure of the argument',
+      'Starting the call to action at the end',
+      'Introducing the news peg for the piece',
+    ],
+    right: 0,
+    why: '"To be sure" answers the strongest objection fairly: it grants what is right in it. Then "But" shows why the argument still holds. It earns trust.',
+  },
+  {
+    ask: 'In what order does the workshop lesson tell you to revise?',
+    replies: [
+      'Proofread first, then fix the ideas',
+      'Sentences first, then the structure, then the ideas',
+      'Only proofread; the rest of a draft is done',
+      'Ideas, structure, paragraphs, sentences, and proofreading last',
+    ],
+    right: 3,
+    why: 'Revise from big to small. Polishing sentences in a paragraph you later cut is wasted work, so proofreading comes last.',
+  },
+  {
+    ask: 'Which revision of "Due to the fact that the bus was late, I missed class" cuts the padding?',
+    replies: [
+      'In light of the fact that the bus was late, I missed class.',
+      'Owing to the bus being late, I missed class.',
+      'Because the bus was late, I missed class.',
+      'Due to the lateness of the bus, I missed my class.',
+    ],
+    right: 2,
+    why: 'Padding like "due to the fact that" says in five words what "because" says in one. Cut it and nothing is lost.',
+  },
+  {
+    ask: 'Before a last proofread, the lesson suggests changing the font or printing the piece. Why?',
+    replies: [
+      'Editors require a particular font in all pitches',
+      'A new look stops your brain filling in what it expects to see',
+      'Printing removes spelling errors on its own',
+      'A bigger font makes the piece seem longer',
+    ],
+    right: 1,
+    why: 'After many drafts you see what you meant, not what is there. Changing how the page looks makes it fresh, so the errors show.',
+  },
+  {
+    ask: 'Your essay covers a whole summer working at a café. How should it use scene and summary?',
+    replies: [
+      'Summary for the whole summer, with no scenes at all',
+      'A full scene for every day you worked',
+      'Only dialogue, with no summary or description',
+      'One big scene at the turning point, with summary carrying the rest',
+    ],
+    right: 3,
+    why: 'Summary covers time quickly; a scene slows one moment down. Give your one big scene to the turning point and let summary do the rest.',
+  },
+  {
+    ask: 'Writing an op-ed on deadline, how should it open, by the lessons?',
+    replies: [
+      'With the news peg and your position, in two sentences',
+      'With a page of background on the history of the issue',
+      'With a list of the sources you will use',
+      'With the strongest objection to your own view',
+    ],
+    right: 0,
+    why: 'Open with the peg and your position in two sentences, before any background. The peg answers "why now?" and the position says what you argue.',
+  },
+  {
+    ask: 'Cutting a piece to its word count, which of these should you usually keep?',
+    replies: [
+      'Hedges such as "kind of" and "sort of"',
+      'Throat-clearing such as "I would like to say that"',
+      'Names, numbers and places',
+      'Doubles such as "each and every"',
+    ],
+    right: 2,
+    why: 'Hedges, throat-clearing, doubles and long phrases can almost always go. The specifics are what make writing worth reading, so they stay.',
+  },
+  {
+    ask: 'What does the lesson mean by proofreading "in passes"?',
+    replies: [
+      'Reading it once, quickly, then sending it',
+      'Hunting one kind of error at a time, reading aloud',
+      'Letting spell-check pass over it several times',
+      'Passing it to three friends to fix for you',
+    ],
+    right: 1,
+    why: 'Proofread in passes, one kind of error at a time, out loud. Hunting everything at once means missing things.',
+  },
+  {
+    ask: 'Which sentence has an error that spell-check would miss?',
+    replies: [
+      'The team lost its last game in overtime.',
+      'They\'re planning to fix the field next spring.',
+      'Your coach called the game a good effort.',
+      'The team lost it\'s last game in overtime.',
+    ],
+    right: 3,
+    why: '"It\'s" means "it is." The possessive is "its," with no apostrophe. Both are real words, so spell-check lets the wrong one through.',
+  },
+  {
+    ask: 'A firm asks for a writing sample that is solely your own work. Your best piece was written with a partner. What should you do?',
+    replies: [
+      'Send a piece you wrote alone, as the request asks',
+      'Send the shared piece without mentioning the partner',
+      'Send the shared piece and remove your partner\'s name',
+      'Ask your partner to rewrite it in your style',
+    ],
+    right: 0,
+    why: 'Read a sample request like a contract, including sole authorship. Sending shared work as your own breaks it; choose something you wrote alone.',
+  },
+  {
+    ask: 'How is a short bio for an event program written, by the lessons?',
+    replies: [
+      'In the first person, with your hopes for the future',
+      'As a list of adjectives about your character',
+      'In the third person: name and role, one specific achievement, your work',
+      'In the second person, speaking to the audience',
+    ],
+    right: 2,
+    why: 'A short bio is third person: your name and role, one specific achievement, and what you work on. Specifics beat adjectives.',
+  },
+  {
+    ask: 'An interviewer has read your op-ed and says, "Walk me through this piece." What do they most want to hear?',
+    replies: [
+      'A summary of what the op-ed says, paragraph by paragraph',
+      'Your thinking: the goal, one choice and why, the revision, the result',
+      'A list of every other piece you have written',
+      'How long it took you to type the final draft',
+    ],
+    right: 1,
+    why: 'They have read it already. They want your thinking: the goal, a choice you made and why, how you revised it and what happened, in about a minute.',
+  },
+  {
+    ask: 'In the U.S., who usually owns writing you produced as part of your job?',
+    replies: [
+      'You, always, since you wrote it',
+      'No one; it is in the public domain',
+      'Whoever edited it last',
+      'Usually your employer',
+    ],
+    right: 3,
+    why: 'You own your own writing, but job work usually belongs to the employer, and freelance work follows the contract. Ask before showing it.',
+  },
+  {
+    ask: 'Building your portfolio project, what does the lesson say to do before polishing any one piece?',
+    replies: [
+      'Build the whole portfolio first, start to finish',
+      'Rewrite your strongest piece until it is perfect',
+      'Choose a new platform for each piece',
+      'Ask a reader to judge each piece as you go',
+    ],
+    right: 0,
+    why: 'Build the whole thing before polishing any part. A finished, plain portfolio can be sent; one perfect piece and nothing else cannot.',
+  },
+];

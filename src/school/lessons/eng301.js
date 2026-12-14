@@ -3373,3 +3373,191 @@ export const ENG301 = [
     },
   },
 ];
+
+export const EXAM = [
+  {
+    ask: 'A tenant leader opens: "I\'ve handled repairs in this building for eight years, and I know every pipe in it." Which appeal is she mostly using?',
+    replies: [
+      'Logos, because she gives a number of years',
+      'Ethos, because it builds trust in her as the speaker',
+      'Pathos, because it stirs the audience\'s feelings',
+      'Kairos, because it is about the timing of repairs',
+    ],
+    right: 1,
+    why: 'Ethos is the audience\'s trust in the speaker. Her experience is offered as a reason to trust what she says next, not as an argument from the numbers.',
+  },
+  {
+    ask: 'You ask for a raise the week after you saved the company\'s biggest client, not during a round of layoffs. Which idea are you using well?',
+    replies: ['Ethos', 'Logos', 'Kairos', 'Pathos'],
+    right: 2,
+    why: 'Kairos is timing: the right moment. The same words land very differently after a win than in the middle of layoffs.',
+  },
+  {
+    ask: 'Which four parts make up the rhetorical situation the lessons teach you to map?',
+    replies: [
+      'Hook, points, proof and close',
+      'Problem, solution, proof and ask',
+      'Ethos, pathos, logos and kairos',
+      'Speaker, audience, purpose and context',
+    ],
+    right: 3,
+    why: 'Every message lives in a rhetorical situation: who speaks, who listens, what the speaker wants, and the when and where around the words.',
+  },
+  {
+    ask: 'You rewrite the same request for your manager and then for your coworkers. By the lessons, what may change between the two versions?',
+    replies: [
+      'The order and the words, but never the facts',
+      'The facts, so each group hears what it wants',
+      'Nothing; a good message works for everyone',
+      'Only the length, never the order or wording',
+    ],
+    right: 0,
+    why: 'Tailoring to an audience changes what comes first and how it is said. Changing the facts is no longer persuasion; it is deception.',
+  },
+  {
+    ask: '"Don\'t trust his budget plan. He can\'t even keep his own car clean." Which fallacy is this?',
+    replies: ['Straw man', 'Ad hominem', 'False dilemma', 'Post hoc'],
+    right: 1,
+    why: 'Ad hominem means "to the person." It attacks the man making the argument instead of answering the budget plan itself.',
+  },
+  {
+    ask: '"If we let students choose one song at lunch, soon they\'ll be running the whole school." Which fallacy is this?',
+    replies: ['Hasty generalization', 'Appeal to popularity', 'Slippery slope', 'Straw man'],
+    right: 2,
+    why: 'A slippery slope claims one small step slides all the way to disaster, without showing why each step must follow the last.',
+  },
+  {
+    ask: '"I met two rude drivers from that town last week, so people from there are rude." Which fallacy is this?',
+    replies: ['Post hoc', 'Ad hominem', 'False dilemma', 'Hasty generalization'],
+    right: 3,
+    why: 'A hasty generalization draws a broad rule from far too few cases. Two drivers tell you nothing about a whole town.',
+  },
+  {
+    ask: 'By the lessons, what should the close of a speech do?',
+    replies: [
+      'Sum up, call back to the hook, and ask for one action',
+      'Introduce a new fourth point to end strong',
+      'Thank the audience and give your name and title',
+      'Apologize for running long and list your sources',
+    ],
+    right: 0,
+    why: 'A close sums up the points, calls back to the opening hook so the speech feels whole, and asks the audience for one clear action.',
+  },
+  {
+    ask: 'When do the lessons say to take audience questions during a talk?',
+    replies: [
+      'At the very start, before your hook',
+      'Before your final line, so you end on your close',
+      'Only after you have said your closing line',
+      'Whenever someone raises a hand, mid-point',
+    ],
+    right: 1,
+    why: 'Take questions before your final line. Then a hard or off-topic question is not the last thing heard: you end on your own close.',
+  },
+  {
+    ask: 'About how many words fit in a thirty-second pitch?',
+    replies: ['About 25 words', 'About 150 words', 'About 75 words', 'About 300 words'],
+    right: 2,
+    why: 'Most people speak about 130 to 150 words a minute, so thirty seconds is roughly seventy-five words. Every word has to earn its place.',
+  },
+  {
+    ask: 'A gym\'s ad shows smiling members and lists its classes, but gives no price and no word on canceling. What does the teardown say about this?',
+    replies: [
+      'An ad is too short to judge, so skip the teardown',
+      'The smiling faces are its strongest proof',
+      'Only what an ad says can be analyzed',
+      'What a message leaves out often tells you the most',
+    ],
+    right: 3,
+    why: 'One of the teardown\'s five questions is what is left out. Missing price and cancellation terms are often the most telling part of an offer.',
+  },
+  {
+    ask: 'Told he should recycle more, a coworker answers, "You drove here alone today, so don\'t lecture me." Which fallacy is this?',
+    replies: ['Tu quoque', 'Circular reasoning', 'False authority', 'Loaded question'],
+    right: 0,
+    why: 'Tu quoque, "you too," dodges a point by pointing at the accuser\'s own faults. Even if true, it does not answer whether he should recycle.',
+  },
+  {
+    ask: 'A quarterly report shows only the three best months of sales and leaves the other nine out. Which fallacy is this?',
+    replies: ['Red herring', 'Slippery slope', 'Cherry-picking', 'Appeal to popularity'],
+    right: 2,
+    why: 'Cherry-picking shows only the evidence that helps your side. Showing the whole record is more honest, and it makes a claim stronger.',
+  },
+  {
+    ask: 'Your draft says, "You\'re right that it costs more, but it is worth it." Why do the lessons warn about that "but"?',
+    replies: [
+      'It is grammatically wrong in formal writing',
+      'It erases the concession; use "and" or a new sentence',
+      'It makes the sentence too long for a listener',
+      'It should be replaced with "however" in every case',
+    ],
+    right: 1,
+    why: '"But" tells the listener to forget what came before it, so the fair concession is undone. "And," or a fresh sentence, keeps it standing.',
+  },
+  {
+    ask: 'In a speech, which way of giving a figure will a listener catch on one hearing?',
+    replies: [
+      'Exactly 32.7 percent of 1,846 households',
+      'A ratio of 604 to 1,846 households',
+      'Thirty-two point seven percent, as measured',
+      'About one household in three',
+    ],
+    right: 3,
+    why: 'A listener hears each word once. Rounded numbers and simple fractions are caught on the first hearing; exact decimals slip past.',
+  },
+  {
+    ask: 'By the lessons, what four things does a manager silently ask about any request you bring?',
+    replies: [
+      'What you want, why it helps me, what it costs, how we will know',
+      'Who else agrees, how long you have worked here, and what you earn',
+      'Whether it is popular, urgent, new and approved already',
+      'What the team thinks, what HR says, what IT says, and when',
+    ],
+    right: 0,
+    why: 'Answer those four questions, with the ask first and a number you measured yourself, and the manager can say yes quickly.',
+  },
+  {
+    ask: 'Before you negotiate the rent on a lease, what three things do the lessons say to prepare?',
+    replies: [
+      'A bluff, a deadline and a threat to leave',
+      'A long speech, a list of complaints and a lawyer',
+      'A number, a reason for it, and a fallback',
+      'Only your highest number, so you can split the difference',
+    ],
+    right: 2,
+    why: 'Prepare a researched number, one reason behind it, and a fallback if they say no. Never bluff: it costs you the other side\'s trust.',
+  },
+  {
+    ask: 'You have two versions of a flyer and cannot agree which persuades better. What do the lessons suggest?',
+    replies: [
+      'Choose the one with more exclamation points',
+      'Ask your friends which one they like better',
+      'Combine both into one longer flyer',
+      'Test both versions and count the results',
+    ],
+    right: 3,
+    why: 'Test two versions and count what happens, such as sign-ups for each, rather than guessing what persuades.',
+  },
+  {
+    ask: 'During a presentation you are asked something you cannot answer yet. What do the lessons say to do?',
+    replies: [
+      'Make your best guess and say it confidently',
+      'Say "I don\'t know yet," share what you do know, and commit to a date',
+      'Change the subject to a question you can answer',
+      'Ask the person to save it for a private meeting',
+    ],
+    right: 1,
+    why: 'Say "I don\'t know yet" plainly, give what you do know, promise an answer by a date, and then deliver it. That builds trust; a bluff loses it.',
+  },
+  {
+    ask: 'The dean\'s office hears your project ask and says, "Not yet." What is the best reply, by the lessons?',
+    replies: [
+      'Ask when would be a good time to come back',
+      'Ask again right away, more firmly',
+      'Treat it as a no and drop the project',
+      'Go over the dean\'s head the same day',
+    ],
+    right: 0,
+    why: 'A yes is confirmed in writing; a no gets a question about what would change it; a "not yet" gets a question about when to come back.',
+  },
+];
