@@ -10,7 +10,7 @@ import { buildCommons, THEATER_ORIGIN } from './commons.js';
 import { buildEnglishHall } from './enghall.js';
 import { buildVines, drape } from './vines.js';
 import { createScholar } from './scholars.js';
-import { buildLibrary } from './library.js';
+import { buildLibrary, holdsAt } from './library.js';
 import { campusLand, waterAt, buildGround, STAIRS, BOUND, STREAM, WATER_Y, FALLS_TOP, FORK, TRAIL, LIBRARY_ANNEX } from './terrain.js';
 import { deriveEdges, edgeColliders, buildEdges, buildStair, buildFootbridge, buildPlatform, viewFinder } from './walls.js';
 import { buildCrag, faceOpenings } from './crag.js';
@@ -649,7 +649,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   // ---------- what the game asks of a place ----------
   const sight = boxSight(boxes);
   const rooms = [...hall.rooms, ...(english.rooms ?? []), ...(library.rooms ?? []), ...crag.rooms, ...commonsRooms];
-  const roomAt = (x, y, z) => rooms.find((r) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ && y >= r.minY && y < r.maxY) ?? null;
+  const roomAt = (x, y, z) => rooms.find((r) => holdsAt(r, x, y, z)) ?? null;
 
   let t = 0;
   function update(dt, playerPos, camera) {

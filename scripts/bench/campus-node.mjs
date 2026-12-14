@@ -258,6 +258,19 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
       const got = campus.sight(x, 2.2, z, dx, 0.1, 0, 3);
       say(got < 0.75, `the eye is not stopped by ${what}: clear ${got.toFixed(2)} of 3 from ${x}`);
     }
+    // a study room's open leaf: the floor it stands on is solid to the eye, and while he stands by the door the room's
+    // box for the eye ends at the leaf's face (turned to the board in the doorway, the eye slid into the gap behind
+    // the leaf) — only there, and at its full depth (walking out, the eye stays behind him)
+    for (const [i, face, side] of [[0, -0.875, 'maxX'], [1, 0.075, 'minX']]) {
+      const at = (x, z) => campus.rooms(x, 0.7, z);
+      const door = at(i ? 0.75 : -1.35, -63.8);
+      const deep = at(i ? 0.3 : -1.0, -66.5);
+      const out = at(i ? 0.6 : -1.4, -64.5);
+      say(door?.id === `study:${i}` && door[side] === face && door.minZ < -68, `by study door ${i} the eye's box is ${JSON.stringify(door && { id: door.id, [side]: door[side], minZ: door.minZ })}: not ended at the leaf's face (${face}) at its full depth`);
+      say(deep?.id === `study:${i}` && deep[side] !== face && out === door, `study room ${i}: the eye's box by the door is not only by the door (deep in the room ${deep?.[side]}, walking out ${out?.[side]})`);
+      const x = i ? -0.05 : -0.75;
+      say(campus.sight(x, 1.6, -64.9, 0, 0, 1, 1.0) < 0.9, `the floor study door ${i}'s open leaf stands on does not stop the eye`);
+    }
   }
   // a door is not shut on a man who stands where it sweeps, and E's spot is offered from both sides of it
   for (const d of lib.doors ?? []) {

@@ -48,7 +48,9 @@ import { TUTORS } from '../../school/tutors.js';
 //     group        everything, baked where it stands still (add it to the scene)
 //     colliders    walls, arcades, shelves, furniture — each with the heights it stands between (floors.js)
 //     boxes        what the camera may not see through (boxSight)
-//     rooms        the camera's rooms: [{ id, minX, maxX, minY, maxY, minZ, maxZ, ceilY, dist }]
+//     rooms        the camera's rooms: [{ id, minX, maxX, minY, maxY, minZ, maxZ, ceilY, dist, holds? }] — the box
+//                  holds the eye; `holds`, where there is one, is where he must stand for it to be his room
+//                  (else the box itself: holdsAt)
 //     spots        what E is offered here (see the end of this file)
 //     seats        { carrels: [seat], computers: [seat] } — seat: { x, z, y, facing } for player.sitAtDesk
 //     printers     [{ index, x, y, z, facing, feed({ title }, onLanded), waiting(), take(), queued(), busy() }]
@@ -543,6 +545,12 @@ function fillShelf(soup, caseM, { a0, a1, y, room, depth, rng }) {
       a += w + 0.004 + (lean ? 0.1 : 0);
     }
   }
+}
+
+// is (x, y, z) where room r is his? (its `holds`, if it has one, else its own box)
+export function holdsAt(r, x, y, z) {
+  const h = r.holds ?? r;
+  return x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ && y >= h.minY && y < h.maxY;
 }
 
 // ---------- the library ----------
@@ -1644,6 +1652,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       });
       doors.push({ id, swing });
       solid(strip.minX, strip.maxX, strip.minZ, strip.maxZ, -1, doorTop);
+      // (…and to the eye: open, the leaf stands in it; shut, it is a hand of floor by a wall he never stands on)
+      boxes.push({ minX: strip.minX, maxX: strip.maxX, minY: F, maxY: doorTop, minZ: strip.minZ, maxZ: strip.maxZ });
       spots.push({
         id,
         kind: 'door',
@@ -1688,7 +1698,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       const d = st.door;
       const w = d.x1 - d.x0 - 0.01;
       const west = d.hinge === d.x1; // hung from its east jamb: its free edge to the west
-      return hang({
+      // (open, the leaf lies along x hinge … ∓0.07, from the doorway into the room; the wall between the rooms beyond it)
+      const strip = west ? { minX: d.hinge - 0.075, maxX: MIDWALL.x0, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 } : { minX: MIDWALL.x1, maxX: d.hinge + 0.075, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 };
+      const swing = hang({
         id: `study-door:${i}`,
         pivot: { x: d.hinge, z: STUDY_Z1 },
         rot0: west ? -Math.PI / 2 : Math.PI / 2,
@@ -1703,9 +1715,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         to: west ? -Math.PI : Math.PI,
         spot: { x: (d.x0 + d.x1) / 2, z: (STUDY_Z1 + PASS.z0) / 2 },
         sides: ['quiet', st.id],
-        // (open, the leaf lies along x hinge … ∓0.07, from the doorway into the room; the wall between the rooms beyond it)
-        strip: west ? { minX: d.hinge - 0.075, maxX: MIDWALL.x0, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 } : { minX: MIDWALL.x1, maxX: d.hinge + 0.075, minZ: STUDY_Z1 - w - 0.02, maxZ: STUDY_Z1 },
+        strip,
       });
+      return { swing, strip };
     };
 
     // ---- the passage ----
@@ -1732,7 +1744,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       const cz = (AZ0 + STUDY_Z1) / 2;
       const outer = i === 0 ? st.x0 : st.x1; // the wall away from the other room
       const inward = i === 0 ? 1 : -1; // from that wall into the room
-      const door = roomDoor(st, i);
+      const { swing: door, strip } = roomDoor(st, i);
       // the whiteboard on its north wall, on an oak backboard on the rock: its face a canvas (whiteboard3d.js)
       const yC = F + BOARD.bottom + BOARD.h / 2;
       furnish.add(mesh(box(BOARD.w + 0.36, BOARD.h + 0.36, 0.12), OAK_DARK, { x: cx, y: yC, z: BOARD_BACK - 0.06 }));
@@ -1776,6 +1788,14 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       for (const s of [-1, 1]) sconce(cx + s * 2.05, F + 2.2, AZ0 + 0.06, 0);
       // the rooms, the lamp, the spots
       const box3 = { minX: st.x0, maxX: st.x1, minY: F - 0.6, maxY: F + 3.4, minZ: AZ0, maxZ: STUDY_Z1 };
+      // While he stands by the door (`holds`: the floor beside the open leaf, the whole width of the room), the room's
+      // box for the eye ends at the leaf's face: turned to the board in the doorway, the eye backed out through it
+      // and slid along the wall into the gap behind the leaf, and the leaf was all he saw. Only there: narrowed
+      // everywhere, the eye of a man with his back to the wall between the rooms lands before him. Its full depth
+      // all the same, so that walking out through the door the eye stays behind him. (The same room by its id.)
+      const leafFace = i === 0 ? { maxX: strip.minX } : { minX: strip.maxX };
+      const byDoor = { minX: st.x0, maxX: st.x1, minZ: strip.minZ, maxZ: (STUDY_Z1 + PASS.z0) / 2, minY: -1, maxY: 4.6 };
+      annexRooms.push({ id: st.id, holds: byDoor, minX: st.x0, maxX: st.x1, ...leafFace, minZ: AZ0, maxZ: byDoor.maxZ, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.3 });
       annexRooms.push({ id: st.id, minX: st.x0, maxX: st.x1, minZ: AZ0, maxZ: (STUDY_Z1 + PASS.z0) / 2, minY: -1, maxY: 4.6, ceilY: 3.5, dist: 2.3 });
       if (i === 0) annexRooms[annexRooms.length - 1].maxX = (MIDWALL.x0 + MIDWALL.x1) / 2;
       else annexRooms[annexRooms.length - 1].minX = (MIDWALL.x0 + MIDWALL.x1) / 2;
@@ -1905,10 +1925,10 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   // (the Quiet Rooms' first: the first room that holds him is his — they meet at their partitions' middles and the
   // hall's east face, so there is no gap between two where he would be in none)
   const rooms = [...annexRooms, { id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
-  // (the campus's roomAt over these: none of them overlaps any other room of the campus's)
+  // (the campus's roomAt over these, with holdsAt: none of them overlaps any other room of the campus's)
   const roomOf = (p) => {
     const y = p.y ?? F;
-    return rooms.find((r) => p.x > r.minX && p.x < r.maxX && p.z > r.minZ && p.z < r.maxZ && y >= r.minY && y < r.maxY)?.id ?? null;
+    return rooms.find((r) => holdsAt(r, p.x, y, p.z))?.id ?? null;
   };
 
   // ---------- what moves ----------
