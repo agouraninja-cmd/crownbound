@@ -172,8 +172,9 @@ function migrate(s) {
     s.stats.int = { level: 1, xp: 0 };
     // (+1: the ranks are counted over five virtues since v15, and the fifth's first level is added there.
     // The four a v10 save has are counted, by name: some fifth thing a hand has put beside them — a null, a
-    // word — would be counted as a level too, and one that is nothing at all had the whole save thrown away.)
-    s.rank = rankForTotalLevels(['ath', 'int', 'wis', 'inf'].reduce((a, key) => a + s.stats[key].level, 0) + 1);
+    // word — would be counted as a level too, and one that is nothing at all had the whole save thrown away.
+    // One of the four that is missing, or nothing, counts for no level: the save is still read.)
+    s.rank = rankForTotalLevels(['ath', 'int', 'wis', 'inf'].reduce((a, key) => a + (s.stats[key]?.level ?? 0), 0) + 1);
   }
   if (s.saveVersion === 11) {
     s.saveVersion = 12; // v12: the miller's strip — the field begins fallow

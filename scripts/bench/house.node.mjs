@@ -1767,8 +1767,8 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
       const was = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
       want(underSky(was.x, was.y, was.z), 'the forecourt before the house is not under the open sky');
       want(arts.use(1), `flight in the forecourt was not cast (${blocked.map((b) => b.why).join()})`);
-      stepArts(2);
-      flown(`flight in the forecourt, ${byKey ? 'ended by its key' : 'left to its time'}`, was, byKey, 2);
+      stepArts(4); // (eased up to his height: all but a hair of it by now)
+      flown(`flight in the forecourt, ${byKey ? 'ended by its key' : 'left to its time'}`, was, byKey, 4);
       arts.reset();
       want(!leftOver(), `flight in the forecourt: after a reset there is still ${leftOver()}`);
     }
@@ -2011,18 +2011,23 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
   only = null;
 
   // THE SHADOW STEP, NEVER INTO THE HOUSE. From every side of it out of doors he looks at five spots within it
-  // and steps, at every Influence a Shadow Step can be thrown with (each has its own reach: from the near wall,
-  // to deep within the house, to clean over it), the door shut and the door open. Wherever his whole reach would
-  // end, he is set down as shadowStepped asks: under the sky, in no room — before the house, or beyond it, or
-  // (the door open) on its threshold; never in the hall, and never on the floor of the study over it.
+  // and steps, at eleven of the Influences a Shadow Step can be thrown with — each has its own reach: every one
+  // from the least (10 paces: the near wall, the middle of the house, its far wall) to 31, clean over it, and
+  // three of the longer after, to the longest — the door shut and the door open. (Not all nineteen: each step
+  // feels its whole reach through every solid of the world, here and in the bench's own count of it.) Wherever
+  // his whole reach would end, he is set down as shadowStepped asks: under the sky, in no room — before the
+  // house, or beyond it, or (the door open) on its threshold; never in the hall, and never on the floor of the
+  // study over it.
   {
     const row = rowOf('shadowstep', 'port');
     const spots = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]].map(([u, v]) => ({ x: inside.minX + (inside.maxX - inside.minX) * u, z: inside.minZ + (inside.maxZ - inside.minZ) * v }));
-    // the stands: 3 off its outer faces, every 2 along them, wherever a man may stand out of doors
+    // the stands: 3 off its outer faces, every 2.5 along them, wherever a man may stand out of doors
     const OFF = 3;
     const ring = [];
-    for (let x = H.minX - OFF; x <= H.maxX + OFF + 1e-6; x += 2) ring.push({ x, z: H.maxZ + OFF, side: 'before it' }, { x, z: H.minZ - OFF, side: 'behind it' });
-    for (let z = H.minZ - OFF + 2; z < H.maxZ + OFF - 1e-6; z += 2) ring.push({ x: H.minX - OFF, z, side: 'west of it' }, { x: H.maxX + OFF, z, side: 'east of it' });
+    for (let x = H.minX - OFF; x <= H.maxX + OFF + 1e-6; x += 2.5) ring.push({ x, z: H.maxZ + OFF, side: 'before it' }, { x, z: H.minZ - OFF, side: 'behind it' });
+    for (let z = H.minZ - OFF + 2.5; z < H.maxZ + OFF - 1e-6; z += 2.5) ring.push({ x: H.minX - OFF, z, side: 'west of it' }, { x: H.maxX + OFF, z, side: 'east of it' });
+    const LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 12, 16, LEVEL];
+    want(LEVELS[0] === row.from && row.dist + row.more * (9 - row.from) > Math.hypot(H.maxX - H.minX, H.maxZ - H.minZ) + 2 * OFF, `the reaches tried at the house (Influence ${LEVELS.join(', ')}) do not run from the least to clean over it`);
     const stands = ring.filter((p) => {
       const y = insides.groundAt(p.x, p.z);
       return mayStand(p.x, p.z, y) && !REALM_BOUND.clamp({ x: p.x, z: p.z }) && !solidAt(solids, p.x, p.z, RADIUS + 0.1, y) && underSky(p.x, y, p.z);
@@ -2040,9 +2045,10 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
       else sw.close(away);
       stepPlace(2.2);
       want(sw.state === (open ? 'open' : 'shut'), `the door is ${sw.state}, not ${open ? 'open' : 'shut'}`);
-      for (let level = row.from; level <= LEVEL; level++) {
+      for (const level of LEVELS) {
         trained(['shadowstep'], { inf: level });
         const reach = arts.portReach(P.artById('shadowstep'));
+        want(reach === row.dist + row.more * (level - row.from), `a Shadow Step at Influence ${level} reaches ${reach}`);
         for (const stand of stands) {
           for (const spot of spots) {
             clean();
@@ -2072,7 +2078,7 @@ section('the arts: cast at the oak post and the pillar (their y), at the walls, 
     want(sw.state === 'shut', `the door is ${sw.state} after the Shadow Steps at the house`);
     want(faults.length === 0, `${faults.length} of ${steps} Shadow Steps at the house from without went wrong: ${faults.slice(0, 4).join(' | ')}`);
     want(intoIt > 0 && overIt > 0, `the Shadow Steps at the house asked nothing of the rule: in ${intoIt} his whole reach ended in the house, ${overIt} set him down past a wall`);
-    say(`${steps} Shadow Steps at the house from ${stands.length} stands out of doors (${['before it', 'behind it', 'west of it', 'east of it'].map((s) => `${bySide(s)} ${s}`).join(', ')}), at Influence ${row.from} to ${LEVEL}, the door shut and open: never set down in the house (in ${intoIt} his whole reach ended in it; ${overIt} set him down past a wall or the house itself, ${stayed} left him where he stood, ${onThreshold} on the open door's threshold)`);
+    say(`${steps} Shadow Steps at the house from ${stands.length} stands out of doors (${['before it', 'behind it', 'west of it', 'east of it'].map((s) => `${bySide(s)} ${s}`).join(', ')}), at Influence ${LEVELS.join(', ')}, the door shut and open: never set down in the house (in ${intoIt} his whole reach ended in it; ${overIt} set him down past a wall or the house itself, ${stayed} left him where he stood, ${onThreshold} on the open door's threshold)`);
   }
 
   say(`${casts} casts of every art of the five paths at the oak post and the pillar, each as its own row says — ✗ refused, · cast and nothing struck, the rest struck: ${tried.join(' ')}`);

@@ -217,6 +217,15 @@ section('the fifth virtue: the ranks over five virtues, and every older save’s
       want(st.history[0]?.statTrained === 'ath', `${what}: his old deed trains ${st.history[0]?.statTrained}`);
     }
   }
+  // …and a v10 save one of whose four is missing, or is nothing (a hand edit, a damaged file): the recount counts
+  // the levels that are there. The save is read — store() says so if it was thrown away — and what it held is his.
+  for (const [what, rest] of [['Wisdom missing', {}], ['Wisdom nothing (null)', { wis: null }], ['Influence missing', { wis: { level: 6, xp: 0 }, inf: undefined }]]) {
+    const stats = { ath: { level: 7, xp: 5 }, int: { level: 14, xp: 3 }, inf: { level: 6, xp: 0 }, ...rest };
+    const st = store({ ...structuredClone(blank), saveVersion: 10, rank: 'King', coins: 37, stats, history: [{ date: '2026-01-01', questText: 'Lifted', statTrained: 'ath', type: 'daily' }] });
+    want(st.saveVersion === 15 && st.coins === 37 && st.history[0]?.questText === 'Lifted' && JSON.stringify(st.stats.ath) === JSON.stringify({ level: 7, xp: 5 }), `a v10 save, ${what}: not read (v${st.saveVersion}, ${st.coins} coins, ${st.history.length} deeds, Athleticism ${JSON.stringify(st.stats.ath)})`);
+    // (Athleticism 7, Intelligence set back to 1, the one of Wisdom and Influence that is there 6, the fifth 1)
+    want(st.rank === rankForTotalLevels(7 + 1 + 6 + 1) && st.rank === 'Squire', `a v10 save, ${what}: a ${st.rank}, not the Squire the levels it has make`);
+  }
 
   // A FIFTH VIRTUE MISSING OR MANGLED, at any version (a hand edit, a damaged file, a copy from another build): it
   // is a table with a whole level, 1 or more, and its XP — or the next deed counts his rank from no number at all

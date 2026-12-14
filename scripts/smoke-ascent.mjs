@@ -10,7 +10,8 @@
 //                                       the dragic's minds, shadow and shapes, the meric's mending, vines and
 //                                       the four elements
 //   node scripts/smoke.mjs character    the Character tab beside Settings on Esc, before and after a mentor:
-//                                       a key put, swapped and cleared by clicks
+//                                       the five virtues and all his XP, the five masters, the arts of the five
+//                                       kinds and how each stands; a key put, swapped and cleared by clicks
 //   node scripts/smoke.mjs ascension    the work his mentor gives: wolves, the boar, the bandits, the militia
 //                                       — by arms and by wits — and what a fall costs
 //   node scripts/smoke.mjs coronation   the ceremony at each master's mark: put off, cut short, held
@@ -2515,7 +2516,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
 
   // ════════════════════════════════════════════════════════════════════════════
   if (scenario === 'ascension') {
-    // The Ascension's work, given by his mentor — whichever of the four he chose. In the page: `fight(band)` — he stands his ground and the world is stepped
+    // The Ascension's work, given by his mentor — whichever of the five he chose. In the page: `fight(band)` — he stands his ground and the world is stepped
     // while his arts are used on whatever comes (a fixed order of keys, no dodging), as far as the
     // band's end or his own.
     const fighter = () =>
@@ -2586,7 +2587,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
 
     // 2) a Squire swordsman of Lady Basilia's takes the wolves from her, and kills them — and another master
     // gives him no work: one master to a squire
-    await load(seed({ rank: 'Squire', levels: [9, 1, 1, 1], training: train('basilia', 'sword', ['lunge', 'whirl', 'rising', 'edge']), met: { basilia: true, warin: true } }));
+    await load(seed({ rank: 'Squire', levels: [9, 1, 1, 1, 1], training: train('basilia', 'sword', ['lunge', 'whirl', 'rising', 'edge']), met: { basilia: true, warin: true } }));
     await fighter();
     {
       const before = await vitals();
@@ -2657,8 +2658,56 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(heard(next, /Nothing I would send you to yet\. That is work for a Knight\./), `a Squire with the wolves done is not told the boar wants a Knight (${next.map((l) => l.text).join(' / ')})`);
     }
 
+    // 2b) the fifth master gives the same work as any of them: a Squire meric of Elder Oswin's takes the wolves
+    // from him in his grove — Lady Basilia, not his master, has none for him — and, with Wisdom enough for it, ends
+    // them at the watch fires: the bounty is told with Elder Oswin's name
+    await load(seed({ rank: 'Squire', levels: [1, 1, C.arc.wolves.wits, 1, 6], training: train('oswin', 'meric', ['mend', 'vines', 'absorb']), met: { oswin: true, basilia: true } }));
+    await fighter();
+    {
+      const before = await vitals();
+      want((await g(() => ['wolves', 'boar', 'bandits'].map((id) => window.__game.ascent.rules.taskState(id)).join())) === 'open,closed,closed', 'a Squire of Elder Oswin’s should be offered the wolves and nothing more');
+      await toMaster('basilia', W);
+      const elsewhere = await talk(byWords('Goodbye'));
+      want(await free(), 'the keys never came back after a talk with a master not his own (Elder Oswin’s squire)');
+      const fp = factsOf('basilia', { rank: 'Squire', mentor: 'oswin' });
+      want(elsewhere.some((l) => l.text === BASILIA.pupilGreet(fp)) && !elsewhere.some((l) => l.replies?.includes('Is there work for me?')), `Lady Basilia offered Elder Oswin's squire work (${elsewhere.map((l) => `${l.text} [${l.replies ?? ''}]`).join(' / ')})`);
+      await toMaster('oswin', W);
+      const said = await talk(byWords('I’ll see to it', 'Is there work for me?', 'Goodbye'));
+      want(await free(), 'the keys never came back after the work was taken from Elder Oswin');
+      withinBox(said, 'the wolves, given by Elder Oswin');
+      want(said.some((l) => l.who === 'Elder Oswin') && heard(said, /Wolves have come down into the Brackenwood/) && heard(said, /Take the east road into the wood/) && heard(said, /The wolves: follow the mark along the east road/), `Elder Oswin did not give the wolves as work (${said.map((l) => l.text).join(' / ')})`);
+      want(heard(said, /no wolf stays where three fires burn/) && !heard(said, /A wiser man might not need to fight at all/), 'a man with the Wisdom for it is not told of the watch fires');
+      const t = await task('wolves');
+      want(t?.taken === dstr(0) && !t.done, `the wolves, taken from Elder Oswin: ${JSON.stringify(t)}`);
+      const mark = await g(() => { const w = window.__game.ascent.arc.waymark(); return w && { id: w.id, label: w.label }; });
+      want(mark?.id === 'site-wolves' && mark.label === 'The wolves', `the mark to the work Elder Oswin gave: ${JSON.stringify(mark)}`);
+      samePay(before, await vitals(), 'taking the work from Elder Oswin');
+
+      const site = await g(() => ({ x: window.__game.ascent.arc.sites.wolves.x, z: window.__game.ascent.arc.sites.wolves.z }));
+      await put(P.wolves.x, P.wolves.z, site.x, site.z);
+      want(await until(() => window.__game.ascent.arc.state().spawned.wolves, null, 15000), 'the pack never came (Elder Oswin’s squire)');
+      const fires = await g(() => window.__game.ascent.arc.fires.map((f) => ({ x: f.x, z: f.z })));
+      const coins0 = (await vitals()).coins;
+      const xp0 = (await vitals()).xp;
+      for (const [i, f] of fires.entries()) {
+        // (set down on the side of the fire away from the pack)
+        const out = Math.hypot(f.x - site.x, f.z - site.z) || 1;
+        await put(f.x + ((f.x - site.x) / out) * 1.25, f.z + ((f.z - site.z) / out) * 1.25, f.x, f.z);
+        want(/light the watch fire/.test(await promptOffered()), `no prompt at watch fire ${i + 1} (Elder Oswin’s squire)`);
+        await page.keyboard.press('KeyE');
+        want(await until((i) => window.__game.ascent.arc.state().lit[i], i, 15000), `watch fire ${i + 1} never caught (Elder Oswin’s squire)`);
+      }
+      want(await until(() => !!window.__game.getState().arc.wolves.done, null, 15000), 'three fires did not end the wolves (Elder Oswin’s squire)');
+      await wait(2500);
+      const done = await task('wolves');
+      want(done.how === 'wits', `the wolves Elder Oswin gave, by fires: ${JSON.stringify(done)}`);
+      const after = await vitals();
+      want(after.coins === coins0 + C.arc.wolves.pay && after.xp === xp0 && after.streak === before.streak, `the bounty of Elder Oswin's work: ${after.coins - coins0} coins, and no XP`);
+      want((await toasts()).includes(`The reeve pays the wolf bounty: +${C.arc.wolves.pay} coins. ${masterWho('oswin')} will want to hear of it.`), `the bounty is not told with Elder Oswin's name (${await toasts()})`);
+    }
+
     // 3) the wolves by wits (Master Gervase's squire, a wizard): three watch fires, and no blow struck — and what a fall costs
-    await load(seed({ rank: 'Squire', levels: [2, 2, 6, 2], training: train('gervase', 'wizard', ['firebolt', 'frost', 'ward'], { focus: 'wand' }), arc: { wolves: { taken: dstr(-1) } }, met: { gervase: true } }));
+    await load(seed({ rank: 'Squire', levels: [2, 2, 6, 2, 2], training: train('gervase', 'wizard', ['firebolt', 'wild', 'frost', 'push', 'ward'], { focus: 'wand' }), arc: { wolves: { taken: dstr(-1) } }, met: { gervase: true } }));
     await fighter();
     {
       // first, a fall: among the pack with no fight in him
@@ -2718,7 +2767,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     // 3b) on the road nothing fights him. With the pack on him he takes the road to Highstrand (the
     // journey's card over the world, his keys withheld, half a minute on foot): he is set down whole,
     // and was never killed behind the card; the pack is gone with the place.
-    await load(seed({ rank: 'Squire', levels: [2, 2, 6, 2], training: train('gervase', 'wizard', ['firebolt', 'frost', 'ward'], { focus: 'wand' }), arc: { wolves: { taken: dstr(-1) } }, met: { gervase: true } }));
+    await load(seed({ rank: 'Squire', levels: [2, 2, 6, 2, 2], training: train('gervase', 'wizard', ['firebolt', 'wild', 'frost', 'push', 'ward'], { focus: 'wand' }), arc: { wolves: { taken: dstr(-1) } }, met: { gervase: true } }));
     await fighter();
     {
       const site = await g(() => ({ x: window.__game.ascent.arc.sites.wolves.x, z: window.__game.ascent.arc.sites.wolves.z }));
@@ -2749,7 +2798,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
 
     // 4) a Knight wizard of Dame Idonea's: the militia raised from her visit, and the great boar given — taken in the old wolf pit
     const knows = (n) => Object.fromEntries(['flaxwife', 'clerkwife', 'thatcher', 'reeve', 'alewife', 'potter', 'wright', 'dairy', 'cottar', 'carter'].slice(0, n).map((id) => [id, { met: dstr(-10) }]));
-    await load(seed({ rank: 'Knight', levels: [4, 4, 13, 4], training: train('idonea', 'wizard', ['firebolt', 'frost', 'ward', 'fireball', 'chain'], { focus: 'staff' }), arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'wits' } }, met: { idonea: true }, folk: knows(8) }));
+    await load(seed({ rank: 'Knight', levels: [4, 4, 13, 4, 4], training: train('idonea', 'wizard', artsOf('wizard').filter((a) => a.level <= 13).map((a) => a.id), { focus: 'staff' }), arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'wits' } }, met: { idonea: true }, folk: knows(8) }));
     await fighter();
     {
       const before = await vitals();
@@ -2827,9 +2876,10 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(/The great boar is in the pit/.test(await captions()), 'the boar’s end in the pit was not told');
     }
 
-    // 4b) the boar by arms: a Knight swordsman of Dame Idonea's builds the Crossbow she taught him at her work
-    // table, opens with a quarrel from it, then stands and trades blows with the boar
-    await load(seed({ rank: 'Knight', levels: [16, 3, 3, 3], owned: ['cudgel', 'quarterstaff', 'sword'], wielded: 'sword', training: train('idonea', 'sword', ['lunge', 'whirl', 'rising', 'edge', 'flash'], { building: 'crossbow' }), arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'arms' }, boar: { taken: dstr(-1) } }, met: { idonea: true } }));
+    // 4b) the boar by arms: a Knight swordsman of Dame Idonea's builds the Crossbow Master Gervase taught him at
+    // HER work table (a device waits at his mentor's bench), opens with a quarrel from it, then stands and trades
+    // blows with the boar
+    await load(seed({ rank: 'Knight', levels: [16, 3, 3, 3, 3], owned: ['cudgel', 'quarterstaff', 'sword'], wielded: 'sword', training: train('idonea', 'sword', ['lunge', 'whirl', 'rising', 'edge', 'flash'], { building: 'crossbow' }), arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'arms' }, boar: { taken: dstr(-1) } }, met: { idonea: true } }));
     await fighter();
     {
       const crossbow = artById('crossbow');
@@ -2885,8 +2935,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await load(
       seed({
         rank: 'Lord',
-        levels: [8, 8, 21, 8],
-        training: train('basilia', 'wizard', ['firebolt', 'frost', 'ward', 'fireball', 'chain', 'starfall'], { focus: 'staff' }),
+        levels: [8, 8, 21, 8, 8],
+        training: train('basilia', 'wizard', artsOf('wizard').map((a) => a.id), { focus: 'staff' }),
         arc: { wolves: { taken: dstr(-9), done: dstr(-8), how: 'wits' }, boar: { taken: dstr(-5), done: dstr(-4), how: 'wits' }, bandits: { taken: dstr(-1) }, militia: { raised: dstr(-4) } },
         met: { basilia: true },
         folk: knows(9),
@@ -2937,7 +2987,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await load(
       seed({
         rank: 'Lord',
-        levels: [30, 5, 5, 5],
+        levels: [30, 5, 5, 5, 5],
         owned: ['cudgel', 'quarterstaff', 'sword'],
         wielded: 'sword',
         training: train('warin', 'sword', ['lunge', 'whirl', 'rising', 'edge', 'flash', 'storm']),
@@ -3002,21 +3052,28 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await frames(3);
       await page.screenshot({ path: 'scripts/smoke-ascension-camp.png' });
     }
-    console.log('ascension check: the gates, the work given by three masters (and not by another master), the wolves by arms and by fires, a fall, the road, the militia, the boar in the pit and by arms with a Crossbow built at Dame Idonea’s table, the bandits by parley and by arms');
+    console.log('ascension check: the gates, the work given by his own master — Elder Oswin among them — and not by another, the wolves by arms and by fires, a fall, the road, the militia, the boar in the pit and by arms with a Crossbow built at Dame Idonea’s table, the bandits by parley and by arms');
   }
 
   // ════════════════════════════════════════════════════════════════════════════
   if (scenario === 'coronation') {
     // The crown was earned the moment he reached King (the `crown` scenario); this is the ceremony held for it —
-    // by his mentor, at the ceremony's mark of his mentor's place: four Kings, a squire of each master.
+    // by his mentor, at the ceremony's mark of his mentor's place: five Kings, a squire of each master — the
+    // fifth Elder Oswin's, crowned in his grove.
     const C = await g(() => JSON.parse(JSON.stringify(window.__game.CONFIG)));
     const crownedAt = new Date(Date.now() - 2 * 864e5).toISOString();
+    // each a King by a single level (CONFIG.ranks: the five virtues together), his own master's virtue the
+    // strongest: [Athleticism, Intelligence, Wisdom, Influence, Mindfulness]
+    const kingly = (i) => { const rest = Math.floor((FLOOR.King - 1) / 5) - 2; return [rest, rest, rest, rest, rest].map((n, k) => (k === i ? FLOOR.King - 4 * rest : n)); };
     const KINGS = {
-      warin: { levels: [22, 16, 16, 16], title: 'sword', arts: ['lunge', 'whirl', 'rising', 'edge', 'flash', 'storm'] },
-      idonea: { levels: [16, 16, 22, 16], title: 'wizard', arts: ['firebolt', 'frost', 'ward', 'fireball'] },
-      gervase: { levels: [16, 22, 16, 16], title: 'artificer', arts: ['crossbow', 'caltrops'] },
-      basilia: { levels: [16, 16, 16, 22], title: 'sorcerer', arts: ['wild', 'push'] },
+      warin: { levels: kingly(0), title: 'sword', arts: ['lunge', 'whirl', 'rising', 'edge', 'flash', 'storm'] },
+      idonea: { levels: kingly(2), title: 'wizard', arts: ['firebolt', 'wild', 'frost', 'push'] },
+      gervase: { levels: kingly(1), title: 'artificer', arts: ['crossbow', 'caltrops'] },
+      basilia: { levels: kingly(3), title: 'dragic', arts: ['mindspeech', 'shadowstep'] },
+      oswin: { levels: kingly(4), title: 'meric', arts: ['mend', 'vines'] },
     };
+    want(MASTER_ORDER.length === 5 && MASTER_ORDER.every((id) => KINGS[id] && KINGS[id].title === C.masters[id].path), `a King for each of the five masters, of his master's own kind: ${MASTER_ORDER}`);
+    const HOW_MANY = inWords(MASTER_ORDER.length); // ("five": as the game says it — src/ascent/mentorTalk.js, src/ui/panels.js)
     // a King not yet crowned, the work all done: a squire of `mentor` (null: of no one), met or not
     const king = (mentor, { met = true } = {}) =>
       seed({
@@ -3059,10 +3116,11 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     {
       const s = await g(() => ({ owed: window.__game.ascent.rules.coronationOwed(), mentor: window.__game.ascent.rules.mentorId() }));
       want(s.owed && s.mentor === null, `a King with no mentor: ${JSON.stringify(s)}`);
-      const waits = 'There is a crown to be set on your head. First, choose your mentor among the four masters of the Brackenwood.';
+      const waits = `There is a crown to be set on your head. First, choose your mentor among the ${HOW_MANY} masters of the Brackenwood.`;
+      want(HOW_MANY === 'five', `the masters of the Brackenwood are counted “${HOW_MANY}”`);
       want(await until((line) => (window.__seen?.toasts ?? []).includes(line), waits, 20000), `a King with no mentor is not told to choose one (${await toasts()})`);
       const board = await boardSays();
-      want(board === 'The crown is earned. Choose a mentor among the four masters of the Brackenwood: your mentor will set it on your head.', `the Board, a King with no mentor: “${board}”`);
+      want(board === `The crown is earned. Choose a mentor among the ${HOW_MANY} masters of the Brackenwood: your mentor will set it on your head.`, `the Board, a King with no mentor: “${board}”`);
       const row = await crownRow();
       want(row === 'Earned — choose a mentor first: your mentor will crown you', `his page's Coronation, no mentor: “${row}”`);
       const W = await where();
@@ -3075,8 +3133,9 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(await g(() => window.__game.ascent.rules.coronationOwed() && !window.__game.getState().training), '“Not today” chose a mentor, or put the crown away');
     }
 
-    // 2) four Kings, a squire of each master: the ceremony at his master's mark. Sir Warin's King has never met
-    // him, and puts it off once; Master Gervase's falls at the kneel — cut short, still owed — and then it is held.
+    // 2) five Kings, a squire of each master: the ceremony at his master's mark. Sir Warin's King has never met
+    // him, and puts it off once; Master Gervase's falls at the kneel — cut short, still owed — and then it is
+    // held; Elder Oswin's is crowned in the open middle of the grove, a Meric with all a Meric's health.
     for (const id of MASTER_ORDER) {
       const v = VOICES[id];
       const who = masterWho(id);
@@ -3085,8 +3144,14 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await load(king(id, { met: id !== 'warin' }));
       const W = await where();
       const mark = W[id].ceremony;
-      const owed = await g(() => ({ owed: window.__game.ascent.rules.coronationOwed(), crowned: window.__game.ascent.rules.isCrowned(), worn: window.__game.ascent.armor.worn() }));
-      want(owed.owed && !owed.crowned && !owed.worn.crowned && owed.worn.tier === 2 && owed.worn.path === KINGS[id].title, `a King of ${who}'s, not yet crowned: ${JSON.stringify(owed)}`);
+      const owed = await g(() => ({ owed: window.__game.ascent.rules.coronationOwed(), crowned: window.__game.ascent.rules.isCrowned(), worn: window.__game.ascent.armor.worn(), title: window.__game.ascent.rules.titlePath(), maxHp: window.__game.player.maxHp }));
+      want(owed.owed && !owed.crowned && !owed.worn.crowned && owed.worn.tier === 2 && owed.worn.path === KINGS[id].title && owed.title === KINGS[id].title, `a King of ${who}'s, not yet crowned: ${JSON.stringify(owed)}`);
+      want(owed.maxHp === C.player.maxHp * (C.paths.health[KINGS[id].title] ?? 1), `the health of a King of ${who}'s, a ${PATHS[KINGS[id].title].name}: ${owed.maxHp}`);
+      if (id === 'oswin') {
+        // the fifth place: the mark is the grove's own (LAYOUT.masters.oswin.ceremony), in the open middle of his glade
+        const grove = await g(() => { const M = window.__game.layout.LAYOUT.masters.oswin; return { x: M.ceremony.x, z: M.ceremony.z, mid: { x: M.grove.x, z: M.grove.z }, half: M.grove.half }; });
+        want(mark && Math.hypot(mark.x - grove.x, mark.z - grove.z) < 0.01 && Math.hypot(mark.x - grove.mid.x, mark.z - grove.mid.z) < grove.half, `Elder Oswin's ceremony mark is not the grove's (${JSON.stringify(mark)}; ${JSON.stringify(grove)})`);
+      }
       const board = await boardSays();
       want(board === `The crown is earned. ${who} waits ${v.waitsAt} to set it on your head.`, `the Board, ${who}'s King: “${board}”`);
       want((await crownRow()) === `Earned — ${who} waits to crown you`, `his page's Coronation does not say ${who} waits`);
@@ -3177,20 +3242,22 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         await shutSheet();
       }
     }
-    console.log('coronation check: a King with no mentor told to choose; at each master’s mark: asked, put off, cut short by a fall and still owed, held once, the crown worn after and kept across a load');
+    console.log('coronation check: a King with no mentor told to choose among the five; at each of the five masters’ marks — Elder Oswin’s in his grove: asked, put off, cut short by a fall and still owed, held once, the crown worn after and kept across a load');
   }
 
   // ════════════════════════════════════════════════════════════════════════════
   if (scenario === 'masters') {
-    // The four masters' places, walked into as a man walks: from each path's mouth to the master, the
+    // The five masters' places, walked into as a man walks: from each path's mouth to the master, the
     // waymark leading; the E prompt naming him by his trade until they have met. Then, a squire of Master
     // Gervase's who has been shown the stone: Dame Idonea's door opened and shut (and never shut on him),
     // her stair climbed, the peace of her study; Lady Basilia's gate from without and within, a rider kept
     // out of her court, her hall's door; the knock on Master Gervase's stone, the stair down, the workshop's
     // light, the stone shut behind him and the lever that opens it again — the eye kept in each room, and an
-    // art at a target in each place (and a bolt stopped by a wall). The world is the game's own here: he
-    // walks the game's own walkRoute in the page's own time, and is read about three times a second.
-    const PLACE = { warin: 'yard', idonea: 'house', gervase: 'workshop', basilia: 'hall' };
+    // art at a target in each place (and a bolt stopped by a wall); and the fifth place, Elder Oswin's grove
+    // in the wood north-west of the village: open ground with no door to it, his three straw figures, and the
+    // four elements a meric takes into his body, each where grove.js stands it. The world is the game's own
+    // here: he walks the game's own walkRoute in the page's own time, and is read about three times a second.
+    const PLACE = { warin: 'yard', idonea: 'house', gervase: 'workshop', basilia: 'hall', oswin: 'grove' };
     // the E prompt's own words, without its "Press E — "
     const offered = async () => (await promptOffered()).replace(/^Press E — /, '');
     const shownNow = async () => (await promptNow()).replace(/^Press E — /, '');
@@ -3284,20 +3351,25 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
         return { hits: V.hits.map((h) => `${h.master}:${h.kind}`), spent: s0 - V.stamina(), bolts: G.ascent.arts.state().bolts, mode: G.player.mode };
       }, [t, from, key, y === undefined ? null : y + 0.5]);
 
-    // ---- 1) a Squire who has chosen no master yet: the four paths, walked (the narrator's day: the waymark is out)
-    await load(seed({ rank: 'Squire', levels: [3, 3, 3, 3] }), '', { loud: true });
+    // ---- 1) a Squire who has chosen no master yet: the five paths, walked (the narrator's day: the waymark is out)
+    await load(seed({ rank: 'Squire', levels: [3, 3, 3, 3, 3] }), '', { loud: true });
     let W = await where();
     const L = await g(() => JSON.parse(JSON.stringify(window.__game.layout.LAYOUT.masters)));
+    want(MASTER_ORDER.length === 5 && MASTER_ORDER.every((id) => L[id]?.place === PLACE[id]), `the five masters' places: ${MASTER_ORDER.map((id) => `${id} ${L[id]?.place}`).join(', ')}`);
+    // a spot of Elder Oswin's glade, given in its own frame (grove.js: +z looks back down the path), in the world
+    const glade = (lx, lz) => ({ x: L.oswin.grove.x + lx * Math.cos(L.oswin.grove.turn) + lz * Math.sin(L.oswin.grove.turn), z: L.oswin.grove.z - lx * Math.sin(L.oswin.grove.turn) + lz * Math.cos(L.oswin.grove.turn) });
     // the places' own E spots (the doors, the gate, the stone, the lever): where they are offered from
     const SPOT = await g(() => Object.fromEntries(window.__game.ascent.masters.spots.map((s) => [s.id, { x: s.x, y: s.y, z: s.z, r: s.radius }])));
     // the last steps to each master, round what stands in the way (the benches' own walks: his yard is open on
     // the path's side; her hall's door and her lectern are on one line; the lady's brazier stands between her gate
-    // and her; the craftsman is come at from beside his trestle table)
+    // and her; the craftsman is come at from beside his trestle table; the Elder's glade stands open — in between
+    // its two mossy stones and up its open middle)
     const LAST = {
       warin: [[W.warin.at.x, W.warin.at.z]],
       idonea: [[SPOT['house-door'].x, SPOT['house-door'].z - 2.6], [W.idonea.at.x, W.idonea.at.z]],
       gervase: [[W.gervase.spot.x - 2.4, W.gervase.spot.z + 2.9], [W.gervase.spot.x - 2.3, W.gervase.spot.z + 0.1], [W.gervase.spot.x - 1.25, W.gervase.spot.z + 0.1]],
       basilia: [[SPOT['hall-gate'].x, SPOT['hall-gate'].z - 4.25], [-47.5, -108.5], [W.basilia.at.x, W.basilia.at.z]],
+      oswin: [[glade(0, 3).x, glade(0, 3).z], [W.oswin.at.x, W.oswin.at.z]],
     };
     for (const id of MASTER_ORDER) {
       const who = masterWho(id);
@@ -3358,6 +3430,18 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       await wait(400);
       const named = await offered();
       want(named === `talk with ${who}`, `once met, the prompt by ${who} says “${named}”`);
+      // Elder Oswin's grove: the path has brought him from its mouth into the glade — out of doors, no room about
+      // him and none of the places' own E spots (no door, no gate) — and the Elder stands at his post in it
+      if (id === 'oswin') {
+        const at = await g(() => {
+          const G = window.__game;
+          const m = G.ascent.masters.oswin;
+          const p = G.player.pos;
+          return { place: m.place.id, within: m.place.within(p.x, p.z, p.y, 0), room: G.insides.roomAt(p.x, p.y, p.z)?.id ?? null, spots: m.place.spots.length, off: Math.hypot(m.where().x - m.place.post.x, m.where().z - m.place.post.z), mouth: Math.hypot(G.layout.LAYOUT.masters.oswin.mouth.x - p.x, G.layout.LAYOUT.masters.oswin.mouth.z - p.z) };
+        });
+        console.log('grove: come to by its path', JSON.stringify(at));
+        want(at.place === 'grove' && at.within && at.room === null && at.spots === 0 && at.off < 0.6 && at.mouth > 25, `at Elder Oswin's grove: ${JSON.stringify(at)}`);
+      }
       // Master Gervase's stone is a stone like any other to a man he has not shown it
       if (id === 'gervase') {
         const K = W.places.stone;
@@ -3379,13 +3463,14 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     }
 
     // ---- 2) a squire of Master Gervase's, shown the stone; a Lunge, a Firebolt (the wand in hand), a Crossbow
-    // built and the Wild Bolt on his keys — and all four masters met
+    // built, the Wild Bolt and Absorb on his keys (Elder Oswin's first two arts learned before it, as their order
+    // asks) — and all five masters met
     await load(
       seed({
         rank: 'Squire',
-        levels: [2, 6, 2, 2],
-        training: train('gervase', 'artificer', ['lunge', 'firebolt', 'crossbow', 'wild'], { focus: 'wand', shown: dstr(-2) }),
-        met: { warin: true, idonea: true, gervase: true, basilia: true },
+        levels: [2, 6, 2, 2, 5],
+        training: train('gervase', 'artificer', ['lunge', 'firebolt', 'crossbow', 'wild', 'mend', 'vines', 'absorb'], { focus: 'wand', shown: dstr(-2), keys: ['lunge', 'firebolt', 'crossbow', 'wild', 'absorb', 'mend'] }),
+        met: Object.fromEntries(MASTER_ORDER.map((id) => [id, true])),
       })
     );
     W = await where();
@@ -3626,6 +3711,76 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       }, [pell]);
       want(atPell.hits.join() === 'warin:pell', `the Firebolt at a pell of his yard: ${JSON.stringify(atPell)}`);
     }
-    console.log('masters check: the four paths walked with the waymark leading, each master named once met; her door and stair and her study’s peace; the gate, a rider kept out, the hall’s door; the knock, the stair down, the workshop’s light, the stone shut behind and the lever; an art at a target in each place, a bolt stopped by a wall');
+
+    // Elder Oswin's grove: an art at each of his three straw figures, from the open middle of the glade; and the
+    // four elements a meric takes into his body — the spring, the fire ring, the great oak, the storm-struck oak —
+    // each where grove.js stands it, and each taken in by Absorb from beside it (and nothing, out in the middle)
+    {
+      // (the figures as grove.js stands them, in the glade's own frame; and where a bolt is loosed at each from,
+      // so that no other figure stands in its way)
+      const FROM = [[-1.0, 5.5], [-3.0, 7.6], [-0.5, 6.5]];
+      const figures = W.oswin.targets;
+      want(figures.length === 3 && figures.every((t) => t.kind === 'figure'), `Elder Oswin's straw figures: ${JSON.stringify(figures.map((t) => t.kind))}`);
+      for (const [i, figure] of figures.entries()) {
+        const at = await castAt(figure, glade(...FROM[i]), 2);
+        want(at.hits.join() === 'oswin:figure' && at.spent > 0 && at.bolts === 0, `the Firebolt at straw figure ${i + 1} of his grove: ${JSON.stringify(at)}`);
+      }
+      await frames(3);
+      await page.screenshot({ path: 'scripts/smoke-masters-grove-inside.png' });
+
+      // the elements: the place's own list (what Absorb is given) against the grove's named points and the map's spring
+      const E = await g(() => {
+        const P = window.__game.ascent.masters.oswin.place;
+        const point = ({ x, z }) => ({ x, z });
+        return {
+          elements: P.elements.map(({ kind, x, z, r }) => ({ kind, x, z, r })),
+          named: { water: point(P.grove.spring), fire: point(P.grove.fire), wood: point(P.grove.oak), lightning: point(P.grove.struck) },
+          within: P.elements.map((e) => P.within(e.x, e.z, 0, 0)),
+        };
+      });
+      console.log('grove: the elements', JSON.stringify(E.elements));
+      want(E.elements.map((e) => e.kind).join() === 'water,fire,wood,lightning' && E.within.every(Boolean), `the grove's elements: ${JSON.stringify(E)}`);
+      for (const e of E.elements) want(Math.hypot(e.x - E.named[e.kind].x, e.z - E.named[e.kind].z) < 0.01 && e.r > 0, `the grove's ${e.kind} is not where grove.js stands it: ${JSON.stringify(e)}, not ${JSON.stringify(E.named[e.kind])}`);
+      const spring = glade(L.oswin.spring.u, L.oswin.spring.v);
+      want(Math.hypot(E.named.water.x - spring.x, E.named.water.z - spring.z) < 0.01, `the spring is not where the map draws it (${JSON.stringify(E.named.water)}, not ${JSON.stringify(spring)})`);
+      want(JSON.stringify(W.oswin.elements) === JSON.stringify(E.elements), 'the elements read at the place and through the masters differ');
+      // …and each is found there by a man with the art for it: stood a little off it on the glade's side, Absorb
+      // takes THAT element into his body; out in the open middle, with none of them in reach, it is refused
+      const found = await g(([elements, k]) => {
+        const G = window.__game;
+        const V = window.__v5;
+        const A = G.ascent;
+        const art = A.rules.artById('absorb');
+        const reach = art.does.find((d) => d.kind === 'absorb').range;
+        const mid = V.glade(0, 0);
+        const out = { reach, each: {}, far: elements.map((e) => +Math.hypot(mid.x - e.x, mid.z - e.z).toFixed(2)) };
+        for (const e of elements) {
+          const d = Math.hypot(mid.x - e.x, mid.z - e.z);
+          const off = e.r + 2.2;
+          V.put(e.x + ((mid.x - e.x) / d) * off, e.z + ((mid.z - e.z) / d) * off, e.x, e.z);
+          const why = A.arts.refusal(art);
+          const s0 = V.stamina();
+          V.art(k);
+          V.run(1.1);
+          out.each[e.kind] = { why, held: A.arts.lasts().held?.kind ?? null, spent: s0 - V.stamina(), cost: art.cost, tile: A.arts.bar()[k - 1].holds ?? null };
+        }
+        V.put(mid.x, mid.z, mid.x, mid.z + 1);
+        const s0 = V.stamina();
+        const why = A.arts.refusal(art);
+        V.art(k);
+        V.run(0.6);
+        out.middle = { why, held: A.arts.lasts().held?.kind ?? null, spent: s0 - V.stamina() };
+        A.arts.reset();
+        A.arts.readyAll();
+        return out;
+      }, [E.elements, 5]);
+      console.log('grove: Absorb beside each element', JSON.stringify(found));
+      for (const e of E.elements) {
+        const o = found.each[e.kind];
+        want(o.why === '' && o.held === e.kind && o.tile === e.kind && o.spent === o.cost, `Absorb beside the grove's ${e.kind}: ${JSON.stringify(o)}`);
+      }
+      want(found.far.every((d) => d > found.reach) && found.middle.why === 'nothing' && found.middle.held === null && found.middle.spent === 0, `in the open middle of the glade (the elements ${found.far} paces off, Absorb's reach ${found.reach}): ${JSON.stringify(found.middle)}`);
+    }
+    console.log('masters check: the five paths walked with the waymark leading, each master named once met; her door and stair and her study’s peace; the gate, a rider kept out, the hall’s door; the knock, the stair down, the workshop’s light, the stone shut behind and the lever; Elder Oswin’s open grove, his straw figures and its four elements; an art at a target in each place, a bolt stopped by a wall');
   }
 }
