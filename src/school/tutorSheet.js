@@ -204,7 +204,6 @@ function journalHomework(classId) {
 // ---------- the sheet ----------
 
 let open = null; // the tutor's sheet in hand: { close }
-export const tutorSheetOpen = () => open !== null;
 
 export async function openTutor({ tutorId, mode = 'lesson', classId = null, lessonId = null } = {}) {
   if (open) return;

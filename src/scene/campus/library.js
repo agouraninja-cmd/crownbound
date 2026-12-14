@@ -1782,8 +1782,6 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
         canvas: face.canvas,
         texture: face.texture,
         refresh: face.refresh,
-        blank: face.blank,
-        dispose: face.dispose,
         width: BOARD.w,
         height: BOARD.h,
         x: cx,
@@ -2046,7 +2044,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     lights,
     update,
     // the Quiet Rooms (The Tutors and the Quiet Rooms, 2026-12-13)
-    studyRooms, // [{ id, name, box, y, lamp, door: swing, seat, board: { group, canvas, texture, refresh(), blank(), width, height, x, y, z, facing } }]
+    studyRooms, // [{ id, name, box, y, lamp, door: swing, seat, board: { group, face, canvas, texture, refresh(), width, height, x, y, z, facing } }]
     tutors, // [{ id, name, scholar, x, y, z, facing, table: { x, z } }]
     tutorsRoom, // { id: 'tutors', name, box, y, lamp } — for the campus's one room light
     passage, // { id: 'quiet', name, box, y, lamp } — likewise

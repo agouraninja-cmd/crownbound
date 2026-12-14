@@ -21,8 +21,6 @@
 //     Resolves when he leaves: changed — what is kept differs from what was given; full — the last of
 //     what he wrote did not fit and was not kept.
 //   paintBoard(canvas, model)   paint a saved model (or a clean board) into a board's canvas
-//   whiteboardOpen()            one is open
-//   closeWhiteboard()           leave it from outside (as Leave does, keeping what fits)
 //
 // Tools: Marker (P), Eraser (E: it rubs out ink, and typed words it is drawn across), Words (T: click
 // to place, type, Enter for a new line, Esc or a click away sets them; click words already there to
@@ -98,10 +96,6 @@ export function paintBoard(canvas, model) {
 // ---------- the editor ----------
 
 let current = null;
-export const whiteboardOpen = () => !!current;
-export function closeWhiteboard() {
-  current?.close();
-}
 
 // a canvas lent to an editor → where it came from (its place, its class and style), until it is given back:
 // opened again while the last editor is still fading out, the canvas is still on that editor's stage — the

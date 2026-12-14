@@ -809,7 +809,6 @@ export function tutorHelper({ tutor, prof = () => null, cls = () => null, lesson
   const lessonFor = (item) => lessonOfItem(item) ?? lesson();
   return {
     name: tutor.short,
-    hintsGiven: (item) => had.get(keyOf(item)) ?? 0,
     async hint(item, given = null) {
       const key = keyOf(item);
       const count = typeof given === 'number' && Number.isFinite(given) ? countOf(given) : had.get(key) ?? 0;
