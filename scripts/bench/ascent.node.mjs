@@ -11,9 +11,9 @@
 //     aimed at, for an art aimed at one — strike nothing if it has none, and leave him on his feet on a
 //     floor. The dragic's and the meric's are held to their own rules there: a master's mind heard and
 //     spoken into from within the art's reach (and never taken), a wolf's taken and its body worn, the
-//     Shadow Step ending where a man may stand, a flight begun only under open sky (and one carried
-//     under a roof ended at once), an element taken in only where one stands within reach, and what
-//     lasts ended by its own key;
+//     Shadow Step ending where a man may stand, a flight begun only under open sky — in no room, and
+//     under no doorway's lintel — and one carried under either ended at once, an element taken in only
+//     where one stands within reach, and what lasts ended by its own key;
 //   · each art strikes with its own virtue: for a man who knows a cut, a spell, a device, a dark art and
 //     a meric's, every blow is the rule's own number (its measure × his weapon and training, or his
 //     rank, × ITS virtue's power), and one virtue raised raises its own kind's blows alone; the
@@ -64,6 +64,7 @@
 // (scripts/bench/virtues.node.mjs proves what each of the dragic's and the meric's arts DOES; this walks
 // them, with every other art, through the places and the rules all arts share.)
 import './ascent-dom.mjs';
+import { readFileSync } from 'node:fs';
 const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { terrainHeight, landHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
@@ -184,8 +185,12 @@ const extra = []; // marks stood up by a check of its own
 const minds = () => MASTER_ORDER.map((id) => ({ x: masters[id].spot.x, z: masters[id].spot.z, y: masters[id].where().y, top: 1.6, person: true, master: id, name: masterWho(id) }));
 // what of the world stands near enough to take in: here, what the masters' places offer (Elder Oswin's grove)
 const elementsBy = (x, z, y, range) => MASTER_ORDER.flatMap((id) => masters.places[id].elements ?? []).filter((e) => Math.hypot(e.x - x, e.z - z) <= range + (e.r ?? 0));
-// where a man may stand, as the glue says it (the walkable land, a master's ground — and under the ground only from under it)
-const standable = (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && player.pos.y < -1);
+// Where a man may stand, as the glue tells the arts — the glue's OWN line, lifted out of ascent.js's text (the glue
+// wants the game's page, and cannot be loaded here): the walkable land, a master's ground — and under the ground
+// only from under it. A copy written out here would go on saying what the glue said the day it was copied.
+const walkableLines = readFileSync(new URL('../../src/ascent/ascent.js', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => /^\s*walkable: \(x, z\) => .+,$/.test(line));
+if (walkableLines.length !== 1) throw new Error(`ascent.js has ${walkableLines.length} lines "walkable: (x, z) => …," in its hooks — this bench must be taught the new shape`);
+const standable = new Function('walkGap', 'masterGap', 'underGap', 'player', `'use strict';\nconst hooks = {\n${walkableLines[0]}\n};\nreturn hooks.walkable;`)(walkGap, masterGap, underGap, player);
 const arts = createArts({
   player,
   fx,
@@ -195,6 +200,7 @@ const arts = createArts({
   groundAt,
   peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule, as the glue gives it)
   roomAt: (x, y, z) => insides.roomAt(x, y, z), // (the room a pot is thrown in: it comes down in it)
+  skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up), // (what stands over a man's head, as the glue gives it: no flight under it)
   camYaw: () => camYaw,
   hooks: {
     struck: (target, damage, art) => struck.push([art?.id ?? 'swing', target.kind ?? target.foe?.kind ?? 'rat', damage, target]),
@@ -439,9 +445,31 @@ function leftWhole(art, where, cast) {
   const floor = groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
   want(Math.abs(player.pos.y - floor) < 0.05, `${art.name} ${where} left him off the floor (his feet at ${player.pos.y.toFixed(2)}, the floor at ${floor.toFixed(2)})`);
 }
+// the doors and gates of a master's place (each an E of its own)…
+const doorsOf = (m) => masters[m].place.spots.filter((sp) => typeof sp.act === 'function' && /\b(door|gate)\b/.test(String(sp.label)));
+// …each asked by its own E (the spot's act) to open, or to shut — he stands far off
+const swingAll = (to) => {
+  put(open.x, open.z, open.x + open.dx, open.z + open.dz);
+  for (const m of MASTER_ORDER) {
+    for (const sp of doorsOf(m)) if (String(sp.label).startsWith(to === 'open' ? 'open' : 'shut')) want(sp.act(player) === true, `${masterWho(m)}'s ${sp.id} would not ${to}`);
+  }
+  step(3);
+  for (const m of MASTER_ORDER) for (const sp of doorsOf(m)) want(String(sp.label).startsWith(to === 'open' ? 'shut' : 'open'), `${masterWho(m)}'s ${sp.id} is not ${to} (its E: ${String(sp.label)})`);
+};
+// What stands over a man whose feet are at (x, y, z), by the places' own boxes (the camera's: insides.boxes — a
+// lintel, a wall over a doorway, a floor, a roof of rock): 'stone' if one begins between the top of his head and
+// the height he would fly at; 'sky' if none stands over him at all; null if one does that is neither (not met at
+// any place: told, if it ever is).
+const FLY = P.ARTS.find((a) => has(a, 'fly'));
+const flyHeight = FLY.does.find((piece) => piece.kind === 'fly').height;
+const overHead = (x, y, z) => {
+  const over = insides.boxes.filter((b) => x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && b.maxY > y);
+  if (!over.length) return 'sky';
+  return over.some((b) => b.minY >= y + BODY_HEIGHT && b.minY <= y + flyHeight) ? 'stone' : null;
+};
 // What the dragic's and the meric's arts are held to at a target (see above). One art, cast as its row asks:
 // → what tryArt gives of the cast to be weighed with the rest, or null where the rule refuses it (and it was refused).
-const tally = { heard: 0, beyond: 0, taken: 0, kept: 0, stepped: 0, flown: 0, roofed: 0, held: 0, bare: 0 };
+const tally = { heard: 0, beyond: 0, taken: 0, kept: 0, stepped: 0, flown: 0, roofed: 0, unsure: 0, held: 0, bare: 0 };
 function byItsRule(art, t, at, m, where) {
   const face = Math.atan2(t.x - at.x, t.z - at.z);
   const room = insides.roomAt(at.x, at.y, at.z)?.id ?? null;
@@ -502,10 +530,15 @@ function byItsRule(art, t, at, m, where) {
     return r;
   }
   if (has(art, 'fly')) {
+    const over = overHead(at.x, at.y, at.z);
     const r = tryArt(art, face, at);
-    if (room) {
-      notCast(r, 'roof', `in ${room}`);
+    if (room || over === 'stone') {
+      notCast(r, 'roof', room ? `in ${room}` : 'in no room, with stone over his head');
       tally.roofed += 1;
+      return null;
+    }
+    if (over !== 'sky') {
+      tally.unsure += 1; // (neither stone in his way nor open sky, by the bench's measure: not judged, and told)
       return null;
     }
     want(r.cast && !!arts.lasts().flight && player.pos.y > at.y + 1, `${art.name} ${where}, under open sky: cast ${r.cast}, in flight ${!!arts.lasts().flight}, his feet ${(player.pos.y - at.y).toFixed(2)} over the ground`);
@@ -627,7 +660,7 @@ foes.clear('bench');
 // (the rules above were each met with both their answers, or the table proves less than it says)
 want(tally.heard > 0 && tally.beyond > 0, `a master's mind: reached ${tally.heard} times, and out of reach ${tally.beyond} times (both wanted)`);
 want(tally.taken > 0 && tally.kept > 0, `a mind taken: a wolf's ${tally.taken} times, and a master's refused ${tally.kept} times (both wanted)`);
-want(tally.flown > 0 && tally.roofed > 0, `a flight: begun under open sky ${tally.flown} times, refused in a room ${tally.roofed} times (both wanted)`);
+want(tally.flown > 0 && tally.roofed > 0 && tally.unsure === 0, `a flight: begun under open sky ${tally.flown} times, refused in a room ${tally.roofed} times (both wanted); ${tally.unsure} stands neither under stone nor under open sky by this bench's measure (none wanted: it must be taught them)`);
 want(tally.held > 0 && tally.bare > 0, `an element: taken in ${tally.held} times, nothing within reach ${tally.bare} times (both wanted)`);
 want(tally.stepped > 0, 'the Shadow Step carried him nowhere at any target');
 console.log(`  by their own rules: a master's mind reached ${tally.heard} times (${tally.beyond} past the art's reach) and never taken (${tally.kept} refused), a wolf's taken ${tally.taken} times; the Shadow Step ${tally.stepped} times to where a man may stand; a flight begun ${tally.flown} times under open sky (${tally.roofed} refused in a room); an element taken in ${tally.held} times (${tally.bare} with none in reach)`);
@@ -636,33 +669,74 @@ console.log(`  by their own rules: a master's mind reached ${tally.heard} times 
 // room's (Dame Idonea's house, Lady Basilia's hall, Master Gervase's workshop under its rock) a moment of the world
 // ends the flight; over open ground (the yard's pells and butt, the court's straw men, the grove's figures) he
 // flies on.
+// A DOORWAY is in no room, but its lintel and the wall over it are no sky (arts.js underRoof, by the camera's own
+// boxes — insides.skyAt, as the glue gives it to the arts). Each door and gate of the places is opened and he is
+// stood at its own E, in the doorway. Where that is in no room with stone over his head (overHead: a door's lintel),
+// Flight is refused ('roof'), and one begun in the yard and carried there ends at once; where nothing at all stands
+// over him (a gate in a wall, open to the sky) it is begun.
 {
-  const fly = P.ARTS.find((a) => has(a, 'fly'));
   const pell = masters.warin.targets[0];
   const from = spotFor(pell, 6, 'warin');
+  // a flight begun in the yard → how high over the ground it holds him (0: he does not fly)
+  const aloft = () => {
+    train(ALL, { mentor: 'basilia', keys: sixWith(FLY) });
+    const r = tryArt(FLY, Math.atan2(pell.x - from.x, pell.z - from.z), from);
+    const up = player.pos.y - groundAt(player.pos.x, player.pos.z);
+    return r.cast && !!arts.lasts().flight && up > 1 ? up : 0;
+  };
+  // …and he is carried to stand so high over the floor y at (x, z): does he fly on, a moment later?
+  const carried = (x, y, z, up) => {
+    player.teleport(x, z);
+    player.pos.y = y + up;
+    step(0.1);
+    const still = !!arts.lasts().flight;
+    step(3); // (he comes down, or flies on a while)
+    return still;
+  };
   let ended = 0;
   let flewOn = 0;
   for (const m of MASTER_ORDER) {
     masters[m].targets.forEach((k, n) => {
       if (!from) return;
-      train(ALL, { mentor: 'basilia', keys: sixWith(fly) });
-      const r = tryArt(fly, Math.atan2(pell.x - from.x, pell.z - from.z), from);
-      const up = player.pos.y - groundAt(player.pos.x, player.pos.z);
-      const flying = r.cast && !!arts.lasts().flight && up > 1;
       const top = groundAt(k.x, k.z); // (the topmost floor there)
-      const roof = insides.roomAt(k.x, top, k.z)?.id ?? null;
-      player.teleport(k.x, k.z);
-      player.pos.y = top + up;
-      step(0.1);
-      const still = !!arts.lasts().flight;
-      want(flying && still === !roof, `${fly.name}, begun in Sir Warin's yard (flying ${flying}, ${up.toFixed(2)} up) and carried over ${masterWho(m)}'s ${k.kind} ${n + 1} — ${roof ? `under a roof, in ${roof}` : 'over open ground'}: ${still ? 'he flies on' : 'the flight ended'}`);
-      if (flying && roof && !still) ended += 1;
-      if (flying && !roof && still) flewOn += 1;
-      step(3); // (he comes down, or flies on a while)
+      const roof = insides.roomAt(k.x, top, k.z)?.id ?? (overHead(k.x, top, k.z) === 'sky' ? null : 'no room, under stone');
+      const up = aloft();
+      const still = carried(k.x, top, k.z, up);
+      want(up > 0 && still === !roof, `${FLY.name}, begun in Sir Warin's yard (${up.toFixed(2)} up) and carried over ${masterWho(m)}'s ${k.kind} ${n + 1} — ${roof ? `under a roof, in ${roof}` : 'over open ground'}: ${still ? 'he flies on' : 'the flight ended'}`);
+      if (up > 0 && roof && !still) ended += 1;
+      if (up > 0 && !roof && still) flewOn += 1;
     });
   }
   want(!!from && ended > 0 && flewOn > 0, `a flight carried under a roof: ended ${ended} times over a room's floor, flown on ${flewOn} times over open ground (both wanted)`);
   console.log(`  a flight carried over every target of the five places: ended at once ${ended} times under a roof, flown on ${flewOn} times over open ground`);
+
+  swingAll('open');
+  const lintels = [];
+  const gates = [];
+  for (const m of MASTER_ORDER) {
+    for (const sp of doorsOf(m)) {
+      const y = groundAt(sp.x, sp.z, (sp.y ?? groundAt(sp.x, sp.z)) + 0.5);
+      const over = overHead(sp.x, y, sp.z);
+      // (a doorway that is a room's own is the table's; one a man cannot stand in, or half under something, is no case)
+      if (!from || !over || insides.roomAt(sp.x, y, sp.z) || solidAt(world.colliders, sp.x, sp.z, 0.36, y) || !standable(sp.x, sp.z)) continue;
+      const where = `in ${masterWho(m)}'s open ${sp.id}, in no room`;
+      train(ALL, { mentor: 'basilia', keys: sixWith(FLY) });
+      const r = tryArt(FLY, 0, { x: sp.x, y, z: sp.z });
+      if (over === 'stone') {
+        want(!r.cast && refused.join() === `${FLY.id}: roof`, `${FLY.name} ${where}, under its lintel: ${r.cast ? 'it was cast' : `refused “${refused.join('; ')}”`} (“roof” wanted)`);
+        const up = aloft();
+        want(up > 0 && !carried(sp.x, y, sp.z, up), `${FLY.name}, begun in Sir Warin's yard (${up.toFixed(2)} up) and carried ${where}, under its lintel: he flies on`);
+        lintels.push(sp.id);
+      } else {
+        want(r.cast && !!arts.lasts().flight && player.pos.y > y + 1, `${FLY.name} ${where}, nothing over him: cast ${r.cast} (${refused.join('; ')}), in flight ${!!arts.lasts().flight}`);
+        if (r.cast) endedByItsKey(FLY, where);
+        gates.push(sp.id);
+      }
+    }
+  }
+  swingAll('shut');
+  want(lintels.length > 0, 'no doorway of any place, its door open, is in no room with a lintel over it: a flight under a lintel is not tried');
+  console.log(`  …and under a doorway's lintel, in no room, refused and ended as under a roof (${lintels.join(', ') || 'none'}); begun in a gateway open to the sky (${gates.join(', ') || 'none'})`);
 }
 // …and a target is struck only from its own floor (arts.js: within a storey of its `y`) — the rule that lets a
 // place stand a target on a floor (the hall's flags, the workshop's, a floor upstairs). A mark of the bench's own on
@@ -1948,16 +2022,6 @@ delete st.training;
       if ((s.kind === 'ramp' || over < BODY_HEIGHT) && over > deep) [deep, under] = [over, s.kind === 'ramp' ? "a stair's treads" : 'a floor'];
     }
     return { deep, under };
-  };
-  const doorsOf = (m) => masters[m].place.spots.filter((sp) => typeof sp.act === 'function' && /\b(door|gate)\b/.test(String(sp.label)));
-  // each of the places' doors and gates, asked by its own E (the spot's act) to open, or to shut — he stands far off
-  const swingAll = (to) => {
-    put(open.x, open.z, open.x + open.dx, open.z + open.dz);
-    for (const m of MASTER_ORDER) {
-      for (const sp of doorsOf(m)) if (String(sp.label).startsWith(to === 'open' ? 'open' : 'shut')) want(sp.act(player) === true, `${masterWho(m)}'s ${sp.id} would not ${to}`);
-    }
-    step(3);
-    for (const m of MASTER_ORDER) for (const sp of doorsOf(m)) want(String(sp.label).startsWith(to === 'open' ? 'shut' : 'open'), `${masterWho(m)}'s ${sp.id} is not ${to} (its E: ${String(sp.label)})`);
   };
   st.rank = 'Lord';
   const CARRIES = ['flash', 'lunge', 'stormstep', 'shadowstep'];

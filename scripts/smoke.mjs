@@ -4084,7 +4084,8 @@ try {
     if (!all(crop.stooks, 'stook') || !all(crop.stubble, 'stubble') || crop.nextJob !== 'till')
       errors.push(`farm: harvest day ${crop.stooks}; the day after ${crop.stubble}, job ${crop.nextJob}`);
     const xp = await page.evaluate(() => Object.values(window.__game.getState().stats).map((s) => `${s.level}:${s.xp}`).join());
-    if (xp !== '1:0,1:0,1:0,1:0') errors.push(`farm: field work trained a virtue (${xp})`);
+    // (every virtue there is — five since The Five Virtues — still at level 1 with nothing toward the next)
+    if (!/^1:0(,1:0)*$/.test(xp)) errors.push(`farm: field work trained a virtue (${xp})`);
 
     // 8) How to Play (the settings) knows the strip and its pay
     await page.evaluate(() => window.__game.openPanel('settings'));

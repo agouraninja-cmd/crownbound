@@ -61,7 +61,8 @@
 //     again); a master's mind answered and read and never taken, a villager's handed to main.js (which
 //     gives the glue `minds`, `mindRead`, `mindSpeak`); the Shadow Step's last reach — a place noted as he
 //     stands in it, the question asked only of a man crouched at that Influence who has stood somewhere,
-//     every answer kept — and a step ahead from the grove's middle never out among the trees;
+//     every answer kept — a step ahead from the grove's middle never out among the trees, and one from
+//     the head of Master Gervase's stair on down it; no flight under a roof, nor under a door's lintel;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
@@ -167,7 +168,9 @@ const MUTANTS = [
   ['main-mindless', 'src/main.js', '  mindRead: (m) => readFolkMind(m),\n', '', 'five', "main.js's handle to the glue"],
   ['places-unnoted', 'src/ascent/ascent.js', '    stepBeen(dt);\n', '', 'five', 'places stood in'],
   ['asked-of-nowhere', 'src/ascent/ascent.js', '    if (!been.length) return false;\n', '', 'five', 'has stood nowhere'],
-  ['walked-anywhere', 'src/ascent/ascent.js', '      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && player.pos.y < -1),\n', '', 'five', 'out in the trees'],
+  ['walked-anywhere', 'src/ascent/ascent.js', '      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && underGap(player.pos.x, player.pos.z) < 0),\n', '', 'five', 'out in the trees'],
+  ['stair-head-barred', 'src/ascent/ascent.js', ' && underGap(player.pos.x, player.pos.z) < 0),\n', ' && player.pos.y < -1),\n', 'five', "from the head of Master Gervase's stair"],
+  ['lintel-unseen', 'src/ascent/ascent.js', '    skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up), // (Flight is not begun under a lintel)\n', '', 'five', 'under its lintel'],
   ['tile-unsaid', 'src/ascent/ascent.js', "const tileNote = (b) => (b.state === 'on' ? (b.holds ? `${b.holds}: let out` : `${Math.max(1, Math.ceil(b.left))}s — end`) : '');", "const tileNote = () => '';", 'grove', 'with his eye on it'],
   ['wells-dry', 'src/ascent/ascent.js', '    ...houseWater,\n', '', 'grove', 'the water at the'],
 ].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
@@ -215,10 +218,11 @@ const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { terrainHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
 const { createInsides } = await import('../../src/scene/insides.js');
+const { BODY_HEIGHT } = await import('../../src/scene/floors.js');
 const { LAYOUT, houseToWorld } = await import('../../src/scene/layout.js');
 const { HOUSES } = await import('../../src/scene/houses/index.js');
 const { HOVEL } = await import('../../src/scene/structures.js');
-const { REALM_BOUND, ROAD, regionAt } = await import('../../src/scene/realm.js');
+const { REALM_BOUND, ROAD, regionAt, underGap } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
 const { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
@@ -2083,6 +2087,39 @@ section('five', async () => {
     await step(0.3);
     want(!!room && said(/^Not under a roof\./) && nudged.includes(keyOf(fly)) && !G.arts.lasts().flight && player.mode === 'normal', `the ${fly.name} in Lady Basilia's hall (in ${room}): told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, flying ${!!G.arts.lasts().flight}`);
   }
+  {
+    // …nor in a doorway, which is in no room: its lintel and the wall over it are no sky (the glue gives the arts
+    // what stands over a man's head, by the camera's own boxes). Each door of the places is opened by its own E
+    // and he is stood at it: where that is in no room, with stone over him from above his head to the height he
+    // would fly at, he is told the same — and the door is shut again behind him
+    const high = pieceOf(fly, 'fly').height;
+    const lintels = [];
+    for (const id of MASTER_ORDER) {
+      for (const sp of G.masters[id].place.spots.filter((k) => typeof k.act === 'function' && /^open the door\b/.test(String(k.label)))) {
+        const y = MAIN.insides.groundAt(sp.x, sp.z, (sp.y ?? landAt(sp)) + 0.5);
+        const over = MAIN.insides.boxes.filter((b) => sp.x >= b.minX && sp.x <= b.maxX && sp.z >= b.minZ && sp.z <= b.maxZ && b.maxY > y);
+        if (MAIN.insides.roomAt(sp.x, y, sp.z) || !over.some((b) => b.minY >= y + BODY_HEIGHT && b.minY <= y + high)) continue;
+        put(open);
+        G.interact(sp);
+        await step(4); // (it swings open — and the narrator's last word of a roof is done with: he says none twice in a breath)
+        put({ x: sp.x, z: sp.z, y: y + 0.3 });
+        await step(0.3);
+        const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+        G.arts.readyAll();
+        toasts.length = 0;
+        nudged.length = 0;
+        press(`Digit${keyOf(fly)}`);
+        await step(0.3);
+        want(dist(player.pos, sp) < 0.3 && !room && said(/^Not under a roof\./) && nudged.includes(keyOf(fly)) && !G.arts.lasts().flight && player.mode === 'normal', `the ${fly.name} in ${masterWho(id)}'s open ${sp.id}, in no room, under its lintel (he stands ${r2(dist(player.pos, sp))} from its E, in ${room ?? 'no room'}): told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, flying ${!!G.arts.lasts().flight}`);
+        lintels.push(sp.id);
+        put(open);
+        G.interact(sp);
+        await step(2.5);
+        want(/^open the door\b/.test(String(sp.label)), `${masterWho(id)}'s ${sp.id} was not shut again behind him (its E: ${String(sp.label)})`);
+      }
+    }
+    want(lintels.length > 0, `no door of any place has a doorway in no room under its lintel: the ${fly.name} is not tried there`);
+  }
 
   // ---- whose mind is whose: a master's answers, and can be read, and is never taken; a villager's is main.js's
   // to answer (the glue hands it over), and never taken; a creature's is weighed against his own XP — too
@@ -2295,6 +2332,46 @@ section('five', async () => {
     }
     want(beyond >= 8 && kept > 0, `the ${shadow.name} from the middle of the grove, 16 ways round: ${beyond} would end out in the trees, ${kept} of them brought him out short of them, on the land`);
   }
+  // …and under the ground only from under it (the same word of the glue's to the arts: the land over Master
+  // Gervase's workshop is no man's to walk, and his stair is reached through his stone). From the head of the
+  // stair — the highest tread a man may stand on behind the shut stone, his feet hardly below the turf — the
+  // step carries him on down it; from before the shut stone, his eye the same way, it never sets him down
+  // behind it. (The second is held twice over: the stair is a room, and a step begun under the sky ends in no
+  // room — arts.js — whatever the glue says of the ground. No guard of the glue's is proved by it alone.)
+  {
+    const St = LAYOUT.masters.gervase.stair;
+    const mid = (St.minX + St.maxX) / 2;
+    const treads = [];
+    for (let z = St.minZ + 0.2; z < St.maxZ; z += 0.2) {
+      const y = MAIN.insides.groundAt(mid, z, sill + 1);
+      if (underGap(mid, z) < 0 && !solidAt(world.colliders, mid, z, 0.45, y)) treads.push({ x: mid, y, z });
+    }
+    treads.sort((a, b) => b.y - a.y);
+    const [head, foot] = [treads[0], treads.at(-1)];
+    knowing('basilia', lvFor('dragic', port.from), shadow);
+    const reach = G.arts.portReach(shadow);
+    // he is stood at p, his eye turned on the stair's foot, and steps: where he stood, and where he stands after
+    const stepFrom = async (p) => {
+      put(p);
+      await step(0.3);
+      const from = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      eyeOn(foot);
+      G.arts.readyAll();
+      player.crouching = false;
+      toasts.length = 0;
+      press(`Digit${keyOf(shadow)}`);
+      await step(shadow.cast.time + 0.6);
+      const at = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      const floor = MAIN.insides.groundAt(at.x, at.z, at.y + 0.5);
+      return { from, at, moved: dist(at, from), whole: Math.abs(at.y - floor) < 0.3 && !solidAt(world.colliders, at.x, at.z, 0.3, at.y) };
+    };
+    if (want(!!head && stone.state() === 'shut' && head.y > foot.y + 1, `Master Gervase's stair: ${treads.length} treads a man may stand on (from ${r2(head?.y)} down to ${r2(foot?.y)}), the stone ${stone.state()}`)) {
+      const down = await stepFrom({ ...head, y: head.y + 0.3 });
+      want(dist(down.from, head) < 0.3 && Math.abs(down.from.y - head.y) < 0.3 && down.moved > 1 && down.moved <= reach + 0.01 && down.at.y < down.from.y - 0.3 && underGap(down.at.x, down.at.z) < 0 && down.whole, `the ${shadow.name} from the head of Master Gervase's stair (he stood at ${r2(down.from.x)}, ${r2(down.from.y)}, ${r2(down.from.z)}, the sill ${r2(sill)}), ${reach} paces down it: he stands at ${r2(down.at.x)}, ${r2(down.at.y)}, ${r2(down.at.z)}, ${r2(down.moved)} on${down.whole ? '' : ', off the floor or in something solid'}; told ${JSON.stringify(toasts)}`);
+      const before = await stepFrom(stone.knockAt);
+      want(dist(before.from, stone.knockAt) < 0.3 && underGap(before.from.x, before.from.z) >= 0 && underGap(before.at.x, before.at.z) >= 0 && before.whole && stone.state() === 'shut', `the ${shadow.name} from before the shut stone (he stood at ${r2(before.from.x)}, ${r2(before.from.y)}, ${r2(before.from.z)}), his eye down the stair behind it: he stands at ${r2(before.at.x)}, ${r2(before.at.y)}, ${r2(before.at.z)}, ${r2(before.moved)} on — ${underGap(before.at.x, before.at.z) < 0 ? 'under the ground, behind it' : 'on the land'}`);
+    }
+  }
   // …and a squire who has stood in none of them is not asked: he steps ahead (out on the road, far from them all)
   {
     const known = [world.wakeSpot, LAYOUT.campfire, ...Object.values(G.places())];
@@ -2325,7 +2402,7 @@ section('five', async () => {
   fresh();
   put(open);
   await step(0.3);
-  console.log(`The Five Virtues through the glue: Elder Oswin chosen and ${mend.name} taught on key 1, One Kind Each with a fifth; ${dressed} titles dressed (the meric's health ×${CONFIG.paths.health.meric} and the best armor, lost with the title); a shape and a flight on their keys' tiles, the roof's refusal; ${MASTER_ORDER.length} masters' minds answered, read and never taken, a villager's handed to main.js, a ${strong}'s too strong and a wolf's taken; the Shadow Step asked where at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere} and set down in ${stepped} of ${places.length} named places`);
+  console.log(`The Five Virtues through the glue: Elder Oswin chosen and ${mend.name} taught on key 1, One Kind Each with a fifth; ${dressed} titles dressed (the meric's health ×${CONFIG.paths.health.meric} and the best armor, lost with the title); a shape and a flight on their keys' tiles, a roof's refusal and a lintel's; ${MASTER_ORDER.length} masters' minds answered, read and never taken, a villager's handed to main.js, a ${strong}'s too strong and a wolf's taken; the Shadow Step asked where at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere} and set down in ${stepped} of ${places.length} named places, and from the head of the workshop's stair on down it`);
 });
 
 // ---------- tp ----------
