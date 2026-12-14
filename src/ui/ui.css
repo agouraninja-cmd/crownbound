@@ -701,7 +701,7 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 /* (after .cal-deed's own default: at equal weight the later rule wins) */
 /* the owner's colours: Athleticism red, Intelligence blue, Wisdom yellow, Influence purple —
    an illuminator's vermilion, ultramarine, orpiment and murex — and, for the fifth virtue,
-   Mindfulness, his verdigris green (Claude's choice). --vt is the ink that reads on each. */
+   Mindfulness, a verdigris green (the owner named none for it). --vt is the ink that reads on each. */
 .v-ath { --vc: #b8382a; --vt: #fbf1d8; }
 .v-int { --vc: #2f5597; --vt: #f1f4fb; }
 .v-wis { --vc: #e0b021; --vt: #2b2014; }

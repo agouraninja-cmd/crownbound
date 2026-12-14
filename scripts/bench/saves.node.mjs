@@ -205,7 +205,12 @@ function load(what, rank, fields, { v14 = false, lv = (v14 ? OLD_LEVELS : LEVELS
     want(!('arc' in st) || plain(st.arc), `${what}: arc is not a table (${JSON.stringify(st.arc)})`);
     want(!('met' in st) || plain(st.met), `${what}: met is not a table (${JSON.stringify(st.met)})`);
     // the game itself, on that save: the glue booted and stepped, its bar and title line drawn, the page drawn
+    // (on a man as the game makes him at a load: whole, at a man's own health — so that a title with more of it,
+    // the meric's, is seen to load whole too)
+    player.maxHp = CONFIG.player.maxHp;
+    player.hp = CONFIG.player.maxHp;
     const { ascent, bar, title } = boot({ introductions });
+    const loadedWhole = player.hp === player.maxHp;
     for (let i = 0; i < 4; i++) {
       player.update(1 / 30, 0, world.colliders);
       ascent.update(1 / 30);
@@ -216,7 +221,7 @@ function load(what, rank, fields, { v14 = false, lv = (v14 ? OLD_LEVELS : LEVELS
     want(shown.mentor === mentor && shown.title === S.titlePath() && same(shown.keys, keys), `${what}: the glue reads him as ${JSON.stringify([shown.mentor, shown.title, shown.keys])}`);
     // his outfit and what is in his hand: his title's, and his spellcaster (or his weapon) — and his health his title's
     want(ascent.armor.worn()?.path === (S.titlePath() ?? null) && player.armor === S.armorShare(), `${what}: dressed as ${ascent.armor.worn()?.path} (turns aside ${player.armor}), his title ${S.titlePath()}`);
-    want(player.maxHp === CONFIG.player.maxHp * S.healthShare() && S.healthShare() === (S.titlePath() === 'meric' ? CONFIG.paths.health.meric : 1) && player.hp > 0 && player.hp <= player.maxHp, `${what}: his health ${player.hp} of ${player.maxHp} — a man's own is ${CONFIG.player.maxHp}, his title's share ${S.healthShare()} (titled ${S.titlePath()})`);
+    want(player.maxHp === CONFIG.player.maxHp * S.healthShare() && S.healthShare() === (S.titlePath() === 'meric' ? CONFIG.paths.health.meric : 1) && player.hp > 0 && player.hp <= player.maxHp && loadedWhole, `${what}: his health ${player.hp} of ${player.maxHp}${loadedWhole ? '' : ' (not whole at the load)'} — a man's own is ${CONFIG.player.maxHp}, his title's share ${S.healthShare()} (titled ${S.titlePath()})`);
     want(Number.isFinite(S.totalXp()) && S.totalXp() >= 0, `${what}: every point of XP he has earned is ${S.totalXp()}`);
     want((ascent.armor.hand() ?? null) === S.focusInHand(), `${what}: ${ascent.armor.hand()} in his hand, his spellcaster ${S.focusInHand()}`);
     // the art bar: six keys as the save has them (nothing at all with no mentor), and the title under his rank

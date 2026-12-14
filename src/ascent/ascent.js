@@ -558,11 +558,13 @@ export function initAscent(game) {
     const title = titlePath();
     armor.set({ path: title, tier: armorTier(getState().rank), crowned: isCrowned() });
     player.armor = armorShare();
-    // his health is his title's too (the meric's is the most): what he has is kept, and never more than he can hold
+    // his health is his title's too (the meric's is the most). A whole man is whole still — so a Meric loads
+    // whole, as every other title does; a hurt man keeps what he has, and never more than he can hold.
     const most = CONFIG.player.maxHp * healthShare();
     if (player.maxHp !== most) {
+      const whole = player.hp >= player.maxHp;
       player.maxHp = most;
-      player.hp = Math.min(player.hp, most);
+      player.hp = whole ? most : Math.min(player.hp, most);
       player.onHpChange(player.hp, player.maxHp);
     }
     hand();

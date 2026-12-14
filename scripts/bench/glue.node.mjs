@@ -156,7 +156,9 @@ const MUTANTS = [
   ['man-not-lowered', 'src/ascent/coronation.js', '    player.pos.y = floor + 0.05;\n', '', 'crown', 'on a dais'],
   // The Five Virtues: the title's health, the new arts' refusals and tiles, whose mind is whose, the places stood in
   ['health-untitled', 'src/ascent/ascent.js', 'const most = CONFIG.player.maxHp * healthShare();', 'const most = CONFIG.player.maxHp;', 'five', 'his squire by Mindfulness'],
-  ['health-kept-over', 'src/ascent/ascent.js', '      player.hp = Math.min(player.hp, most);\n', '', 'five', "Influence past a meric's Mindfulness"],
+  ['health-kept-over', 'src/ascent/ascent.js', 'player.hp = whole ? most : Math.min(player.hp, most);', 'player.hp = whole ? most : player.hp;', 'five', "Influence past a meric's Mindfulness"],
+  ['health-not-whole', 'src/ascent/ascent.js', 'player.hp = whole ? most : Math.min(player.hp, most);', 'player.hp = Math.min(player.hp, most);', 'five', 'Mindfulness ahead again'],
+  ['health-made-whole', 'src/ascent/ascent.js', 'const whole = player.hp >= player.maxHp;', 'const whole = true;', 'five', 'a hurt man made a Meric'],
   ['any-kind-taught', 'src/state/state.js', 'if (from !== null && pathOfMaster(from) !== art.path) return false; // (a master teaches his own kind only)', '', 'five', 'an art of another kind'],
   ['shape-silent', 'src/ascent/ascent.js', "        else if (why === 'shape') say(why, 'Not in this shape. The same key turns you back.');\n", '', 'five', "another art's key in a"],
   ['aloft-silent', 'src/ascent/ascent.js', "        else if (why === 'aloft') say(why, 'Not from the air. The same key sets you down.');\n", '', 'five', "another art's key in the air"],
@@ -1996,7 +1998,8 @@ section('five', async () => {
   want(CONFIG.paths.health.meric > 1 && P.PATH_ORDER.every((id) => id === 'meric' || (CONFIG.paths.health[id] ?? 1) < CONFIG.paths.health.meric), `health by title: ${JSON.stringify(CONFIG.paths.health)} — the meric's is not the most`);
   // …and both are the TITLE's: when another virtue passes Mindfulness he is the dragic at once — its outfit,
   // its armor, a man's own health (what he had over it gone with the title) — and told so a moment later;
-  // Mindfulness ahead again, he can hold more, and what he has is kept
+  // Mindfulness ahead again, he can hold more: a whole man is whole still (so a Meric loads whole, as every
+  // title does), and a hurt man keeps what he has
   fresh({ rank: 'Knight', mentor: 'oswin', levels: lvFor('meric', 12) });
   put(G.places().oswin); // (set down whole)
   await step(0.3);
@@ -2004,10 +2007,13 @@ section('five', async () => {
     const whole = player.hp;
     const tier = P.armorTier('Knight');
     toasts.length = 0;
+    // (hurt a little, and still holding more than a man's own: what is over it goes with the title)
+    const hurt = base + (whole - base) / 2;
+    player.hp = hurt;
     st.stats[P.PATHS.dragic.virtue] = { level: 13, xp: 0 };
     const changed = S.settleTitle();
     await settle();
-    want(whole === base * CONFIG.paths.health.meric && changed === 'dragic' && G.armor.worn().path === 'dragic' && titleLine.textContent === P.PATHS.dragic.name && player.maxHp === base && player.hp === base && player.armor === CONFIG.paths.armor.dragic[tier], `Influence past a meric's Mindfulness: he had ${whole} health; the title became ${changed}, outfit ${G.armor.worn().path}, the line “${titleLine.textContent}”, health ${player.hp} of ${player.maxHp} (${base} of ${base} wanted), armor ${player.armor} (${CONFIG.paths.armor.dragic[tier]} wanted)`);
+    want(whole === base * CONFIG.paths.health.meric && hurt > base && hurt < whole && changed === 'dragic' && G.armor.worn().path === 'dragic' && titleLine.textContent === P.PATHS.dragic.name && player.maxHp === base && player.hp === base && player.armor === CONFIG.paths.armor.dragic[tier], `Influence past a meric's Mindfulness: he had ${hurt} of ${whole} health; the title became ${changed}, outfit ${G.armor.worn().path}, the line “${titleLine.textContent}”, health ${player.hp} of ${player.maxHp} (${base} of ${base} wanted), armor ${player.armor} (${CONFIG.paths.armor.dragic[tier]} wanted)`);
     await step(1.0);
     const early = said(T.titleChanged('dragic'));
     await step(0.6);
@@ -2016,7 +2022,17 @@ section('five', async () => {
     st.stats[P.PATHS.meric.virtue] = { level: 14, xp: 0 };
     const back = S.settleTitle();
     await settle();
-    want(back === 'meric' && G.armor.worn().path === 'meric' && player.maxHp === base * CONFIG.paths.health.meric && player.hp === base && player.armor === CONFIG.paths.armor.meric[tier], `Mindfulness ahead again: the title ${back}, outfit ${G.armor.worn().path}, health ${player.hp} of ${player.maxHp} (${base} of ${base * CONFIG.paths.health.meric} wanted), armor ${player.armor}`);
+    want(back === 'meric' && G.armor.worn().path === 'meric' && player.maxHp === base * CONFIG.paths.health.meric && player.hp === player.maxHp && player.armor === CONFIG.paths.armor.meric[tier], `Mindfulness ahead again: the title ${back}, outfit ${G.armor.worn().path}; a whole man is whole still — health ${player.hp} of ${player.maxHp} (${base * CONFIG.paths.health.meric} of ${base * CONFIG.paths.health.meric} wanted), armor ${player.armor}`);
+    // …and a hurt man keeps what he has: a dragic again, wounded, and then Mindfulness ahead once more
+    st.stats[P.PATHS.dragic.virtue] = { level: 15, xp: 0 };
+    S.settleTitle();
+    await settle();
+    const wounded = base * 0.6;
+    player.hp = wounded;
+    st.stats[P.PATHS.meric.virtue] = { level: 16, xp: 0 };
+    const again = S.settleTitle();
+    await settle();
+    want(again === 'meric' && player.maxHp === base * CONFIG.paths.health.meric && player.hp === wounded, `a hurt man made a Meric: the title ${again}, health ${player.hp} of ${player.maxHp} (${wounded} of ${base * CONFIG.paths.health.meric} wanted)`);
   }
 
   // ---- an art that lasts: its key's tile is 'on' with its small word, any other art is refused in the
