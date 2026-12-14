@@ -202,6 +202,39 @@ S.loadState();
   }
   ok('an over-full model is refused by fitsBoard (and compacting does not save it)', !fitsBoard(full) && !fitsBoard(compact(full)));
   ok('…and by the save, which keeps what it had', S.keepBoard('study:0', compact(full)) === false && S.boardOf('study:0')?.items?.length === 1);
+  // the device's storage full: the write refused, the board taken back out of memory (or every later save,
+  // a deed's among them, would carry it and be refused too)
+  const setItem = localStorage.setItem;
+  localStorage.setItem = () => {
+    const e = new Error('the quota is full');
+    e.name = 'QuotaExceededError';
+    throw e;
+  };
+  let kept;
+  try {
+    kept = S.keepBoard('study:1', c);
+  } catch {
+    kept = 'threw';
+  }
+  const heldAfterRefusal = S.boardOf('study:1');
+  let replaced;
+  try {
+    replaced = S.keepBoard('study:0', blankBoard());
+  } catch {
+    replaced = 'threw';
+  }
+  const heldOld = S.boardOf('study:0')?.items?.length;
+  localStorage.setItem = setItem;
+  ok('a write the device refuses: keepBoard says false (it does not throw), and the board is not held in memory', kept === false && heldAfterRefusal === null, `said ${kept}`);
+  ok('…and a board kept before stays as it was kept', replaced === false && heldOld === 1);
+  let after;
+  try {
+    S.save();
+    after = JSON.parse(store.get('crownbound_save'))?.library?.boards;
+  } catch {
+    after = 'threw';
+  }
+  ok('…and the next save holds only what was kept', after && after !== 'threw' && !('study:1' in after) && after['study:0']?.items?.length === 1);
 }
 
 // ---------- compact ----------

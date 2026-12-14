@@ -3042,8 +3042,18 @@ export function keepBoard(id, model) {
   if (text.length > BOARD_MAX) return false;
   const book = libraryBook();
   if (!book.boards || typeof book.boards !== 'object') book.boards = {};
+  const prev = book.boards[id];
   book.boards[id] = JSON.parse(text);
-  save();
+  try {
+    save();
+  } catch {
+    // the device refused the write (its storage is full): take the board back out of memory, or every
+    // later save (a deed's XP among them) would carry it and be refused too, and a board opened again
+    // would show words that were never kept
+    if (prev === undefined) delete book.boards[id];
+    else book.boards[id] = prev;
+    return false;
+  }
   emit('library');
   return true;
 }
