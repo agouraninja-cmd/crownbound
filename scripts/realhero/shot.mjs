@@ -10,7 +10,8 @@ const hero = opt.hero || 'real';
 const views = (opt.views || 'front,quarter,side,back,face').split(',');
 const port = +(opt.port || 5243);
 const BROWSERS = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
-const server = spawn(process.execPath, [new URL('../../../../node_modules/vite/bin/vite.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { stdio: 'ignore' });
+const viteBin = existsSync('node_modules/vite/bin/vite.js') ? 'node_modules/vite/bin/vite.js' : new URL('../../../../node_modules/vite/bin/vite.js', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const server = spawn(process.execPath, [viteBin, 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 2500));
 const browser = await puppeteer.launch({
   executablePath: process.env.SMOKE_BROWSER || BROWSERS.find(existsSync), headless: true,
@@ -29,16 +30,17 @@ await page.evaluateOnNewDocument((slow) => {
   }
 }, opt.slow ? +opt.slow : 0);
 try {
-  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}`, { waitUntil: 'load', timeout: 90000 });
+  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}${opt.outfit ? "&outfit=" + opt.outfit : ""}`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => window.__game?.player, { timeout: 90000 });
   if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real || window.__heroReady, { timeout: 60000 }).catch(() => {});
   await new Promise((r) => setTimeout(r, 1500));
   // stand him in the open on the green, facing south-east
-  await page.evaluate((pose) => {
+  await page.evaluate((pose, face) => {
     const g = window.__game, p = g.player;
     p.teleport?.(0.5, -1.5) ?? p.pos.set(0.5, p.pos.y, -1.5);
+    if (face != null) p.faceYaw ? p.faceYaw(face) : (p.facing = face);
     window.__pose = pose;
-  }, opt.pose || 'stand');
+  }, opt.pose || 'stand', opt.face != null ? +opt.face : null);
   await new Promise((r) => setTimeout(r, 800));
   const info = await page.evaluate(() => {
     const p = window.__game.player;
@@ -142,7 +144,7 @@ try {
         return orig(scene, cam);
       };
     });
-    const CLOSE = { head: [0, 1.48, 0.55, 0.02], head34: [0.7, 1.48, 0.55, 0.03], headside: [1.5, 1.48, 0.55, 0.02], hand1: [1.2, 0.8, 0.45, 0.05], hand0: [-1.2, 0.8, 0.45, 0.05], feet: [0.5, 0.15, 0.9, 0.25], feetside: [1.9, 0.1, 0.8, 0.1], feetback: [3.1, 0.1, 0.8, 0.15], torso: [0.3, 1.1, 1.1, 0.1] };
+    const CLOSE = { head: [0, 1.48, 0.55, 0.02], head34: [0.7, 1.48, 0.55, 0.03], headside: [1.5, 1.48, 0.55, 0.02], hand1: [1.2, 0.8, 0.45, 0.05], hand0: [-1.2, 0.8, 0.45, 0.05], feet: [0.5, 0.15, 0.9, 0.25], feetside: [1.9, 0.1, 0.8, 0.1], feetback: [3.1, 0.1, 0.8, 0.15], torso: [0.3, 1.0, 1.25, 0.1], torsoback: [3.1, 1.0, 1.25, 0.15], torsoside: [1.57, 1.0, 1.25, 0.1], skirt: [0.5, 0.6, 1.1, 0.05] };
     for (const name of opt.close.split(',')) {
       const [bearing, y, dist, up] = CLOSE[name];
       await page.evaluate((c) => { window.__close = c; }, { bearing, y: hero === 'classic' ? y * 0.84 : y, dist: hero === 'classic' ? dist * 1.5 : dist, up });

@@ -16,7 +16,7 @@
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel, lightingId, setLighting } from '../state/prefs.js';
-import { heroLookId, setHeroLook } from '../player/heroLook.js';
+import { heroLookId, setHeroLook, HERO_OUTFITS, heroOutfitId, setHeroOutfit } from '../player/heroLook.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
@@ -166,6 +166,10 @@ function draw() {
         <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>
         <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic (test)</button>
       </div>
+      ${heroLookId() === 'real' ? `<p class="muted">The realistic body's outfit: mock-ups to compare. Changing it reloads the game.</p>
+      <div class="stat-pick">
+        ${HERO_OUTFITS.map((o) => `<button data-hero-outfit="${o.id}"${heroOutfitId() === o.id ? ' class="chosen"' : ''}>${o.name}</button>`).join('')}
+      </div>` : ''}
     </div>
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
@@ -259,6 +263,16 @@ function bind() {
       // the choice is read at load (the rig's measures are laid as it is built); an address that names one would win
       const url = new URL(location.href);
       url.searchParams.delete('hero');
+      location.replace(url.toString());
+    });
+  }
+
+  for (const btn of body.querySelectorAll('[data-hero-outfit]')) {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.heroOutfit === heroOutfitId()) return;
+      setHeroOutfit(btn.dataset.heroOutfit);
+      const url = new URL(location.href);
+      url.searchParams.delete('outfit');
       location.replace(url.toString());
     });
   }

@@ -95,8 +95,8 @@ src/scene/trainingYard.js  Sir Warin's training yard, built (buildTrainingYard: 
 src/scene/masters/    the four masters' places (The Four Masters), built by the glue (src/ascent/mentors.js) once world.js has taken `statics`: index.js (buildPlaces — each place's builder called with the seed its own bench proved: yard 7, house 7, workshop 7, hall 61), yard.js (Sir Warin's training yard, trainingYard.js's turned into its glade, its pells and butt rocking unturned), house.js (Dame Idonea's stone house of two storeys, west of the village), hall.js (Lady Basilia's hall on its plinth behind a gated court, south-west), workshop.js (Master Gervase's glade, the knocking stone that sinks, and the workshop down a stair under the thicket, south-east). Each gives a PLACE { id, group, post, bench, targets, ceremony, spots, within(x, z, y, pad), update(dt, player), stone? }; its colliders go on after the world's, its walls last; it adds no light (its rooms name theirs: interior.js)
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery; the masters' woods built last (masterwoods.js), after `statics` is taken
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
-src/player/heroLook.js  which body the hero wears (The Realistic Hero, a test): 'classic' | 'real' — a device preference (localStorage crownbound_hero) or ?hero=, read once at load; REAL_HERO, heroLookId, setHeroLook
-src/player/realHero.js  the realistic hero's body put on the player's OWN rig: hideClassic(m) (the figure built in code hidden — before armor.js notes its meshes), wearRealBody(m) (public/hero/ loaded once; six SkinnedMeshes — clothes, body, eyes, brows, lashes, hair — whose bones are the rig's joints, bound to a rest rig built afresh); the wool's weave drawn on a canvas at load
+src/player/heroLook.js  which body the hero wears (The Realistic Hero, a test): 'classic' | 'real' — a device preference (localStorage crownbound_hero) or ?hero=, read once at load; REAL_HERO, heroLookId, setHeroLook; and which outfit the realistic body wears (HERO_OUTFITS: hood, ploughman, harvester, shepherd — localStorage crownbound_hero_outfit or ?outfit=): heroOutfitId, heroOutfitFile, setHeroOutfit
+src/player/realHero.js  the realistic hero's body put on the player's OWN rig: hideClassic(m) (the figure built in code hidden — before armor.js notes its meshes), wearRealBody(m) (public/hero/ loaded once — hero.json/.bin, or hero-<outfit>.json/.bin for the outfit chosen; seven SkinnedMeshes (six under a coif: no hair) — clothes (wool and linen), leather (boots, belt, pouch; an older outfit file has none), body, eyes, brows, lashes, hair — whose bones are the rig's joints, bound to a rest rig built afresh); the wool's weave and the leather's grain drawn on canvases at load
 src/player/realHeroRig.js  GENERATED (scripts/realhero/build.mjs): REAL_RIG, a real man's joint measures, laid over RIG by playerMesh.js when REAL_HERO
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig; since v5 an art's pose layer too (artPoses.js: the cast in hand, blended in and out)
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend; since v5 mode 'art' (startArt / carry / launch / teleport / faceYaw — driven by combat/arts.js; and EVERY move of his walked in hops no longer than his own girth, each pushed out of what is solid before the next, so that a wall stops him however fast an art carries him — a hop that would leave him jammed between two solid things is not taken, and the carry ends there), `armor` and `guard` (the shares of a blow his outfit and a ward turn aside), `ghost`, `implement` (a wand, staff, book or crossbow in hand: the weapon rides on his back), `onAttack` (F offered to his path first); `overheads` (since The Four Masters, finished: what hangs low over him — he stoops to it, crouch01, and `hatOff` when stooping is not enough; headTop / bareTop set by the glue)
@@ -188,8 +188,8 @@ src/ui/journey.js     a journey between places, told on the Map of the Kingdom: 
 src/ascent/           the Ascension Arc (v5) and the four masters (The Four Masters), everything of it that is not a rule, a place or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit (his title's), what he is told as he rises (and the one word at a load, kept until he is home and no deed's sheet is down or due), the talk with each master staged and its script chosen, the knock and the stone's showing, his mentor's workbench (a device not yet his to make is not begun, and he is told why), the waymark, a fall, a journey; a clock of its own, the WORLD's — later / pause / each, answered from update(dt), never a timeout —; busy() (a scene of its own is being played: no deed's lock over it); its handle is `window.__game.ascent` under ?smoke=), mentors.js (createMasters — the four places built, src/scene/masters/, handed the game's own sfx and the arts' fx, and each master stood at his post there at every hour, his collider put in the list BEFORE his place's: watching, turning to the man he talks with; their E spots, benches and targets; inside(x, z, y)), bodies.js (buildMasterBody — the four masters' bodies, one skin each; STATIONS, the furniture each one's work wants), mentorTalk.js (the scripts every master speaks: peasant / offer — the WARNING whole before any yes — / lesson / visit / comesNext / work / pupilOf / ceremonyAsk / ceremonyWords, and the narrator's lines) with voices/ (warin.js, idonea.js, gervase.js, basilia.js: each one's own words), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and its two toll posts, by the road on either side of it; who stands in each band (BODIES), their bodies made ahead one a step as he comes (AHEAD), mustered and dismissed by how near he is; the wise ways, each finished only by a man alive and still at the spot; the militia; the parley (called only while their chief is at his fire), its truce and its kept truce; the chief's rout; work(), what his mentor says of it), coronation.js (holdCeremony at his mentor's place, on its mark: the guard drawn up, the knee bent, the crown; the eye's moves mirrored to the mark's side), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his title under his rank, #hud-path (v5's id) — it only draws: the word under a tile is the glue's to say, `tileNote`), ascent.css
 src/ui/character.js   the Character page (v5; The Four Masters; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his title and rank; his name, rank, title and whose squire he is (since the day he chose), health, stamina and the weapon in hand, the four virtues, the four masters and where each trains (before he has a mentor) or what his outfit turns aside and what he strikes for ("Your blow", and "Arts strike" a row a kind he knows: every part of the sum, read where arts.js reads it), THE KEYS (six boxes with a × each, and a row of buttons 1–6 for every art he has learned — onto a key that holds another art, the two change places: state.js setKey), every art of the four paths and how it stands, and the Ascension's work in its order. Read-only but for the keys; it draws itself again, whole, on 'training' and 'title' while it is open. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
 src/ui/peaksmap.js    the Peaks of Highstrand: the ten summits round their ring as an ink-and-wash SVG sheet in the Map's style (each peak a little mountain with its emblem, name and plain name; the bridges between neighbours; "you are here"; what is taught there) — the Map's sheet at the university, the blimp's chooser (peaks as buttons; arrows, digits, Enter, Esc), the flight shown while the far peak builds, the docks' map boards
-public/hero/           the realistic hero's built files (served as they are): hero.json + hero.bin (the parts: positions, normals, UVs, skin joints and weights, indices; the clothes' colours), skin.jpg, eye.png, brow.png, lash.png, hair.png, hairn.jpg — MakeHuman's CC0 assets, resized
-scripts/realhero/      the realistic hero's build (dev tools, not the game): build.mjs (MakeHuman's base mesh shaped as a young labourer, posed by forward kinematics on MakeHuman's own skeleton into the rig's rest pose — arms hanging, legs plumb, the stick hand a fist —, shrunk to 1.58, its weights moved onto the rig's 14 joints; eyes, brows, lashes and hair fitted from .mhclo proxies; writes public/hero/ and src/player/realHeroRig.js), mh.mjs (readers: .obj, .target, .mhskel/.mhw, .mhclo fitting), clothes.mjs (the clothes grown off the body: shells clipped to clean hems — tunic, hose, the boots' shafts, the hood's capelet —, lofts — the skirt, the belt, the cowl — and the shoes lofted heel to toe round the foot's convex outline; the body's faces under them hidden), textures.mjs (MakeHuman's textures made web-sized in a headless browser's canvas), shot.mjs (the hero photographed in a build: views, close-ups, walk/swing/sit/sleep, the Settings and Character panels, draw calls), compose.mjs (pictures side by side), shots/ (before and after)
+public/hero/           the realistic hero's built files (served as they are): hero.json + hero.bin (the parts: positions, normals, UVs, skin joints and weights, indices; the clothes' colours; the build's `frame`) — the first outfit, the woad hood — and hero-ploughman, hero-harvester, hero-shepherd (.json + .bin, the other outfits), skin.jpg, eye.png, brow.png, lash.png, hair.png, hairn.jpg — MakeHuman's CC0 assets, resized
+scripts/realhero/      the realistic hero's build (dev tools, not the game): cleanface.py (the skin texture's head washed of its grime), build.mjs (MakeHuman's base mesh shaped as a young labourer, posed by forward kinematics on MakeHuman's own skeleton into the rig's rest pose — arms hanging, legs plumb, the stick hand a fist —, shrunk to 1.58, its weights moved onto the rig's 14 joints; eyes, brows, lashes and hair fitted from .mhclo proxies; writes public/hero/ and src/player/realHeroRig.js), mh.mjs (readers: .obj, .target, .mhskel/.mhw, .mhclo fitting), clothes.mjs (OUTFITS — four mock-ups, each a spec of garments — and the clothes grown off the body: shells clipped to clean hems — tunic, hose, the boots' shafts, the hood's capelet and the hood's bag lying down the back —, each pushed out, smoothed (the sleeves more), HUNG (`hangShape`: the trunk's cloth falls straight from the chest and shoulder blades, and a capelet is wrapped taut over the hollows from the neck down), then creased (`after`: folds from `foldSet` — tubes of cloth with narrow valleys, laid unevenly by a seed —, the elbow, the cuff, the gathers over the belt, the hose at the knee and over the boot, the boot at the ankle), their free edges given a thickness (`lip`: a rounded rim and a turned hem under it); lofts — the skirt gathered under the belt into deep folds at its hem, turned up inside, the belt with its buckle, strap end and a drawstring purse, the hood's fallen collar, the boots' turned-down cuffs — and the shoes lofted heel to toe round the foot's convex outline; the body's faces under them hidden), shade.mjs (what a garment's colour does across it, baked into its vertices: creases darker, a turned hem along every edge (measured from a part's `hemSeeds` where its edges were given a thickness), the dye's unevenness — and, through build.mjs, the skin's creases and the scalp taken toward the hair's colour; build.mjs then bakes AMBIENT OCCLUSION into the clothes', the leather's and the neck's and wrists' colours by rays — `NO_AO=1` leaves it out), textures.mjs (MakeHuman's textures made web-sized in a headless browser's canvas), shot.mjs (the hero photographed in a build: views, close-ups, walk/swing/sit/sleep, the Settings and Character panels, draw calls; outfit=), gait.mjs (his gait frame by frame: stepped by hand at sixty steps a second down the meadow, drawn from his side at even moments of a stride — run, sprint, walk; outfit=), compose.mjs (pictures side by side), shots/ (before and after; outfit-mocks.png, the four outfits side by side)
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
 scripts/bench/homework.node.mjs  every lesson's homework set and every class's practice pool over the whole corpus, in plain node (`node scripts/bench/homework.node.mjs [class…]`, ~6 s): shapes, sizes, never an EXAM ask
 scripts/bench/whiteboard.node.mjs  the whiteboard's model in plain node: pack/unpack round trips, compact, normalize of saves this build did not write, BOARD_MAX, a board the device refuses taken back out of memory, the painting's measures
@@ -5221,6 +5221,28 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     stoop him (applyLooks), but his hair, beard and lines by age are the classic figure's and are hidden (not made for him).
   - Bound from REST: the body may load after the animator has posed the live rig, so realHero.js builds a second rig at
     rest and binds each joint's inverse from it (the mesh a child of the figure's group, bindMatrix that group's).
+  - The clothes polished (the same day, the owner: "Polish the hero more and make his cloths fit him and look realistic
+    also"). What reads as cloth, and should be kept:
+    - Fit: the tunic easy on the trunk and bloused over the belt from the belt's top up (begun lower, it poked through the
+      belt at the back), its hem tucked under the belt; the sleeves smoothed ten passes more than the trunk (a sleeve does
+      not show the arm's muscles), easy at the shoulder, close at the wrist, creased at the elbow and bunched over the cuff.
+    - The skirt close over the hips and hanging in folds (a sum of four sines round it, deepening as t^1.25 toward the hem),
+      the hem uneven; it still follows each thigh in part, so it swings with the stride.
+    - The hood a capelet with a round, wavy hem in folds, and the hood itself gathered about the neck — lifted and full at the
+      back, lying lower on the shoulders there — with its short point hanging between the shoulder blades (no liripipe: a
+      later fashion).
+    - The belt buckled at the front (an iron frame and tongue as five small solids), its end hanging, a leather purse on the
+      left hip on a loop; the boots' tops turned down in a soft cuff.
+    - Shading baked into the vertices (shade.mjs): creases darker and crests a little lighter, a turned hem a shade darker
+      along every garment's edge, dirt toward the ground on the hose, boots and skirt, the dye uneven by smooth noise.
+    - The material: MeshPhysicalMaterial with wool's sheen, and the weave a 2/2 twill drawn on a canvas at load as BOTH a
+      colour map and a normal map from one height field (realHero.js `woolTextures`; repeat 26, normalScale 0.35 — coarser
+      or stronger read as chain mail).
+    - The skin: vertex colours over its texture — its creases a little darker, and the scalp under the hair taken toward the
+      hair's brown, fading out over 2 cm (build.mjs 6b), so the hairline is hair thinning into skin, not a card's edge; a
+      faint sheen and warmth in the shade (MeshPhysicalMaterial). The hair's cards use alpha to coverage (soft edges under
+      the renderer's multisampling).
+    - About 42,000 triangles now (the clothes 20,600), the same 6 meshes and draw calls; 1.7 MB of mesh data.
   - Cost: about 36,000 triangles in 6 skinned meshes (the clothes one mesh, their colours in the vertices), so fewer draw
     calls than the classic figure's ~20 baked pieces, and ~70k more triangles a frame with the shadow pass; 8 more shader
     programs (MeshStandardMaterial for skin, eyes, hair, clothes); ~3.3 MB fetched, and only when chosen. Software
@@ -5230,6 +5252,95 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     figure; held things and the crown, resized, still show); no beard or grey hair by age; no facial motion or blinking;
     riding, the desk at the university, the plough and field work, swimming and the arts were not looked at with him; the
     skirt can be poked by a thigh at the far end of a stride (it follows each thigh only in part); no sound changes.
+  - Clean, shod, running, and four outfits (2026-12-13, the owner: "Remove the dirt, just cause he is a peasnt doesnt mean
+    he has to have dirt on his face. Also create a couple of more mocks of the peasnt outfit, I dont like the look of it
+    right now and the running animations does not look realistic at all and it looks like he doesnt have shoes also"):
+    - THE FACE: no crease shading on the head or neck (it lay in the eye sockets and about the nose and read as grime); the
+      scalp is taken toward the hair's colour only where the hair's own SURFACE lies within 4–7 mm of it (point to
+      triangle — the cards' corners stand centimetres apart, and the old 2 cm fade from them painted a brown band across the
+      brow), more softly ([0.55, 0.47, 0.42]), and not at all under a coif; the hair throws no shadow (at the sun's
+      shadow-map texel, a few centimetres, it was a smudge on the forehead). No garment is dirtied toward the ground now
+      (`dirt` gone from shade.mjs's callers; less mottle): clean wool.
+    - THE SHOES: tan leather that stands apart from the hose; the upper smoothed round and along the foot into a rounded
+      toe (no toes show); a SOLE of its own — the footprint's hull let out 9 mm, 1.9 cm deep, dark, its top edge lit, so a
+      line runs between sole and upper; a vamp seam; ankle shoes with a toggle strap, or boots with the shaft and cuff.
+    - THE LEGS WERE NEVER PLUMB: build.mjs aimed only the first bone of the thigh and of the shin (upperleg01, lowerleg01);
+      the thigh proper (upperleg02) stayed as MakeHuman holds it, so the mesh's knee stood 8 cm outside and 7 cm behind the
+      rig's knee joint and every bend swung the shin about the wrong point. Every bone of the leg (and the arm's
+      upperarm02) is aimed now: the hip line 0.848 against the legs' 0.849 (it was 0.838 / 0.852). The body came out 1.4%
+      smaller (scale 0.0898), so REAL_RIG changed.
+    - THE GAIT (playerAnim.js `REAL_GAIT`, only for the realistic body — the classic figure's every number is untouched and
+      the `body` scenario holds it): steps a second 1.75 + 0.27 × speed (2.9 at the game's 4.2, 3.5 at the sprint — the old
+      formula gave 4 and 5, a scurry); a walk turns to a run between 1.9 and 3.3; a planted foot down only as long as the leg
+      can reach under him (the duty cut to it: a shorter stance, never a skate); the pelvis carried lower when running and
+      sinking 3 cm onto each planted leg; the swinging heel up 30 cm jogging, 44 sprinting (the knee drives forward of
+      itself: the leg is solved to the foot); a runner lands on the middle of his foot, nearly under himself (the swinging
+      foot takes up 0.3 of the ground's pace as it lands — 0.8 overstrode); feet nearly in one line; a small lean; the arms
+      bent near square, swinging 0.5 rad each way, more in a sprint. scripts/realhero/gait.mjs photographs it.
+    - THE OUTFITS (clothes.mjs `OUTFITS`, `DEFAULT_OUTFIT` 'hood'): the woad hood (the first, cleaned up and shod); the
+      ploughman (a straw hat — a domed crown, a band, a drooping brim, plaited by `toneAt` —, a faded-woad tunic to
+      mid-thigh with a slit at the throat over a linen shirt, a knife in a sheath on his right hip, ankle shoes); the
+      harvester (a linen coif tied under the chin — a smooth egg over the ears, a seam over the crown; the hair dropped —, a
+      madder-russet tunic to mid-thigh with its sleeves rolled below the elbow, the forearms bare, a hemp cord knotted at the
+      left front with two hanging ends, cream hose bound with brown leg wraps wound spirally to below the knee, ankle shoes);
+      the shepherd (a weld-green tunic to the knee, an undyed cream hood and a smaller capelet, boots). Chosen in Settings →
+      Your Character's Look (four buttons, shown only with the realistic body; reloads) or ?outfit=. Each outfit is its own
+      files (1.8–2.0 MB of mesh), fetched only when chosen. A part may vary along itself by `toneAt(x, y, z)` (multiplied
+      into its vertex colour by build.mjs). Pictures: scripts/realhero/shots/outfit-mocks.png, run-before-after.png,
+      face-shoes-before-after.png.
+    - REBUILT IN THE CLOUD: makehuman/data in the makehuman repository on GitHub holds the base mesh, the targets and the
+      rig (a shallow clone through the git proxy: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1
+      https://github.com/makehumancommunity/makehuman`, then a folder whose mh/ is a link to makehuman/makehuman/data); the
+      system assets (hair, brows, lashes) are on an asset server a cloud session cannot reach, so build.mjs takes them from
+      the last build in public/hero/ when sys/ is missing, carried from that build's frame to this one (hero.json `frame`
+      { k, h }; a build without one is the first builds' frame, worked out from the splayed legs). The textures were not
+      rebuilt (textures.mjs needs sys/; the old ones stand). `node scripts/realhero/build.mjs <folder> [outfit=<id>|all]`.
+  - The Woad Hood made more real (2026-12-14, the owner, of the four outfits: "Nevermind I like the outfit you have now it
+    just needs to look more realistic"). The other three outfits stay (rebuilt with the same garment code, so they share
+    every change below); the woad hood is still the default. What reads as cloth now, and should be kept:
+    - THE HANG (clothes.mjs `hangShape`): wool does not cling. The body's girth is taken in rows a centimetre apart and
+      each row made as full as any above it within the cloth's fall (0.3), so the tunic drops straight from the chest and
+      the shoulder blades over the waist and the small of the back, is drawn in under the belt and bloused out over it
+      (more in some places than others). The capelet (`taut`) is also wrapped in each angle's UPPER HULL from the neck
+      down: taut in straight lines over the hollow under the collarbone and along the spine — a cone from the collar, not
+      a bust. The sides are hung less (the arms hang there). Points are moved radially about the trunk's axis, faded in by
+      height and out toward the arms; never inside the body.
+    - THE FOLDS (`foldSet(seed, count)`): never sines — tubes of cloth side by side, rounded crests and narrow valleys,
+      uneven widths and depths, drifting along their fall. The skirt: gathered small under the belt, running together into
+      ten deep folds by the hem, the hem uneven and lower at each crest. The capelet: ten folds opening toward a hem cut as
+      a smooth curve (its waves come from the folds, not from a ragged cut). The tunic: gathers over the belt and a few
+      long folds falling from the chest. The sleeves: aslant at the elbow and bunched above the cuff (their phase turns
+      round the arm by the body's normal). The hose: bagged at the knee, creased behind it, wrinkled over the boot. The
+      boots: creased across the front of the ankle.
+    - THICKNESS (`lip` on shell(), `addLip`): every free edge of a shell (the cuffs, the neckline, the capelet's hem, the
+      hood's bag) turns over a rounded rim and runs back under itself as a narrow turned hem; the skirt's hem is turned up
+      inside (three rings). Edges are welded by position first, so a UV seam is never mistaken for an edge. The hem's
+      shade is measured from the true edge (`hemSeeds`, shade.mjs `seeds`).
+    - THE HOOD WORN DOWN: the face opening a soft collar, open and low at the throat, fuller at the sides and back; the
+      hood's bag a shell of its own lying on the capelet down the back, domed, narrowing to its point, its folds fanning
+      from the point (it is held to the back by the body's normal — it once crept over the top of a shoulder as a flap).
+    - LEATHER (build.mjs `LEATHER`, by part name): boots, cuffs, shoes, soles, belt, buckle, strap, pouch and its string,
+      knife sheath and hilt are a mesh of their own with a leather material (realHero.js: roughness 0.68, a fine pebbled
+      grain drawn on a canvas, a faint clear coat) — no wool weave on leather. One draw call more (and one shadow). The
+      pouch is a purse drawn shut (`purse` on solid()); the sole's welt line is a shade lighter, not a white rim.
+    - CONTACT SHADOWS (build.mjs 7b): ambient occlusion baked into the vertex colours by rays (36 a point, cosine-weighted,
+      reach 8.5 cm, a grid of 2 cm cells; ~4 s a build). Only what keeps its place shadows a point: a vertex's limb is
+      read from its weights, and an arm never shadows the trunk nor one leg the other (but within 2.2 cm). A loft is asked
+      from both its faces (its normals may face in). The skin takes it only below the neck's base, from clothes alone —
+      never the face (the owner's "no dirt on his face").
+    - THE WEAVE softened (realHero.js: the texture's contrast and the normal map's strength lowered): at a man's distance
+      wool's weave barely shows; stronger, it read as burlap.
+    - FOUND ON THE WAY: the ploughman's and the harvester's tunics had a hole at the top of each shoulder (the neckline
+      was a flat cut across the body, and clipped the deltoid). The neckline now rises away from the neck (`neckZ`).
+    - Pictures: scripts/realhero/shots/hood-realism-before-after.png and hood-realism-sunlit.png. shot.mjs takes `face=`
+      (his facing: 4.2 turns him to the 1 PM sun — the default views are backlit).
+  - The face washed (2026-12-14, the owner: "remove the dirt from his face"). The grime was in MakeHuman's skin texture
+    itself: its head island is darker and browner than the body and speckled all over (stubble and pores that read as
+    dirt in the game's light). scripts/realhero/cleanface.py (Pillow + numpy) washes public/hero/skin.jpg: the head
+    island's broad colour brought to the body's, what is still darker lifted toward it (the lips and nostrils, being
+    redder, left), the fine speckle kept at 0.3, the change faded in from the island's edge so the neck's seam holds.
+    It marks the file with a JPEG comment and leaves a washed file alone; run it after textures.mjs. Before and after:
+    scripts/realhero/shots/face-washed-before-after.png.
 - The Tutors and the Quiet Rooms (2026-12-13), the owner: "Add tutors in the library to help you with a class and
   lesson and prepare you for a test or help you with homework and add homework too in the game to reinforce what you
   already learned. Expand the library to add a more private closed off section and add a couple of private rooms with
@@ -6947,6 +7058,25 @@ headlessly; everything else covered by the regression suite below.
   photographed with no page error (scripts/realhero/shots/); in Classic mode the render, body, walk, character, settings,
   hearth, combat, house, paths and coronation smoke scenarios and the character, rules and bodies benches pass; intro fails
   on a harness screenshot timeout, the same on unchanged main (5005214).
+  Not seen on the owner's screen or a real GPU.
+  The clothes polished the same day (the owner: "make his cloths fit him and look realistic"): folds, hems, a bloused
+  tunic, a gathered hood, a buckle and purse, boot cuffs, a wool weave and sheen, the hairline softened — photographed
+  standing, walking, swinging, by the fire, close up and on the Character page (scripts/realhero/shots/clothes-*.png); in
+  Classic mode the render, character, settings, body and walk scenarios pass again. Draw calls unchanged (278 in the
+  quarter view against classic's 318), ~22k more triangles a frame with the shadow pass.
+  Then (same day, the owner: no dirt on his face, more mocks of the outfit, a realistic run, real shoes): a clean face,
+  shoes with soles, the legs made truly plumb (the knee had stood 11 cm off the rig's), a gait of his own, and four
+  outfits to choose between (the woad hood, the ploughman, the harvester, the shepherd) — rebuilt in a cloud container
+  from the makehuman repository on GitHub, the hair, brows and lashes carried over from the last build. Checked (cloud
+  container, headless Chromium in software): every outfit photographed standing, close up and running, the run cycle
+  frame by frame before and after (scripts/realhero/shots/), the Settings outfit row and the Character page with no page
+  error; in Classic mode the render, body, walk and settings scenarios pass. Not seen on the owner's screen or a real GPU.
+  Then (2026-12-14, the owner kept the woad hood: "it just needs to look more realistic"): the tunic hangs from the chest
+  instead of clinging, the capelet falls taut from the collar, uneven folds everywhere, hems with thickness, the hood lying
+  down the back, leather boots and belt in a leather material, and contact shadows baked in. Checked (cloud container,
+  headless Chromium in software): the hood photographed front, side, back, close up, in the sun and against the light, and
+  running and walking frame by frame; the other three outfits photographed (their shoulder holes, older than this, mended);
+  the Character page with the realistic body; in Classic mode the render, body, walk, settings and character scenarios pass.
   Not seen on the owner's screen or a real GPU.
 - [x] Post-v5 — "The Tutors and the Quiet Rooms" (2026-12-13/14), the owner: tutors in the library for a class, a
   lesson, a test and homework; in-game homework to reinforce what was learned; a closed-off private section with a
