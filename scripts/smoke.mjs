@@ -7953,7 +7953,7 @@ try {
     let r = (await reqs()).at(-1);
     const sys = String(r?.system ?? '');
     want(sys.startsWith('You are Mabel') && sys.includes('Wat') && sys.includes('Study for the econ test') && sys.includes('after class, at the library') && sys.includes('Brackenley'), 'the charge does not know who she is, his name or his day');
-    want(/plain, modern/.test(sys) && sys.includes('988'), 'the charge lacks its rules (plain speech, the help line)');
+    want(/plain, modern/.test(sys) && !sys.includes('988'), 'the charge lacks its rules (plain speech) or still names the help line');
     want(r?.model === (await page.evaluate(() => window.__game.CONFIG.voices.model)) && r?.thinking?.type === 'disabled' && r?.max_tokens <= 200, `the request ${JSON.stringify({ model: r?.model, thinking: r?.thinking, max: r?.max_tokens })}`);
     want(r?.messages?.length === 1 && r.messages[0].content === 'I have a test tomorrow', 'what he said was not sent as said');
     await page.keyboard.press('Enter');
@@ -10149,6 +10149,36 @@ try {
     await headTo(5, -62.2);
     await wait(900);
     await page.screenshot({ path: 'scripts/smoke-tutors-wing.png' });
+    // through the archway into the tutors' room, the eye behind him as he walks: the room's box holds the eye
+    // close behind his head, so it rises over him and looks on past him — the tutors are in view, his head not in
+    // front of them (2026-12-14, the owner: "fix number 5")
+    await stand(-0.4, -60.7);
+    await g(() => {
+      const p = window.__game.player;
+      const T = window.__game.places.library.tutors().find((t) => t.id === 'theo');
+      p.faceToward(T.x, T.z);
+      window.__game.orbitCam.setView(Math.atan2(T.x - p.pos.x, T.z - p.pos.z) + Math.PI, 0.3, 5);
+    });
+    await wait(1800);
+    const archView = await g(() => {
+      const G = window.__game;
+      const cam = G.camera;
+      const p = G.player.pos;
+      const head = p.y + 1.5;
+      const ndc = (x, y, z) => {
+        const v = cam.position.clone().set(x, y, z).project(cam);
+        return { x: v.x, y: v.y, z: v.z };
+      };
+      const T = G.places.library.tutors().find((t) => t.id === 'theo');
+      const t = ndc(T.x, head, T.z);
+      const me = ndc(p.x, head, p.z);
+      return { room: G.places.away()?.rooms?.(p.x, p.y, p.z)?.id ?? null, eyeOver: cam.position.y - head, back: Math.hypot(cam.position.x - p.x, cam.position.z - p.z), theo: t, me, apart: Math.hypot(t.x - me.x, t.y - me.y) };
+    });
+    console.log('the archway view:', JSON.stringify(archView));
+    want(archView.room === 'tutors', `not in the tutors' room at the archway (${archView.room})`);
+    want(Math.abs(archView.theo.x) < 0.95 && Math.abs(archView.theo.y) < 0.95 && archView.theo.z < 1, 'walking into the tutors’ room, Theo is out of view');
+    want(archView.eyeOver > 0.5 && archView.apart > 0.3, `walking into the tutors’ room, the eye sits behind his head and his head hides Theo (${JSON.stringify(archView)})`);
+    await page.screenshot({ path: 'scripts/smoke-tutors-archway.png' });
 
     // ---- a tutor is offered only in the tutors' own room: not from the passage, in the archway's mouth ----
     await stand(-0.4, -61.13);
