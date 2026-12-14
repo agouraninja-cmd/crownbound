@@ -100,6 +100,11 @@ function pickHtml(item) {
     <div class="hw-help" data-help hidden></div></div>`;
 }
 
+// what a translation's box says of how it is judged: a strict one (lenient: false — a pinyin's tones, a word
+// whose accent is its meaning) keeps its accents (answercheck.js plainSentence), and the box must not say otherwise
+const typedLine = (item) =>
+  item.translate?.lenient === false ? 'Write it as you would on paper. The accents count, but capitals don’t.' : 'Write it as you would on paper. Capitals and accents don’t count.';
+
 function typedHtml(item) {
   const solve = item.kind === 'solve';
   return `<div class="lib-card hw-item hw-typed" data-hw-item="${esc(item.id)}" data-kind="${item.kind}">
@@ -111,7 +116,7 @@ function typedHtml(item) {
       ${item.unit ? `<span class="hw-unit">${esc(item.unit)}</span>` : ''}
       <button class="sc-btn primary" data-act="check">Check</button>
     </div>
-    <p class="hw-said" data-said aria-live="polite">${solve ? 'Work it out on paper first, then type your answer.' : 'Write it as you would on paper. Capitals and accents don’t count.'}</p>
+    <p class="hw-said" data-said aria-live="polite">${solve ? 'Work it out on paper first, then type your answer.' : typedLine(item)}</p>
     <ol class="hw-hints" data-hints></ol>
     <div class="hw-how" data-how hidden><b>${solve ? 'How it’s done:' : 'As it is written:'}</b> ${solve ? prose(item.solution) : `“${inline(item.solution)}”`}</div>
     <div class="hw-help" data-help hidden></div>

@@ -130,6 +130,8 @@ const SCENES = {
   ],
   'hw-reading': (r) => [['a lab’s reading, its lab beside it', r.at >= 0 && r.item.id === r.item.want && r.item.context && r.item.right]],
   'hw-word': (r) => [['a word: its term, how it is said, four meanings', r.at >= 0 && r.item.id === r.item.want && !!r.item.term && !!r.item.say && r.item.replies === 4 && r.item.right]],
+  'hw-strict': (r) => [['a strict translation (pinyin with its tone): the box says the accents count', r.at >= 0 && r.item.id === r.item.want && /accents count/.test(r.item.said ?? '') && !/accents don’t count/.test(r.item.said ?? '')]],
+  'hw-translate': (r) => [['a lenient translation: the box says capitals and accents don’t count', r.at >= 0 && r.item.id === r.item.want && /Capitals and accents don’t count/.test(r.item.said ?? '')]],
   'keys-hw': () => [],
   'wbd-draw': (r) => [
     ['the board’s own canvas is on the editor’s stage, the root marked as a full-screen school screen', r.inEditor && r.whiteFirst],

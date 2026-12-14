@@ -160,7 +160,7 @@ async function showItem(classId, heardIds, lessonId, want) {
     hear.click();
     report.hear.after = !$('.hw-aloud')?.hidden;
   }
-  report.item = { id: $('[data-hw-item]')?.dataset.hwItem, want: it?.id, context: !!$('.hw-context'), term: $('.hw-term')?.textContent ?? null, say: $('.hw-say')?.textContent ?? null, aloud: $('.hw-aloud')?.textContent ?? null, replies: $$('.lib-reply').length };
+  report.item = { id: $('[data-hw-item]')?.dataset.hwItem, want: it?.id, said: $('[data-said]')?.textContent ?? null, context: !!$('.hw-context'), term: $('.hw-term')?.textContent ?? null, say: $('.hw-say')?.textContent ?? null, aloud: $('.hw-aloud')?.textContent ?? null, replies: $$('.lib-reply').length };
   $(`[data-pick="${it.right}"]`)?.click();
   report.item.right = !!$('.lib-reply.right') && !$('[data-said]').hidden;
 }
@@ -650,6 +650,13 @@ const SCENES = {
   },
   async 'hw-word'() {
     await showItem('span101', ['span101-1', 'span101-2', 'span101-3'], 'span101-3', (it) => it.source === 'word');
+  },
+  // a translation's box: a strict one (pinyin's tones) says its accents count, a lenient one that they don't
+  async 'hw-strict'() {
+    await showItem('chin101', ['chin101-1'], 'chin101-1', (it) => it.kind === 'translate' && it.translate?.lenient === false);
+  },
+  async 'hw-translate'() {
+    await showItem('span101', ['span101-1'], 'span101-1', (it) => it.kind === 'translate' && it.translate?.lenient !== false);
   },
   async 'keys-hw'() {
     // a Spanish lesson (a translation, a listening) — its answers handed to libui.mjs, which plays it by the keys
