@@ -39,8 +39,8 @@ import { todayStr } from '../state/dates.js';
 //       "Ask <name> about it"); without one, the question's own hints and why alone.
 //       hint's `given` is a COUNT: the hints he has had on this question (its own shown + the tutor's
 //       asked). The item carries `typed`, his words in the box (a problem, a translation), or, in a
-//       practice test's review, `chose`, the reply he chose. Written help (`written`, no `text`) asked
-//       once the question's own hints are spent is its answer: the question is then shown, and missed.
+//       practice test's review, `chose`, the reply he chose. Written help (`written`, no `text`) never
+//       shows the answer or counts a question missed: only "Show me how" does (see ask(), below).
 //
 // Hooks (the benches'): [data-hw] (the homework sheet), [data-practice], [data-desk] — and in each
 // [data-hw-item] (the question in hand, its id; data-kind pick | solve | translate), [data-pick],
