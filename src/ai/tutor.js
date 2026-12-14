@@ -286,6 +286,8 @@ async function ask(system, messages) {
       .join('\n')
       .trim();
     if (!text) return { text: null, why: response.stop_reason === 'max_tokens' ? 'long' : 'empty' };
+    // stopped at its ceiling mid-answer: shown as cut, never as a whole answer (nor sent back as one)
+    if (response.stop_reason === 'max_tokens') return { text: `${text}…`, cents, cut: true };
     return { text, cents };
   } catch (err) {
     console.warn('[tutor] no answer:', err);
@@ -309,6 +311,7 @@ export const NO_TUTOR = {
   offline: 'The connection dropped before I could answer. Here’s what my notes say — ask me again in a minute.',
   refused: 'That one I can’t help with. Here’s what my notes say about the lesson.',
   long: 'That needs a longer answer than I can give at this table. Ask me a narrower piece of it. For now, my notes:',
+  cut: 'That’s as far as I can take it at this table. Ask me a narrower piece of it.', // (under an answer cut short)
   empty: 'I lost my train of thought. Here’s what my notes say — then ask me again?',
   error: 'Something went wrong with that one. Here’s what my notes say; try asking again.',
   blank: 'Ask me something first — a word, a step, anything about the lesson.',
@@ -695,7 +698,11 @@ function mineText(mine) {
 
 const systemFor = ({ tutor, prof, cls, lesson }) => [tutorCharge({ tutor, prof, cls }), lessonBrief(lesson, cls, { prof })].filter(Boolean).join('\n\n');
 const failed = (r, written) => (r.text ? r : { text: null, why: r.why, written });
-const turns = (history) => (history ?? []).slice(-T().turns).flatMap((h) => [{ role: 'user', content: String(h.q ?? '') }, { role: 'assistant', content: String(h.a ?? '') }]);
+const turns = (history) =>
+  (Array.isArray(history) ? history : [])
+    .filter((h) => h && typeof h === 'object') // (askTutor resolves, never rejects: an odd entry is let go)
+    .slice(-T().turns)
+    .flatMap((h) => [{ role: 'user', content: String(h.q ?? '') }, { role: 'assistant', content: String(h.a ?? '') }]);
 
 export async function askTutor({ tutor, prof = null, cls, lesson = null, question, history = [], mine = null }) {
   const q = oneLine(question).slice(0, QUESTION_MAX);

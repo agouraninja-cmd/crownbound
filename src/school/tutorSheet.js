@@ -649,10 +649,10 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       if (st.closed) return; // (an answer that came after he left is neither shown nor kept)
       aEl.classList.remove('thinking');
       const a = r.text ?? r.written ?? '';
-      aEl.innerHTML = `<span class="sc-who">${esc(T.short)}</span>${r.text ? `${rich(r.text)}${r.cents ? `<span class="sc-cost">${centsWords(r.cents)}</span>` : ''}` : `<p class="tut-notes">${esc(NO_TUTOR[r.why] ?? NO_TUTOR.error)}</p>${a ? rich(a) : ''}`}`;
+      aEl.innerHTML = `<span class="sc-who">${esc(T.short)}</span>${r.text ? `${rich(r.text)}${r.cut ? `<p class="tut-notes">${esc(NO_TUTOR.cut)}</p>` : ''}${r.cents ? `<span class="sc-cost">${centsWords(r.cents)}</span>` : ''}` : `<p class="tut-notes">${esc(NO_TUTOR[r.why] ?? NO_TUTOR.error)}</p>${a ? rich(a) : ''}`}`;
       logEl.scrollTop = logEl.scrollHeight;
       if (a && r.why !== 'blank') {
-        st.asked.push({ lesson: l?.id ?? null, q, a, ai: !!r.text });
+        st.asked.push({ lesson: l?.id ?? null, q, a, ai: !!r.text && !r.cut }); // (an answer cut short is not sent back as history)
         keepQuestion({ lesson: l?.id ?? null, q, a });
       }
       head();

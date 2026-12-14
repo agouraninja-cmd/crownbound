@@ -246,6 +246,31 @@ const NO_TUTOR_LINE = (why) => `“${String(T.NO_TUTOR[why] ?? '?').slice(0, 30)
 await ask0('refused', () => msg('I won’t.', { stop: 'refusal' }));
 await ask0('empty', () => msg(null));
 await ask0('long', () => msg(null, { stop: 'max_tokens' }));
+{
+  // (these answers are not counted against the day's, for the checks after them: the device's count put back)
+  const counted = localStorage.getItem(ledger.SPEND_STORAGE);
+  // stopped at its ceiling with some text: shown as cut (… and a line under it), never as a whole answer
+  respond = () => msg('The first step is to multiply both sides by the', { stop: 'max_tokens', usage: { input_tokens: 1900, output_tokens: 3000 } });
+  const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'How do I clear the fractions?' });
+  respond = null;
+  ok('an answer cut at its ceiling: marked cut, its text ending “…”, still priced', r.cut === true && r.text === 'The first step is to multiply both sides by the…' && r.cents > 3 && typeof T.NO_TUTOR.cut === 'string');
+  const sheet = readFileSync(join(ROOT, 'src/school/tutorSheet.js'), 'utf8');
+  ok('…and the sheet says so under it and keeps it out of the history it sends back', /r\.cut \? `<p class="tut-notes">\$\{esc\(NO_TUTOR\.cut\)\}<\/p>`/.test(sheet) && /ai: !!r\.text && !r\.cut/.test(sheet));
+  // a history that is no list of exchanges: askTutor still resolves (it never rejects)
+  const odd = [[null], [undefined], 'abc', {}, [{}], [5, { q: 'Kept?', a: 'Yes.' }]];
+  const out = [];
+  for (const history of odd) {
+    reqs.length = 0;
+    try {
+      const r = await T.askTutor({ tutor: ines, cls: classOf('math101-1'), lesson: lesson('math101-1'), question: 'Still fine?', history });
+      out.push(r && (r.text || r.why) ? 'resolved' : 'odd');
+    } catch (e) {
+      out.push(`threw ${e?.message}`);
+    }
+  }
+  ok(`a history of nulls, a string, an object: askTutor resolves every time (${out.join(', ')})`, out.every((o) => o === 'resolved') && reqs[0]?.body.messages.length === 3 && reqs[0].body.messages[0].content === 'Kept?');
+  localStorage.setItem(ledger.SPEND_STORAGE, counted);
+}
 await ask0('error', () => new Response('{not json', { status: 200, headers: { 'content-type': 'application/json' } }));
 await ask0('error', () => fail(500, 'api_error'));
 await ask0('offline', () => {
