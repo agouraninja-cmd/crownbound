@@ -503,14 +503,18 @@ else proxyPart('hairUnder', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.
   if (under >= 0) parts.splice(under, 1); // a coif hides the hair: it was read for the scalp only
 }
 
-// ---------- 7. the clothes folded into one mesh (one draw call): each garment's colour in its vertices ----------
-{
-  const cloth = parts.filter((p) => p.material === 'cloth');
-  const merged = { name: 'clothes', material: 'cloth', position: [], normal: [], uv: [], skinIndex: [], skinWeight: [], index: [], color: [] };
-  for (const p of cloth) {
+// ---------- 7. the clothes folded into two meshes (two draw calls): the wool and linen in one, and the leather
+// (and the buckle's iron, the knife's hilt) in the other — leather has no weave and takes the light more smoothly.
+// Each garment's colour in its vertices ----------
+const LEATHER = /^(belt|buckle|strap|pouch|pouch-loop|pouch-string|pouch-string-end|sheath|hilt|boots|cuff\d|shoe\d|sole\d|strap\d|toggle\d)$/;
+for (const [name, material, pick] of [['clothes', 'cloth', (p) => !LEATHER.test(p.name)], ['leather', 'leather', (p) => LEATHER.test(p.name)]]) {
+  const these = parts.filter((p) => p.material === 'cloth' && pick(p));
+  if (!these.length) continue;
+  const merged = { name, material, position: [], normal: [], uv: [], skinIndex: [], skinWeight: [], index: [], color: [], from: [], double: [] };
+  for (const p of these) {
     const base = merged.position.length / 3;
     const c = new THREE.Color(p.color); // to the linear working colour space, as three reads vertex colours
-    const shade = shadeOf(p, p.shading || {});
+    const shade = shadeOf(p, { ...(p.shading || {}), seeds: p.hemSeeds });
     merged.position.push(...p.position); merged.normal.push(...p.normal); merged.uv.push(...p.uv);
     merged.skinIndex.push(...p.skinIndex); merged.skinWeight.push(...p.skinWeight);
     for (const i of p.index) merged.index.push(base + i);
@@ -520,11 +524,152 @@ else proxyPart('hairUnder', 'hair', S + 'hair/short02/short02.mhclo', { push: 0.
       const t = p.toneAt ? p.toneAt(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]) : 1;
       const tc = Array.isArray(t) ? t : [t, t, t];
       merged.color.push(c.r * shade[k] * tc[0], c.g * shade[k] * tc[1], c.b * shade[k] * tc[2]);
+      merged.from.push(p.name);
+      merged.double.push(!!p.double);
     }
   }
-  for (const p of cloth) parts.splice(parts.indexOf(p), 1);
+  for (const p of these) parts.splice(parts.indexOf(p), 1);
   parts.unshift(merged);
 }
+
+// ---------- 7b. ambient occlusion, baked into the colours: how much of the sky each point of the clothes sees, by
+// rays cast out over its hemisphere against everything he wears and his skin — so a fold's hollow, the cloth under
+// the belt and under the capelet's edge, the inside of a sleeve, a boot's top under its cuff all lie in a soft
+// shadow of their own (no pass, no light: in the vertices, as the folds' shade is). Only what keeps its place
+// against the point darkens it: his arms and legs move, so an arm never shadows his side, nor one leg the other
+// (but for what touches, within a couple of centimetres). The skin takes it too where clothes meet it (the neck,
+// the wrists) — never the face ----------
+if (!process.env.NO_AO) {
+  const t0 = Date.now();
+  const occluders = parts.filter((p) => ['clothes', 'leather', 'body'].includes(p.name));
+  // a vertex's limb: 0 the trunk and head, 1 and 2 the legs, 3 and 4 the arms (by its skin weights)
+  const GROUP = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4];
+  const groupOf = (p, k) => {
+    const acc = [0, 0, 0, 0, 0];
+    for (let q = 0; q < 4; q++) acc[GROUP[p.skinIndex[k * 4 + q]]] += p.skinWeight[k * 4 + q];
+    return acc.indexOf(Math.max(...acc));
+  };
+  // every occluding triangle, flat: its corners, its limb, whether it is cloth
+  const T = [];
+  for (const p of occluders) {
+    const P = p.position;
+    for (let t = 0; t < p.index.length; t += 3) {
+      const a = p.index[t], b = p.index[t + 1], c = p.index[t + 2];
+      const g = [groupOf(p, a), groupOf(p, b), groupOf(p, c)];
+      T.push({ v: [a, b, c].map((i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]), g: g[0] === g[1] || g[0] === g[2] ? g[0] : g[1], cloth: p.name !== 'body' });
+    }
+  }
+  const CELL = 0.02;
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const t of T) for (const v of t.v) for (let q = 0; q < 3; q++) { lo[q] = Math.min(lo[q], v[q]); hi[q] = Math.max(hi[q], v[q]); }
+  lo = lo.map((v) => v - CELL); hi = hi.map((v) => v + CELL);
+  const dim = [0, 1, 2].map((q) => Math.ceil((hi[q] - lo[q]) / CELL));
+  const cells = new Map();
+  T.forEach((t, ti) => {
+    const a = [0, 1, 2].map((q) => Math.floor((Math.min(t.v[0][q], t.v[1][q], t.v[2][q]) - lo[q]) / CELL));
+    const b = [0, 1, 2].map((q) => Math.floor((Math.max(t.v[0][q], t.v[1][q], t.v[2][q]) - lo[q]) / CELL));
+    for (let x = a[0]; x <= b[0]; x++) for (let y = a[1]; y <= b[1]; y++) for (let z = a[2]; z <= b[2]; z++) {
+      const k = (x * dim[1] + y) * dim[2] + z;
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push(ti);
+    }
+  });
+  // a ray against one triangle (Möller–Trumbore): the distance, or Infinity
+  const hit = (o, d, t) => {
+    const [A, B, C] = t.v;
+    const e1x = B[0] - A[0], e1y = B[1] - A[1], e1z = B[2] - A[2], e2x = C[0] - A[0], e2y = C[1] - A[1], e2z = C[2] - A[2];
+    const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x;
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (Math.abs(det) < 1e-12) return Infinity;
+    const inv = 1 / det;
+    const sx = o[0] - A[0], sy = o[1] - A[1], sz = o[2] - A[2];
+    const u = (sx * px + sy * py + sz * pz) * inv;
+    if (u < 0 || u > 1) return Infinity;
+    const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+    const v = (d[0] * qx + d[1] * qy + d[2] * qz) * inv;
+    if (v < 0 || u + v > 1) return Infinity;
+    const dist = (e2x * qx + e2y * qy + e2z * qz) * inv;
+    return dist > 1e-5 ? dist : Infinity;
+  };
+  const stamp = new Int32Array(T.length);
+  let ray = 0;
+  const REACH = 0.085;
+  // the nearest hit that may shadow this point, walking the grid cell by cell along the ray (Amanatides & Woo)
+  const cast = (o, d, g, clothOnly) => {
+    ray++;
+    let c = [0, 1, 2].map((q) => Math.floor((o[q] - lo[q]) / CELL));
+    const step = d.map((v) => (v > 0 ? 1 : -1));
+    const tMax = [0, 1, 2].map((q) => (Math.abs(d[q]) < 1e-12 ? Infinity : ((lo[q] + (c[q] + (d[q] > 0 ? 1 : 0)) * CELL - o[q]) / d[q])));
+    const tDelta = d.map((v) => (Math.abs(v) < 1e-12 ? Infinity : CELL / Math.abs(v)));
+    let best = Infinity, tCell = 0;
+    while (tCell < Math.min(best, REACH)) {
+      if (c.some((v, q) => v < 0 || v >= dim[q])) break;
+      const list = cells.get((c[0] * dim[1] + c[1]) * dim[2] + c[2]);
+      if (list) for (const ti of list) {
+        if (stamp[ti] === ray) continue;
+        stamp[ti] = ray;
+        const t = T[ti];
+        if (clothOnly && !t.cloth) continue;
+        const dist = hit(o, d, t);
+        if (dist >= best) continue;
+        if (t.g !== g && !((t.g === 0 || g === 0) && dist < 0.022)) continue; // a moving limb's shadow is not kept
+        best = dist;
+      }
+      const q = tMax[0] < tMax[1] ? (tMax[0] < tMax[2] ? 0 : 2) : (tMax[1] < tMax[2] ? 1 : 2);
+      tCell = tMax[q];
+      tMax[q] += tDelta[q];
+      c[q] += step[q];
+    }
+    return best;
+  };
+  // the rays: a fixed spread over the hemisphere (cosine-weighted), turned a little at every point
+  const RAYS = 36;
+  const dirs = [];
+  for (let k = 0; k < RAYS; k++) {
+    const r = Math.sqrt((k + 0.5) / RAYS), ph = k * 2.399963;
+    dirs.push([r * Math.cos(ph), r * Math.sin(ph), Math.sqrt(1 - r * r)]);
+  }
+  const occlusion = (o, n, g, clothOnly, spin) => {
+    // a frame about the normal
+    const up = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let tx = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]];
+    const tl = Math.hypot(...tx); tx = tx.map((v) => v / tl);
+    const ty = [n[1] * tx[2] - n[2] * tx[1], n[2] * tx[0] - n[0] * tx[2], n[0] * tx[1] - n[1] * tx[0]];
+    const cs = Math.cos(spin), sn = Math.sin(spin);
+    const from = [o[0] + n[0] * 0.0015, o[1] + n[1] * 0.0015, o[2] + n[2] * 0.0015];
+    let occ = 0;
+    for (const [a, b, z] of dirs) {
+      const x = a * cs - b * sn, y = a * sn + b * cs;
+      const d = [tx[0] * x + ty[0] * y + n[0] * z, tx[1] * x + ty[1] * y + n[1] * z, tx[2] * x + ty[2] * y + n[2] * z];
+      const dist = cast(from, d, g, clothOnly);
+      if (dist < REACH) occ += Math.pow(1 - dist / REACH, 1.3);
+    }
+    return occ / RAYS;
+  };
+  const neckY = rig.waist + rig.spine + rig.neck;
+  let n = 0;
+  for (const p of parts) {
+    const isSkin = p.name === 'body';
+    if (!isSkin && !['clothes', 'leather'].includes(p.name)) continue;
+    const P = p.position, NN = p.normal;
+    for (let k = 0; k < P.length / 3; k++) {
+      const o = [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]];
+      if (isSkin && o[1] > neckY + 0.015) continue; // never the face
+      const nrm = [NN[k * 3], NN[k * 3 + 1], NN[k * 3 + 2]];
+      const g = groupOf(p, k);
+      const spin = (k * 0.618034) % 1 * Math.PI * 2;
+      let occ = occlusion(o, nrm, g, isSkin, spin);
+      // a loft's normals may face in, and either face of it is seen: it is asked from both sides, and the more open
+      // one kept (a shell's normals face out; only a point that sees almost nothing is asked again)
+      if (!isSkin && (p.double[k] || occ > 0.45)) occ = Math.min(occ, occlusion(o, nrm.map((v) => -v), g, false, spin));
+      const m = isSkin ? 1 - 0.55 * occ : Math.max(0.38, 1 - 0.85 * Math.pow(occ, 0.9));
+      for (let q = 0; q < 3; q++) p.color[k * 3 + q] *= m;
+      n++;
+    }
+  }
+  console.log('occlusion baked:', n, 'points,', ray, 'rays,', ((Date.now() - t0) / 1000).toFixed(1), 's');
+}
+for (const p of parts) { delete p.from; delete p.double; }
 
 // ---------- 8. written out ----------
 let bin = [];

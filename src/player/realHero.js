@@ -49,7 +49,7 @@ function load() {
     fetch(url(heroOutfitFile() + '.json')).then((r) => r.json()), // the outfit chosen (heroLook.js): each its own body and clothes
     fetch(url(heroOutfitFile() + '.bin')).then((r) => r.arrayBuffer()),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
-  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures() } }));
+  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }));
   return loaded;
 }
 
@@ -65,7 +65,9 @@ function materials(tx) {
     hair: std({ map: tx.hair, normalMap: tx.hairn, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }),
     // the clothes: wool and leather in the old figure's colours, their folds, hems and wear (in the vertices), a woven
     // surface laid over them (its weave in the light and the dark, and in the normals), and wool's soft sheen
-    cloth: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map: tx.wool, normalMap: tx.woolN, normalScale: new THREE.Vector2(0.35, 0.35), sheen: 0.7, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8c7f70), side: THREE.DoubleSide }),
+    cloth: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map: tx.wool, normalMap: tx.woolN, normalScale: new THREE.Vector2(0.22, 0.22), sheen: 0.7, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8c7f70), side: THREE.DoubleSide }),
+    // the leather (boots, belt, pouch): no weave — a fine pebbled grain, smoother, catching a soft highlight
+    leather: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.68, metalness: 0, map: tx.grain, normalMap: tx.grainN, normalScale: new THREE.Vector2(0.18, 0.18), clearcoat: 0.06, clearcoatRoughness: 0.6, side: THREE.DoubleSide }),
   };
 }
 
@@ -101,7 +103,7 @@ function woolTextures() {
   const ic = gc.createImageData(S, S), inn = gn.createImageData(S, S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const k = (y * S + x) * 4;
-    const v = 214 + h[y * S + x] * 20 + (sm[y * S + x] - 0.5) * 22;
+    const v = 222 + h[y * S + x] * 12 + (sm[y * S + x] - 0.5) * 16; // (soft: wool is fuzzy, its weave barely shows)
     ic.data[k] = ic.data[k + 1] = ic.data[k + 2] = Math.max(0, Math.min(255, v));
     ic.data[k + 3] = 255;
     const dx = h[y * S + ((x + 1) % S)] - h[y * S + ((x + S - 1) % S)];
@@ -124,6 +126,55 @@ function woolTextures() {
     return t;
   };
   return { wool: tex(col, true), woolN: tex(nor, false) };
+}
+
+// Leather's grain, drawn the same way: a field of small soft pebbles (a cell noise), worn smooth in places
+function leatherTextures() {
+  if (typeof document === 'undefined') return { grain: null, grainN: null };
+  const S = 256, CELLS = 22;
+  let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pts = Array.from({ length: CELLS * CELLS }, (_, k) => [((k % CELLS) + rnd()) / CELLS, (Math.floor(k / CELLS) + rnd()) / CELLS]);
+  const h = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S;
+    let d1 = 9, d2 = 9;
+    const cx = Math.floor(u * CELLS), cy = Math.floor(v * CELLS);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const gx = (cx + dx + CELLS) % CELLS, gy = (cy + dy + CELLS) % CELLS;
+      const p = pts[gy * CELLS + gx];
+      const px = p[0] + (cx + dx - gx) / CELLS, py = p[1] + (cy + dy - gy) / CELLS;
+      const d = Math.hypot(px - u, py - v);
+      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+    }
+    h[y * S + x] = Math.min(1, (d2 - d1) * CELLS * 1.6); // high in each pebble, a crease between
+  }
+  const col = document.createElement('canvas'), nor = document.createElement('canvas');
+  col.width = col.height = nor.width = nor.height = S;
+  const gc = col.getContext('2d'), gn = nor.getContext('2d');
+  const ic = gc.createImageData(S, S), inn = gn.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const k = (y * S + x) * 4;
+    const v = 226 + h[y * S + x] * 22;
+    ic.data[k] = ic.data[k + 1] = ic.data[k + 2] = Math.min(255, v);
+    ic.data[k + 3] = 255;
+    const dx = h[y * S + ((x + 1) % S)] - h[y * S + ((x + S - 1) % S)];
+    const dy = h[((y + 1) % S) * S + x] - h[((y + S - 1) % S) * S + x];
+    const nx = -dx * 1.2, ny = -dy * 1.2, nz = 1, l = Math.hypot(nx, ny, nz);
+    inn.data[k] = ((nx / l) * 0.5 + 0.5) * 255; inn.data[k + 1] = ((ny / l) * 0.5 + 0.5) * 255; inn.data[k + 2] = ((nz / l) * 0.5 + 0.5) * 255;
+    inn.data[k + 3] = 255;
+  }
+  gc.putImageData(ic, 0, 0);
+  gn.putImageData(inn, 0, 0);
+  const tex = (c, srgb) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(22, 22);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  return { grain: tex(col, true), grainN: tex(nor, false) };
 }
 
 const DEPTH = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });

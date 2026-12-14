@@ -5,7 +5,7 @@
 //   part: { position: [], index: [] } (a part as build.mjs makes it)
 //   opts: { hem: width of the hem band, hemShade, crease: how much a hollow darkens, dirt: true for what
 //           drags near the ground, sole: a shoe's sole edge darker, seed }
-export function shadeOf(part, { hem = 0.011, hemShade = 0.8, crease = 1, dirt = false, sole = false, seed = 1, mottle = 0.06 } = {}) {
+export function shadeOf(part, { hem = 0.011, hemShade = 0.8, crease = 1, dirt = false, sole = false, seed = 1, mottle = 0.06, seeds = null } = {}) {
   const P = part.position;
   const n = P.length / 3;
   // weld by position: a vertex split along a UV seam or a loft's seam is one point of the surface
@@ -39,7 +39,9 @@ export function shadeOf(part, { hem = 0.011, hemShade = 0.8, crease = 1, dirt = 
   // the hem: how far each point is from the garment's edge, along the surface (Dijkstra, cut off past the band)
   const dist = new Float64Array(n).fill(Infinity);
   const queue = [];
-  for (const [e, count] of edges) if (count === 1) for (const v of e.split(':').map(Number)) if (dist[v] > 0) { dist[v] = 0; queue.push(v); }
+  // (a part whose edges were given a thickness names its true edge itself: the hem is measured from there)
+  if (seeds) for (const k of seeds) { const v = weld[k]; if (dist[v] > 0) { dist[v] = 0; queue.push(v); } }
+  else for (const [e, count] of edges) if (count === 1) for (const v of e.split(':').map(Number)) if (dist[v] > 0) { dist[v] = 0; queue.push(v); }
   const len = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
   while (queue.length) {
     // a small graph and a short reach: a plain list kept roughly in order is enough

@@ -35,11 +35,12 @@ try {
   if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real || window.__heroReady, { timeout: 60000 }).catch(() => {});
   await new Promise((r) => setTimeout(r, 1500));
   // stand him in the open on the green, facing south-east
-  await page.evaluate((pose) => {
+  await page.evaluate((pose, face) => {
     const g = window.__game, p = g.player;
     p.teleport?.(0.5, -1.5) ?? p.pos.set(0.5, p.pos.y, -1.5);
+    if (face != null) p.faceYaw ? p.faceYaw(face) : (p.facing = face);
     window.__pose = pose;
-  }, opt.pose || 'stand');
+  }, opt.pose || 'stand', opt.face != null ? +opt.face : null);
   await new Promise((r) => setTimeout(r, 800));
   const info = await page.evaluate(() => {
     const p = window.__game.player;
