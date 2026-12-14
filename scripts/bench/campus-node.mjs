@@ -340,6 +340,14 @@ const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
       const s = offerAt(r.board.x, r.board.z + 0.6);
       say(s?.id === `whiteboard:${r.id.slice(-1)}`, `before the middle of ${r.id}'s whiteboard E offers ${s?.id ?? 'nothing'}`);
     }
+    // and its E tag hangs under the board's writing, not over it (main.js hangs a tag PROMPT_RAISE, 2 m, over a
+    // spot that names no raise of its own)
+    for (const r of lib.studyRooms) {
+      const s = campus.spots.find((q) => q.id === `whiteboard:${r.id.slice(-1)}`);
+      const tag = s.y + (s.raise ?? 2.0);
+      const foot = r.board.y - r.board.height / 2;
+      say(tag < foot && tag > s.y + 0.5, `the E tag at ${s.id} hangs at y ${tag.toFixed(2)}: not under the board's foot at ${foot.toFixed(2)}`);
+    }
     // an open door's leaf is solid: no man stands in it (it stands a hand off the wall it folds back along)
     nearHere();
     for (const d of lib.doors) {

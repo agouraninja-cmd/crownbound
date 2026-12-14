@@ -1795,7 +1795,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       // (before the board, between it and the table, a little toward the room's door: offered from before its middle,
       // and from its end by the door — never from the chair, which has a spot of its own)
       const wbX = cx + 0.8 * inward;
-      spots.push({ id: `whiteboard:${i}`, kind: 'whiteboard', board: i, room: st.id, label: 'write on the whiteboard', x: wbX, y: F, z: boardFaceZ + 0.6, radius: 1.2 });
+      // (its E tag hung low, at his waist: the game's usual 2 m would sit on the board's writing)
+      spots.push({ id: `whiteboard:${i}`, kind: 'whiteboard', board: i, room: st.id, label: 'write on the whiteboard', x: wbX, y: F, z: boardFaceZ + 0.6, radius: 1.2, raise: 0.75 });
       spots.push({ id: `study-seat:${i}`, kind: 'study-seat', seat: i, room: st.id, label: 'sit at the table', x: seat.x, y: F, z: seat.z, radius: 0.9 });
       annexPlaces[`study-${i + 1}`] = { x: cx + 1.1 * inward, y: F, z: seatZ + 1.05, facing: Math.PI };
     });
