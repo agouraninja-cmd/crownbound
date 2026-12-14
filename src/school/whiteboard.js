@@ -484,7 +484,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
       if (crossed.size) {
         next = next.filter((it) => !crossed.has(it));
         const words = [...crossed].map((it) => it.text.replace(/\s+/g, ' ').trim()).join(' · ');
-        say(`Rubbed out “${words.length > 60 ? `${words.slice(0, 58)}…` : words}” — Undo brings it back.`);
+        say(`Erased “${words.length > 60 ? `${words.slice(0, 58)}…` : words}” — Undo brings it back.`);
       }
     }
     if (next === st.items) {
@@ -576,7 +576,7 @@ function build({ id = 'board', name = 'The whiteboard', canvas = null, model = n
           if (one) next.splice(Math.max(0, at), 0, one);
         }
         change(next);
-        say(text.trim() ? 'Changed.' : 'Those words are rubbed out — Undo brings them back.');
+        say(text.trim() ? 'Changed.' : 'Those words are erased — Undo brings them back.');
       }
     } else if (text.trim()) {
       const next = addText({ items: st.items }, { c: e.c, s: e.s, x: e.x, y: e.y, text }).items;

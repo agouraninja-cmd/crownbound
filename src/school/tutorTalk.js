@@ -34,20 +34,20 @@ const tableOf = (T) => TABLES[T.table] ?? 'their table';
 // each tutor's own words
 const WORDS = {
   ines: {
-    first: (you) => `Hello${you ? `, ${you}` : ''}! Pull up a chair. I’m Ines Duarte, one of the tutors here.`,
-    hello: (you) => [`${you ? `${you}! ` : ''}Good to see you. What are we working on today?`, `${you ? `Hi, ${you}. ` : 'Hi. '}Sit down — what shall we work on?`],
+    first: (you) => `Hello${you ? `, ${you}` : ''}! Come on over. I’m Ines Duarte, one of the tutors here.`,
+    hello: (you) => [`${you ? `${you}! ` : ''}Good to see you. What are we working on today?`, `${you ? `Hi, ${you}. ` : 'Hi. '}What shall we work on?`],
     tip: 'One thing I tell everyone: write every step, even the easy ones. That’s where the mistakes hide.',
     bye: ['Good luck. Come back any time — I’m here most hours.', 'Write every step. It works, I promise.', 'Short and often beats long and once. See you soon.'],
   },
   theo: {
-    first: (you) => `Oh — hello${you ? `, ${you}` : ''}! Have a seat. I’m Theo Lindqvist. I tutor here, between chapters of my thesis.`,
-    hello: (you) => [`${you ? `${you}! ` : ''}Welcome back. What shall we work on?`, `${you ? `Hello again, ${you}. ` : 'Hello again. '}Sit down — what’s on your desk today?`],
+    first: (you) => `Oh — hello${you ? `, ${you}` : ''}! Come in. I’m Theo Lindqvist. I tutor here, between chapters of my thesis.`,
+    hello: (you) => [`${you ? `${you}! ` : ''}Welcome back. What shall we work on?`, `${you ? `Hello again, ${you}. ` : 'Hello again. '}What’s on your desk today?`],
     tip: 'My one piece of advice: read it out loud. Your ear catches what your eye skims past.',
-    bye: ['Go well. Read one page tonight — just one.', 'Come back any time. I’ll be here, buried in old letters.', 'Good work today. Say it out loud once more on the way home.'],
+    bye: ['Take care. Read one page tonight — just one.', 'Come back any time. I’ll be here, buried in old letters.', 'Good work today. Say it out loud once more on the way home.'],
   },
   hana: {
-    first: (you) => `Hi${you ? `, ${you}` : ''}! Come in and sit down. I’m Hana Mensah, one of the tutors.`,
-    hello: (you) => [`${you ? `${you}! ` : ''}Good to see you again. What are we working on?`, `${you ? `Hey, ${you}. ` : 'Hey. '}Take a seat — what can I help with?`],
+    first: (you) => `Hi${you ? `, ${you}` : ''}! Come on in. I’m Hana Mensah, one of the tutors.`,
+    hello: (you) => [`${you ? `${you}! ` : ''}Good to see you again. What are we working on?`, `${you ? `Hey, ${you}. ` : 'Hey. '}What can I help with?`],
     tip: 'My rule: if you can explain it to a friend in two sentences, you know it.',
     bye: ['Good luck — you’ve got this.', 'Come back before the test, not the night before.', 'See you soon. Explain it to someone tonight.'],
   },
@@ -57,8 +57,9 @@ const MENU = ['A lesson', 'Getting ready for a test', 'My homework', 'Where can 
 const PRIVATE = [
   'Across the passage there are two study rooms, each with its own door and a big whiteboard on the far wall.',
   'Shut the door, then work at the table or stand at the board to write. It keeps what you write for next time.',
-  'Sitting at the table there, your homework and your practice are at hand too. And it’s quiet.',
+  'At the table there, your homework and your practice are at hand too. And it’s quiet.',
 ];
+const NO_HOMEWORK = 'You don’t have any homework yet: it comes with each lesson you hear in class.';
 const NOTHING_YET = [
   'You haven’t started a class yet. Hear a first lesson in class, then come back, and we’ll go over it together.',
   'The counselor at the gate can tell you where your first class meets.',
@@ -138,7 +139,7 @@ async function whichClass(T, say, sayAll, mode) {
   const others = pool.filter((id) => tutorOfClass(id) && tutorOfClass(id).id !== T.id);
   if (!mine.length) {
     if (!pool.length) {
-      for (const line of mode === 'homework' ? ['You’ve no homework yet: it comes with each lesson you hear in class.', NOTHING_YET[1]] : NOTHING_YET) await say(line);
+      for (const line of mode === 'homework' ? [NO_HOMEWORK, NOTHING_YET[1]] : NOTHING_YET) await say(line);
       return null;
     }
     await sayAll(`None of your classes${mode === 'homework' ? ' with homework' : ''} are mine, I’m afraid. ${sendTo(others[0])}`);
@@ -241,7 +242,7 @@ export function talkWithTutor({ tutorId, onVoice } = {}) {
 
 // every fixed line a tutor can say, with a name as long as a name may be (for the benches)
 export function tutorLines(name = 'Bartholomew Ashgrove') {
-  const lines = [...MENU, ...PRIVATE, ...NOTHING_YET, 'You’ve no homework yet: it comes with each lesson you hear in class.', ...Object.values(ASKS), 'Which one? I’ll tell you who takes it.', 'So — what shall we work on?', 'Anything else?', 'Anything else I can help with?', 'Bring me a lesson to go over, a test coming up, or your homework. It’s free — that’s what we’re here for.'];
+  const lines = [...MENU, ...PRIVATE, ...NOTHING_YET, NO_HOMEWORK, ...Object.values(ASKS), 'Which one? I’ll tell you who takes it.', 'So — what shall we work on?', 'Anything else?', 'Anything else I can help with?', 'Bring me a lesson to go over, a test coming up, or your homework. It’s free — that’s what we’re here for.'];
   for (const T of TUTORS) {
     const W = WORDS[T.id];
     lines.push(W.first(name), W.first(''), ...W.hello(name), ...W.hello(''), W.tip, ...W.bye, T.about, ...fit(`I take the classes of ${T.field}.`, MAX));

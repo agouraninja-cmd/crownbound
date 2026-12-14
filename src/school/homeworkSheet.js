@@ -298,7 +298,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
         return;
       }
       said.className = 'hw-said wrong';
-      if (s.tries === 1 && !s.shown) said.textContent = s.item.kind === 'solve' ? 'Not quite. Check your working — or take a hint.' : 'Not quite. Look at it again — or take a hint.';
+      if (s.tries === 1 && !s.shown) said.textContent = s.item.kind === 'solve' ? 'Not quite. Check your work — or take a hint.' : 'Not quite. Look at it again — or take a hint.';
       else {
         if (!s.shown) showHow();
         said.textContent = s.item.kind === 'solve' ? 'Still not it. Here is how it’s done — read it through, then try once more or go on.' : 'Still not it. Here is how it is written — try it once more, or go on.';

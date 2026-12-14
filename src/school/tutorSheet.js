@@ -444,7 +444,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
           <dt>The final test</dt><dd data-rec-test>${t?.tries ? `${t.passed ? 'passed ✓ — ' : ''}best ${t.best ?? 0} of ${t.of ?? q}, ${t.tries} ${t.tries === 1 ? 'try' : 'tries'}` : 'not taken yet'} <span class="tut-small">(taken seated, in ${esc(prof()?.short ?? 'the professor')}’s room)</span></dd>
           <dt>Practice tests here</dt><dd data-rec-practice>${pr?.tries ? `best ${pr.best} of ${pr.of}, ${pr.tries} ${pr.tries === 1 ? 'try' : 'tries'}` : 'none yet'}</dd>
         </dl>
-        ${st.last ? `<p class="tut-result" data-tutor-practice-result>That practice test: <b>${st.last.right} of ${st.last.of}</b> — ${st.last.passed ? 'a passing mark.' : `${passMarkFor(st.last.of)} would pass. Not yet.`}</p>` : ''}
+        ${st.last ? `<p class="tut-result" data-tutor-practice-result>That practice test: <b>${st.last.right} of ${st.last.of}</b> — ${st.last.passed ? 'a passing score.' : `${passMarkFor(st.last.of)} would pass. Not yet.`}</p>` : ''}
         <p class="sc-note">A practice test is up to ${q} questions drawn from the lessons you’ve heard — never from the final test — and it never counts as the real one.</p>
         <div class="tut-row"><button class="sc-btn primary" data-act="practice"${ready ? '' : ' disabled'}>Take a practice test</button><button class="sc-btn" data-act="plan">What should I go over?</button></div>
         ${ready ? '' : `<p class="tut-small" data-practice-wait>Hear ${anyHeard ? 'a few more lessons' : 'a lesson'} of this class first: the practice test is drawn from the lessons you’ve heard.</p>`}

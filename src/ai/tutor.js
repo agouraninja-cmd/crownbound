@@ -295,7 +295,7 @@ export const NO_TUTOR = {
   error: 'Something went wrong with that one. Here’s what my notes say; try asking again.',
   blank: 'Ask me something first — a word, a step, anything about the lesson.',
   spent: 'I’ve looked up all I can for today on this device. My notes still work, though — here they are.',
-  tooDear: 'That would take more looking up than I can do in one go. Ask a shorter question — for now, my notes:',
+  tooDear: 'That would take more looking up than I can do at once. Ask a shorter question — for now, my notes:',
 };
 
 // ---------- the lesson's own words, looked up (no server) ----------
@@ -632,7 +632,7 @@ export function planFrom(record, cls = null) {
   if (!record?.practice?.tries && !record?.last) lines.push('Then take a practice test here: it’s drawn from the lessons you’ve heard, and it never counts as the real one.');
   else if (p && pass && p.best !== undefined && p.best < pass) lines.push(`Your best practice so far is ${p.best} of ${p.of}; ${pass} passes. Go over the lessons above and try another — aim for ${pass}.`);
   else if (p && pass && (p.right ?? p.best) < pass) lines.push(`That practice was ${p.right} of ${p.of}; ${pass} passes. Go over the lessons above and try another.`);
-  else if (p) lines.push(`Your practice is at a passing mark. When the lessons above feel easy, you’re ready for the real test${cls?.room ? ' in your professor’s room' : ''}.`);
+  else if (p) lines.push(`Your practice is at a passing score. When the lessons above feel easy, you’re ready for the real test${cls?.room ? ' in your professor’s room' : ''}.`);
   if (record?.test?.passed) lines.push('You’ve already passed the real test — this is all for keeping it fresh.');
   return { text: lines.join('\n\n'), lessons: [...unheard.slice(0, 1), ...weak].map((l) => l.id) };
 }
@@ -652,7 +652,7 @@ function recordText(record) {
     `His record, lesson by lesson:\n${L.join('\n')}`,
     t?.tries ? `The real final test: ${t.passed ? 'passed' : 'not passed yet'}, best ${t.best} of ${t.of}, ${t.tries} ${t.tries === 1 ? 'try' : 'tries'}.` : 'The real final test: not taken yet.',
     p?.tries ? `Practice tests here: best ${p.best} of ${p.of}, ${p.tries} ${p.tries === 1 ? 'try' : 'tries'}.` : 'Practice tests here: none yet.',
-    record?.last ? `The practice test he just handed in: ${record.last.right} of ${record.last.of} (${record.last.passed ? 'a passing mark' : 'short of a pass'}).` : '',
+    record?.last ? `The practice test he just handed in: ${record.last.right} of ${record.last.of} (${record.last.passed ? 'a passing score' : 'short of a pass'}).` : '',
     record?.last?.of ? `That practice test passes at ${passMarkFor(record.last.of)} right of ${record.last.of}.` : '',
     `The real final test is ${CONFIG.school?.test?.questions ?? 12} questions, ${CONFIG.school?.test?.pass ?? passMarkFor(CONFIG.school?.test?.questions ?? 12)} right to pass, taken in the professor's room.`,
   ]

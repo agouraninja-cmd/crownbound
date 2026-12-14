@@ -500,6 +500,10 @@ S.setHeroName(NAME);
 const MAX = 118;
 const BRITISH = /\b(colour|honour|favour|behaviour|travell(ed|ing|er)|centre|theatre|realis(e|ed|ing)|organis(e|ed|ing)|practis(e|ed|ing)|grey|neighbour|cancell(ed|ing)|labour|analys(e|ed|ing)|catalogue[ds]?|programme|learnt|spelt|whilst)\b/i;
 const ARCHAIC = /\b(thee|thou|thy|thine|hast|dost|ere|morrow|abed|naught)\b/i;
+// British ways of saying it (plain modern AMERICAN English): "You've no…", "Go well", "in one go", "a passing mark"
+const IDIOM = /(You’ve no\b|\bGo well\b|\bin one go\b|\bpassing mark\b|\bCheck your working\b|\brubbed out\b)/i;
+// he stands at a tutor's table: there is no seat for him there, so no tutor asks him to sit
+const SIT = /\b(sit down|have a seat|take a seat|pull up a chair)\b/i;
 function stubT(prefix) {
   const said = [];
   const menus = [];
@@ -582,18 +586,18 @@ const tooLong = allSaid.filter((s) => s.text.length > MAX || (s.replies ?? []).s
 const longest = allSaid.reduce((m, s) => Math.max(m, s.text.length), 0);
 ok(`every line of ${runs} talks within ${MAX} letters with a 20-letter name (longest ${longest}), every reply within 60`, !tooLong.length, tooLong.slice(0, 3).map((s) => s.text).join(' | '));
 const words = [...allSaid.map((s) => s.text), ...allSaid.flatMap((s) => s.replies ?? [])].join('\n');
-ok('American spelling, plain speech, no “for real”, no hole', !BRITISH.test(words) && !ARCHAIC.test(words) && !/for real/i.test(words) && !/undefined|null|NaN|\[object/.test(words), (words.match(BRITISH) ?? words.match(ARCHAIC) ?? words.match(/for real/i) ?? words.match(/undefined|null|NaN|\[object/) ?? [''])[0]);
+ok('American spelling and idiom, plain speech, no “for real”, no hole, no seat offered', !BRITISH.test(words) && !IDIOM.test(words) && !ARCHAIC.test(words) && !SIT.test(words) && !/for real/i.test(words) && !/undefined|null|NaN|\[object/.test(words), (words.match(BRITISH) ?? words.match(IDIOM) ?? words.match(ARCHAIC) ?? words.match(SIT) ?? words.match(/for real/i) ?? words.match(/undefined|null|NaN|\[object/) ?? [''])[0]);
 ok(`every choice handed back is a class of that tutor's, with a lesson of it (${allSaid.length} lines)`, !badChoices.length, badChoices.slice(0, 3).join(' | '));
 ok(`a class of another field sent to its own tutor and table (${sentRight.length} times)`, sentRight.length > 0 && sentRight.every(Boolean));
 const reached = { lesson: 'Which class shall we go over?', test: 'Which class has a test coming up?', homework: 'Homework for which class?', other: 'Which one? I’ll tell you who takes it.' };
 for (const [k, a] of Object.entries(reached)) if (!allSaid.some((s) => s.text === a)) console.log('   (not reached:', k, ')');
 if (!allSaid.some((s) => s.replies?.some((r) => /^More… \(page 2 of/.test(r)))) console.log('   (no page 2)');
 if (!allSaid.some((s) => /two study rooms/.test(s.text))) console.log('   (no study rooms)');
-if (!allSaid.some((s) => /no homework yet/.test(s.text))) console.log('   (no "no homework yet")');
+if (!allSaid.some((s) => /have any homework yet/.test(s.text))) console.log('   (no "you don’t have any homework yet")');
 if (!allSaid.some((s) => /None of your classes/.test(s.text))) console.log('   (no "none of yours")');
-ok('every menu reached: a lesson, a test, homework, private rooms, goodbye — and the picker’s pages', ['Which class shall we go over?', 'Which class has a test coming up?', 'Homework for which class?', 'Which one? I’ll tell you who takes it.'].every((a) => allSaid.some((s) => s.text === a)) && allSaid.some((s) => s.replies?.some((r) => /^More… \(page 2 of/.test(r))) && allSaid.some((s) => /two study rooms/.test(s.text)) && allSaid.some((s) => /no homework yet/.test(s.text)) && allSaid.some((s) => /None of your classes/.test(s.text)));
+ok('every menu reached: a lesson, a test, homework, private rooms, goodbye — and the picker’s pages', ['Which class shall we go over?', 'Which class has a test coming up?', 'Homework for which class?', 'Which one? I’ll tell you who takes it.'].every((a) => allSaid.some((s) => s.text === a)) && allSaid.some((s) => s.replies?.some((r) => /^More… \(page 2 of/.test(r))) && allSaid.some((s) => /two study rooms/.test(s.text)) && allSaid.some((s) => /have any homework yet/.test(s.text)) && allSaid.some((s) => /None of your classes/.test(s.text)));
 const fixed = TT.tutorLines(NAME);
-ok(`the fixed lines fit (${fixed.length}, longest ${fixed.reduce((m, l) => Math.max(m, l.length), 0)})`, fixed.every((l) => l.length <= MAX) && !BRITISH.test(fixed.join(' ')) && !/for real/i.test(fixed.join(' ')));
+ok(`the fixed lines fit (${fixed.length}, longest ${fixed.reduce((m, l) => Math.max(m, l.length), 0)})`, fixed.every((l) => l.length <= MAX) && !BRITISH.test(fixed.join(' ')) && !IDIOM.test(fixed.join(' ')) && !SIT.test(fixed.join(' ')) && !/for real/i.test(fixed.join(' ')));
 ok('the talk paid nothing: coins, XP, streak and the history as they were', S.getState().coins === counts.coins && JSON.stringify(S.getState().stats) === counts.xp && JSON.stringify(S.getState().streak) === counts.streak && S.getState().history.length === counts.history);
 ok('…and nothing recorded as a test', !S.getState().school.tests);
 

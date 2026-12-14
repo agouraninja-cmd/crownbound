@@ -166,7 +166,7 @@ const SCENES = {
   'wbd-keys': () => [],
   'wbd-erase': (r) => [
     ['the eraser rubs out the ink it crosses, and leaves the board’s own white (opaque, as a clean board)', r.groundDiff?.every((d) => d <= 2) && r.leftHalf >= 15],
-    ['words it is drawn across go, and say so; Undo brings them back', r.wordBefore > 500 && r.wordAfter === 0 && /^Rubbed out “Rub me out”/.test(r.said ?? '') && r.wordBack === r.wordBefore],
+    ['words it is drawn across go, and say so; Undo brings them back', r.wordBefore > 500 && r.wordAfter === 0 && /^Erased “Rub me out”/.test(r.said ?? '') && r.wordBack === r.wordBefore],
     ['what is kept, painted afresh as at a load, is what the editor showed — pixel for pixel', r.keptKinds === 'ink,erase' && r.paintedDiffer === 0],
   ],
   'wbd-odd': (r) => [
