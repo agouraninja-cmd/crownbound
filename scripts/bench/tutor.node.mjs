@@ -91,6 +91,7 @@ const TT = await import(`${W}school/tutorTalk.js`);
 const { TUTORS, tutorById, tutorOfClass } = await import(`${W}school/tutors.js`);
 const { refuseBody, modelRules, MAX_BODY } = await import('../../server/aiproxy.js');
 const { passMarkFor } = await import(`${W}school/progress.js`);
+const HW = await import(`${W}school/homework.js`);
 await L.loadAll(cat.CLASSES.map((c) => c.id));
 const lesson = (id) => L.lessonById(id);
 const classOf = (lessonId) => cat.classById(L.classOfLesson(lessonId));
@@ -400,7 +401,8 @@ skew += CONFIG.ai.restMs * 3 + 1000;
   let items = 0;
   const bad = [];
   for (const c of cat.CLASSES) {
-    const exam = new Set(T.hasOwnExam(c.id) ? L.examOf(c.id).map((q) => q.ask.toLowerCase().replace(/\s+/g, ' ').trim()) : []);
+    // (compared as the homework compares them: no case, marks or doubled spaces — a colon or a comma is no other question)
+    const exam = new Set(T.hasOwnExam(c.id) ? L.examOf(c.id).map((q) => HW.plainAsk(q.ask)) : []);
     // (a class with an EXAM of its own has a question its lessons never ask; the 26 first classes' "exam" is their checks)
     const checks = new Set(L.lessonsOf(c.id).flatMap((l) => l.steps.filter((s) => s.check).map((s) => s.check.ask)));
     if (T.hasOwnExam(c.id) !== !L.examOf(c.id).every((q) => checks.has(q.ask))) bad.push(`${c.id} own exam?`);
@@ -410,7 +412,7 @@ skew += CONFIG.ai.restMs * 3 + 1000;
       if (pool.length >= 3) quizzed++;
       items += pool.length;
       for (const q of pool) {
-        if (exam.has(q.ask.toLowerCase().replace(/\s+/g, ' ').trim())) bad.push(`${l.id} asks the test: ${q.ask.slice(0, 40)}`);
+        if (exam.has(HW.plainAsk(q.ask))) bad.push(`${l.id} asks the test: ${q.ask.slice(0, 40)}`);
         if (!(q.right >= 0 && q.right < q.replies.length) || q.replies.length < 2) bad.push(`${l.id} reply`);
       }
     }
