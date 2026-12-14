@@ -48,7 +48,7 @@ CITY.push(
   ['city-dusk', 'view=city-strip-middle&hour=19.3&smoke=1'],
   ['city-dusk-square', 'view=city-clock-square&hour=19.3&smoke=1'],
   ['city-night', 'view=city-strip-middle&hour=22&smoke=1'],
-  ['city-night-skyline', 'view=city-road-180&hour=22&smoke=1'],
+  ['city-night-skyline', 'view=city-over-wall&hour=22&smoke=1'], // the roofs and lit windows over the wall (from the road 180 off, trees hide it)
 );
 ALL.push(...CITY);
 const BUDGET = { calls: 120, triangles: 250000, frameMs: 400 }; // DESIGN §8, a view, with the shadow pass

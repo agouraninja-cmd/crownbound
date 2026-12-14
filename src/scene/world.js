@@ -526,7 +526,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     const toForegate = Math.hypot(playerPos.x - MARTIA.x, playerPos.z - MARTIA.z);
     foregate.root.visible = toForegate < 260;
     foregate.update(dt, playerPos);
-    martia.update(dt, playerPos, camera); // (nothing, until there is a city: gate.js)
+    martia.update(dt, playerPos, camera); // the gates' leaves, the city's load within 260, then the city (gate.js)
   }
 
   // the village plan on the map draws the real trees and boulders

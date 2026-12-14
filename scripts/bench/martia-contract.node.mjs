@@ -1,8 +1,9 @@
 // MARTIA'S CONTRACT, checked in plain node (a dev tool, not the game):
 //   node scripts/bench/martia-contract.node.mjs            the FIXTURE's handle (src/scene/martia/fixture.js)
 //   node scripts/bench/martia-contract.node.mjs --real     the real city's handle (src/scene/martia/city.js)
-//   … --dist <dir>     also: in a build made with `npx vite build --outDir <dir>`, the first load's script
-//                      holds none of the lazy city, and ONE other chunk holds all of it
+//   … --dist <dir>     also: in a build made with `npx vite build --outDir <dir>`, the first load's script and
+//                      every chunk it imports statically (followed to the end) hold none of the lazy city, and ONE
+//                      other chunk holds all of it; the sizes (raw and gzipped) are told
 // It builds the whole world as main.js does, sees that Martia is DORMANT in it, loads the city through
 // world.martia.load(…), and checks
 //   · THE HANDLE CONTRACT (the master design §3): every key and its type; the colliders in the WORLD and
@@ -32,6 +33,7 @@
 import './ascent-dom.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const args = process.argv.slice(2);
 const REAL = args.includes('--real');
@@ -411,7 +413,11 @@ if (FIX) {
       man.route = null;
       return { arrived, at: city.roomAt(man.pos.x, man.pos.y, man.pos.z)?.id ?? null };
     };
-    const mid2 = toWorld((R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2);
+    // a point of the room on the doorway's own line, 1.5 in from its west wall and clear of the zone inside it
+    // (CITY-assemble's mend, 2026-12-14: the room's middle, map (7, −28), lies exactly on the ring zone's edge
+    // z −28, so where the walk ended by a hair decided whether roomAt named the room or the zone — a knife edge
+    // LAND's flat ground tipped; the check itself is unchanged)
+    const mid2 = toWorld(R.x0 + 1.5, D.mz);
     const byDoor = go(before2, mid2);
     want(byDoor.arrived && byDoor.at === R.id, `the player did not walk through the doorway into the room: ${JSON.stringify(byDoor)}`);
     for (const k of [-1, 1]) {
@@ -939,12 +945,27 @@ if (DIST) {
   const FRONT = ['Martia could not be built.', 'what happens in it could not be begun'];
   want(!!main, 'the build has no entry script');
   for (const w of LAZY) want(!main.includes(w), `the first load’s script holds “${w}” (the lazy city)`);
+  // the first load is the entry script AND every chunk it imports statically, followed to the end (`from"./x.js"`,
+  // `import"./x.js"`; never `import("./x.js")`, which is the lazy road) — none of them may hold the lazy city
+  // (CITY-assemble, 2026-12-14: R12's "follow the static import graph", made true; before, the entry alone was read)
+  const staticOf = (code) => [...code.matchAll(/(?:\bfrom\s*|\bimport\s*)["']\.\/([^"'()]+?\.js)["']/g)].map((m) => m[1]);
+  const first = new Set();
+  const queue = entry ? [path.basename(entry)] : [];
+  while (queue.length) {
+    const f = queue.shift();
+    if (first.has(f) || !files.includes(f)) continue;
+    first.add(f);
+    queue.push(...staticOf(read(f)));
+  }
+  for (const f of first) for (const w of LAZY) want(!read(f).includes(w), `the first load’s chunk ${f} (imported statically) holds “${w}” (the lazy city)`);
   for (const w of FRONT) want(main.includes(w), `the first load’s script lacks “${w}” (the static front)`);
   const holders = files.filter((f) => LAZY.some((w) => read(f).includes(w)));
   want(holders.length === 1 && LAZY.every((w) => read(holders[0]).includes(w)), `the lazy city is in ${holders.length} chunks (${holders}), not one`);
   want(holders.length !== 1 || !html.includes(holders[0]), 'the page itself asks for the city’s chunk (a preload?)');
   want(holders.length !== 1 || main.includes(`import("./${holders[0]}")`), 'the first load’s script never asks for the city’s chunk (gate.js’s import, door.js’s)');
-  built = `; the build: the first load ${(main.length / 1024).toFixed(0)} KB holds none of the city, one chunk (${holders[0]}, ${holders[0] ? (read(holders[0]).length / 1024).toFixed(1) : '?'} KB) holds all of it`;
+  want(holders.length !== 1 || !first.has(holders[0]), 'the city’s chunk is imported statically by the first load');
+  const gz = (f) => gzipSync(readFileSync(path.join(dir, f))).length / 1024;
+  built = `; the build: the first load (${path.basename(entry)} ${(main.length / 1024).toFixed(0)} KB, ${gz(path.basename(entry)).toFixed(1)} KB gz; ${first.size} chunks imported statically, ${[...first].reduce((a, f) => a + gz(f), 0).toFixed(1)} KB gz in all) holds none of the city; one chunk (${holders[0]}, ${holders[0] ? `${(read(holders[0]).length / 1024).toFixed(1)} KB, ${gz(holders[0]).toFixed(1)} KB gz` : '?'}) holds all of it`;
 }
 
 if (faults.length) {

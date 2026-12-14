@@ -394,17 +394,22 @@ say(`on horseback (R10's rule: ${horse.length} of ${all.length} colliders, heigh
   want(widest <= 64, `a housing block is ${widest.toFixed(1)} across (64 at most)`);
   let lotTris = 0;
   let lotHead = 0;
+  let lotMost = 0;
+  let lotPanes = 0;
   for (const lot of LOTS) {
     const out = { head: createSoup(), tail: createSoup(), panes: createSoup() };
     writeLot(out, lot, { arcade: !!TERRACES.find((t) => t.id === lot.terrace)?.arcade });
     lotTris += out.head.count() + out.tail.count();
+    lotMost = Math.max(lotMost, out.head.count() + out.tail.count());
+    lotPanes = Math.max(lotPanes, out.panes.count());
     lotHead += out.head.count();
   }
   const most = housing.reduce((a, b) => (b.tris > a.tris ? b : a), housing[0]);
   const tr = st.triangles;
-  say(`triangles: ${housing.length} housing blocks (the widest ${widest.toFixed(1)} across), ${Math.round(housing.reduce((a, b) => a + b.tris, 0) / housing.length)} a block on average, the most ${most.tris} (${most.id}, the wall's pieces and lamps nearest it included); a house ${(lotTris / LOTS.length).toFixed(0)} (its head ${(lotHead / LOTS.length).toFixed(0)}) over ${LOTS.length}`);
+  say(`triangles: ${housing.length} housing blocks (the widest ${widest.toFixed(1)} across), ${Math.round(housing.reduce((a, b) => a + b.tris, 0) / housing.length)} a block on average, the most ${most.tris} (${most.id}, the wall's pieces and lamps nearest it included); a house ${(lotTris / LOTS.length).toFixed(0)} (its head ${(lotHead / LOTS.length).toFixed(0)}; the most ${lotMost}; panes ${lotPanes} at most) over ${LOTS.length}`);
   say(`triangles by kind: head ${tr.head}, tail ${tr.tail}, panes ${tr.panes}, paving ${tr.paving}, dressing ${tr.dressing}, the garden's trees ${tr.trees}, words ${tr.words}; ${tr.total} in all; ${st.meshes} meshes`);
-  want(lotTris / LOTS.length < 320, `a house averages ${(lotTris / LOTS.length).toFixed(0)} triangles`);
+  // DESIGN §8's kit numbers: a house ≤ 180 fabric triangles on average and 400 at most; its panes ≤ 30
+  want(lotTris / LOTS.length <= 180 && lotMost <= 400 && lotPanes <= 30, `a house averages ${(lotTris / LOTS.length).toFixed(0)} fabric triangles (180 at most), the most ${lotMost} (400), its panes ${lotPanes} at most (30)`);
 }
 
 // ---------- the build's time ----------

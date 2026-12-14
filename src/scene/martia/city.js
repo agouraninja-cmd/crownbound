@@ -19,6 +19,7 @@ import { createCrowd } from './crowd.js';
 import { bench, barrel, planter } from '../peaks/props.js';
 import { oak, birch } from '../greenery.js';
 import { withWind } from '../wind.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeBatch, bakeDeep } from '../meshUtils.js';
 import { clockHour } from '../daylight.js';
 import { MARTIA, toWorld } from '../realm.js';
@@ -44,14 +45,16 @@ import { buildStrip } from './sites/strip.js';
 //   Built in SLICES: in a page (where there is requestAnimationFrame) the work yields to the frame after about
 //   SLICE_MS of it; in plain node it runs to the end at once. stats() tells the work's ms, the longest slice and
 //   the wall-clock ms.
+//   A build that THROWS part-way takes back what it had put in the scene (its two groups, the crowd) before the
+//   Promise rejects, so gate.js's retry (RETRY_AFTER) never stacks a second half-built city on the first.
 //
 // WHAT IS RAISED (all static geometry under the ONE root, in MAP numbers; the root turned by TURN at the anchor):
 //   · a FABRIC mesh a block: its lots' HEADS first, then their TAILS (faces.js writeLot; joinSoups), positioned at
 //     the block's middle with its geometry local to it; geometry.userData.head = the head's vertex count (the
 //     geometry is not indexed: a vertex count is what setDrawRange takes). Shadow-casting, shadowSide DoubleSide.
 //     A block's fabric also holds its terraces' arcades (the Strip's covered walks), the coped yard walls that
-//     close the gaps of its street sides, and — in the HEAD, always drawn — the pieces of the city wall, its
-//     towers and gates nearest it (the wall "joined to the edge districts") and the street lamps nearest it.
+//     close the gaps of its street sides, the pieces of the city wall, its towers and gates nearest it (the wall
+//     "joined to the edge districts": its big stone in the HEAD, always drawn) and the street lamps nearest it.
 //     The garden has a fabric of its own (its low wall).
 //   · a PAVING mesh a district (streets, squares, the gates' passages; the garden's grass and paths): always
 //     drawn while the root is, receive-only, polygonOffset(−1, −1).
@@ -60,13 +63,14 @@ import { buildStrip } from './sites/strip.js';
 //     LOD tick (the sky's slow beat reaches it through setNight).
 //   · a DRESSING group a block (barrels, planters and benches from peaks/props.js by the house fronts, clear of
 //     every crowd lane's band, every keep, apron, stall, lamp and sign; the read sign boards with their WORDS on
-//     a canvas each), baked bakeDeep(…, { smallBelow: 0.3 }), drawn within DRESS_WITHIN.
+//     a canvas each): each piece baked alone (bakeDeep(…, { smallBelow: 0.3 }): one slice's step) and a block's
+//     pieces then folded into a mesh or two, drawn within 90 (DRESS_IN / DRESS_OUT).
 //   · THE GARDEN (SITES.garden): green ground and paths, a low coped wall with a gap at its door, a dozen trees
 //     (greenery.js oak / birch, from the city kit's own stream) and benches.
 //   ONE DEVIATION, said loudly: the brief puts the street lamps in the dressing (drawn within 90). Their glass is
-//   in the district's panes (the night's one repaint), which are drawn to 190, so a lamp's post is written into the
-//   HEAD of the nearest block instead (≈ 30 triangles a lamp): a lamp is never glass with no post, and the city
-//   still glitters from afar after dark.
+//   in the district's panes (the night's one repaint, drawn to 190, so the city glitters from afar after dark), and
+//   a lamp's post (≈ 30 triangles) is written into the TAIL of the nearest block (drawn within 110 ± 10): beyond
+//   that a post is under a pixel wide, and the far meshes (heads only) are spared 211 of them.
 //
 //   · a FAR mesh a district of two blocks or more: the heads of all its blocks again (the kits map §5.3, "the big
 //     faces again"), drawn INSTEAD of the blocks' own meshes while every block of the district is head-only — the
@@ -76,8 +80,9 @@ import { buildStrip } from './sites/strip.js';
 //
 // THE LOD RULE (CITY's step, every LOD_TICK seconds while the city is drawn): a block within FULL_IN draws its
 // whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; a district all of whose blocks
-// are head-only draws its far mesh instead; dressing within 90 (± 5); the root (and with it the panes, the paving
-// and the rest) and `live` are shown by makeHandle while his gap to the CITY rect is under SHOW_WITHIN (190).
+// are head-only draws its far mesh instead; dressing within 90 (± 5); the garden's trees within 150 (± 5) of the
+// garden; the root (and with it the panes, the paving and the rest) and `live` are shown by makeHandle while his
+// gap to the CITY rect is under SHOW_WITHIN (190).
 //
 // COLLIDERS (the city kit's, appended to world.colliders by gate.js after the Foregate's): ONE turned rect a
 // terrace; a circle a tower; NONE for the wall's runs (gate.js's ring); a yard wall's rect; at each arcade a LINTEL
@@ -107,12 +112,14 @@ export const SITE_TABLE = [
 ];
 
 // ------------------------------------------------------------------------------------------------- the numbers
-const SLICE_MS = 5; // a slice ends once this much work is done (each step after it is small: a slice stays ≤ 8 ms)
+const SLICE_MS = 3; // a slice ends once this much work is done (each step after it is small: a slice stays ≤ 8 ms)
 const LOD_TICK = 0.25; // seconds between LOD passes
 const FULL_IN = 100; // a block's whole fabric is drawn once he is this near its rect…
 const FULL_OUT = 120; // …and kept until he is this far
 const DRESS_IN = 85; // dressing shown within this…
 const DRESS_OUT = 95; // …hidden beyond this (90 ± 5)
+const TREES_IN = 145; // the garden's trees are drawn within this of the garden's rect…
+const TREES_OUT = 155; // …and kept to this (beyond it they stand behind roofs and walls, or are a few pixels)
 const CROWD_ON = 40; // RULINGS R29: the crowd is on while his gap to the CITY rect is under this
 const CROWD_MAX = 150;
 // the city's own streams of chance (city kit rng seeds: never drawn from elsewhere)
@@ -179,11 +186,15 @@ function signWords(text, board) {
   const draw = () => {
     ctx.fillStyle = '#e4dcc6';
     ctx.fillRect(0, 0, W, H);
-    let size = lines.length > 1 ? 58 : 84;
+    const start = lines.length > 1 ? 58 : 84;
     const font = (px) => `${px}px 'IM Fell English', Georgia, serif`;
+    ctx.font = font(start);
+    // the words' width grows with the size: measured ONCE at the start size, then cut in steps of 4 until they fit
+    // 0.9 of the board, never under 24 (a loop of measures here was a build step of 10 ms in a software canvas)
+    const widest = Math.max(...lines.map((l) => ctx.measureText(l).width || 0));
+    let size = start;
+    while (size > 24 && (widest * size) / start > W * 0.9) size -= 4;
     ctx.font = font(size);
-    const widest = () => Math.max(...lines.map((l) => ctx.measureText(l).width || 0));
-    while (size > 24 && widest() > W * 0.9) ctx.font = font((size -= 4));
     ctx.fillStyle = '#2b2118';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -209,7 +220,23 @@ function signWords(text, board) {
   return m;
 }
 
-export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = null }) {
+export async function buildMartia(args) {
+  const undo = []; // what the build has put in the scene so far, taken out again (last first) if it throws
+  try {
+    return await raiseMartia(args, undo);
+  } catch (e) {
+    for (const takeBack of undo.reverse()) {
+      try {
+        takeBack();
+      } catch {
+        /* (already gone) */
+      }
+    }
+    throw e;
+  }
+}
+
+async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, undo) {
   const begun = now();
   const yields = typeof requestAnimationFrame === 'function';
   let sliceAt = now();
@@ -233,6 +260,10 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
   };
 
   const { root, live } = makeRoots(scene);
+  undo.push(
+    () => root.removeFromParent(),
+    () => live.removeFromParent(),
+  );
   // the city's own kit: the terraces, the wall's towers, the yards' walls, the garden (CITY writes to it)
   const city = createKit({ root, live, siteId: CITY_KIT });
   const { TERRACES, LOTS, BLOCKS, DISTRICTS, STREETS, SQUARES, WALL, GATES, LAMPS, SIGNS, STALLS, SITES, LANES } = plan;
@@ -296,6 +327,7 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     city.circle(tower.mx, tower.mz, tower.r);
     kinds.tower++;
   }
+  await pause('towers');
   for (const run of WALL.runs) city.sightBox({ x0: run.x0, x1: run.x1, z0: run.z0, z1: run.z1, top: WALL.height });
   for (const g of [GATES.south, GATES.north]) {
     // over the arch (faces.js writeGate: the gatehouse ±(width / 2 + 3) along, ±(thick / 2 + 0.18) across, its top
@@ -331,6 +363,7 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     }
     // the yard walls: every stretch of the block's sides that no terrace fronts (a gap into its yards)
     if (b.kind === 'houses') yardWalls(b, terracesOf.get(id) ?? [], out);
+    await pause(`yard walls ${id}`);
     for (const [what, piece] of blk.wall) {
       const wallOut = { head: blk.head, tail: blk.tail, panes: own.panes };
       if (what === 'run') writeWallRun(wallOut, piece, WALL);
@@ -338,9 +371,10 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
       else writeGate(wallOut, piece, WALL);
       await pause(`wall ${id}`);
     }
-    // the street lamps nearest this block: posts in the HEAD (always drawn), glass in the district's panes
+    // the street lamps nearest this block: posts in the TAIL (drawn within 110: beyond it a post is under a pixel
+    // wide), glass in the district's panes (drawn while the city is: the glitter after dark)
     for (const l of blk.lamps) {
-      const r = writeLamp({ head: blk.head, tail: blk.head, panes: own.panes }, l.mx, l.mz);
+      const r = writeLamp({ head: blk.tail, tail: blk.tail, panes: own.panes }, l.mx, l.mz);
       own.windows.push(...r.windows);
     }
     if (b.kind === 'garden') await garden(b, blk, own);
@@ -588,8 +622,14 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
 
   // ---------- each district's paving and panes ----------
   const paveKind = (s) => (s.kind === 'strip' ? 'strip' : s.kind === 'lane' ? 'walk' : 'street');
-  for (const s of STREETS) writePaving(dist(s.district).paving, s, paveKind(s), (s.x0 * 31 + s.z0 * 17) | 0);
-  for (const q of SQUARES) writePaving(dist(q.district).paving, q, 'square', (q.x0 * 31 + q.z0 * 17) | 0);
+  for (const [i, s] of STREETS.entries()) {
+    writePaving(dist(s.district).paving, s, paveKind(s), (s.x0 * 31 + s.z0 * 17) | 0);
+    if (i % 6 === 5) await pause('paving-write');
+  }
+  for (const q of SQUARES) {
+    writePaving(dist(q.district).paving, q, 'square', (q.x0 * 31 + q.z0 * 17) | 0);
+    await pause('paving-write');
+  }
   for (const key of ['southGate', 'northGate']) {
     const g = SITES[key];
     if (g) writePaving(dist(g.district).paving, g, 'walk', (g.x0 * 31 + g.z0 * 17) | 0);
@@ -663,8 +703,9 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     const hz = cos > 0.5 ? half[1] : half[0];
     dressItems.push({ block: gardenBlock.id, kind: p.kind, mx: p.mx, mz: p.mz, f: p.f, rect: { x0: p.mx - hx, x1: p.mx + hx, z0: p.mz - hz, z1: p.mz + hz }, seed: p.seed, garden: true });
   }
-  for (const [i, it] of dressItems.entries()) {
-    if (i % 4 === 3) await pause('dressing-place');
+  // each piece is made, set down and baked ALONE (its own pieces folded into a mesh or two, in its own frame: one
+  // step each, so a slice stays short); a block's pieces are folded together below, once its boards are written
+  for (const it of dressItems) {
     const blk = B.get(it.block);
     if (!blk.dressing) {
       blk.dressing = new THREE.Group();
@@ -678,13 +719,16 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
           : planter({ w: 0.9, d: 0.5, h: 0.45, plant: 'flowers', bloom: [0xc8364a, 0xe27a9a, 0xe8c040][it.seed % 3], color: 0xb9b3a6, seed: it.seed });
     o.position.set(it.mx, 0, it.mz);
     o.rotation.y = it.f;
-    blk.dressing.add(o);
+    await pause('dressing-make');
+    const before = new Set(o.children);
+    bakeDeep(o, { smallBelow: 0.3 });
+    (blk.pieces ??= []).push({ o, baked: o.children.filter((c) => !before.has(c)) });
     // what a man would bump: a barrel's round, a bench's or planter's rect
     if (it.kind === 'barrel') city.circle(it.mx, it.mz, 0.32);
     else city.rect((it.rect.x0 + it.rect.x1) / 2, (it.rect.z0 + it.rect.z1) / 2, (it.rect.x1 - it.rect.x0) / 2 - 0.05, (it.rect.z1 - it.rect.z0) / 2 - 0.05);
     kinds.dressing++;
+    await pause('dressing-place');
   }
-  await pause('dressing-place');
   // the read boards: FACES's board and pictogram (one soup mesh), my words on it; a collider where it is clear of
   // every lane's band
   const boards = [];
@@ -708,6 +752,7 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
         city.rect(s.mx, s.mz, (rect.x1 - rect.x0) / 2, (rect.z1 - rect.z0) / 2);
         kinds.sign++;
       }
+      await pause('board'); // a board's words are a canvas drawn: one step each
     }
     const geo = joinSoups([head, tail]);
     const m = new THREE.Mesh(geo, FABRIC);
@@ -721,8 +766,32 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
   }
   for (const [, blk] of B) {
     if (!blk.dressing) continue;
-    // fold the props (their shared materials) into a mesh or two; the boards and words are left as they are
-    bakeDeep(blk.dressing, { smallBelow: 0.3 });
+    // fold the block's baked pieces into a mesh or two (what throws a shadow, what only takes one: as bakeDeep
+    // sorts them); anything of a piece that was not baked stays on it, in its place. The boards and words are left
+    // as they are.
+    const fold = { cast: [], shaded: [] };
+    let material = null;
+    for (const { o, baked } of blk.pieces ?? []) {
+      o.updateMatrix();
+      for (const m of baked) {
+        m.updateMatrix();
+        fold[m.castShadow ? 'cast' : 'shaded'].push(m.geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(o.matrix, m.matrix)));
+        material = m.material;
+        o.remove(m);
+      }
+      if (o.children.length) blk.dressing.add(o);
+      await pause('dressing-fold');
+    }
+    for (const [key, geos] of Object.entries(fold)) {
+      if (!geos.length) continue;
+      const m = new THREE.Mesh(mergeGeometries(geos, false), material);
+      for (const g of geos) g.dispose();
+      m.name = `martia-dressing-${blk.b.id}-${key}`;
+      m.castShadow = key === 'cast';
+      m.receiveShadow = true;
+      blk.dressing.add(m);
+      await pause('dressing-join');
+    }
     blk.dressing.visible = false;
     blk.dressed = false;
     city.add(blk.dressing);
@@ -747,6 +816,8 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
     try {
       crowd = createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX });
       if (!crowd || crowd.object === null) crowd = null;
+      const made = crowd;
+      if (made) undo.push(() => made.dispose?.());
     } catch (e) {
       console.error('Martia: the crowd could not be made; the city stands without it.', e);
       crowd = null;
@@ -786,6 +857,7 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
   let tick = LOD_TICK; // the first step makes a pass at once
   let last = null; // his last place and the speed worked out from it
   let speed = 0;
+  let treesOn = true; // (the first pass decides)
   const blocks = [...B.values()].filter((b) => b.mesh || b.dressing);
   const repaint = (dd) => {
     if (!dd.mesh) return;
@@ -813,6 +885,12 @@ export async function buildMartia({ scene, plan, table = SITE_TABLE, clock = nul
         const on = blk.dressed ? d < DRESS_OUT : d < DRESS_IN;
         if (on !== blk.dressed) blk.dressed = blk.dressing.visible = on;
       }
+    }
+    // the garden's trees, within TREES_IN of the garden (TREES_OUT to hide them again)
+    if (treeMesh) {
+      const d = rectDist(SITES.garden ?? gardenBlock, mx, mz);
+      const on = treesOn ? d < TREES_OUT : d < TREES_IN;
+      if (on !== treesOn) treesOn = treeMesh.visible = on;
     }
     // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop)
     for (const [, dd] of D) {

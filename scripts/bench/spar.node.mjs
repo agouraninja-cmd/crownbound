@@ -178,7 +178,7 @@ const oldWorld = [...world.colliders]; // (the old world's, before the city's fi
   const baseline = JSON.parse(readFileSync(new URL('./martia-baseline.json', import.meta.url), 'utf8'));
   const old = ['colliders.village', 'colliders.roadside', 'colliders.foregate'].flatMap((k) => baseline[k]).map(({ i, shape, ...c }) => c);
   want(old.length === 972 && old.every((c) => c.y0 === undefined && c.y1 === undefined), `the baseline holds ${old.length} colliders, or one with heights`);
-  want(oldWorld.length === 972 && oldWorld.every((c) => c.y0 === undefined && c.y1 === undefined), `the world before the city holds ${oldWorld.length} colliders, or one with heights`);
+  want(oldWorld.length === old.length + 8 && oldWorld.every((c) => c.y0 === undefined && c.y1 === undefined), `the world before the city holds ${oldWorld.length} colliders, or one with heights`); // the baseline's and gate.js's wall ring (6 runs, 2 gate bars: CITY_BUILT; CITY-assemble, R2)
   if (!BASE_BUMP) skipped += 1;
   else {
     for (const [label, list] of [['the baseline', old], ['the world', oldWorld]]) {

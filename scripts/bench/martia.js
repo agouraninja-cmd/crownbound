@@ -66,7 +66,7 @@ const tag = (text) => (document.getElementById('tag').textContent = text);
 // turned to (x, z, height). `eye` (x, z, height above the ground) puts the eye there instead of behind him.
 const CITY_VIEWS = {
   'city-south-gate': { him: [0, -19], look: [0, -70, 3] }, // in the Foregate, at the open gate, looking up Gate Square
-  'city-gate-square': { him: [7, -30], look: [-6, -46, 2] },
+  'city-gate-square': { him: [4, -34], look: [-10, -44, 3] }, // the eye in the square's open middle, not in its corner by the wall
   'city-strip-south': { him: [0, -52], look: [0, -110, 3] },
   'city-strip-middle': { him: [-3, -100], look: [0, -150, 3] },
   'city-strip-north-n': { him: [0, -146], look: [0, -200, 4] }, // the Strip's north end, looking on into Clock Square
@@ -481,7 +481,10 @@ async function cityBench() {
     meshes: st.meshes,
     trianglesBuilt: st.triangles?.total,
     buildMs: st.buildMs,
+    buildWallMs: st.buildWallMs,
     longestSliceMs: st.longestSliceMs,
+    longestStep: st.longestStep,
+    slowSteps: st.slowSteps?.slice(0, 8),
     crowd: st.crowd ? { walkers: st.crowd.walkers ?? null, shown: st.crowd.shown ?? null } : null,
   };
   tag(`${view}  hour ${hour}  ${report.calls} calls  ${Math.round(report.triangles / 1000)}k tris  (the city: ${report.cityCalls} calls, ${Math.round(report.cityTriangles / 1000)}k)  ${report.frameMs} ms${report.homeHidden ? '  home hidden' : ''}`);
