@@ -42,10 +42,11 @@
 //   'w:<term, lower-cased>' a word (study.js's, which is the same card wherever the word is met).
 //
 // THE FINAL TEST IS KEPT BACK: no question here asks what a question of the class's EXAM asks
-// (word for word, case and marks aside: 84 checks and 3 readings of the corpus do). A class written
-// before there were tests (the first 26: CS, SE, ENG) has no EXAM — its test is drawn from its own
-// lessons' quick checks (lessonLoader.js examFromChecks) — so there nothing is kept back: what it
-// would hold back is the teaching itself, and the carrel already deals those very checks.
+// (word for word, case and marks aside: 84 checks and 3 readings of the corpus do). Every class has an
+// EXAM of its own — the first 26 (CS, SE, ENG) were given theirs on 2026-12-14, questions none of their
+// checks asks (lessons-check holds them to it), so their tests can no longer be seen in homework. A file
+// with no EXAM still gets one made from its checks (lessonLoader.js examFromChecks), and then nothing
+// is kept back (examGuard): what it would hold back is the teaching itself.
 
 import { CONFIG } from '../state/config.js';
 import { hashText } from './study.js';

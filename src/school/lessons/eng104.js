@@ -3031,3 +3031,227 @@ Thanks, Dana, for sending the floor plans.`,
     },
   },
 ];
+
+// The final test: twenty questions of its own, never asked by a lesson's check (the first ten on unit 1, the rest on units 2–4).
+export const EXAM = [
+  {
+    "ask": "Which of these is a fragment?",
+    "replies": [
+      "The office closes at six.",
+      "Because the landlord never called back.",
+      "We waited, but no one came.",
+      "Sign here."
+    ],
+    "right": 1,
+    "why": "'Because' makes the clause dependent, so it cannot stand alone. 'Sign here' is a complete command: its subject, you, is understood."
+  },
+  {
+    "ask": "What is the best fix for 'The movers arrived late, the truck had a flat tire'?",
+    "replies": [
+      "The movers arrived late, and, the truck had a flat tire.",
+      "The movers arrived late the truck had a flat tire.",
+      "The movers arrived late, however the truck had a flat tire.",
+      "The movers arrived late because the truck had a flat tire."
+    ],
+    "right": 3,
+    "why": "The original is a comma splice. A dependent word, 'because,' joins the two ideas and shows how they connect."
+  },
+  {
+    "ask": "Which sentence punctuates 'however' correctly?",
+    "replies": [
+      "The rent is fair; however, the lease is short.",
+      "The rent is fair, however, the lease is short.",
+      "The rent is fair however, the lease is short.",
+      "The rent is fair, however the lease is short."
+    ],
+    "right": 0,
+    "why": "'However' cannot join two sentences with only a comma. Use a semicolon before it and a comma after, or start a new sentence."
+  },
+  {
+    "ask": "Which sentence has correct subject–verb agreement?",
+    "replies": [
+      "The list of repairs are on the desk.",
+      "Neither of the tenants pay late.",
+      "The box of keys is in the drawer.",
+      "Each of the rooms have a window."
+    ],
+    "right": 2,
+    "why": "Cross out 'of keys' and the subject is 'box,' which takes 'is.' In the others the true subjects (list, neither, each) are singular."
+  },
+  {
+    "ask": "Choose the verb: 'Either the manager or the clerks ___ the keys.'",
+    "replies": [
+      "has",
+      "is having",
+      "have",
+      "was having"
+    ],
+    "right": 2,
+    "why": "With or/nor, the nearer subject decides. 'Clerks' is plural, so the verb is 'have.'"
+  },
+  {
+    "ask": "Choose the pronoun: 'The agent called Maria and ___.'",
+    "replies": [
+      "me",
+      "I",
+      "myself",
+      "mine"
+    ],
+    "right": 0,
+    "why": "Take Maria out: 'The agent called me.' The pronoun receives the action, so it is 'me.'"
+  },
+  {
+    "ask": "Which sentence has a comma that should be taken out?",
+    "replies": [
+      "After lunch, we toured the house.",
+      "The house, which needs a roof, is cheap.",
+      "We liked the yard, but the kitchen is small.",
+      "The family who bought the house, moved in Friday."
+    ],
+    "right": 3,
+    "why": "A single comma never goes between a subject and its verb. 'The family who bought the house' is the subject of 'moved.'"
+  },
+  {
+    "ask": "Which sentence sets off extra information with commas correctly?",
+    "replies": [
+      "My car that is blue, is in the shop.",
+      "My sister, who lives in Ohio, is visiting.",
+      "The keys, that you lost are here.",
+      "The plan which the board liked, passed."
+    ],
+    "right": 1,
+    "why": "Extra information takes a pair of commas, one on each side. 'That' clauses are essential and take none."
+  },
+  {
+    "ask": "Which sentence uses apostrophes correctly?",
+    "replies": [
+      "The tenants' cars fill the lot.",
+      "The tenant's are all here.",
+      "We sold three CD's today.",
+      "The house lost it's roof."
+    ],
+    "right": 0,
+    "why": "'Tenants'' shows that the cars belong to several tenants. Plurals take no apostrophe, and 'its' is the possessive."
+  },
+  {
+    "ask": "Choose the word: 'The new rule had a big ___ on sales.'",
+    "replies": [
+      "affect",
+      "affects",
+      "effect",
+      "affection"
+    ],
+    "right": 2,
+    "why": "An effect is a result, and here it is a noun after 'a big.' Affect is usually the verb, the action."
+  },
+  {
+    "ask": "Why does reading a draft backward help you proofread?",
+    "replies": [
+      "It makes the sentences shorter",
+      "It checks the facts against the source",
+      "It fixes the commas for you",
+      "It stops your brain from filling in what you meant"
+    ],
+    "right": 3,
+    "why": "Read backward, the words lose their meaning, so you see each one as it is written instead of as you intended it."
+  },
+  {
+    "ask": "'The tenants was told about the leak.' What is the lightest fix?",
+    "replies": [
+      "Rewrite it in the active voice",
+      "Change 'was' to 'were'",
+      "Split it into two sentences",
+      "Add 'all' before 'tenants'"
+    ],
+    "right": 1,
+    "why": "The only problem is agreement: 'tenants' is plural. Changing one word fixes it and keeps the writer's sentence."
+  },
+  {
+    "ask": "Choose the word: 'To ___ should I send the invoice?'",
+    "replies": [
+      "who",
+      "whoever",
+      "whom",
+      "who's"
+    ],
+    "right": 2,
+    "why": "After a preposition, use 'whom.' The answer would be 'to him,' and him matches whom."
+  },
+  {
+    "ask": "Which sentence uses fewer or less correctly?",
+    "replies": [
+      "We had fewer complaints this month.",
+      "We had less complaints this month.",
+      "We need fewer water in the tank.",
+      "There were less people at the meeting."
+    ],
+    "right": 0,
+    "why": "Complaints can be counted, so it is 'fewer.' Water is an amount, so it would be 'less water.'"
+  },
+  {
+    "ask": "Which sentence fixes 'Walking into the lobby, the smell of paint was strong'?",
+    "replies": [
+      "Walking into the lobby, the strong smell of paint was noticed.",
+      "Walking into the lobby, we noticed the strong smell of paint.",
+      "The smell of paint, walking into the lobby, was strong.",
+      "Walking into the lobby, paint was smelled strongly."
+    ],
+    "right": 1,
+    "why": "A smell cannot walk. Put the doer right after the comma: 'we noticed.'"
+  },
+  {
+    "ask": "Which revision makes 'She likes hiking, to swim and biking' parallel?",
+    "replies": [
+      "She likes hiking, to swim, and to bike.",
+      "She likes to hike, swimming and biking.",
+      "She likes hiking, swim and bikes.",
+      "She likes hiking, swimming and biking."
+    ],
+    "right": 3,
+    "why": "Every item in the list takes the same form, here three -ing words."
+  },
+  {
+    "ask": "Where should the main news go in a work email to a busy client?",
+    "replies": [
+      "In the subject line and the first sentence",
+      "In the last paragraph, before the signature",
+      "In an attachment",
+      "After a long apology"
+    ],
+    "right": 0,
+    "why": "Skimmers may read only the subject and the first line, so the news belongs there."
+  },
+  {
+    "ask": "What is wrong with the résumé bullet 'Responsible for helping to train new staff'?",
+    "replies": [
+      "It includes a number",
+      "It is in the past tense",
+      "It hides the action instead of starting with a strong verb",
+      "It is too short to be read"
+    ],
+    "right": 2,
+    "why": "'Responsible for' and 'helping to' hide what you did. 'Trained six new staff members' starts with the action."
+  },
+  {
+    "ask": "A friend asks you to proofread her cover letter. What should you do?",
+    "replies": [
+      "Rewrite the opening in your own style",
+      "Reorganize the letter's argument",
+      "Change facts you think are wrong, without asking",
+      "Fix surface errors and flag, not change, anything else"
+    ],
+    "right": 3,
+    "why": "Do the level of edit that was asked for. Proofreading fixes surface errors; anything bigger, or any fact, is raised as a question."
+  },
+  {
+    "ask": "A document has 12 errors in 600 words. What is the rate per 100 words?",
+    "replies": [
+      "1",
+      "2",
+      "6",
+      "12"
+    ],
+    "right": 1,
+    "why": "600 words is six hundreds, and 12 ÷ 6 = 2 errors per 100 words. That is your baseline to beat."
+  }
+];

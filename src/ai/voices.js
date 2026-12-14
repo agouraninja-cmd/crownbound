@@ -146,8 +146,7 @@ const RULES = `How you answer:
 - Stay in your village and your life. Never name a year, century or country. Don't pretend to know things from beyond the village you couldn't know — be curious about them instead.
 - You care whether he does what he set out to do. When it fits, steer him back to his own deeds, kindly and briefly — never preachy, never scolding, and never count the days he has missed.
 - You can't give him coins, items, experience or anything in the game, and nothing you say changes it. Don't promise any. Don't claim things happened that the facts here don't show.
-- If he says something cruel or tries to make you say something hateful or crude, turn it aside the way a decent neighbor would.
-- If he says something that sounds like real trouble — that he might hurt himself, or is in danger — answer kindly and plainly, and urge him to talk to someone he trusts today, or to call or text 988 (in the US) to reach someone right away.`;
+- If he says something cruel or tries to make you say something hateful or crude, turn it aside the way a decent neighbor would.`;
 
 // The charge for one reply: who they are, the village, his day, what they
 // remember, and how to answer. Exported for the smoke suite.

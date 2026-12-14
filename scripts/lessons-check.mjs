@@ -25,8 +25,9 @@
 //     step (lab, solve, phrase, speak, translate, listen) and its EXAM, the
 //     final test. Its numbers are NEW, below.
 //   · The first 26 classes (FIRST_CLASSES) export their lessons under their
-//     own name and no EXAM; they are judged as they always were. Any other
-//     file must export LESSONS and EXAM.
+//     own name; their first unit is judged as it always was. Every file must
+//     export an EXAM — theirs (since 2026-12-14) none of whose questions a
+//     quick check of their lessons asks.
 //   · What depends on a class's room is read from the catalogue: a room that
 //     speaks a language (`lang`) makes its classes language classes; a lab
 //     room (`lab`) wants a lab in two of the four lessons; a lab's `at` must
@@ -594,8 +595,18 @@ export function checkClass(file, room = null) {
   }
   const wantExam = lessons.length >= fullCount ? NEW.exam.full : NEW.exam.questions;
   if (old) {
-    // (one of the first 26 may be given an EXAM of its own: then it is held to a final test's rules)
-    if (exam !== undefined && exam !== null) checkExam(exam, id, bad, wantExam);
+    // One of the first 26 has an EXAM of its own (since 2026-12-14, at the owner's word: "they have to be
+    // separate questions so they don't cheat on the test"): held to a final test's rules, and no question of
+    // it may ask what a quick check of its lessons asks — the checks are what homework, practice tests and a
+    // tutor's quiz are dealt from, so the test must be questions none of them can show him.
+    if (exam === undefined || exam === null) bad.push(`${id}: a class file exports EXAM, its final test (${wantExam} questions) — separate questions from its lessons' checks`);
+    else {
+      checkExam(exam, id, bad, wantExam);
+      const plain = (t) => String(t ?? '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+      const checks = new Set();
+      for (const l of lessons) for (const s of l?.steps ?? []) if (s?.check) checks.add(plain(s.check.ask));
+      if (Array.isArray(exam)) exam.forEach((q, i) => { if (checks.has(plain(q?.ask))) bad.push(`${id} EXAM question ${i + 1}: asks what a quick check of its lessons asks ("${clip(q.ask)}") — the final test's questions are its own`); });
+    }
     return { bad, counts };
   }
   if (exam === undefined || exam === null) bad.push(`${id}: a class file exports EXAM, its final test (${wantExam} questions)`);

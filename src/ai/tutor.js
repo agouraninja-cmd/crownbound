@@ -23,7 +23,7 @@
 //
 // The charge: the tutor's own (a graduate student at a table in a quiet room,
 // short answers for a student with ADHD, a hint before an answer, homework his
-// to do, the 988 line, no slang), the SUBJECT's rules as the class's professor
+// to do, no slang), the SUBJECT's rules as the class's professor
 // is given them (teacher.js subjectRules), and the lesson brief. Nothing of his
 // vow, his history or his treasury is ever sent — only school data.
 //
@@ -41,7 +41,7 @@ import { aiClient, aiReady, noteTrouble } from './line.js';
 import { subjectRules } from './teacher.js';
 import { spentToday, keepSpend, lastTutorCost, keepCost } from './tutorLedger.js';
 import { ROOMS } from '../school/catalogue.js';
-import { unitOf, UNITS, lessonById, lessonsOf, examOf, firstUnitLength } from '../school/lessonLoader.js';
+import { unitOf, UNITS, lessonById, lessonsOf, examOf, hasOwnExam as ownExam } from '../school/lessonLoader.js';
 import { passMarkFor } from '../school/progress.js';
 import { plainAsk, labContext } from '../school/homework.js';
 
@@ -181,7 +181,6 @@ How you tutor:
 - If his question or his answer shows a misunderstanding, gently name it and set it right.
 ${R.rules.join('\n')}
 - Speak plainly, in modern American English, in the first person, warmly — a real tutor, not a chatbot. Never mention that you are an AI model. No slang (never "for real", "super", "gonna", "awesome").
-- If he says something that sounds like real trouble — that he might hurt himself, or is in danger — answer kindly and plainly, and urge him to talk to someone he trusts today, or to call or text 988 (in the US) to reach someone right away.
 - Accuracy matters more than anything: if you are not sure, say so.`;
 }
 
@@ -828,9 +827,8 @@ export function tutorHelper({ tutor, prof = () => null, cls = () => null, lesson
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 export const QUIZ = 5;
-// the first 26 classes have no EXAM: their test is drawn from their checks (lessonLoader.js examFromChecks),
-// which the carrels already deal — so for them nothing is kept back
-export const hasOwnExam = (classId) => firstUnitLength(classId) === 4;
+// every class has an EXAM of its own (the first 26 since 2026-12-14): its questions are never quizzed
+export const hasOwnExam = (classId) => ownExam(classId);
 
 // Five quick questions from the lesson's own checks (then its lab readings, its listenings, its words) —
 // never one the final test asks. Pure, once the class's lessons are loaded. → [{ ask, replies, right, why }]

@@ -15,7 +15,7 @@
 //   - the lesson brief: every lesson of every class (≤ BRIEF_MAX), carrying its own words
 //   - every request a tutor makes passes the server's refuseBody(…, modelRules()); the model, its tokens,
 //     its effort, no `thinking`, the fallback (and its beta); the charge (the tutor, the subject's rules,
-//     the 988 line, no slang, never "an AI"); the lesson's words in the system; history kept to CONFIG.tutor.turns
+//     no help line, no slang, never "an AI"); the lesson's words in the system; history kept to CONFIG.tutor.turns
 //   - each failure (refused, empty, long, garbled, 500, a 400 with the fallback, offline, a timeout, 429, 502,
 //     503) gives a NO_TUTOR line and written help; the professors' own fallback is untouched by the tutors'
 //   - the device's cap (perDay), the pre-price (maxCents) and the AI switched off refuse WITHOUT a request;
@@ -190,7 +190,7 @@ for (const [kind, lid] of Object.entries(sampleOf)) {
   ok(`${kind} (${cls.code}, ${tutor.short}): one request, an answer and its cost`, reqs.length === 1 && r.text === 'A short, plain answer.' && Math.abs(r.cents - ((1900 * 2 + 300 * 10) / 1e6) * 100) < 1e-9);
   const f = bodyFacts(q);
   ok(`${kind}: Sonnet at low effort, ${CONFIG.tutor.maxTokens} tokens, no thinking field, the fallback and its beta`, f.model === 'claude-sonnet-5-5' && f.max === CONFIG.tutor.maxTokens && f.effort === 'low' && !f.thinking && f.fallbacks === 'default' && f.beta === 'server-side-fallback-2026-07-01' && f.url === '/api/ai/v1/messages?beta=true', JSON.stringify(f));
-  ok(`${kind}: the charge — the tutor, the subject’s own rules, the 988 line, no slang, never “an AI”`, sys.startsWith(`You are ${tutor.name}`) && R.rules.every((x) => sys.includes(x)) && sys.includes(R.teaches) && /988/.test(sys) && /No slang \(never "for real"/.test(sys) && /Never mention that you are an AI model/.test(sys) && /Homework is his to do/.test(sys));
+  ok(`${kind}: the charge — the tutor, the subject’s own rules, no help line, no slang, never “an AI”`, sys.startsWith(`You are ${tutor.name}`) && R.rules.every((x) => sys.includes(x)) && sys.includes(R.teaches) && !/988/.test(sys) && /No slang \(never "for real"/.test(sys) && /Never mention that you are an AI model/.test(sys) && /Homework is his to do/.test(sys));
   ok(`${kind}: the lesson’s own words in the system`, sys.includes(l.title) && l.goals.every((g) => sys.includes(g.replace(/\s+/g, ' ').trim())) && sys.includes(l.recap[0].replace(/\s+/g, ' ').trim()));
   ok(`${kind}: the history, then his record and his question`, q.body.messages.length === 3 && q.body.messages[0].content === 'First question?' && /What he has done:[\s\S]*heard this lesson in class on 2026-12-01[\s\S]*His question: Can you explain/.test(q.body.messages[2].content));
 }
@@ -502,9 +502,8 @@ skew += CONFIG.ai.restMs * 3 + 1000;
   for (const c of cat.CLASSES) {
     // (compared as the homework compares them: no case, marks or doubled spaces — a colon or a comma is no other question)
     const exam = new Set(T.hasOwnExam(c.id) ? L.examOf(c.id).map((q) => HW.plainAsk(q.ask)) : []);
-    // (a class with an EXAM of its own has a question its lessons never ask; the 26 first classes' "exam" is their checks)
-    const checks = new Set(L.lessonsOf(c.id).flatMap((l) => l.steps.filter((s) => s.check).map((s) => s.check.ask)));
-    if (T.hasOwnExam(c.id) !== !L.examOf(c.id).every((q) => checks.has(q.ask))) bad.push(`${c.id} own exam?`);
+    // (every class has an EXAM of its own — the first 26 since 2026-12-14)
+    if (!T.hasOwnExam(c.id)) bad.push(`${c.id} has no exam of its own`);
     for (const l of L.lessonsOf(c.id)) {
       lessons++;
       const pool = T.quizPool(l, c.id);

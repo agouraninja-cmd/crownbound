@@ -39,7 +39,7 @@ export const TUTOR_CHECKS = {
     ['the AI stubbed: its answer and its cost', /labeled box/.test(r.ai ?? '') && /¢|cent/.test(r.cost ?? '')],
     ['one request, to the game’s server', r.reqs === 1 && /\/api\/ai\/v1\/messages/.test(r.url ?? '')],
     ['Sonnet, low effort, the fallback, no thinking field', r.body?.model === 'claude-sonnet-5-5' && r.body.effort === 'low' && r.body.fallbacks === 'default' && !r.body.thinking && r.body.max_tokens === 3000],
-    ['the charge: the tutor, the lesson’s own words, the 988 line, no slang, never “an AI”', r.system?.charge && r.system.lessonWords && r.system.line988 && r.system.noSlang && r.system.notAi],
+    ['the charge: the tutor, the lesson’s own words, no help line, no slang, never “an AI”', r.system?.charge && r.system.lessonWords && !r.system.line988 && r.system.noSlang && r.system.notAi],
     ['every body passes the server’s refuseBody', r.refused?.length === 0],
     ['both answers kept in his notebook, the device’s count', r.kept === 2 && r.spend?.replies === 1],
   ],

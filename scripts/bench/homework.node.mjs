@@ -195,6 +195,7 @@ for (const c of classes) {
 
 ok(`${sets} sets dealt over ${lessons} lessons of ${classes.length} classes (${items} items: ${Object.entries(kinds).map(([k, n]) => `${n} ${k}`).join(', ')})`, sets === lessons && items === lessons * N);
 ok(`the classes with an EXAM keep it back (${guarded}); those with none keep nothing (${unguarded})`, !bad.has('a class with an EXAM keeps back all of it') && !bad.has('a class with no EXAM (its test is its checks) keeps nothing back'));
+ok(`every class has an EXAM of its own (${unguarded} without)`, unguarded === 0);
 ok(`a second try deals another set (${changed} of ${lessons})`, changed > lessons * 0.9);
 ok(`a typed question in every set whose lesson has one (${typedShort} short)`, typedShort === 0);
 ok(`one from an earlier lesson heard, where there is one (${earlierUsed} of ${earlierPossible})`, earlierUsed === earlierPossible);
