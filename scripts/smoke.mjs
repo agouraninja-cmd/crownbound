@@ -10169,11 +10169,18 @@ try {
         if (on) window.__keysBack.push({ held: window.__game.places.library.tutorHeld(), sheet: !!document.querySelector('[data-tutor]'), talking: !!window.__game.folk.talking(), t: Math.round(performance.now()) });
         return real(on);
       };
-      window.__spoke = [];
-      window.__spokeTimer = setInterval(() => {
-        const t = window.__game.places.library.tutorSpeaking();
-        if (t && !window.__spoke.includes(t)) window.__spoke.push(t);
-      }, 60);
+      // Theo's lips and eyes are main.js's to move: stepScholars hands him `speak` and a gaze each frame. What he is
+      // handed is counted at his own update, so a talk that says who speaks but steps nobody is caught (review: the
+      // tutors' stepping taken out of stepScholars passed when this read only who was speaking)
+      window.__theo = { steps: 0, speak: 0, gaze: 0 };
+      const theo = window.__game.places.library.tutors().find((t) => t.id === 'theo').scholar;
+      const step = theo.update;
+      theo.update = (dt, o) => {
+        window.__theo.steps++;
+        if (o?.speak) window.__theo.speak++;
+        if (o?.gaze) window.__theo.gaze++;
+        return step.call(theo, dt, o);
+      };
     });
     await page.keyboard.press('KeyE');
     await wait(900);
@@ -10199,12 +10206,13 @@ try {
       lesson: document.querySelector('[data-tutor-lesson]')?.value,
       enabled: window.__game.player.isEnabled(),
       held: window.__game.places.library.tutorHeld(),
-      spoke: window.__spoke,
+      theo: window.__theo,
     }));
     console.log('Theo’s sheet:', JSON.stringify(sheet));
     want(sheet.id === 'theo' && sheet.tab === 'lesson' && sheet.cls === 'hist101' && /^hist101-\d$/.test(sheet.lesson ?? ''), `the sheet did not open on the lesson chosen (${JSON.stringify(sheet)})`);
     want(!sheet.enabled && sheet.held, 'the keys were his under the tutor’s sheet');
-    want(sheet.spoke.includes('theo'), 'Theo’s lips never moved in the talk');
+    want(sheet.theo.speak > 0, `Theo’s lips never moved in the talk (${JSON.stringify(sheet.theo)})`);
+    want(sheet.theo.gaze > 0, `Theo never looked up at him across his table (${JSON.stringify(sheet.theo)})`);
 
     // a question asked (the AI, stubbed), and a part of the lesson said another way
     const STUB = /who made it, when, and why/;
@@ -10287,10 +10295,7 @@ try {
     // shut: the keys come back — and were never handed back from E until now
     await tap('[data-tutor] [data-act="close"]');
     want(await until(() => !document.querySelector('[data-tutor]') && window.__game.player.isEnabled(), null, 10000), 'the keys did not come back when the tutor’s sheet was shut');
-    const keysBack = await g(() => {
-      clearInterval(window.__spokeTimer);
-      return window.__keysBack;
-    });
+    const keysBack = await g(() => window.__keysBack);
     console.log('the keys handed back:', JSON.stringify(keysBack));
     want(keysBack.length >= 1 && keysBack.every((k) => !k.held && !k.sheet && !k.talking), `the keys were handed back between E at the tutor and the sheet shut (${JSON.stringify(keysBack)})`);
     want(await g(() => !window.__game.places.library.tutorHeld() && window.__game.places.library.tutorSpeaking() === null), 'the tutor still holds the keys, or still speaks');
