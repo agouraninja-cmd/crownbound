@@ -326,11 +326,12 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       settle(false);
     }
 
-    // a tutor's hint (helper.hint): a word in his ear, never the answer's place in the score. `given` is how
-    // many hints he has had on this question — its own shown and the tutor's asked (the tutors' hintFor reads
-    // it as that count, and its written help climbs a ladder: the question's own hints, then for a problem its
-    // worked solution, for a translation the answer). So written help past the question's own hints IS the
-    // answer: shown like "Show me how", it counts as missed. His words in the box go with the item (`typed`).
+    // a tutor's hint (helper.hint): a word in his ear, never the answer and never the answer's place in the
+    // score. `given` is how many hints he has had on this question — its own shown and the tutor's asked (the
+    // tutors' hintFor reads it as that count). With the AI away her written help climbs the question's own
+    // hints and then only points to "Show me how", so it never shows the answer or counts it missed: only that
+    // button does. Her notes' next rung is then the set's own next hint, so it is listed with the others, as
+    // the Hint button lists it (never shown twice). His words in the box go with the item (`typed`).
     async function ask() {
       if (!s || !canHelp) return;
       const box = body.querySelector('[data-help]');
@@ -348,11 +349,16 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
         r = null;
       }
       if (mine !== asking || !root.isConnected || !s || s.i !== at) return;
+      // (no answer from the AI: her word that she can't look anything up, then her notes)
+      const away = r && !r.text && r.said ? `${esc(r.said)} ` : '';
+      if (!r?.text && item.kind !== 'pick' && s.hints < (item.hints?.length ?? 0)) {
+        hint();
+        box.innerHTML = `<b>${esc(helper.name)}:</b> ${away}It’s the next hint, just above.`;
+        return;
+      }
       if (r) s.asked++;
-      const own = item.kind !== 'pick' ? item.hints?.[Math.min(s.hints, (item.hints?.length ?? 1) - 1)] : null;
-      const text = r?.text ?? r?.written ?? own ?? 'Read the question again slowly, and ask yourself what the lesson said about it.';
-      box.innerHTML = `<b>${esc(helper.name)}:</b> ${prose(text)}`;
-      if (item.kind !== 'pick' && !r?.text && r?.written && given >= (item.hints?.length ?? 0)) showHow();
+      const text = r?.text ?? r?.written ?? 'Read the question again slowly, and ask yourself what the lesson said about it.';
+      box.innerHTML = `<b>${esc(helper.name)}:</b> ${away}${prose(text)}`;
     }
 
     function hear() {

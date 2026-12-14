@@ -98,9 +98,10 @@ const SCENES = {
   ],
   'hw-tutor-away': (r) => [
     ['the tutor asked by a count of hints had, his words with the item', r.at >= 0 && r.asks[0]?.given === 0 && r.asks[0]?.typed === '2' && r.asks[1]?.given === 2],
-    ['written help short of the answer: a hint, the problem still his', !r.first.how && !r.first.settled && r.hints >= 2],
-    ['written help past its own hints is the answer: shown, and missed', r.second.how && r.second.settled && r.second.pip === 'miss' && /whole way through/.test(r.second.help)],
-    ['the set scores it missed', /^4 of 5 right/.test(r.score) && r.saved?.best === 4 && r.saved.missed?.includes(r.solveId)],
+    ['her notes’ first rung is the set’s own first hint, listed once with them, and she says she can’t look anything up', !r.first.how && !r.first.settled && r.hints === 2 && r.first.listed.length === 1 && /can’t look anything up/.test(r.first.help) && /next hint, just above/.test(r.first.help)],
+    ['the Hint button after it lists the second hint, nothing twice', r.afterHint.length === 2 && new Set(r.afterHint).size === 2],
+    ['past its own hints: a pointer to “Show me how”, not the worked answer (no number in it), and nothing counted missed', !r.second.how && !r.second.settled && r.second.pip !== 'miss' && /every hint I have/.test(r.second.help) && /Show me how/.test(r.second.help) && !/\d/.test(r.second.help) && r.second.listed.length === 2],
+    ['answered right after: the set scores it right', /^5 of 5 right/.test(r.score) && r.saved?.best === 5 && !r.saved.missed?.includes(r.solveId)],
   ],
   'hw-practice': (r) => [
     ['a practice test of twelve, nine to pass', r.hasRoot && /^Twelve questions from the whole class — nine right to pass/.test(r.intro) && r.asked === 12],

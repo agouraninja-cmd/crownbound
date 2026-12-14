@@ -482,8 +482,10 @@ const SCENES = {
     await tick(150);
   },
   async 'hw-tutor-away'() {
-    // the tutor's AI away: written help climbs the problem's own hints, then its worked solution — which,
-    // handed over, shows the problem and counts it missed (a typed "2" is no count of hints had)
+    // the tutor's AI away (the real helper, switched off): her notes are the problem's own hints, listed with
+    // the set's, and past them only a pointer to "Show me how" — never the answer, never counted missed (a
+    // typed "2" is no count of hints had)
+    localStorage.setItem('crownbound_ai', 'off');
     await loadAll(['math101']);
     for (const id of ['math101-1', 'math101-2']) finishLesson(id);
     const set = homeworkSet('math101-2', { lessons: lessonsOf('math101'), heard: Object.keys(getState().school.done), exam: examOf('math101'), tries: 0 });
@@ -492,9 +494,8 @@ const SCENES = {
     report.at = at;
     report.hints = it.hints.length;
     report.asks = [];
-    // as the tutors' hintFor answers with no server: its ladder's rung `given` (own hints, then the solution)
-    const rungs = [...it.hints, `Here’s the whole way through: ${it.solution}`];
-    const helper = { name: 'Ines', hint: async (item, given) => (report.asks.push({ given, typed: item.typed }), { text: null, why: 'away', written: rungs[Math.min(given, rungs.length - 1)] }) };
+    const real = tutorHelper({ tutor: tutorById('ines'), cls: () => classById('math101') });
+    const helper = { name: real.name, hint: (item, given) => (report.asks.push({ given, typed: item.typed }), real.hint(item, given)) };
     openHomework({ lessonId: 'math101-2', helper }).then((r) => ((report.closed = true), (report.result = r)));
     await tick(150);
     $('[data-act="begin"]').click();
@@ -507,11 +508,14 @@ const SCENES = {
     $('[data-answer]').value = '2';
     $('[data-act="ask"]').click();
     await tick(60);
-    report.first = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent };
+    const listed = () => $$('[data-hints] li').map((li) => li.textContent.trim());
+    report.first = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent, listed: listed() };
     $('[data-act="hint"]').click();
+    report.afterHint = listed();
     $('[data-act="ask"]').click();
     await tick(60);
-    report.second = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent, pip: $$('.lib-pips i')[at]?.className };
+    report.second = { how: !$('[data-how]').hidden, settled: !$('[data-act="next"]').disabled, help: $('[data-help]').textContent, pip: $$('.lib-pips i')[at]?.className, listed: listed() };
+    report.ownHints = it.hints.map((h) => h.replace(/[*_`]/g, '').trim());
     $('[data-answer]').value = String(it.solve.answer);
     $('[data-act="check"]').click();
     $('[data-act="next"]').click();
