@@ -534,6 +534,38 @@ const SCENES = {
     report.saved = homeworkOf('math101-2');
     report.solveId = it.id;
   },
+  async 'hw-enter'() {
+    // two wrong answers typed and checked with Enter: the problem shown, and the foot says Enter goes on. With
+    // the wrong answer still in the box, Enter goes on; a new answer typed is checked first
+    await loadAll(['math101']);
+    for (const id of ['math101-1', 'math101-2']) finishLesson(id);
+    const set = homeworkSet('math101-2', { lessons: lessonsOf('math101'), heard: Object.keys(getState().school.done), exam: examOf('math101'), tries: 0 });
+    const at = set.items.findIndex((it) => it.kind === 'solve');
+    report.at = at;
+    openHomework({ lessonId: 'math101-2' });
+    await tick(150);
+    $('[data-act="begin"]').click();
+    await tick(40);
+    for (let i = 0; i < at; i++) {
+      $(`[data-pick="${set.items[i].right}"]`).click();
+      $('[data-act="next"]').click();
+      await tick(30);
+    }
+    const box = $('[data-answer]');
+    const enter = async (v) => {
+      if (v !== undefined) box.value = v;
+      box.focus();
+      key('Enter', box);
+      await tick(30);
+    };
+    await enter('0.0001');
+    await enter('0.0002');
+    report.shown = { kicker: $('[data-kicker]').textContent, how: !$('[data-how]').hidden, foot: $('.sc-left')?.textContent ?? '' };
+    await enter('0.0003'); // a new answer: checked, not passed over
+    report.newOne = { kicker: $('[data-kicker]').textContent, said: $('[data-said]').textContent };
+    await enter(); // the same answer still in the box: on to the next question
+    report.after = { kicker: $('[data-kicker]').textContent, pip: $$('.lib-pips i')[at]?.className };
+  },
   async 'hw-practice'() {
     // every lesson of CS 101 heard: a practice test of twelve, handed in, some wrong
     for (const l of lessonsOf('cs101')) finishLesson(l.id);

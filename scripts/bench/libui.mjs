@@ -103,6 +103,11 @@ const SCENES = {
     ['past its own hints: a pointer to “Show me how”, not the worked answer (no number in it), and nothing counted missed', !r.second.how && !r.second.settled && r.second.pip !== 'miss' && /every hint I have/.test(r.second.help) && /Show me how/.test(r.second.help) && !/\d/.test(r.second.help) && r.second.listed.length === 2],
     ['answered right after: the set scores it right', /^5 of 5 right/.test(r.score) && r.saved?.best === 5 && !r.saved.missed?.includes(r.solveId)],
   ],
+  'hw-enter': (r) => [
+    ['two wrong: shown, and the foot says Enter goes on', r.at >= 0 && r.shown.how && /^Enter for the next question/.test(r.shown.foot) && r.shown.kicker === `Question ${r.at + 1} of 5`],
+    ['a new answer typed after it is checked, not passed over', r.newOne.kicker === r.shown.kicker && /^Still not it/.test(r.newOne.said)],
+    ['Enter on the answer already checked goes on, the problem missed', r.after.kicker === `Question ${r.at + 2} of 5` && r.after.pip === 'miss'],
+  ],
   'hw-practice': (r) => [
     ['a practice test of twelve, nine to pass', r.hasRoot && /^Twelve questions from the whole class — nine right to pass/.test(r.intro) && r.asked === 12],
     ['nothing told until it is handed in', r.told.every((t) => !t)],

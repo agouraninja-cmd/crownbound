@@ -228,7 +228,7 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
 
     function show() {
       const item = s.items[s.i];
-      Object.assign(s, { item, settled: false, tries: 0, hints: 0, asked: 0, shown: false });
+      Object.assign(s, { item, settled: false, tries: 0, hints: 0, asked: 0, shown: false, lastTyped: null });
       asking++;
       hush();
       kicker.textContent = `Question ${s.i + 1} of ${s.items.length}${item.from !== lessonId ? ' · from an earlier lesson' : ''}`;
@@ -277,13 +277,17 @@ export async function openHomework({ lessonId, helper = null, today = todayStr()
       const input = body.querySelector('[data-answer]');
       const said = body.querySelector('[data-said]');
       const j = judgeItem(s.item, input.value);
-      if (j.empty && s.settled) return next(); // (shown, and nothing more typed: Enter goes on)
+      // (shown, and nothing new typed: Enter goes on, as the foot says — the answer already checked is still in
+      // the box after two wrong tries, so Enter on it again is "next", not the same wrong answer checked again)
+      const typed = input.value.trim();
+      if (s.settled && (j.empty || typed === s.lastTyped)) return next();
       if (j.empty) {
         said.textContent = j.said;
         said.className = 'hw-said';
         input.focus();
         return;
       }
+      s.lastTyped = typed;
       s.tries++;
       if (j.ok) {
         said.textContent = s.shown ? `${j.said} You have it now — next time, without the help.` : j.said;
