@@ -112,6 +112,7 @@ const SCENES = {
   'hw-review-ask': (r) => [['a tutor asked about two misses at once: both answered, each in its own box', r.asks >= 2 && r.boxes.length === 2 && r.boxes.every((b) => /^Ines: About c:cs101-/.test(b))]],
   'hw-desk': (r) => [
     ['a study room’s desk: homework waiting, practice a lesson, study cards, the notebook', r.where === 'study' && r.waiting === 2 && r.options === 4 && ['homework', 'practice', 'study', 'notebook'].every((a) => r.acts.includes(a))],
+    ['…its line says nothing of the door (it is not told whether he shut it)', /^Your own quiet room/.test(r.sub ?? '') && !/door/.test(r.sub ?? '')],
     ['a set over it: the desk out of sight, and back after', r.over.hw && r.over.deskHidden && !r.back.hw && r.back.deskShown],
     ['a set left half done keeps no score (still waiting)', !!r.halfDone && !r.halfDone.done && r.halfDone.tries === 0],
   ],

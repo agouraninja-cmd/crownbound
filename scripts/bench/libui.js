@@ -588,6 +588,7 @@ const SCENES = {
     openDesk({ where: 'study' }).then(() => (report.closed = true));
     await tick(200);
     report.where = $('[data-desk]')?.dataset.desk;
+    report.sub = $('[data-desk]')?.closest('.lib-sheet')?.querySelector('.sc-sub')?.textContent ?? '';
     report.waiting = $$('[data-desk-act="homework"]').length;
     report.options = $$('[data-desk-lesson] option').length;
     report.acts = $$('[data-desk-act]').map((b) => b.dataset.deskAct);

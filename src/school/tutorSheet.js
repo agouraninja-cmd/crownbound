@@ -376,7 +376,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
       const q = st.quiz;
       if (!q) {
         const n = Math.min(QUIZ, quizPool(lesson(), st.cid).length);
-        return `<div class="lib-box-head">Quiz me</div><p>${n ? `${n} quick questions from this lesson, one at a time, with why after each. Just practice: nothing is kept.` : 'This lesson has no quick questions to quiz you on.'}</p>${n ? '<button class="sc-btn primary" data-act="quiz">Quiz me</button>' : ''}`;
+        return `<div class="lib-box-head">Quiz me</div><p>${n ? `${n} quick questions from this lesson, one at a time, each with the reason after it. Just practice: nothing is kept.` : 'This lesson has no quick questions to quiz you on.'}</p>${n ? '<button class="sc-btn primary" data-act="quiz">Quiz me</button>' : ''}`;
       }
       if (q.at >= q.items.length) {
         return `<div class="lib-box-head">Quiz me</div><p class="lib-score" data-quiz-score>${q.right} of ${q.items.length} right.</p><p>${q.right === q.items.length ? 'Every one. You know this lesson.' : q.right >= q.items.length - 1 ? 'Nearly all — look once more at the one you missed.' : 'Go over the boards above once more, then quiz yourself again.'}</p><button class="sc-btn primary" data-act="quiz-again">Quiz me again</button>`;
@@ -473,7 +473,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
         const helped = st.helped[l.id];
         return `<div class="sc-hw tut-real" data-real="${esc(l.id)}">
           <b>${esc(l.homework.deed)}</b>
-          <p class="tut-small">Lesson ${lessonN(l.id)} · ${esc(l.title)}${onJournal ? ` · on your journal ${onJournal}` : ''}</p>
+          <p class="tut-small">Lesson ${lessonN(l.id)} · ${esc(l.title)}${onJournal ? ` · in your journal for ${onJournal}` : ''}</p>
           <ol class="tut-steps" data-hw-steps="${esc(l.id)}">${stepsShown(l, shown)}</ol>
           <div class="tut-row">${shown < stepCount(l) ? `<button class="sc-btn" data-hw-step="${esc(l.id)}">${shown ? 'Next step' : 'Take me through it, a step at a time'}</button>` : ''}<button class="sc-btn quiet" data-hw-help="${esc(l.id)}">I’m stuck — help me</button></div>
           ${helped ? `<div class="tut-again" data-hw-helped="${esc(l.id)}">${helped}</div>` : ''}
@@ -486,7 +486,7 @@ export async function openTutor({ tutorId, mode = 'lesson', classId = null, less
         ${done.length ? `<ul class="tut-hw-list done">${done.map(([id, h]) => row(id, `· done, best ${h.best} of ${h.of}`, 'Again')).join('')}</ul>` : ''}
         <p class="tut-small">${esc(T.short)} can give you a hint on any question — ask in the set.</p>
         <h4 class="tut-h4">In real life</h4>
-        ${journal.length ? `<div data-tutor-journal><p class="tut-small">On your journal:</p>${journal.map((j) => realOf(j.lesson, j.day)).join('')}</div>` : ''}
+        ${journal.length ? `<div data-tutor-journal><p class="tut-small">In your journal:</p>${journal.map((j) => realOf(j.lesson, j.day)).join('')}</div>` : ''}
         ${heard.filter((l) => !journal.some((j) => j.lesson.id === l.id)).reverse().map((l) => realOf(l)).join('') || (journal.length ? '' : `<p class="tut-small">Each lesson you hear has a piece of real-life homework. Hear one, and we’ll go through it here.</p>`)}`;
     }
 

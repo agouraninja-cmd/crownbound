@@ -709,7 +709,7 @@ export async function openDesk({ where = 'carrel' } = {}) {
       `<header class="lib-head">
          <div class="lib-kicker">${where === 'study' ? 'A study room' : 'A study carrel'}</div>
          <h2>What shall we work on?</h2>
-         <p class="sc-sub">${where === 'study' ? 'Your own quiet room: the door shut, the board on the wall yours to write on.' : 'A quiet desk in the library.'}</p>
+         <p class="sc-sub">${where === 'study' ? 'Your own quiet room, and the board on the wall yours to write on.' : 'A quiet desk in the library.'}</p>
        </header>
        <div class="sc-body hw-desk" data-body></div>
        <div class="sc-foot"><span class="sc-left">Esc to leave</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
