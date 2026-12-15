@@ -206,7 +206,7 @@ for (const [id, s] of lotSites) {
   const [dx, dz] = OUT[s.face];
   want(reachedAt(s.door.mx + dx * 0.7, s.door.mz + dz * 0.7), `on foot the flood does not reach the door of '${id}' (map ${s.door.mx}, ${s.door.mz})`);
 }
-for (const s of STALLS) want(reachedAt(s.mx, s.mz, 0.8), `on foot the flood does not reach the stall pitch '${s.id}' (map ${s.mx}, ${s.mz})`);
+for (const s of STALLS) want(reachedAt(s.mx + OUT[s.face][0] * (s.d / 2 + 0.5), s.mz + OUT[s.face][1] * (s.d / 2 + 0.5), 0.8), `on foot the flood does not reach the front of the stall pitch '${s.id}' (map ${s.mx}, ${s.mz})`);
 want(reachedAt(GATES.north.x, GATES.north.z), 'on foot the flood does not reach the North Gate');
 want(reachedAt(NORTH_ROAD.x, NORTH_ROAD.z), 'on foot the flood does not reach NORTH_ROAD beyond the North Gate');
 

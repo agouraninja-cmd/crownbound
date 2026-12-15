@@ -1,25 +1,279 @@
-// A SITE OF MARTIA — sites/smithy.js. Owner: SMITHY (with src/martia/smith.js and its data).
-// Stub laid by the wiring commit (2026-12-07): it builds nothing yet and is already registered in city.js's
-// SITE_TABLE under the id 'smithy', on the ground SITES.smithy.
+import * as THREE from 'three';
+import { raiseRoom } from '../roomkit.js';
+import { createSoup, joinSoups, writeYardWall, writePaving } from '../faces.js';
+import { mesh, bakeDeep } from '../../meshUtils.js';
+import { anvil, trough, barrel, crate, workbench, timberStack, wheel } from '../../peaks/props.js';
+import { DATA } from '../../../martia/data/smith.js';
+
+// A SITE OF MARTIA — sites/smithy.js: THE SMITHY, on the Strip's east side. Owner: SMITHY (with src/martia/smith.js,
+// src/martia/data/smith.js and src/ui/smith.js). LAZY: reached only through the Martia chunk (city.js SITE_TABLE,
+// id 'smithy', ground plan.SITES.smithy).
 //
-// The contract (master design §3):
-//   buildSmithy(kit, plan) → { furnish(), update?(dt, playerPos) } and nothing else.
-//   · `kit` is this site's own kit (src/scene/martia/citykit.js createKit): MAP numbers in, and ONLY through its
-//     writers — kit.rect / circle / room / sightBox / spot / mark / place / add / rng / doorway. Never a collider,
-//     room, spot or mark literal, never toWorld. Whatever moves goes in kit.live (WORLD), placed by the world's
-//     numbers the writers return.
-//   · `plan` is PLAN (src/scene/martia/plan.js): read the ground from plan.SITES, never from the design's table.
-//   · Called once as the city is built: write the shell here (what is solid, what stops the eye, the spots, the
-//     marks and places a district will read as city.sites.smithy). Every spot names its district: 'smith'.
-//   · furnish() dresses it — idempotent, called by the city the first time he comes within 40 of the ground.
-//   · update(dt, playerPos) is called only while he is within 80 of the ground.
-//   · A site makes NO people: the district makes its own (townfolk.js) at the places written here.
-//   · A builder that throws is logged once and its site left out; the rest of the city still stands.
-// To build here: the open forge to the Strip, the anvil, the grindstone, the small yard behind with the TEST POST (a zone with
-//   peace: false), the spot at the forge (kind 'panel': the smith's panel), places for the smith and the apprentice.
+// The contract (DISTRICT-COMMON, RULINGS R19, R20):
+//   buildSmithy(kit, plan) → { furnish(), update(dt, playerPos), setNight(k) } and nothing else.
+//   · `kit` is this site's own kit (citykit.js createKit): every write is made HERE, before buildSmithy returns (the
+//     city copies the kit's stores once, as its handle is made). Every number is a MAP number (x east, z south),
+//     laid out from plan.SITES.smithy (its rect and its street door), never typed from a document.
+//   · furnish() makes meshes only (the forge's finish() and the yard's dressing); update() shows the forge's
+//     furnishing and the yard's dressing while he is near (room.near: an open-sided room, within 40, hidden beyond
+//     46); setNight(k) sets its glow. NO people and nothing that moves: the smith, the apprentice, the grindstone's turning stone, the
+//     sparks, the rocking test post and the barding on the horse-form are the district's (RULINGS R21), at the
+//     places below.
+//
+// WHAT STANDS HERE
+//   THE FORGE ('smithy-forge'): the lot's street end, FORGE_D deep and the lot's whole length, its west side left
+//     whole open to the Strip under a beam (the room kit's `open`), a sign board with an anvil over it. Against the
+//     back (east) wall the forge's hearth with its bellows (the room kit's 'forge': coals and halos, no light) and
+//     its chimney; the anvil before it (the smith works between the two, facing the street); the quench trough
+//     beside the anvil; racks of blades and of plate on the north wall, tools and a workbench on the south; the
+//     grindstone's trestle and its water trough at the north-west corner (its stone is the district's); a wooden
+//     horse-form at the south (the barding on it is the district's); lanterns; a door in the back wall to the yard.
+//   THE YARD ('smithy-yard'): the rest of the lot, behind the forge, walled on its three other sides and paved in
+//     rough flags; a woodpile, barrels, crates and a spare wheel along its walls; the TEST POST in its middle (its
+//     collider here, its body the district's). The yard alone is a ZONE with peace: false (kit.room, no ceilY): he
+//     may swing at the post there and nowhere else in the smithy.
+//
+// WHAT THE DISTRICT READS (city.sites.smithy, WORLD):
+//   marks   forge (before the anvil, facing it: where `smith go` stands him), street (on the Strip before the
+//           forge, facing in), yard (in the yard, facing the post), grindstone (at the stone, facing it)
+//   places  smith (at the anvil, facing it), apprentice (at the bellows, facing them), mind (where the apprentice
+//           stands minding the forge at night, facing the street), anvil ({ x, z, y: its face }), post ({ x, z, r,
+//           top }), form (the barding's origin on the horse-form, facing along it), stone ({ x, z, facing, y: the
+//           axle's height, r: the stone's radius, w: its width }: facing points from the stone to the man at it),
+//           yard (the zone's rect)
+//   spots   (district 'smith') forge (kind 'panel': "Talk to the smith"), grindstone (kind 'buy': "Sharpen your
+//           blade")
+//   rooms   'smithy-forge' (peace), 'smithy-yard' (a zone: peace false)
+//
+// raiseSmithy(kit, plan) → { built, room, layout } is the same build with its insides handed back, for the
+// smithy's bench (the room's audit(), the layout's numbers); the city calls buildSmithy.
+
+const PI = Math.PI;
+const EAST = PI / 2; // a facing on the map: forward is (sin f, cos f)
+const WEST = -PI / 2;
+const NORTH = PI;
+const SOUTH = 0;
+export const FORGE_D = 9; // the forge's depth from the street
+export const YARD_H = 2.6; // the yard walls' height
+const WALL = 0.5; // the yard walls' thickness (the room kit's WALL_T)
+export const POST = { r: 0.22, top: 1.62 }; // the test post (the district draws it; its spring is the district's)
+export const STONE = { r: 0.42, w: 0.15, axle: 0.66 }; // the grindstone's stone (the district's) and its axle
+const ANVIL_S = 0.7; // the anvil's scale (the props' own is 0.82 high at its face)
+
 export function buildSmithy(kit, plan) {
-  return {
-    furnish() {},
-    update() {},
+  return raiseSmithy(kit, plan).built;
+}
+
+export function raiseSmithy(kit, plan) {
+  const site = plan.SITES.smithy;
+  const { x0, x1, z0, z1 } = site;
+  const fx1 = x0 + FORGE_D; // the forge's back wall (outer)
+  const midZ = (z0 + z1) / 2;
+  const doorZ = site.door?.mz ?? midZ; // the street door: the middle of the open front
+
+  // ======================================================================================== THE FORGE
+  const forge = raiseRoom(kit, {
+    id: 'smithy-forge',
+    x0,
+    x1: fx1,
+    z0,
+    z1,
+    open: 'w', // whole open to the Strip
+    height: 3.8,
+    storeysAbove: 0,
+    emissive: [0.42, 0.24, 0.1], // the fire's glow on the walls at night: warmer than a room's lamps
+    doors: [{ side: 'e', at: z1 - 3, width: 1.6 }], // to the yard
+    windows: [
+      { side: 's', at: x0 + 1.6 },
+      { side: 's', at: x0 + 5.1 },
+    ],
+  });
+  // solid things first (each stand point is chosen clear of what stands already)
+  const hearthZ = z0 + 5;
+  const hearth = forge.hearth({ side: 'e', at: hearthZ, kind: 'forge' }); // the bellows on its south side (+x of its frame)
+  // the hearth's own frame (as the room kit's: forward into the room, local x to the bellows' side)
+  const hf = hearth.front.facingMap - PI;
+  const hearthAt = (lx, lz) => ({ mx: hearth.fire.mx + lx * Math.cos(hf) + lz * Math.sin(hf), mz: hearth.fire.mz - lx * Math.sin(hf) + lz * Math.cos(hf) });
+  // the anvil before the hearth, its face toward the hearth (where the smith stands, facing the street)
+  // (at 0.7 of the props' anvil its face stands 0.57 high: where the townsfolk smith's hammer lands, 0.6 before his feet)
+  const anvilAt = { mx: x0 + 6.1, mz: hearthZ };
+  const theAnvil = anvil({ seed: 0x5a1, s: ANVIL_S });
+  forge.put(theAnvil, { mx: anvilAt.mx, mz: anvilAt.mz, facingMap: EAST, solid: true });
+  forge.put(trough({ len: 1.4, w: 0.55, h: 0.55, seed: 0x5a2 }), { mx: x0 + 6.0, mz: z0 + 2.8, facingMap: SOUTH, solid: true });
+  forge.rack({ side: 'n', at: x0 + 3.4, with: 'blades', w: 1.6 });
+  forge.rack({ side: 'n', at: x0 + 5.4, with: 'plate', w: 1.4 });
+  forge.rack({ side: 's', at: x0 + 3.2, with: 'tools', w: 1.4 });
+  const bench = forge.against('s', x0 + 6.6, 0.38);
+  forge.put(workbench({ seed: 0x5a3 }), { ...bench, solid: true });
+  forge.put(barrel({ r: 0.3, h: 0.8, seed: 0x5a4 }), { mx: fx1 - 1.0, mz: hearthZ + 2.6, solid: true }); // coal, by the bellows
+  // the grindstone: a trestle and a water trough under the stone (the stone itself turns: the district's)
+  const stoneAt = { mx: x0 + 1.7, mz: z0 + 2.6, facingMap: SOUTH }; // the man at it stands to the south, facing north
+  forge.put(grindstoneFrame(), { ...stoneAt, solid: { hx: 0.5, hz: 0.36 } });
+  // the wooden horse-form, head to the street (the barding on it is the district's)
+  const formAt = { mx: x0 + 4.2, mz: z1 - 6.4, facingMap: WEST };
+  forge.put(horseForm(), { ...formAt, solid: { hx: 0.34, hz: 1.02 } });
+  forge.lantern({ mx: x0 + 5.0, mz: hearthZ + 0.8, y: 2.7, hung: true });
+  forge.lantern({ mx: formAt.mx, mz: formAt.mz, y: 2.7, hung: true });
+  forge.lantern({ side: 'n', at: x0 + 1.4 });
+  forge.lantern({ side: 's', at: x0 + 8.0 });
+  forge.sign({ side: 'w', at: doorZ, pictogram: 'anvil' });
+
+  // ======================================================================================== THE YARD
+  const yard = { x0: fx1, x1, z0, z1 };
+  const walls = [
+    { x0: fx1, x1, z0, z1: z0 + WALL }, // north
+    { x0: x1 - WALL, x1, z0: z0 + WALL, z1: z1 - WALL }, // east, on eastStreet's side
+    { x0: fx1, x1, z0: z1 - WALL, z1 }, // south, on the smith's lane
+  ];
+  const shell = { head: createSoup(), tail: createSoup() };
+  walls.forEach((w, i) => {
+    kit.rect((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, (w.x1 - w.x0) / 2, (w.z1 - w.z0) / 2);
+    kit.sightBox({ ...w, top: YARD_H });
+    writeYardWall(shell, w, { height: YARD_H, seed: 0x5a70 + i });
+  });
+  const wallMesh = new THREE.Mesh(joinSoups([shell.head, shell.tail]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  wallMesh.name = 'smithy-yard-walls';
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  kit.add(wallMesh);
+  // its rough flags, 0.05 above the land (the city leaves a site's ground unpaved)
+  const inner = { x0: fx1, x1: x1 - WALL, z0: z0 + WALL, z1: z1 - WALL };
+  const flags = createSoup();
+  writePaving(flags, inner, 'yard', 0x5a7d);
+  const floor = new THREE.Mesh(
+    joinSoups([flags], { oy: -0.02 }),
+    new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+  );
+  floor.name = 'smithy-yard-floor';
+  floor.receiveShadow = true;
+  kit.add(floor);
+  // the zone: the one ground of the smithy where the peace does not hold
+  kit.room({ id: 'smithy-yard', ...yard, peace: false });
+  // the test post, in the middle of the yard (its body and its rocking are the district's)
+  const post = { mx: (fx1 + x1 - WALL) / 2, mz: midZ };
+  kit.circle(post.mx, post.mz, POST.r);
+  // the yard's dressing along its walls: its colliders now, its meshes in furnish()
+  const dressing = [
+    { make: () => timberStack({ len: 2.2, n: 3, rows: 2, round: true, seed: 0x5a81 }), mx: fx1 + 3.2, mz: z0 + WALL + 0.55, f: SOUTH },
+    { make: () => barrel({ r: 0.32, h: 0.9, seed: 0x5a82 }), mx: x1 - WALL - 0.55, mz: z0 + WALL + 0.55, f: SOUTH },
+    { make: () => barrel({ r: 0.3, h: 0.8, seed: 0x5a83 }), mx: x1 - WALL - 0.55, mz: z0 + WALL + 1.3, f: SOUTH },
+    { make: () => crate({ w: 0.7, h: 0.6, d: 0.7, seed: 0x5a84 }), mx: x1 - WALL - 0.6, mz: z1 - WALL - 0.6, f: WEST },
+    { make: () => crate({ w: 0.6, h: 0.5, d: 0.6, open: true, seed: 0x5a85 }), mx: x1 - WALL - 1.45, mz: z1 - WALL - 0.5, f: WEST },
+    { make: () => wheel({ r: 0.55, lean: 0.2, seed: 0x5a86 }), mx: fx1 + 3.0, mz: z1 - WALL - 0.25, f: NORTH },
+  ];
+  for (const d of dressing) {
+    d.prop = d.make();
+    const sd = d.prop.userData.solid;
+    if (Number.isFinite(sd?.r)) kit.circle(d.mx, d.mz, sd.r);
+    else kit.rect(d.mx, d.mz, sd.hx, sd.hz, d.f);
+  }
+
+  // ======================================================================================== MARKS
+  const yardDoor = forge.doors.find((d) => d.side === 'e');
+  const stand = { mx: stoneAt.mx, mz: stoneAt.mz + 0.95 }; // where he stands at the grindstone
+  kit.mark('forge', anvilAt.mx - 1.2, anvilAt.mz, { facingMap: EAST });
+  kit.mark('street', x0 - 1.6, doorZ, { facingMap: EAST });
+  kit.mark('yard', yardDoor.outside.mx + 1.2, post.mz, { facingMap: EAST });
+  kit.mark('grindstone', stand.mx, stand.mz, { facingMap: NORTH });
+
+  // ======================================================================================== PLACES
+  kit.place('smith', { mx: anvilAt.mx + 0.6, mz: anvilAt.mz, facingMap: WEST }); // the anvil's face 0.6 before his feet
+  kit.place('apprentice', { ...hearthAt(1.1, 0.8), facingMap: hearth.front.facingMap }); // at the bellows' lever
+  kit.place('mind', { mx: anvilAt.mx - 0.5, mz: anvilAt.mz + 1.4, facingMap: WEST });
+  kit.place('anvil', { mx: anvilAt.mx, mz: anvilAt.mz, y: theAnvil.userData.h }); // y: its face
+  kit.place('post', { mx: post.mx, mz: post.mz, r: POST.r, top: POST.top });
+  // the barding's origin on the form: the form's middle less a quarter along its facing (the barding is longer at the head)
+  kit.place('form', { mx: formAt.mx - 0.245 * Math.sin(formAt.facingMap), mz: formAt.mz - 0.245 * Math.cos(formAt.facingMap), facingMap: formAt.facingMap });
+  kit.place('stone', { mx: stoneAt.mx, mz: stoneAt.mz, facingMap: stoneAt.facingMap, y: STONE.axle, r: STONE.r, w: STONE.w });
+  kit.place('yard', yard);
+
+  // ======================================================================================== SPOTS (district 'smith')
+  kit.spot({ id: 'forge', kind: 'panel', district: 'smith', mx: anvilAt.mx - 1.2, mz: anvilAt.mz + 0.3, radius: 1.8, label: DATA.labels.forge });
+  kit.spot({ id: 'grindstone', kind: 'buy', district: 'smith', mx: stand.mx, mz: stand.mz, radius: 1.1, label: DATA.labels.grindstone });
+
+  let yardDressing = null; // (made in furnish(); shown and hidden with the forge's furnishing: two draws saved far off)
+  const built = {
+    furnish() {
+      forge.finish();
+      if (yardDressing) return;
+      const g = new THREE.Group();
+      g.name = 'smithy-yard-dressing';
+      for (const d of dressing) {
+        d.prop.position.set(d.mx, 0, d.mz);
+        d.prop.rotation.set(0, d.f, 0);
+        g.add(d.prop);
+      }
+      yardDressing = kit.add(bakeDeep(g, { smallBelow: 0.3 }));
+    },
+    update(dt, playerPos) {
+      const near = forge.near(playerPos);
+      if (yardDressing) yardDressing.visible = near;
+    },
+    setNight(k) {
+      forge.setGlow(k);
+    },
   };
+  const layout = { forge: { x0, x1: fx1, z0, z1 }, yard, walls, hearth, anvil: anvilAt, stone: stoneAt, stand, form: formAt, post, dressing };
+  return { built, room: forge, layout };
+}
+
+// The grindstone's trestle (front +z: where the man stands): two oak uprights either side of the stone carrying its
+// iron axle, a crank on the axle's west end, a little trough of water under the stone, braced feet. The stone itself
+// is the district's (it turns). Plain meshes: the room kit folds them into the forge's furnishing.
+function grindstoneFrame() {
+  const g = new THREE.Group();
+  const oak = 0x6a4a30;
+  const dark = 0x4a3424;
+  const { r, w, axle } = STONE;
+  const gap = w / 2 + 0.07;
+  for (const s of [-1, 1]) {
+    g.add(mesh(new THREE.BoxGeometry(0.08, axle + 0.06, 0.1), oak, { x: s * gap, y: (axle + 0.06) / 2 }));
+    g.add(mesh(new THREE.BoxGeometry(0.1, 0.07, 0.64), dark, { x: s * gap, y: 0.035 }));
+  }
+  g.add(mesh(new THREE.BoxGeometry(2 * gap + 0.14, 0.06, 0.06), dark, { y: 0.16, z: -0.22 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 2 * gap + 0.3, 6), 0x2f3135, { y: axle, rz: PI / 2 }));
+  // the crank on the west end
+  g.add(mesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), 0x2f3135, { x: -gap - 0.15, y: axle - 0.09 }));
+  g.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 5), dark, { x: -gap - 0.21, y: axle - 0.18, rz: PI / 2 }));
+  // the water trough under the stone
+  const tw = w + 0.12;
+  for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.03, 0.16, 2 * r + 0.1), oak, { x: s * (tw / 2), y: 0.2 }));
+  g.add(mesh(new THREE.BoxGeometry(tw, 0.03, 2 * r + 0.1), oak, { y: 0.12 }));
+  g.add(mesh(new THREE.BoxGeometry(tw - 0.04, 0.02, 2 * r + 0.06), 0x5fb6c4, { y: 0.24, shadow: false }));
+  return g;
+}
+
+// The wooden horse-form the barding is shown on (front +z: its head): a barrel body of planks on four splayed legs,
+// a neck post rising forward and a blocky head — sized to the barding as horse.js draws it alone (bardingModel: its
+// skirt from about 0.84 up, its back at 1.26, its head piece at 1.24–1.59 from 1.0 to 1.2 forward of its origin).
+// Its origin is the middle of its footprint; the barding's own origin stands 0.245 behind it (the place 'form').
+function horseForm() {
+  const g = new THREE.Group();
+  const pine = 0xa47e52;
+  const dark = 0x6d5236;
+  const o = -0.245; // the barding's origin along z
+  // the body: a long box with its corners pared (an octagon in section)
+  const body = new THREE.CylinderGeometry(0.19, 0.19, 1.12, 8);
+  g.add(mesh(body, pine, { y: 1.04, z: o - 0.06, rx: PI / 2 }));
+  // four legs, splayed out and down to the ground
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const foot = new THREE.Vector3(sx * 0.26, 0, o + sz * 0.62);
+    const hip = new THREE.Vector3(sx * 0.1, 0.98, o + sz * 0.42 - 0.06);
+    const len = foot.distanceTo(hip);
+    const leg = mesh(new THREE.BoxGeometry(0.07, len, 0.07), dark);
+    leg.position.copy(foot).add(hip).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hip.clone().sub(foot).normalize());
+    g.add(leg);
+  }
+  // a stretcher between each pair of legs
+  for (const sz of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(0.5, 0.05, 0.05), dark, { y: 0.32, z: o + sz * 0.55 - 0.06 }));
+  // the neck post and the head
+  const neckFoot = new THREE.Vector3(0, 1.08, o + 0.46);
+  const neckTop = new THREE.Vector3(0, 1.42, o + 0.92);
+  const neck = mesh(new THREE.BoxGeometry(0.14, neckFoot.distanceTo(neckTop), 0.12), pine);
+  neck.position.copy(neckFoot).add(neckTop).multiplyScalar(0.5);
+  neck.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), neckTop.clone().sub(neckFoot).normalize());
+  g.add(neck);
+  g.add(mesh(new THREE.BoxGeometry(0.14, 0.16, 0.36), pine, { y: 1.42, z: o + 1.06, rx: 0.35 }));
+  return g;
 }

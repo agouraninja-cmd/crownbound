@@ -28,7 +28,7 @@ export function dealerTalk({ onVoice, buy }) {
       if (ownsHorse()) {
         const name = horseName();
         await say(`How’s ${name ?? 'that mare of yours'}? Keep her shod and watered and she’ll carry you up the Grimfells and back all year.`);
-        await say('The road north leaves past the signpost. Up the west shore of the lake, then the switchbacks. She knows it now.');
+        await say(`Want her dressed up for show? The smith on the Strip in ${CONFIG.realm.city} makes horse armor. She’ll look grand.`);
         return;
       }
       await say('Here’s the one for you: the bay mare in the end stall. Steady, sure-footed on the fell roads, doesn’t spook at sheep.');
