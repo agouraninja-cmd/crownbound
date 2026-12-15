@@ -20,8 +20,8 @@
 //                blocks as they were (their triangles, every vertex and its color)
 //   the cart     the chapwoman's two roads the same lengths as before and clear of every collider by > 0.3 (but
 //                at her own pitch, where she always stood in her own cart's colliders)
-// "As before" numbers are PINNED below, each taken from a bare copy of the BASE commit cf152f3 (the tree before
-// the city's land: /tmp/…/martia/bin/snapshot.sh <dir>, no files laid over it) by a scratch script that ran the
+// "As before" numbers are PINNED below, each taken from a bare copy of the commit cf152f3 (the tree before the
+// city's land, checked out alone, no files laid over it) by a scratch script that ran the
 // same sums as this file does, over the same points, there.
 import './ascent-dom.mjs';
 import { createHash } from 'node:crypto';
