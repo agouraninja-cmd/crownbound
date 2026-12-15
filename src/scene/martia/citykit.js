@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MARTIA, toWorld, mapToWorldFacing } from '../realm.js';
 import { cityGapMap } from '../martiaLand.js';
+import { terrainHeight } from '../terrain.js';
 import { makeRng } from '../meshUtils.js';
 import { indoorWear, ownWear } from './roomkit.js';
 
@@ -119,7 +120,7 @@ export function createKit({ root, live, siteId }) {
   const group = new THREE.Group();
   group.name = `martia-${siteId}`;
   root.add(group);
-  const store = { siteId, group, colliders: [], rooms: [], sightBoxes: [], spots: [], marks: {}, places: {}, doorways: [] };
+  const store = { siteId, group, colliders: [], rooms: [], sightBoxes: [], spots: [], marks: {}, places: {}, doorways: [], warm: [] };
 
   const point = (v) => {
     const w = toWorld(num(v.mx, 'mx'), num(v.mz, 'mz'));
@@ -164,6 +165,16 @@ export function createKit({ root, live, siteId }) {
       const r = { id, site: siteId, ...spanRect({ x0, x1, z0, z1 }), ceilY: open ? Infinity : num(ceilY, 'ceilY'), dist: dist === undefined || dist === null ? null : num(dist, 'dist'), peace: peace !== false, shut: !open && shut === true };
       store.rooms.push(r);
       return r;
+    },
+
+    // A ROOF WITHOUT WALLS that folk are seen warm under after dark (R39's stand at night, LOOK 2026-12-15: the
+    // racecourse's grandstand, where by night its watchers were dark on dark and the stand read as empty): a
+    // townsfolk figure standing under it (below `top`) after dark wears roomkit indoorWear, as in a lit room. No
+    // light is added; nothing else changes. → its record { x, z, halfX, halfZ, cos, sin, top } (WORLD)
+    warmUnder({ x0, x1, z0, z1, top }) {
+      const w = { ...spanRect({ x0, x1, z0, z1 }), top: num(top, 'top') };
+      store.warm.push(w);
+      return w;
     },
 
     sightBox({ x0, x1, z0, z1, top, base = 0 }) {
@@ -435,7 +446,9 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
   let warmTick = WARM_TICK;
   // a room with a roof (a finite ceiling): the rooms that glow at night. An open zone (the smithy's yard, under the
   // sky, its walls and flags plain) is not one: what stands there stays as dark as the street.
-  const litRoomAt = (x, y, z) => Number.isFinite(roomAt(x, y, z)?.ceilY);
+  // …and under a roof without walls that a site asked to be seen lit (kit.warmUnder: the racecourse's stand)
+  const warmRoofs = kits.flatMap((kit) => kit.store.warm ?? []);
+  const litRoomAt = (x, y, z) => Number.isFinite(roomAt(x, y, z)?.ceilY) || warmRoofs.some((w) => y < w.top && rectHolds(w, x, z));
   function warmFolk() {
     for (const top of live.children) {
       if (top.name === 'martia-crowd' || !top.visible) continue;
@@ -604,6 +617,241 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       farOff = null;
     }
   }
+  // RULINGS R38 (h): THE SHADOW PASS WHILE THE EYE IS WITHIN THE WALLS (LOOK, 2026-12-15). In SwiftShader the
+  // frame at the Strip's north end is fill-bound (a one-pixel scissor leaves 70–120 ms of its 300–450), and its
+  // shadow pass is some 40–65 ms of it. Both rules below spare work the pictures never show (the frame's bytes are
+  // the same, proved at the weight table's views by day and at night when they were made), and both are put back the
+  // moment the eye is out of the walls (or the city is not drawn).
+  //   CASTERS. three already leaves out a caster wholly beyond the shadow box (its own frustum test). A still caster
+  //       of the city's root, or of the world wholly beyond the walls, whose shadow cannot reach the eye's view casts
+  //       none this frame: its bounds, grown by SHADOW_MARGIN (the soft shadow's kernel, the biases and a texel's
+  //       snap, many times over), swept away from the light down to GROUND_BELOW under the lowest ground of the
+  //       shadow box, do not touch the eye's frustum. Asked every frame (the eye turns between two ticks); nothing
+  //       under `live` (city.js shade() keeps those) and no skinned mesh (its bounds are its rest pose).
+  //   THE MAP'S SCISSOR. The shadow map is CLEARED AND DRAWN only over the texels a receiver in view can read: the
+  //       shadow target's own scissor (three's setRenderTarget honours it; the clear too) is set every frame to the
+  //       shadow map's rect of what lies at once in the eye's frustum, in the shadow box and between the lowest
+  //       ground and the highest roof of the box (the corners of that solid: the points where three of its fourteen
+  //       planes meet and no plane leaves out), grown by SCISSOR_MARGIN texels (the soft kernel reads up to two
+  //       texels off; the normal bias is under one). The texels outside keep what they held, and no receiver in view
+  //       reads them.
+  // Weighed and NOT kept (25 frames each, alternated in one page, the pictures byte-identical): R38 (g), the world
+  // beyond the walls drawn after the city's opaque meshes (+12, −2 by day, +6 at night: the city's fabric and
+  // paving already draw first, at renderOrder −1, city.js); receivers wholly outside the shadow box taking no
+  // shadow (−1 by day, +15 at night: SwiftShader already skips the soft shadow's taps outside the box).
+  // `levers` lets a bench weigh the frame with one of them off (city.levers.scissor = false); the game never turns
+  // one off.
+  const levers = { shadows: true, scissor: true };
+  const SHADOW_MARGIN = 0.6;
+  const GROUND_BELOW = 1;
+  const opaque = (m) => (Array.isArray(m) ? m.length > 0 && m.every((x) => !x.transparent) : !!m && !m.transparent);
+  // a mesh's bounds in the WORLD (its geometry's, or an instanced mesh's own), into `out`; null when it has none
+  const worldSphere = (o, out) => {
+    if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere();
+    const g = o.geometry;
+    if (!o.isInstancedMesh && g && !g.boundingSphere) g.computeBoundingSphere();
+    const b = o.isInstancedMesh ? o.boundingSphere : g?.boundingSphere;
+    if (!b || !Number.isFinite(b.radius)) return null;
+    return out.copy(b).applyMatrix4(o.matrixWorld);
+  };
+  const orderSphere = new THREE.Sphere();
+  let casters = null; // [{ o, box (its geometry's own bounds), off }] while the eye is within the walls
+  let keyLight = null;
+  const beam = new THREE.Vector3();
+  const downBeam = new THREE.Vector3();
+  const swept = new THREE.Box3();
+  const moved = new THREE.Box3();
+  const viewFrustum = new THREE.Frustum();
+  const viewM = new THREE.Matrix4();
+  let floorAt = null; // { x, z, lo, hi }: the lowest and highest ground of the shadow box, asked again when the box has moved 8
+  function groundOfBox(cx, cz) {
+    if (floorAt && Math.abs(floorAt.x - cx) < 8 && Math.abs(floorAt.z - cz) < 8) return floorAt;
+    let lo = Infinity;
+    let hi = -Infinity;
+    const half = 52; // (sky.js's shadow box is 40 each way of its middle; and it moves 8 before this is asked again)
+    for (let i = 0; i <= 13; i++) {
+      for (let j = 0; j <= 13; j++) {
+        const y = terrainHeight(cx - half + (i * half) / 6.5, cz - half + (j * half) / 6.5);
+        lo = Math.min(lo, y);
+        hi = Math.max(hi, y);
+      }
+    }
+    floorAt = { x: cx, z: cz, lo, hi };
+    return floorAt;
+  }
+  // the scissor (R38 (h)): the shadow map's rect a receiver in view may read
+  const SCISSOR_MARGIN = 4; // texels
+  const ABOVE_GROUND = 30; // the tallest thing standing on the land beyond the walls (a tree) stands under this
+  let rootTop = -Infinity; // the highest point of the city's still casters (its towers)
+  const shadowEye = new THREE.OrthographicCamera();
+  const shadowFrustum = new THREE.Frustum();
+  const shadowM = new THREE.Matrix4();
+  const corner = new THREE.Vector3();
+  const planes = new Float64Array(14 * 4);
+  let scissorShare = 1; // (the share of the map drawn last frame, for stats)
+  // the shadow camera as three will stand it at this frame's render (LightShadow.updateMatrices): shadowM, shadowFrustum
+  function shadowEyeNow() {
+    const sc = keyLight.shadow.camera;
+    shadowEye.left = sc.left;
+    shadowEye.right = sc.right;
+    shadowEye.top = sc.top;
+    shadowEye.bottom = sc.bottom;
+    shadowEye.near = sc.near;
+    shadowEye.far = sc.far;
+    shadowEye.updateProjectionMatrix();
+    shadowEye.up.copy(sc.up);
+    shadowEye.position.copy(keyLight.position); // (three's LightShadow.updateMatrices, as it will be at the render)
+    shadowEye.lookAt(keyLight.target.position);
+    shadowEye.updateMatrixWorld();
+    shadowM.multiplyMatrices(shadowEye.projectionMatrix, shadowEye.matrixWorldInverse);
+    shadowFrustum.setFromProjectionMatrix(shadowM);
+  }
+  function shadowScissor(on, lo, hi) {
+    const map = keyLight?.shadow?.map;
+    if (!map) return;
+    if (!on) {
+      map.scissorTest = false;
+      scissorShare = 1;
+      return;
+    }
+    let n = 0;
+    const put = (x, y, z, c) => {
+      planes[n++] = x;
+      planes[n++] = y;
+      planes[n++] = z;
+      planes[n++] = c;
+    };
+    for (const p of viewFrustum.planes) put(p.normal.x, p.normal.y, p.normal.z, p.constant);
+    for (const p of shadowFrustum.planes) put(p.normal.x, p.normal.y, p.normal.z, p.constant);
+    put(0, 1, 0, -lo); // above the lowest ground…
+    put(0, -1, 0, hi); // …and below the highest roof
+    const N = n / 4;
+    let u0 = Infinity;
+    let u1 = -Infinity;
+    let v0 = Infinity;
+    let v1 = -Infinity;
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        for (let k = j + 1; k < N; k++) {
+          const a = i * 4;
+          const b = j * 4;
+          const c = k * 4;
+          // the point where the three planes meet (n·p = −c for each): Cramer's rule
+          const bxc0 = planes[b + 1] * planes[c + 2] - planes[b + 2] * planes[c + 1];
+          const bxc1 = planes[b + 2] * planes[c] - planes[b] * planes[c + 2];
+          const bxc2 = planes[b] * planes[c + 1] - planes[b + 1] * planes[c];
+          const det = planes[a] * bxc0 + planes[a + 1] * bxc1 + planes[a + 2] * bxc2;
+          if (Math.abs(det) < 1e-9) continue;
+          const cxa0 = planes[c + 1] * planes[a + 2] - planes[c + 2] * planes[a + 1];
+          const cxa1 = planes[c + 2] * planes[a] - planes[c] * planes[a + 2];
+          const cxa2 = planes[c] * planes[a + 1] - planes[c + 1] * planes[a];
+          const axb0 = planes[a + 1] * planes[b + 2] - planes[a + 2] * planes[b + 1];
+          const axb1 = planes[a + 2] * planes[b] - planes[a] * planes[b + 2];
+          const axb2 = planes[a] * planes[b + 1] - planes[a + 1] * planes[b];
+          const x = -(planes[a + 3] * bxc0 + planes[b + 3] * cxa0 + planes[c + 3] * axb0) / det;
+          const y = -(planes[a + 3] * bxc1 + planes[b + 3] * cxa1 + planes[c + 3] * axb1) / det;
+          const z = -(planes[a + 3] * bxc2 + planes[b + 3] * cxa2 + planes[c + 3] * axb2) / det;
+          let inside = true;
+          for (let q = 0; q < n && inside; q += 4) if (planes[q] * x + planes[q + 1] * y + planes[q + 2] * z + planes[q + 3] < -1e-3) inside = false;
+          if (!inside) continue;
+          corner.set(x, y, z).applyMatrix4(shadowM);
+          if (corner.x < u0) u0 = corner.x;
+          if (corner.x > u1) u1 = corner.x;
+          if (corner.y < v0) v0 = corner.y;
+          if (corner.y > v1) v1 = corner.y;
+        }
+      }
+    }
+    const W = map.width;
+    const H = map.height;
+    let x0 = 0;
+    let x1 = 0;
+    let y0 = 0;
+    let y1 = 0;
+    if (u0 <= u1) {
+      // (−1…1 across the shadow camera → texels; the bottom row is y 0, as the GL scissor counts it)
+      x0 = Math.max(0, Math.floor((u0 * 0.5 + 0.5) * W) - SCISSOR_MARGIN);
+      x1 = Math.min(W, Math.ceil((u1 * 0.5 + 0.5) * W) + SCISSOR_MARGIN);
+      y0 = Math.max(0, Math.floor((v0 * 0.5 + 0.5) * H) - SCISSOR_MARGIN);
+      y1 = Math.min(H, Math.ceil((v1 * 0.5 + 0.5) * H) + SCISSOR_MARGIN);
+      if (x1 < x0) x1 = x0;
+      if (y1 < y0) y1 = y0;
+    }
+    if (x0 === 0 && y0 === 0 && x1 === W && y1 === H) {
+      map.scissorTest = false;
+      scissorShare = 1;
+      return;
+    }
+    map.scissor.set(x0, y0, x1 - x0, y1 - y0);
+    map.scissorTest = true;
+    scissorShare = ((x1 - x0) * (y1 - y0)) / (W * H);
+  }
+  function shadowCull(camera, inside) {
+    if (!inside || !camera) {
+      if (casters) for (const c of casters) if (c.off) c.o.castShadow = true;
+      casters = null;
+      shadowScissor(false);
+      return;
+    }
+    const scene = root.parent;
+    if (!scene) return;
+    if (!casters) {
+      casters = [];
+      keyLight = scene.children.find((o) => o.isDirectionalLight && o.castShadow) ?? null;
+      scene.updateMatrixWorld();
+      for (const top of scene.children) {
+        if (top === live || top.isLight || top.isCamera) continue;
+        top.traverse((o) => {
+          if (!o.isMesh || !o.castShadow || o.isSkinnedMesh || o.isInstancedMesh) return;
+          if (top !== root) {
+            const s = worldSphere(o, orderSphere);
+            if (!s || gap(s.center.x, s.center.z) <= s.radius + FAR_MARGIN) return; // the world's: only what lies wholly beyond the walls
+          }
+          const g = o.geometry;
+          if (!g.boundingBox) g.computeBoundingBox();
+          if (!g.boundingBox || g.boundingBox.isEmpty()) return;
+          casters.push({ o, box: g.boundingBox, off: false });
+          if (top === root) rootTop = Math.max(rootTop, swept.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y);
+        });
+      }
+    }
+    if (!keyLight) return;
+    beam.subVectors(keyLight.position, keyLight.target.position);
+    const len = beam.length();
+    if (!(len > 0)) return;
+    beam.divideScalar(len);
+    const sweep = beam.y > 0.05; // (a light near the horizon: nothing is left out)
+    camera.updateMatrixWorld();
+    viewFrustum.setFromProjectionMatrix(viewM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const box = groundOfBox(keyLight.target.position.x, keyLight.target.position.z);
+    const floor = box.lo - GROUND_BELOW;
+    shadowEyeNow();
+    for (const c of casters) {
+      let cast = true;
+      if (sweep && levers.shadows) {
+        swept.copy(c.box).applyMatrix4(c.o.matrixWorld).expandByScalar(SHADOW_MARGIN);
+        const t = Math.max(0, (swept.max.y - floor) / beam.y);
+        moved.copy(swept).translate(downBeam.copy(beam).multiplyScalar(-t)); // (where the box's shadow lies at the floor)
+        swept.union(moved);
+        cast = viewFrustum.intersectsBox(swept);
+      }
+      if (cast === c.off) {
+        c.off = !cast;
+        c.o.castShadow = cast;
+      }
+    }
+    shadowScissor(sweep && levers.scissor, floor, Math.max(rootTop, box.hi + ABOVE_GROUND) + SHADOW_MARGIN);
+  }
+  // the eye within the walls? (both rules ask it every frame; the order is laid and taken back only as it changes)
+  const eyeIn = new THREE.Vector3();
+  function weight(camera) {
+    let inside = false;
+    if (camera) {
+      camera.getWorldPosition(eyeIn);
+      inside = gap(eyeIn.x, eyeIn.z) < 0;
+    }
+    shadowCull(camera, inside);
+  }
   // opts: { riding } (main.js → world.js → gate.js), handed on to CITY's step as it is (RULINGS R34)
   function update(dt, p, camera, opts) {
     const dx = p.x - MARTIA.x;
@@ -616,6 +864,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     if (!shown) {
       if (farOff || first) farWorld(null);
       if (warmed.size) warmFigures(false);
+      if (casters) weight(null);
       return;
     }
     // at most ONE heavy piece a frame (R33): a room waiting to be finished, or else one site's furnish()
@@ -647,6 +896,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       warmFigures(true);
       farWorld(camera);
     }
+    weight(camera); // R38 (g), (h): every frame (the eye turns between two ticks)
   }
 
   return {
@@ -673,6 +923,8 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       for (const s of siteList) tellNight(s); // R20: every sound site, furnished or not (one that throws is left alone)
     },
     update,
+    levers, // R38: a bench may turn the weight's rules off to weigh the frame without them (the game never does)
+    weight, // …and lay them for a camera of its own at once (as update does each frame)
     stats: () => ({
       sites: siteList.map((s) => s.id),
       furnished: siteList.filter((s) => s.furnished).map((s) => s.id),
@@ -683,6 +935,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
       sightBoxes: boxes.length,
       doorways: doorways.length,
       night,
+      weight: { casters: casters?.length ?? 0, castersOff: casters?.filter((c) => c.off).length ?? 0, scissor: Math.round(scissorShare * 1000) / 1000 },
       ...(stats?.() ?? {}),
     }),
   };

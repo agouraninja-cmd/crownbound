@@ -325,7 +325,16 @@ export function raiseRacecourse(kit, plan) {
     writeBanner(out, { mx: rf, mz: L.lineZ + dz, y: ROOF.front - RT - 0.14, face: 'e', w: 1.0, h: 1.8, device: i % 2 ? 'bars' : 'chevron', field: PALETTE.fields[i % PALETTE.fields.length], charge: PALETTE.charges[i % 2], seed: seed++ });
   });
   kit.rect((lot.x0 + stand.x1) / 2, (stand.z0 + stand.z1) / 2, (stand.x1 - lot.x0) / 2, (stand.z1 - stand.z0) / 2);
-  kit.sightBox({ x0: lot.x0, x1: stand.x1, z0: stand.z0, z1: stand.z1, top: ROOF.back });
+  // the eye kept out of the stand's timber and stone, not out of the air in it (LOOK 2026-12-15, the steward's walk
+  // camera: one box over the whole stand to the roof's back pulled the camera tight to his back on the 2-wide walk):
+  // each tier its own box to its seat, the back wall to its top, and the roof as a slab from its front edge's underside
+  const tierD = (xf - xb) / TIERS.n;
+  for (let k = 0; k < TIERS.n; k++) kit.sightBox({ x0: xf - tierD * (k + 1), x1: xf - tierD * k, z0: stand.z0, z1: stand.z1, top: topOf(k) });
+  kit.sightBox({ x0: lot.x0, x1: xb, z0: stand.z0, z1: stand.z1, top: ROOF.back });
+  kit.sightBox({ x0: lot.x0, x1: rf, z0: rz0, z1: rz1, base: ROOF.front - RT, top: ROOF.back });
+  // by night the folk under its roof are seen warm, as in a lit room (R39's stand at night, LOOK 2026-12-15: dark on
+  // dark tiers the stand read as empty while a race ran); no light is added (citykit kit.warmUnder)
+  kit.warmUnder?.({ x0: lot.x0, x1: rf, z0: rz0, z1: rz1, top: ROOF.front - RT });
 
   // ---------------------------------------------------------------------------------- the post and the board
   {

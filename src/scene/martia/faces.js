@@ -17,7 +17,7 @@ import { CITY } from '../martiaLand.js';
 // and a hanging board with a pictogram; workshops with a wide cart door, copper pipes, a thin tall flue and a
 // gear on the board. Every choice is drawn from the lot's OWN stream (`lot.seed`), so no lot re-rolls another.
 //
-// THE CONTRACT (S/briefs/city-shapes.md; the frame and the shapes of plan.js are its, not this file's):
+// THE CONTRACT (docs/martia/briefs/city-shapes.md; the frame and the shapes of plan.js are its, not this file's):
 //   createSoup() → soup { tri(a, b, c, hex, k = 1), triC(a, b, c, ha, hb, hc, k = 1), quad(a, b, c, d, hex, k = 1),
 //                         quadC(a, b, c, d, ha, hb, hc, hd, k = 1), poly(points, hex, k = 1), count() (triangles),
 //                         vertexCount(), positions, colors (views of what is written: x, y, z / r, g, b a vertex),

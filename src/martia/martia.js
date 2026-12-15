@@ -129,6 +129,26 @@ export const DISTRICT_TABLE = [
 export const HAIL_EVERY = 6; // seconds between two call-outs, city-wide
 export const LEFT_MARGIN = 3; // how far past its site's ground he must be before a district is told he has left
 export const CITY_MARGIN = 3; // …and past the walls before the city lets him go (peace, pace, hide), against flicker
+// RULINGS R39 (LOOK, 2026-12-15): AT MOST FIGURES_IN_VIEW OF THE DISTRICTS' FULL FIGURES ARE DRAWN IN ANY VIEW (R22's
+// 15, from any eye the orbit camera can take, not only the weight table's). frame(camera) counts the full figures
+// (each outermost `townfolk:` group under city.live, drawn by its own district: its chain visible) whose body —
+// a box about its feet (CAP_BODY: every part of a figure that can reach the picture is inside it) — touches the eye's
+// frustum, nearest the eye first. (Three's own frustum test is LOOSER than this box: folk/skin.js gives each skin a
+// fixed sphere of radius 2.2 about its middle, so a figure just off the picture may still be sent to the GPU,
+// uncounted here, though no pixel of it shows. LOOK-CHECK's sweep, 56,700 turned eyes at five hours: at most 15
+// figures with a part in the picture; at most 17 sent by three's sphere test, at the racecourse gate turned to yaw 50.)
+// Past FIGURES_IN_VIEW the farthest are hidden: every object of the figure leaves
+// layer 0 (the camera's), so three neither draws nor skins it; its district's own show() is never touched (what
+// the district shows or hides is still its own). Only a figure more than FIGURE_CAP_BEYOND from the eye is ever
+// hidden; a nearer one is drawn whatever the count (`overCap` says how often that was so: the sweep proves it is
+// never). A hidden figure comes back only when FIGURE_CAP_SLACK fewer than FIGURES_IN_VIEW nearer ones are drawn,
+// so one walking at the edge of the count never flickers. Out of the view, or as its district takes it out of the
+// city's tree, a hidden figure has its layers put back as they were. Its own joints are still turned by townfolk.js
+// (one call in four beyond 22 of him) — the glue does not own a figure's update.
+export const FIGURES_IN_VIEW = 15;
+export const FIGURE_CAP_BEYOND = 30;
+export const FIGURE_CAP_SLACK = 1;
+const CAP_BODY = { half: 0.5, tall: 2.0, horseHalf: 1.4, horseTall: 2.8 };
 export const CITY_TROT = 6; // the most pace a horse may have in the streets (CONFIG.travel.ride: canter 8.5, gallop 14)
 // EVERY seat in Martia is this high (a chair, a bench, a stool — RULINGS R26; a seat's data carries no height).
 // Its twins, which must say the same: SEAT_H in src/scene/martia/roomkit.js and in src/scene/martia/townfolk.js.
@@ -650,11 +670,90 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     }
   }
 
+  // R39: the figures drawn in the view, at most FIGURES_IN_VIEW (see FIGURES_IN_VIEW above)
+  const capped = new Map(); // a hidden figure's group → [[object, its layers' mask as it was]]
+  const capFrustum = new THREE.Frustum();
+  const capM = new THREE.Matrix4();
+  const capEye = new THREE.Vector3();
+  const capAt = new THREE.Vector3();
+  const capBox = new THREE.Box3();
+  const capList = [];
+  let overCap = 0; // frames in which more than FIGURES_IN_VIEW stood within FIGURE_CAP_BEYOND (never, by the sweep)
+  let cappedMost = 0;
+  function capHide(g) {
+    let masks = capped.get(g);
+    if (!masks) capped.set(g, (masks = []));
+    g.traverse((o) => {
+      if (!(o.layers.mask & 1)) return; // (already off layer 0: its own, or hidden here before)
+      masks.push([o, o.layers.mask]);
+      o.layers.disable(0);
+    });
+  }
+  function capShow(g) {
+    for (const [o, mask] of capped.get(g) ?? []) o.layers.mask = mask;
+    capped.delete(g);
+  }
+  function capFigures(camera) {
+    const live = city?.live;
+    // what left the city's tree (a district took a figure away) or a hidden figure's object that left it: put back
+    for (const [g, masks] of capped) {
+      let inTree = false;
+      for (let o = g; o; o = o.parent) if (o === live) inTree = true;
+      if (!inTree || !camera) {
+        capShow(g);
+        continue;
+      }
+      for (let i = masks.length - 1; i >= 0; i--) {
+        let o = masks[i][0];
+        while (o && o !== g) o = o.parent;
+        if (o === g) continue;
+        masks[i][0].layers.mask = masks[i][1];
+        masks.splice(i, 1);
+      }
+    }
+    if (!live || !camera) return;
+    camera.updateMatrixWorld();
+    capFrustum.setFromProjectionMatrix(capM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    camera.getWorldPosition(capEye);
+    capList.length = 0;
+    const walk = (o) => {
+      if (!o.visible) return;
+      if (o.name?.startsWith('townfolk:')) {
+        o.getWorldPosition(capAt);
+        const horse = o.name.startsWith('townfolk:rider');
+        const hw = horse ? CAP_BODY.horseHalf : CAP_BODY.half;
+        capBox.min.set(capAt.x - hw, capAt.y - 0.1, capAt.z - hw);
+        capBox.max.set(capAt.x + hw, capAt.y + (horse ? CAP_BODY.horseTall : CAP_BODY.tall), capAt.z + hw);
+        if (capFrustum.intersectsBox(capBox)) capList.push({ g: o, d: capAt.distanceTo(capEye) });
+        else if (capped.has(o)) capShow(o);
+        return;
+      }
+      for (const c of o.children) walk(c);
+    };
+    walk(live);
+    for (const [g] of capped) if (!capList.some((f) => f.g === g)) capShow(g); // (hidden, then out of the view)
+    capList.sort((a, b) => a.d - b.d);
+    let drawn = 0;
+    let near = 0;
+    for (const f of capList) {
+      const was = capped.has(f.g);
+      const room = drawn < FIGURES_IN_VIEW - (was ? FIGURE_CAP_SLACK : 0);
+      if (room || f.d <= FIGURE_CAP_BEYOND) {
+        if (f.d <= FIGURE_CAP_BEYOND) near++;
+        drawn++;
+        if (was) capShow(f.g);
+      } else capHide(f.g);
+    }
+    if (near > FIGURES_IN_VIEW) overCap++;
+    cappedMost = Math.max(cappedMost, capped.size);
+  }
+
   // the tag of a hail, placed after the camera has settled (as main.js places the E prompt)
   const tagAt = new THREE.Vector3();
   let tagShown = null; // the call-out whose words the tag holds (null: none) — a NEW one is written in, even when
   // no frame saw the last one end (the eye away: main.js `if (!away) martia.frame(camera)`)
   function frame(camera) {
+    capFigures(camera); // R39
     if (!tag || !camera) {
       if (tagShown) showHail(null);
       tagShown = null;
@@ -729,6 +828,10 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       hidden: hidden.size,
       hail: tag ? tag.text : null,
       dark: dimmed,
+      // (R39, LOOK: the figures hidden by the cap now, the most ever, and the frames that held more than 15 within 30)
+      capped: capped.size,
+      cappedMost,
+      overCap,
     }),
   };
   api.ready = Promise.resolve(api);

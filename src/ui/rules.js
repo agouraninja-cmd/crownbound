@@ -3,6 +3,8 @@
 // until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
+// The section on the city of Martia (2026-12-15) reads the city's districts' data, which are not in the first load:
+// its prose and numbers are in ./rulesCity.js, reached only by import() (loadCityRules below; RULINGS R38).
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, CLASSES, PATHS, GEN_ED, genEdCodes } from '../school/catalogue.js';
@@ -10,6 +12,7 @@ import { CAMPUSES, RING } from '../school/catalogue.js';
 import { STAT_NAMES } from '../state/state.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the Four Paths of v5 are named apart)
 import { PATHS as FOUR_PATHS, PATH_ORDER, artsOf } from '../state/paths.js';
+import { SITES } from '../scene/martia/plan.js'; // (the city's plan: in the first load already, through gate.js)
 
 // the ten peaks round the ring, named with what each is: "Highstrand Commons (the Gen Ed & Liberal Arts Campus), …"
 function peaksList() {
@@ -110,6 +113,36 @@ function pathsSection() {
     </div>`;
 }
 
+// THE CITY OF MARTIA's section. Its prose and its numbers live in ./rulesCity.js, which reads the districts' data
+// (the city's lazy chunk), so none of it is in the first load. The first drawing shows the section's heading and a
+// line while the module is fetched; when it lands, each such placeholder in the page is drawn in full (settings.js
+// writes the rules into its panel at once, so the placeholder is in the page by then). Every drawing after that
+// draws the section at once, its numbers read anew.
+let cityRules = null; // the module, once here
+let cityAsk = null;
+export function loadCityRules() {
+  cityAsk ??= import('./rulesCity.js').then(
+    (m) => {
+      cityRules = m;
+      if (typeof document === 'undefined' || !document.querySelectorAll) return;
+      for (const el of document.querySelectorAll('[data-rules-city="waiting"]')) el.outerHTML = m.cityRulesHtml();
+    },
+    (e) => {
+      cityAsk = null; // asked again at the next drawing
+      console.warn('How to Play: the section on the city could not be fetched.', e);
+    }
+  );
+  return cityAsk;
+}
+function citySection() {
+  if (cityRules) return cityRules.cityRulesHtml();
+  loadCityRules();
+  return `<div class="sheet-section" data-rules-city="waiting">
+      <h2>The City of ${CONFIG.realm.city}</h2>
+      <p class="muted">The city at the east road&#8217;s end, for knights and artificers: a moment while its page is fetched.</p>
+    </div>`;
+}
+
 // The keys, one row each
 export function keysHtml() {
   const ST = CONFIG.stamina;
@@ -127,7 +160,7 @@ export function keysHtml() {
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; inside ${CONFIG.realm.city}, the city’s streets; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
     ['Esc', 'these settings — or close whatever is open'],
@@ -396,8 +429,8 @@ export function rulesHtml() {
       and E gets you down. She buys time, never strength: every pace ridden costs the same stamina as a pace
       walked. Coins buy the horse; they never buy virtue.</p>
       <p class="muted">Highstrand University is further: up the west shore of ${CONFIG.realm.lake} into the
-      Grimfells. Take the road north at the signpost past the horse dealer's yard, walk off the north edge of
-      ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-martia'].walk + CONFIG.travel.seconds['martia-campus'].walk} seconds on foot from home,
+      Grimfells. Take the road north out of ${CONFIG.realm.city}'s North Gate (in at the South Gate, and straight up
+      ${SITES.strip.name.replace(/^The /, 'the ')} and ${SITES.northAvenue.name}), walk off the north edge of ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-martia'].walk + CONFIG.travel.seconds['martia-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
       <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
       The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long
@@ -434,6 +467,7 @@ export function rulesHtml() {
       poems, a dance or a debate. The playbill by the door says what is on and what is next. Take any seat (E) and
       watch. It costs nothing and pays nothing.</p>
     </div>
+    ${citySection()}
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>
       <p class="muted">Get up before ${SL.wakeByHour} and collect the dawn bonus. Post the daily. Go live —

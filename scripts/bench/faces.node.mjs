@@ -3,7 +3,7 @@
 //
 //   node scripts/bench/faces.node.mjs          → a table of counts, then `all good: …` (exit 0), or every fault (exit 1)
 //
-// What it proves (S/briefs/city-faces.md, "Proof"):
+// What it proves (docs/martia/briefs/city-faces.md, "Proof"):
 //   · over 1,000 seeded lots of every kind, width (6–9), depth (9–12), face, storeys, bare side and arcade flag:
 //     triangles a house in HEAD, TAIL and PANES — the mean and the max — within the budgets (fabric ≤ 180 on
 //     average and ≤ 400 at most, panes ≤ 30); no NaN; every vertex inside the lot's footprint (nothing beyond its

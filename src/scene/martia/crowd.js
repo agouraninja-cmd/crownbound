@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeRng } from '../meshUtils.js';
 
 // THE CROWD — src/scene/martia/crowd.js. Owner: PEOPLE (the crowd builder). LAZY: part of the one Martia chunk.
-// "Lots of people walking" (master design §7; briefs/people-crowd.md; the lead's rulings R8 and R29): every walker
+// "Lots of people walking" (master design §7; docs/martia/briefs/people-crowd.md; the lead's rulings R8 and R29): every walker
 // of the city drawn as ONE skinned mesh on the plan's LANES. No colliders, no path-finding, no scan of the world's
 // colliders — lanes only. No light, no shadow cast, no word said.
 //
@@ -80,7 +80,7 @@ import { makeRng } from '../meshUtils.js';
 
 // ---------- the numbers ----------
 
-export const CROWD_MODE = 'skin'; // THE ONE FLAG: 'skin' | 'cpu' (see the bench's report, S/reports/crowd.md)
+export const CROWD_MODE = 'skin'; // THE ONE FLAG: 'skin' | 'cpu' (scripts/bench/crowd.mjs weighs the two)
 
 export const CROWD = Object.freeze({
   MAX: 150, // the most walkers the crowd will build (DESIGN §7)
@@ -836,8 +836,8 @@ function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }
   const head = new Int32Array(HASH);
   const next = new Int32Array(built);
   // Two of a walker's nine cells may share a bucket, so a neighbour is now and then counted twice in a step (a
-  // slightly stronger sidestep for that pair, that step). Known and kept: an exact count was tried by the check
-  // (S/reports/crowd.md, CHECK) and let a pair merging at a corner overlap 2.3 s on one seed, past the bench's 2.
+  // slightly stronger sidestep for that pair, that step). Known and kept: an exact count was tried by the crowd's
+  // check (2026-12) and let a pair merging at a corner overlap 2.3 s on one seed, past the bench's 2.
   const cellOf = (x, z) => ((Math.floor(x / 2) * 92837111) ^ (Math.floor(z / 2) * 689287499)) & (HASH - 1);
 
   function step(dt) {

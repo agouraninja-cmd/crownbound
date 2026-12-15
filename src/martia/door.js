@@ -128,7 +128,7 @@ function martiaCommand(game, door) {
     name: 'martia',
     group: 'Martia',
     usage: 'martia go <place> | hour <h> | hour off | load [fixture] | list',
-    about: 'The city: stand somewhere in it (a site, gate, north or a mark), pin its clock, build it now, list its places.',
+    about: 'The city: stand in it (a site, gate, north or a mark), pin its clock, load it and its own commands, list its places.',
     run(args, cg, { fail } = {}) {
       const no = (line) => (fail ? fail(line) : line);
       const [verb, ...rest] = args.map((a) => String(a));

@@ -103,7 +103,7 @@ export const TALK = {
   // the rules, one line a press of "More."
   rules: [
     'Every horse here can run. The race is in the rider’s line.',
-    'Every horse has the same top speed today. Barding looks fine, but it changes nothing on the turf.',
+    'The horses are about as fast as each other today. Barding looks fine, but it changes nothing on the turf.',
     'Hold the inside and you run less ground. Touch a rail and she loses her pace. Bump a rider and you lose a little.',
     'Cut across the infield and it’s no lap. You have to go all the way around, past the far side.',
     'Win and the course pays 20. Second gets 10, third gets 5. The entry fee stays with the course.',
@@ -169,7 +169,7 @@ export const FIELD = { one: '{rider} in {sash}', join: ', ' };
 // the test world's row (src/proving/commands.js): the word `race`
 export const COMMAND = {
   usage: 'race go | trial | stakes | reset',
-  about: 'The racecourse: stood at the line in the saddle, a time trial, the stakes race, or a new day for it.',
+  about: 'The racecourse: be put in the saddle at the start line, run a time trial or the stakes race, or begin a new day.',
   fail: {
     city: 'The city is not loaded yet. Try `martia load` first.',
     word: 'Say `race go`, `race trial`, `race stakes` or `race reset`.',

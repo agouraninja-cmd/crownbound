@@ -180,20 +180,22 @@ function pageHelpers() {
     return out;
   }
 
-  // the frame: three renders each waited out (readPixels), the middle one's ms; calls and triangles of the last
+  // the frame: five renders each waited out (readPixels), the middle one's ms; calls and triangles of the last
+  // (RULINGS R38: the median of 5, not of 3 — one stray slow frame of a shared machine no longer decides a view;
+  // the line itself stays 400 ms)
   function frame(camera) {
     const r = G.renderer;
     const gl = r.getContext();
     const px = new Uint8Array(4);
     r.render(G.scene, camera); // (warm)
     const times = [];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
       const a = performance.now();
       r.render(G.scene, camera);
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       times.push(performance.now() - a);
     }
-    return { calls: r.info.render.calls, tris: r.info.render.triangles, ms: Math.round(times.sort((a, b) => a - b)[1]) };
+    return { calls: r.info.render.calls, tris: r.info.render.triangles, ms: Math.round(times.sort((a, b) => a - b)[2]) };
   }
 
   window.__cw = { toMap, W, rectGap, holds, solidAt, near, tell, glue, here, drawn, homeDrawn, yawTo, walk, ride, frame, CITY };

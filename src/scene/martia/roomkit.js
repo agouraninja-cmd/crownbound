@@ -860,6 +860,10 @@ export function raiseRoom(kit, spec = {}) {
     }
     // the lid over the room, seen from inside while furn is hidden
     si.quad([ix0, H, iz0], [ix1, H, iz0], [ix1, H, iz1], [ix0, H, iz1], [0, -1, 0], stone.lid);
+    // (NO floor here — LOOK-CHECK 2026-12-15, R38 "the door at night": a floor in the room's material is pulled
+    // nearer by its polygonOffset(−2, −2), two pixels' worth of its own depth slope; seen low from beyond ~25 m a
+    // floor is so steep in depth that it beat the wall's foot in front of it: a line of floor, lit at night, along the
+    // foot of every room's walls across the city. The door seen from beyond NEAR.hide keeps the street under it.)
     // the roof
     if (roof === 'gable') {
       const oe = 0.4, ov = 0.3, t = 0.16;

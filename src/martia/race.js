@@ -60,7 +60,7 @@ const SITE = 'racecourse';
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
 const KEYS = ['lap', 'two', 'open', 'last'];
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
-export const GALLOP = CONFIG.travel.ride.gallop; // every horse's top speed (the same for all: barding changes nothing)
+export const GALLOP = CONFIG.travel.ride.gallop; // your horse's top speed; a rival runs at its pace (NUMBERS paces) times this, and barding changes nothing
 export const ACCEL = CONFIG.travel.ride.accel; // a horse's pick-up (player.js: her pace gathered at this)
 const TURN_RATE = 3; // rad/s a walking rider turns
 

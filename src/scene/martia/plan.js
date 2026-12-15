@@ -1,5 +1,5 @@
 // THE PLAN OF MARTIA — the city's map as pure data, loadable in plain node (no scene, no DOM, no three).
-// Owner: CITY · PLAN (built to briefs/city-shapes.md, which PLAN, FACES and ASSEMBLE agree on). It is in the FIRST
+// Owner: CITY · PLAN (built to docs/martia/briefs/city-shapes.md, which PLAN, FACES and ASSEMBLE agree on). It is in the FIRST
 // LOAD (gate.js imports PLAN), so everything below is worked out once, as the module loads (about 20 ms).
 //
 // Everything here is in MAP numbers: x east, z south (north is -z), about the Foregate's yard; realm.js's
@@ -773,7 +773,7 @@ function makeSigns() {
     { id: 'sign-north-gate', mx: -6.8, mz: -305.8, face: 's', text: 'North Gate. The road north to Highstrand.' },
     { id: 'sign-strip-south', mx: -4.6, mz: -50, face: 's', text: 'The Strip' },
     { id: 'sign-strip-north', mx: 4.6, mz: -150, face: 'n', text: 'The Strip' },
-    { id: 'sign-artificers', mx: -49.8, mz: -179, face: 'e', text: 'The Artificers’ Square', pictogram: 'cog' },
+    { id: 'sign-artificers', mx: -49.8, mz: -179, face: 'e', text: 'The Artificers’ Square', pictogram: 'cog' }, // (stands where city.js SIGN_AT moves it: on Gear Street's south wall, off the walk's middle line)
     { id: 'sign-racecourse', mx: 53.9, mz: -118.7, face: 'w', text: 'The Racecourse' },
     { id: 'sign-bar', mx: 55.5, mz: -205.2, face: 's', text: 'The Dented Helm', pictogram: 'tankard' },
   ];

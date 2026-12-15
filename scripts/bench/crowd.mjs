@@ -7,7 +7,7 @@
 // The street (its lanes, terraces and where he stands, in MAP numbers) comes from crowdScene() of
 // scripts/bench/crowd.node.mjs (worked out in a child node), handed to the page as window.__crowdScene.
 // It starts its own vite dev server (BENCH_PORT, default 5361) from the folder it is run from, so run it from a
-// snapshot of your own, inside the one-at-a-time lock:  S/bin/heavy node scripts/bench/crowd.mjs --out <folder>
+// snapshot of your own, one heavy job at a time:  node scripts/bench/crowd.mjs --out <folder>
 // The browser: SMOKE_BROWSER, else /opt/pw-browsers/chromium (SwiftShader). Prints one JSON line a view (the page's
 // window.__bench: the crowd's stats, the JS cost of update, the frame times) and a last line `crowd bench: …`;
 // exits 1 on any page error. Ends by process.exit (vite's first scan never settles a close).

@@ -1,10 +1,10 @@
 // THE PLAN OF MARTIA, proved in plain node (a dev tool, not the game):
 //   node scripts/bench/plan.node.mjs                 the proof: one `all good: …` line, or one line a fault and exit 1
 //   node scripts/bench/plan.node.mjs --svg out.svg   … and a drawing of the plan (north up, a scale bar)
-// Owner: CITY · PLAN (briefs/city-plan.md). It reads src/scene/martia/plan.js and nothing it builds needs a scene.
+// Owner: CITY · PLAN (docs/martia/briefs/city-plan.md). It reads src/scene/martia/plan.js and nothing it builds needs a scene.
 //
 // What it proves, as the brief lists it:
-//   · every shape per briefs/city-shapes.md (keys, types, ranges); ids unique; the sixteen SITES keys and every field
+//   · every shape per docs/martia/briefs/city-shapes.md (keys, types, ranges); ids unique; the sixteen SITES keys and every field
 //     the wiring's stub gave them, its fixed values kept, each named place within 6 of DESIGN §1's table;
 //     GATES and WALL plan.js's own objects with martiaLand's numbers kept; everything inside the wall's inner faces
 //     (the wall's runs and towers and the two GATE sites excepted);

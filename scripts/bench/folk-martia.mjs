@@ -4,7 +4,7 @@
 //     views: lineup lineup34 variety chores gestures seated walk riders diners (default: all of them)
 //     writes <folder>/folk-martia-<view>.png (default folder: scripts/bench, under the folder it is run from)
 // It starts its own vite dev server (BENCH_PORT, default 5347) from the folder it is run from, so run it from a
-// snapshot of your own, inside the one-at-a-time lock:  S/bin/heavy node scripts/bench/folk-martia.mjs
+// snapshot of your own, one heavy job at a time:  node scripts/bench/folk-martia.mjs
 // The browser: SMOKE_BROWSER, else /opt/pw-browsers/chromium. Ends by process.exit (vite's first scan never settles
 // a close).
 import { existsSync, mkdirSync } from 'node:fs';

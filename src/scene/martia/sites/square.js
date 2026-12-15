@@ -36,10 +36,20 @@ import { DATA } from '../../../martia/data/contest.js';
 //                           = the seat spot's id; x, z, facing its seat)
 //   marks      stage (the aisle before the stage, looking at it: `contest go`), board (before the notice board)
 // furnish() makes the meshes only: ONE draw, 'martia-square-built' (stage, bench, benches, stalls, board, automaton,
-// furnaces, chimneys, pipes, gears and bunting: written in three pieces of the handle's queue and joined in a fourth),
+// furnaces, chimneys, pipes, gears and bunting, and Gear Street's dressing: written in three pieces of the handle's
+// queue and joined in a fourth),
 // and two glow sprites at the furnaces' mouths (no light). setNight(k) brightens the glows a little after dark.
 // The site reads no clock, no `quiet` and no save, and makes no people: the slates, the board's words, the inventions
 // on the stage and every person are src/martia/contest.js's (RULINGS R21, R14).
+//
+// GEAR STREET'S WALLS (RULINGS R38, LOOK, 2026-12-15): the two blank side walls of the street that joins Clock Square
+// to the square are dressed with the square's own pieces, in its one draw: on the north wall a painted trade sign, a
+// workbench under a board of hung tools, a brass gear hung from an iron bracket (its lowest tooth 2.9 up: clear of a
+// rider) and a stack of crates; on the south wall a second sign and crates. Every piece stands within 0.9 of its wall
+// (the street's two crowd lanes keep 1.6 off each wall). gearStreetLayout(plan) is where they stand (MAP numbers,
+// pure); the site writes NO collider for them — Gear Street is the city's ground, not the site's — city.js gives the
+// two solid kinds (the workbench, the crates) theirs from that same layout. The name board at the street's west end
+// is city.js's (plan.SIGNS, drawn at the street's side: R38).
 //
 // The frame: a thing built "facing f" (map) has its own u along (sin f, cos f) and v along (cos f, −sin f); the
 // city's root turns the map into the world, so the same (u, v) numbers hold in both (contest.js uses them so). A face
@@ -213,11 +223,40 @@ function bunting(s, a, b, sag, colors, seed = 0) {
   }
 }
 
+// ---------------------------------------------------------------------------------------------- Gear Street's walls
+// where each piece stands: { kind, mx, mz (its foot at the wall, the middle of its run), f (facing out of the wall,
+// into the street), solid: a MAP rect or null }. North wall: plan.SITES.gearStreet's z0; south wall: its z1, where a
+// block stands on it (the workshop between the square and West Street North).
+export function gearStreetLayout(plan) {
+  const G = plan.SITES.gearStreet;
+  if (!G) return [];
+  const south = plan.BLOCKS.filter((b) => Math.abs(b.z0 - G.z1) < 1e-6 && b.x1 > G.x0 && b.x0 < G.x1);
+  const out = [];
+  // a piece against the north wall (facing south, +z) or the south wall (facing north, −z): its run v ±half along the
+  // wall, its depth 0…deep out from it
+  const at = (wall, mx, kind, half, deep) => {
+    const mz = wall === 'n' ? G.z0 : G.z1;
+    const solid = deep > 0 ? { x0: mx - half, x1: mx + half, z0: wall === 'n' ? mz : mz - deep, z1: wall === 'n' ? mz + deep : mz } : null;
+    out.push({ kind, wall, mx, mz, f: wall === 'n' ? SOUTH : NORTH, solid });
+  };
+  at('n', G.x0 + 2.2, 'sign', 0.6, 0);
+  at('n', G.x0 + 6.8, 'bench', 0.95, 0.78);
+  at('n', G.x0 + 12.4, 'hung', 0.2, 0);
+  at('n', G.x1 - 2.6, 'crates', 0.87, 0.86);
+  const wallS = south.length ? { x0: Math.max(G.x0, Math.min(...south.map((b) => b.x0))), x1: Math.min(G.x1, Math.max(...south.map((b) => b.x1))) } : null;
+  if (wallS && wallS.x1 - wallS.x0 > 9) {
+    at('s', wallS.x0 + 5.8, 'sign', 0.6, 0);
+    at('s', wallS.x1 - 1.6, 'crates', 0.77, 0.81);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------- the build
 export function buildSquare(kit, plan) {
   const SQ = plan.SITES.artificersSquare;
   const K = SQ.keep[0];
   const PITCHES = plan.STALLS.filter((s) => s.kind === 'artificer');
+  const gearSt = gearStreetLayout(plan); // Gear Street's dressing (drawn here; its colliders are city.js's)
   const parts = []; // the soups of the one built mesh, gathered over the furnish slices
 
   // ---------------------------------------------------------------- the stage, at the north side, facing south
@@ -558,6 +597,57 @@ export function buildSquare(kit, plan) {
     parts.push(s);
   }
 
+  // Gear Street's walls: signs, a workbench and its tools, a hung gear, crates (u out of the wall, v along it)
+  function gearStreetMesh() {
+    const s = createSoup();
+    for (const p of gearSt) {
+      const P = frame(p.mx, p.mz, p.f);
+      if (p.kind === 'sign') {
+        // a trade sign on the wall: a framed verdigris board, a brass gear on it, copper corners
+        box(s, P, 0.02, 0.07, 2.5, 3.12, -0.62, 0.62, C.timberDark);
+        box(s, P, 0.07, 0.09, 2.56, 3.06, -0.56, 0.56, C.verdigris, 0.95);
+        gear(s, P, 0.1, 2.81, 0, 0.2, 10, C.brass);
+        for (const v of [-0.56, 0.56]) for (const y of [2.56, 3.06]) box(s, P, 0.07, 0.1, y - 0.04, y + 0.04, v - 0.04, v + 0.04, C.copper);
+      } else if (p.kind === 'bench') {
+        // the workbench: a heavy top on four legs, a vise, gears and a small boiler; a board of hung tools above it
+        box(s, P, 0.04, 0.74, 0.8, 0.9, -0.9, 0.9, C.timber);
+        for (const [u, v] of [[0.1, -0.82], [0.1, 0.82], [0.66, -0.82], [0.66, 0.82]]) box(s, P, u - 0.05, u + 0.05, 0, 0.8, v - 0.05, v + 0.05, C.timberDark);
+        box(s, P, 0.12, 0.66, 0.22, 0.26, -0.8, 0.8, C.plank, 0.9); // a shelf low between the legs
+        box(s, P, 0.52, 0.7, 0.9, 1.06, 0.5, 0.74, C.iron); // the vise
+        gearFlat(s, P, 0.38, 0.91, -0.45, 0.2, 10, C.brass);
+        gearFlat(s, P, 0.5, 0.91, -0.05, 0.12, 8, C.copper);
+        logV(s, P, 0.3, 1.08, 0.12, 0.42, 0.15, 8, C.copper);
+        box(s, P, 0.02, 0.05, 1.3, 2.05, -0.8, 0.8, C.plank, 0.95); // the tool board
+        for (const [v, len, hex] of [[-0.55, 0.42, C.iron], [-0.3, 0.32, C.steel], [-0.05, 0.5, C.iron], [0.25, 0.36, C.steel], [0.5, 0.28, C.iron]]) {
+          box(s, P, 0.05, 0.08, 1.92 - len, 1.92, v - 0.025, v + 0.025, hex);
+          box(s, P, 0.05, 0.09, 1.92 - len - 0.05, 1.92 - len + 0.04, v - 0.06, v + 0.06, hex, 0.9);
+        }
+        gear(s, P, 0.06, 1.62, 0.72, 0.1, 8, C.brass);
+      } else if (p.kind === 'hung') {
+        // an iron bracket out of the wall, a brace under it, and a brass gear hung from it, its face along the street
+        pipe(s, P(0, 3.78, 0), P(0.98, 3.78, 0), 0.035, C.iron);
+        pipe(s, P(0, 3.2, 0), P(0.62, 3.78, 0), 0.025, C.iron);
+        for (const u of [0.5, 0.94]) box(s, P, u - 0.012, u + 0.012, 3.66, 3.78, -0.012, 0.012, C.iron);
+        const Q = (a, y, b) => P(b, y, a); // (the gear's own plane is (u, y): seen from along the street)
+        gear(s, Q, 0, 3.3, 0.72, 0.38, 10, C.brass);
+        gear(s, Q, 0, 3.3, 0.72, 0.16, 6, C.copper, 1, 0.3);
+      } else if (p.kind === 'crates') {
+        // two crates on the ground and one on them; slats darker across each face
+        const half = p.solid ? (p.solid.x1 - p.solid.x0) / 2 : 0.8;
+        const deep = p.solid ? p.solid.z1 - p.solid.z0 : 0.8;
+        const crate = (u0, u1, y0, y1, v0, v1, k) => {
+          box(s, P, u0, u1, y0, y1, v0, v1, C.plank, k);
+          for (const y of [y0 + (y1 - y0) * 0.3, y0 + (y1 - y0) * 0.7]) box(s, P, u1, u1 + 0.015, y - 0.03, y + 0.03, v0 + 0.02, v1 - 0.02, C.timberDark);
+          box(s, P, u0 + 0.02, u1 - 0.02, y1, y1 + 0.012, (v0 + v1) / 2 - 0.03, (v0 + v1) / 2 + 0.03, C.timberDark);
+        };
+        crate(0.05, deep - 0.02, 0, 0.72, -half + 0.02, -0.02, 1);
+        crate(0.08, deep - 0.06, 0, 0.66, 0.03, half - 0.02, 0.94);
+        crate(0.14, deep - 0.18, 0.72, 1.24, -half + 0.2, 0.25, 1.04);
+      }
+    }
+    parts.push(s);
+  }
+
   function toMesh() {
     const origin = { ox: stage.mx, oy: 0, oz: (SQ.z0 + SQ.z1) / 2 };
     const m = new THREE.Mesh(joinSoups(parts, origin), material);
@@ -601,6 +691,7 @@ export function buildSquare(kit, plan) {
       kit.soon(() => {
         squareMesh();
         pipesMesh();
+        gearStreetMesh();
       });
       kit.soon(stallsMesh);
       kit.soon(toMesh);
@@ -610,6 +701,6 @@ export function buildSquare(kit, plan) {
       paintGlow();
     },
     // (for the bench: what was built where, in MAP numbers)
-    layout: { stage, bench, benches, seats, board, statue, furnaces, stalls, meshes, glows },
+    layout: { stage, bench, benches, seats, board, statue, furnaces, stalls, meshes, glows, gearStreet: gearSt },
   };
 }

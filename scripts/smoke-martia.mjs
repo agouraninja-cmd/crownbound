@@ -83,11 +83,11 @@
 //   SMOKE_OUT       the build's folder, if not ./dist (handed to `vite preview --outDir`)
 // It serves the build with `vite preview`, opens ONE browser, and stops both when it ends.
 //
-// THE WORKING RECIPE ON THIS MACHINE (the build box; S = the scratchpad's martia folder) — ONE heavy job at a time:
-//     S/bin/heavy npx vite build --outDir /abs/my-dist --emptyOutDir            # from the repo, about half a minute
-//     W=/abs/my-run; mkdir -p $W/scripts/bench; ln -sfn /home/user/crownbound/node_modules $W/node_modules
+// THE RECIPE ON A SHARED BUILD BOX (several agents, a few CPUs) — ONE heavy job at a time (e.g. under flock):
+//     npx vite build --outDir /abs/my-dist --emptyOutDir                        # from the repo, about half a minute
+//     W=/abs/my-run; mkdir -p $W/scripts/bench; ln -sfn <repo>/node_modules $W/node_modules
 //     cd $W && SMOKE_BROWSER=/opt/pw-browsers/chromium SMOKE_WAIT=load SMOKE_PORT=5271 SMOKE_OUT=/abs/my-dist \
-//       S/bin/heavy node /home/user/crownbound/scripts/smoke-martia.mjs fixture
+//       node <repo>/scripts/smoke-martia.mjs fixture
 // (SMOKE_WAIT=load because networkidle2 never settles at three frames a second; the private folder W keeps the
 // screenshots — written under ./scripts of where you stand — out of the repo and out of another agent's way.)
 // On the owner's own machine: `npx vite build && node scripts/smoke-martia.mjs`.

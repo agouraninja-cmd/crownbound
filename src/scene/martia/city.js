@@ -20,14 +20,15 @@ import { bench, barrel, planter } from '../peaks/props.js';
 import { oak, birch } from '../greenery.js';
 import { withWind } from '../wind.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeBatch, bakeDeep } from '../meshUtils.js';
+import { makeBatch, bakeDeep, smoothstep } from '../meshUtils.js';
 import { clockHour } from '../daylight.js';
 import { MARTIA, toWorld } from '../realm.js';
-import { cityGapMap } from '../martiaLand.js';
+import { cityGapMap, roadX, NORTH_ROAD } from '../martiaLand.js';
+import { surfaceHeight, grassTint } from '../terrain.js';
 import { buildSmithy } from './sites/smithy.js';
 import { buildRestaurants } from './sites/restaurants.js';
 import { buildBar } from './sites/bar.js';
-import { buildSquare } from './sites/square.js';
+import { buildSquare, gearStreetLayout } from './sites/square.js';
 import { buildRacecourse } from './sites/racecourse.js';
 import { buildStrip } from './sites/strip.js';
 import { foldShells } from './roomkit.js';
@@ -160,6 +161,7 @@ const SEED_DRESS = 0x64726573; // 'dres'
 const SEED_GARDEN = 0x67617264; // 'gard'
 const SEED_CROWD = 0x63726f77; // 'crow' — handed to the crowd as its own seed
 const SEED_YARD = 0x79617264; // 'yard'
+const SEED_TRACK = 0x74726b6e; // 'trkn' — the North Gate's track (RULINGS R38, LOOK)
 const ARCADE_BAY = 3.5; // an arcade bay's length, about
 const DRESS_OUT_FRONT = 0.7; // how far out from a house front a piece of dressing stands (its middle)
 
@@ -176,6 +178,95 @@ const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: t
 const AXES = { s: [1, 0, 0, 1], n: [-1, 0, 0, -1], e: [0, -1, 1, 0], w: [0, 1, -1, 0] }; // ux, uz, wx, wz
 const ORIGIN = { s: (r) => [r.x0, r.z1], n: (r) => [r.x1, r.z0], e: (r) => [r.x1, r.z1], w: (r) => [r.x0, r.z0] };
 const FACING = { s: 0, e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2 }; // faces.js FACING: forward = (sin f, cos f)
+// RULINGS R38 (LOOK, 2026-12-15): THE ARTIFICERS' SQUARE'S NAME BOARD stood on Gear Street's middle line, at the
+// square's mouth (plan.js makeSigns: map −49.8, −179, facing east), where a walk down the street's middle stopped on
+// it. It is drawn at the street's SOUTH side instead, facing north into the street, its back 0.75 off the blank side
+// wall of the workshop there, clear of the street's two crowd lanes (their bands end 1.6 off each wall) and of
+// every lamp. plan.js keeps its old record (not this file's); the board, its words and its collider are drawn here.
+export const SIGN_AT = { 'sign-artificers': { mx: -46.6, mz: -174.75, face: 'n' } };
+const placedSign = (s) => (SIGN_AT[s.id] ? { ...s, ...SIGN_AT[s.id] } : s);
+
+// RULINGS R36–R38 (LOOK, 2026-12-15): THE NORTH GATE'S TRACK. Out of the North Gate the road to Highstrand is a
+// journey (the north-road spot); what he sees beyond the gate's sill is a laid track of trodden earth that follows
+// the vale's own line north (terrain.js valeX: the road north's line, here written again from martiaLand.js roadX)
+// over the drawn ground, and fades into the meadow. It is part of the north district's PAVING (one more strip in
+// that soup: no draw of its own, no collider, no light), written in MAP numbers like the rest; each vertex stands
+// TRACK_LIFT over terrain.js surfaceHeight, the drawn facet (within the North Gate's way, where he walks, that is
+// terrainHeight to the centimetre; out beyond it terrainHeight runs up to 0.2 under or over the coarse facets, and a
+// strip laid on it would sink or float). Its colors are the land's lane colors, frayed, and toward its far end and
+// its two verges they turn into the meadow's own (terrain.js grassTint), so it ends without an edge. Its chance is
+// its own stream (SEED_TRACK). It reads no dirtAmount and adds nothing to flora's keepClear: nothing grows on its
+// ground (realm.js cityClears weeds within 8 of the wall; no tree, boulder or tuft of the world stands within 2 of
+// its band beyond that — scripts/bench/martia-look.node.mjs proves it), so nothing is weeded.
+const TRACK_FROM = 1.2; // its first section, out from the wall's middle line (the gate's passage paving ends there)
+const TRACK_TO = 66; // its last, where it has gone into the grass
+const TRACK_STEP = 1.5; // a section every this along it
+const TRACK_LIFT = 0.03; // over the drawn ground (the paving's own lift; PAVING's polygon offset keeps it on top)
+const TRACK_DIRT = [0x8c7253, 0x7d6549, 0x6e5940]; // terrain.js DIRT … DIRT_DARK
+const TRACK_DUST = 0xa8916c; // terrain.js DUST: its trodden middle
+// the vale's line north of the gate: x on the map, n along the map's z from the gate (< 0 north of it)
+const valeLine = (n, gateX) => gateX + roadX(n) - roadX(0) + NORTH_ROAD.x * smoothstep(-n, 0, 4);
+export function trackBand(gate) {
+  // where the track lies: [{ x, z, half }] its middle and half-width a section (for the benches)
+  const out = [];
+  for (let d = TRACK_FROM; d <= TRACK_TO + 1e-6; d += TRACK_STEP) out.push({ x: valeLine(-d, gate.x), z: gate.z - d, half: trackHalf(d) + 0.7 });
+  return out;
+}
+function trackHalf(d) {
+  return 2.4 - 0.8 * smoothstep(d, 2, 16); // 4.8 wide at the sill, 3.2 out in the vale
+}
+function writeNorthTrack(soup, rng, gate) {
+  const grass = new THREE.Color();
+  const dirt = new THREE.Color();
+  const sections = [];
+  for (let d = TRACK_FROM; d <= TRACK_TO + 1e-6; d += TRACK_STEP) {
+    const n = -d;
+    const cx = valeLine(n, gate.x);
+    // across: due east on the map. (Square to the line it folded: the line steps 2 east over its first 4, so
+    // sections square to it crossed their neighbors at the verges; parallel sections never cross, and the band is
+    // at most a fifth narrower where the line runs aslant.)
+    const ax = 1;
+    const az = 0;
+    const h = trackHalf(d);
+    const fray = () => (rng() - 0.5) * 0.36;
+    // six points across: the west verge's outer edge, its edge, the middle's two sides, the east edge, its verge
+    const offs = [-h - 0.7 + fray(), -h + fray(), -0.35 * h + fray() * 0.5, 0.35 * h + fray() * 0.5, h + fray(), h + 0.7 + fray()];
+    sections.push(
+      offs.map((o) => {
+        const mx = cx + ax * o;
+        const mz = gate.z - d + az * o;
+        const w = toWorld(mx, mz);
+        return [mx, surfaceHeight(w.x, w.z) + TRACK_LIFT, mz];
+      }),
+    );
+  }
+  for (let i = 0; i < sections.length - 1; i++) {
+    const a = sections[i];
+    const b = sections[i + 1];
+    const d = TRACK_FROM + (i + 0.5) * TRACK_STEP;
+    const into = smoothstep(d, 30, TRACK_TO - 2); // how far it has gone into the grass, toward its end
+    for (let k = 0; k < 5; k++) {
+      // the band's color: the verges mostly grass, the middle trodden pale, the rest earth of a grit or two
+      const verge = k === 0 || k === 4;
+      const middle = k === 2;
+      // (wound to face up in the world: the city's frame turns the map, it does not mirror it — the bench counts them)
+      for (const tri of [[a[k], b[k + 1], b[k]], [a[k], a[k + 1], b[k + 1]]]) {
+        const tx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3;
+        const tz = (tri[0][2] + tri[1][2] + tri[2][2]) / 3;
+        const w = toWorld(tx, tz);
+        grassTint(w.x, w.z, grass);
+        dirt.setHex(TRACK_DIRT[Math.floor(rng() * TRACK_DIRT.length)]);
+        if (middle) dirt.lerp(grass.clone().setHex(TRACK_DUST), 0.45 * (1 - into));
+        const green = verge ? 0.62 + rng() * 0.3 : (middle ? 0.05 : 0.12) + rng() * 0.14;
+        dirt.lerp(grass, Math.min(1, green + into * (1 - green)));
+        // (soups take sRGB hex; the face's tone wobbles a little, as the land's own facets do)
+        soup.tri(tri[0], tri[1], tri[2], dirt.getHex(), 0.96 + rng() * 0.08);
+      }
+    }
+  }
+  return (sections.length - 1) * 10; // triangles
+}
+
 function frameOf(rect, face) {
   const [ux, uz, wx, wz] = AXES[face];
   const [ox, oz] = ORIGIN[face](rect);
@@ -320,7 +411,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   const city = createKit({ root, live, siteId: CITY_KIT });
   const { TERRACES, LOTS, BLOCKS, DISTRICTS, STREETS, SQUARES, WALL, GATES, LAMPS, SIGNS, STALLS, SITES, LANES } = plan;
   const lotById = new Map(LOTS.map((l) => [l.id, l]));
-  const kinds = { terrace: 0, tower: 0, lamp: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0 };
+  const kinds = { terrace: 0, tower: 0, lamp: 0, yardWall: 0, arcadeLintel: 0, arcadePier: 0, gardenWall: 0, trunk: 0, dressing: 0, sign: 0, gearStreet: 0 };
   const meshes = []; // every static mesh raised here (for the counts)
   const arcades = []; // the covered walks as written: { terrace, x0, x1, z0, z1 (the walk, its end walls beyond), bays, ends: [cut at the low end, at the high] }
   const tris = { head: 0, tail: 0, far: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
@@ -343,7 +434,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     !stallRects.some((s) => overlaps(r, s, 0.6)) &&
     !gatesWay.some((g) => overlaps(r, g)) &&
     !LAMPS.some((l) => inRect(r, l.mx, l.mz, 1.0)) &&
-    !SIGNS.some((s) => inRect(r, s.mx, s.mz, 1.6));
+    !SIGNS.map(placedSign).some((s) => inRect(r, s.mx, s.mz, 1.6));
 
   // ---------- the blocks: who holds what ----------
   const houses = BLOCKS.filter((b) => b.kind === 'houses');
@@ -372,9 +463,17 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   for (const tower of WALL.towers) B.get(nearestHouses(tower.mx, tower.mz).id).wall.push(['tower', tower]);
   for (const g of [GATES.south, GATES.north]) B.get(nearestHouses(g.mx ?? g.x, g.mz ?? g.z).id).wall.push(['gate', g]);
   for (const l of LAMPS) B.get(nearestHouses(l.mx, l.mz).id).lamps.push(l);
-  for (const s of SIGNS) B.get(nearestHouses(s.mx, s.mz).id).signs.push(s);
+  for (const s of SIGNS.map(placedSign)) B.get(nearestHouses(s.mx, s.mz).id).signs.push(s);
 
   // ---------- the colliders and sight boxes that do not wait on geometry ----------
+  // Gear Street's dressing (R38): the square site draws it (sites/square.js gearStreetLayout); what a man bumps
+  // there — the workbench, the crates — is the city's, Gear Street being the city's ground
+  for (const p of gearStreetLayout(plan)) {
+    if (!p.solid) continue;
+    const r = p.solid;
+    city.rect((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2);
+    kinds.gearStreet++;
+  }
   for (const tower of WALL.towers) {
     city.circle(tower.mx, tower.mz, tower.r);
     kinds.tower++;
@@ -761,6 +860,8 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     const g = SITES[key];
     if (g) writePaving(dist(g.district).paving, g, 'walk', (g.x0 * 31 + g.z0 * 17) | 0);
   }
+  // the North Gate's track (R38): into the north district's paving, its own stream of chance
+  if (SITES.northGate) tris.track = writeNorthTrack(dist(SITES.northGate.district).paving, city.rng(SEED_TRACK), GATES.north);
   await pause('paving-write');
   // (each district's paving and panes are slices of one geometry for the whole city, as the far draw is: drawn
   // a district each, or whole as one draw while every block is head-only; a district's panes are repainted in

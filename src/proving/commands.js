@@ -433,6 +433,36 @@ export const COMMANDS = [
     about: 'Complete the monthly campaign.',
     run: (args) => completeQuest('monthly', args),
   },
+  // (the lock is a quest's: listed by help under Quests, with the board's own three)
+  {
+    name: 'lock',
+    group: 'Quests',
+    usage: 'lock | lock on | off | now [minutes] [words]',
+    about: 'A deed’s time: say how the lock stands, stop it for this sitting (off) or start it again (on), or set a deed that starts now (now 15 Run a mile) to see the lock and its line.',
+    run([word, ...rest], game) {
+      const L = game.lock;
+      if (!word) {
+        const on = L.state();
+        return `The lock is ${L.mode() === 'off' ? 'off for this sitting' : 'on'}${on ? ` — “${on.deed.text}” has the game until ${timeLabel(on.at + on.mins)}` : ' — no deed’s time is running'}.`;
+      }
+      if (word === 'off' || word === 'on') {
+        L.mode(word === 'off' ? 'off' : 'auto');
+        L.check();
+        return word === 'off' ? 'The lock is off until the page is loaded again.' : 'The lock follows the clock again.';
+      }
+      if (word !== 'now') fail('lock, lock on, lock off, or lock now [minutes] [words].');
+      let mins = 15;
+      if (/^\d+$/.test(rest[0] ?? '')) mins = Number(rest.shift());
+      const text = rest.join(' ').trim() || 'A test deed';
+      const now = new Date();
+      const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+      const q = postDaily(text, { at, mins, virtues: ['ath'] });
+      if (!q) fail('Today’s board is full.');
+      L.mode('auto');
+      L.check();
+      return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;
+    },
+  },
 
   // ----- the clock -----
   {
@@ -498,7 +528,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia, dealer, signpost, yard (Sir Warin’s), warin, bench (his workbench), wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia (the Foregate’s street, outside ${CONFIG.realm.city}’s South Gate), dealer (the horse dealer), signpost (before the South Gate), yard (Sir Warin’s), warin, bench (his workbench), wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}. Inside ${CONFIG.realm.city}’s walls use the city’s own words: martia go gate, north or a place (smithy, bar, square, racecourse…; martia list names them all), strip go gate, clock, north or a stall, smith go (the forge), dine at 1 to 4 (a free chair), club bar or club in (the club below), contest go (before the stage) and race go (in the saddle at the start line).`,
     run([word], game) {
       if (game.place?.() === 'campus') fail(`“tp” goes about Brackenley, the east road and ${CONFIG.realm.city}. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.`);
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: yard, warin, bench, wolves, boar, bandits)
@@ -524,35 +554,6 @@ export const COMMANDS = [
       else url.searchParams.set('market', word === 'on' ? '1' : '0');
       reloadWith({ on: 'The peddler stays by the path at every hour.', off: 'The peddler is sent on her way.', auto: 'The peddler keeps her own hours again.' }[word], url.toString());
       return 'Sending word to the peddler…';
-    },
-  },
-  {
-    name: 'lock',
-    group: 'Quests',
-    usage: 'lock | lock on | off | now [minutes] [words]',
-    about: 'A deed’s time: say how the lock stands, stop it for this sitting (off) or start it again (on), or set a deed that starts now (now 15 Run a mile) to see the lock and its line.',
-    run([word, ...rest], game) {
-      const L = game.lock;
-      if (!word) {
-        const on = L.state();
-        return `The lock is ${L.mode() === 'off' ? 'off for this sitting' : 'on'}${on ? ` — “${on.deed.text}” has the game until ${timeLabel(on.at + on.mins)}` : ' — no deed’s time is running'}.`;
-      }
-      if (word === 'off' || word === 'on') {
-        L.mode(word === 'off' ? 'off' : 'auto');
-        L.check();
-        return word === 'off' ? 'The lock is off until the page is loaded again.' : 'The lock follows the clock again.';
-      }
-      if (word !== 'now') fail('lock, lock on, lock off, or lock now [minutes] [words].');
-      let mins = 15;
-      if (/^\d+$/.test(rest[0] ?? '')) mins = Number(rest.shift());
-      const text = rest.join(' ').trim() || 'A test deed';
-      const now = new Date();
-      const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
-      const q = postDaily(text, { at, mins, virtues: ['ath'] });
-      if (!q) fail('Today’s board is full.');
-      L.mode('auto');
-      L.check();
-      return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;
     },
   },
   {
@@ -853,7 +854,7 @@ export const COMMANDS = [
     name: 'go',
     group: 'The roads & Highstrand',
     usage: 'go village | martia | campus | <peak>',
-    about: `Be somewhere else at once — home, ${CONFIG.realm.city} (the same world, out along the east road: “tp martia” does the same), Highstrand University (the Commons, at its gate), or any of its peaks by id or name (${Object.keys(CAMPUSES).join(', ')}; or Coppercrown, Ironhold…), set down at its dock — with no walk, journey or fare. (The east road, the Map’s roads, the bridges and the blimp are the real ways.)`,
+    about: `Be somewhere else at once — home, ${CONFIG.realm.city} (the same world, out along the east road: the Foregate’s street, outside its South Gate, as “tp martia”), Highstrand University (the Commons, at its gate), or any of its peaks by id or name (${Object.keys(CAMPUSES).join(', ')}; or Coppercrown, Ironhold…), set down at its dock — with no walk, journey or fare. (The east road, the Map’s roads, the bridges and the blimp are the real ways.) Inside ${CONFIG.realm.city}: martia go <place>; martia load builds the city at once and brings its own commands (strip, smith, dine, club, contest, race), listed by help under ${CONFIG.realm.city}.`,
     run([word, ...rest], game) {
       const said = [word, ...rest].join(' ').trim().toLowerCase();
       const to = { village: 'village', home: 'village', brackenley: 'village', martia: 'martia', city: 'martia', hollin: 'martia', town: 'martia', campus: 'campus', university: 'campus', highstrand: 'campus' }[said] ?? peakOf(said); // (hollin, town: what the city was called until 2026-12-07 — the owner's own stored commands may say them)

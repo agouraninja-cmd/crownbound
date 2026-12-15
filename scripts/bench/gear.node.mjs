@@ -4,7 +4,7 @@
 // settle step out of scripts/bench/martia-contract.node.mjs (CITY's): its first two sections ("the state", "the
 // day's tallies") are those 43 checks, kept in what they ask — one mended: the armor share at every rank was asked
 // with a rank that was no rank (CONFIG.ranks' rows have `title`, not `name`), so it asked a Squire's tier five
-// times; it now asks each of the five ranks. The rest is GEAR-rules' own, as briefs/gear-rules.md lists it.
+// times; it now asks each of the five ranks. The rest is GEAR-rules' own, as docs/martia/briefs/gear-rules.md lists it.
 //
 // Self-contained: it builds no world and no city. It loads the save as the game does (state.js, over the
 // benches' DOM stand-in: the test world's save slot, in a Map) and reads the pure modules directly. The wear
@@ -139,7 +139,7 @@ S.loadState(); // (a blank save, as a new player's)
 }
 
 // =====================================================================================================
-// GEAR-rules' own checks (briefs/gear-rules.md "Proof")
+// GEAR-rules' own checks (docs/martia/briefs/gear-rules.md "Proof")
 // =====================================================================================================
 
 // --- the save as the game stores it: counted writes, counted reasons, a fake clock for the wear hooks ---

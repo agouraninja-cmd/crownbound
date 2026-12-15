@@ -26,6 +26,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Fuller Board** | More choices and stats on the Quest Board |
 | **The Vices** | Track addictions and drug use against a limit — going past it weakens your guy |
 | **The Smith's Town** | The blacksmith lives in another town, not in Brackenley |
+| **The City of Martia** | What the owner asked of the city and is not built yet |
 | **The Symbolic Foes** | Boss fights that stand for something |
 | **The Campaign** | A story told in chapters, one a rank, on the road to the crown |
 | **The Four Paths** | Four classes — swordsman, artificer, wizard, sorcerer — one a virtue, one a crown |
@@ -455,6 +456,10 @@ Open questions (guesses and cautions are Claude's, not the owner's):
 - The owner (2026-11-29): "the smith is going to be in a different city". Brackenley's smithy
   was made a plain family house that day (The Wayside House, in `CLAUDE.md`).
 
+*Built 2026-12-15: the smith works in Martia, the walled city at the east road's end, halfway up
+its Strip — arms, armor and horse armor by metal and grade, sharpening and mending (How to Play has
+it). What of the city was asked and not built is under The City of Martia, below.*
+
 Open questions:
 - Which town? The Map of the Kingdom already names some (Martia down the east road,
   Kingsholt the royal seat, Saltmouth, Edricsford, Wendham…) — or a new one.
@@ -463,6 +468,18 @@ Open questions:
 - What does the smith do for him: sell weapons (the chapwoman sells the cudgel and the
   quarterstaff today), make better ones (the roadmap's v3 "more gear tiers"), mend things?
 - The sacred rule still holds there: coin buys comfort and swagger, never virtue.
+
+---
+
+## The City of Martia — asked for and not yet built
+
+*Noted 2026-12-15, when the city was built (the owner's request of 2026-12-07: Hollin Cross renamed
+Martia, a bustling city of light gray stone for knights and artificers). Each line is something he
+asked for, or that the build left for later; nothing here is planned.*
+
+- **His own contest entry** — an invention of his own entered at the Artificers' Square, where today he only watches.
+- **Won gear in the campaign** — coveted and legacy arms and armor, never sold, found in the campaign (not yet written).
+- **The wizards' and sorcerers' city** — "The wizards and sorcerers will meet in another city" (the owner).
 
 ---
 
