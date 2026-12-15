@@ -777,12 +777,15 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     // the sill: its face (and its top, on the ground storey, which the eye looks down on)
     fw(T, P, cx - hw - 0.1, cx + hw + 0.1, ys - 0.12, ys, wpl + 0.12, PALETTE.trim, 1);
     if (storey === 0) hy(T, P, cx - hw - 0.1, cx + hw + 0.1, wpl, wpl + 0.12, ys, true, PALETTE.trim, 1.05);
-    // glazing bars: one upright and TWO across, six panes (RULINGS R35: never a lone upright crossing a lone bar,
-    // which, lit at night, reads as a cross); a third storey's windows are plain sashes, no bars (so the six panes
-    // below keep the fabric within its budget: faces.node, ≤ 180 a lot on average)
+    // glazing bars: TWO uprights and one across, six panes (RULINGS R35: never a lone upright crossing a lone bar,
+    // which, lit at night, reads as a cross). Not one upright and two bars: the Strip's arcade roof hides the lower
+    // part of the first-storey windows above it from the street, and with one upright the bar left in sight made
+    // a lone cross (seen in city-night-2, 2026-12-15); with two uprights a cut window shows two uprights, with or
+    // without the bar. A third storey's windows are plain sashes, no bars (so the six panes below keep the fabric
+    // within its budget: faces.node, ≤ 180 a lot on average)
     if (storey < 2) {
-      fw(T, P, cx - 0.025, cx + 0.025, ys, yt, wpl + 0.045, PALETTE.trim, 0.95);
-      for (const k of [0.36, 0.68]) fw(T, P, cx - hw, cx + hw, ys + h * k - 0.025, ys + h * k + 0.025, wpl + 0.045, PALETTE.trim, 0.95);
+      for (const k of [-1, 1]) fw(T, P, cx + (k * hw) / 3 - 0.025, cx + (k * hw) / 3 + 0.025, ys, yt, wpl + 0.045, PALETTE.trim, 0.95);
+      fw(T, P, cx - hw, cx + hw, ys + h * 0.5 - 0.025, ys + h * 0.5 + 0.025, wpl + 0.045, PALETTE.trim, 0.95);
     }
     // shutters, open flat to the wall
     if (L.shutters && storey > 0) {
@@ -821,11 +824,13 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     if (sx1 - sx0 > 0.6) {
       pane(windows, out, [P(sx0, 0.85, 0.03), P(sx1, 0.85, 0.03), P(sx1, 2.55, 0.03), P(sx0, 2.55, 0.03)], PALETTE.glassShop, lit(true));
       // its lights: at least three (two uprights and the one bar across: RULINGS R35, never a lone upright
-      // crossing the lone bar — with the bar high, that is the shape of a cross)
+      // crossing the lone bar — with the bar high, that is the shape of a cross). The uprights stop AT the transom
+      // (the light above it is one pane): seen through an arch of the arcade, a pier hides all but one upright,
+      // and an upright that ran on through the transom made a lone cross there (k2-strip-night-1, 2026-12-15)
       const bars = Math.max(3, Math.round((sx1 - sx0) / 0.9));
       for (let i = 1; i < bars; i++) {
         const bx = sx0 + ((sx1 - sx0) * i) / bars;
-        fw(T, P, bx - 0.035, bx + 0.035, 0.85, 2.55, 0.05, L.shopfront, 1);
+        fw(T, P, bx - 0.035, bx + 0.035, 0.85, 2.12, 0.05, L.shopfront, 1);
       }
       fw(T, P, sx0, sx1, 2.12, 2.18, 0.05, L.shopfront, 1);
       fw(T, P, sx0, sx1, 0, 0.85, 0.05, L.shopfront, 0.85); // the stall riser
