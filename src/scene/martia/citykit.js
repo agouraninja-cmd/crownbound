@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MARTIA, toWorld, mapToWorldFacing } from '../realm.js';
 import { cityGapMap } from '../martiaLand.js';
 import { makeRng } from '../meshUtils.js';
+import { indoorWear, ownWear } from './roomkit.js';
 
 // THE CITY KIT — Martia's writers and its handle. LAZY: part of the one Martia chunk, never in the first load.
 // Owner: CITY. Laid by the wiring commit (2026-12-07) with THE KIT WRITERS and THE HANDLE for real; the
@@ -24,10 +25,12 @@ import { makeRng } from '../meshUtils.js';
 //           y0 / y1: the heights it stands between (absent: ground to sky); door: a tag kept on the
 //           collider as given (a door's leaf or a gate's — the kit does nothing more with it)
 //       kit.circle(mx, mz, r, { y0, y1 })                               a solid round → the collider
-//       kit.room({ id, x0, x1, z0, z1, ceilY, dist, peace = true })     a place he may stand IN → its record
+//       kit.room({ id, x0, x1, z0, z1, ceilY, dist, peace = true, shut = false })   a place he may stand IN → its record
 //           with ceilY: a ROOM (the eye is boxed inside it, drawn in to `dist`); without: an open ZONE (ceilY
 //           Infinity — nothing to box the eye in; only its `peace` tells). A zone lying inside a room is told
 //           by roomAt as the room's own box under the zone's id and peace (the duelling floor in the vault).
+//           shut: a room with walls and a roof all round, no side open (R37 (f): the far world is not drawn
+//           while the eye is in one; the room kit says it of every room it raises without `open`)
 //       kit.sightBox({ x0, x1, z0, z1, top, base = 0 })                 what the eye may not pass (the camera's guard)
 //       kit.spot({ id, kind, district, mx, mz, radius, label, seat?: { mx, mz, facingMap }, data? }) → the spot
 //           kind ∈ SPOT_KINDS; `district` names the district that answers its E; ids are one-of-a-kind within a site.
@@ -154,11 +157,11 @@ export function createKit({ root, live, siteId }) {
       return c;
     },
 
-    room({ id, x0, x1, z0, z1, ceilY, dist, peace = true }) {
+    room({ id, x0, x1, z0, z1, ceilY, dist, peace = true, shut = false }) {
       if (typeof id !== 'string' || !id) throw new Error('citykit: a room needs an id');
       if (store.rooms.some((r) => r.id === id)) throw new Error(`citykit: room '${id}' twice in ${siteId}`);
       const open = ceilY === undefined || ceilY === null;
-      const r = { id, site: siteId, ...spanRect({ x0, x1, z0, z1 }), ceilY: open ? Infinity : num(ceilY, 'ceilY'), dist: dist === undefined || dist === null ? null : num(dist, 'dist'), peace: peace !== false };
+      const r = { id, site: siteId, ...spanRect({ x0, x1, z0, z1 }), ceilY: open ? Infinity : num(ceilY, 'ceilY'), dist: dist === undefined || dist === null ? null : num(dist, 'dist'), peace: peace !== false, shut: !open && shut === true };
       store.rooms.push(r);
       return r;
     },
@@ -257,7 +260,9 @@ export function createKit({ root, live, siteId }) {
 //     setNight(k)        0 day … 1 night — CITY's panes, then each sound site's built.setNight?.(k) (R20)
 //     update(dt, playerPos, camera, opts)   shows the city only within SHOW_WITHIN of its rect; furnishes a site
 //                        the first time he is within FURNISH_WITHIN of its ground; steps a site within
-//                        UPDATE_WITHIN; at most ONE heavy piece a frame — one site's furnish(), or one room it
+//                        UPDATE_WITHIN, and ONCE more the frame he is first beyond it (RULINGS R37 (a): its rooms
+//                        see him far and hide their furnishing — he may leave by a respawn or a ride, not a walk
+//                        through 46 and 16); at most ONE heavy piece a frame — one site's furnish(), or one room it
 //                        finished (kit.soon's queue: R33); opts ({ riding }) is handed to CITY's step
 //     stats()            counts, for the benches and the test world
 //   }
@@ -283,7 +288,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     let out = r;
     if (!Number.isFinite(r.ceilY)) {
       const inside = walled.filter((w) => rectHolds(w, r.x, r.z)).sort((a, b) => a.halfX * a.halfZ - b.halfX * b.halfZ)[0];
-      if (inside) out = { id: r.id, site: r.site, x: inside.x, z: inside.z, halfX: inside.halfX, halfZ: inside.halfZ, cos: inside.cos, sin: inside.sin, ceilY: inside.ceilY, dist: inside.dist, peace: r.peace, within: inside.id, zone: r };
+      if (inside) out = { id: r.id, site: r.site, x: inside.x, z: inside.z, halfX: inside.halfX, halfZ: inside.halfZ, cos: inside.cos, sin: inside.sin, ceilY: inside.ceilY, dist: inside.dist, peace: r.peace, shut: inside.shut, within: inside.id, zone: r };
     }
     records.push({ test: r, out, area: r.halfX * r.halfZ });
   }
@@ -369,7 +374,7 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     const z1 = Math.max(...rects.map((r) => r.z1));
     const st = s.kit.store;
     siteTable[s.id] = { marks: st.marks, spots: st.spots, places: st.places, rect: rects.length ? spanRect({ x0, x1, z0, z1 }) : null, rects: rects.map(spanRect), rooms: roomsOf(s.id), doorways: st.doorways };
-    siteList.push({ id: s.id, kit: s.kit, rects, built: s.built ?? {}, furnished: false, dead: false });
+    siteList.push({ id: s.id, kit: s.kit, rects, built: s.built ?? {}, furnished: false, dead: false, stepped: false });
   }
   const faulty = (s, what, e) => {
     if (s.dead) return;
@@ -423,6 +428,182 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
   };
 
   let night = 0;
+  // RULINGS R37 (the polish): every WARM_TICK seconds, a townsfolk figure under `live` that stands in one of the
+  // city's (roofed) rooms after dark wears roomkit.js indoorWear (the rooms' glow in its own colors; no light added); out of
+  // a room, or by day, its own material again. The crowd walks the streets and is left alone.
+  const WARM_TICK = 0.25;
+  let warmTick = WARM_TICK;
+  // a room with a roof (a finite ceiling): the rooms that glow at night. An open zone (the smithy's yard, under the
+  // sky, its walls and flags plain) is not one: what stands there stays as dark as the street.
+  const litRoomAt = (x, y, z) => Number.isFinite(roomAt(x, y, z)?.ceilY);
+  function warmFolk() {
+    for (const top of live.children) {
+      if (top.name === 'martia-crowd' || !top.visible) continue;
+      top.traverse((o) => {
+        if (!o.isMesh) return;
+        if (!o.isSkinnedMesh) {
+          warmThing(o);
+          return;
+        }
+        const u = o.userData;
+        u.ownWear ??= o.material;
+        let want = u.ownWear;
+        if (night > 0.02 && want?.name === 'townsfolk') {
+          const e = o.matrixWorld.elements;
+          if (litRoomAt(e[12], e[13] + 0.5, e[14])) want = indoorWear(u.ownWear, night);
+        }
+        if (o.material !== want) o.material = want;
+      });
+    }
+  }
+  // …and the THINGS under `live` that are not a figure's body (the district join's check, 2026-12-15: by night the
+  // dish set on a lit table, the tray in a waiter's hands, the smith's grindstone were black in a warm room): a mesh
+  // whose middle (its bounds' center) stands in one of the rooms after dark wears indoorWear of its own material too;
+  // out of a room, or by day, its own again. Only an opaque Lambert with no glow of its own (a lantern, a flame, a
+  // fading thing, what another hand has put on it, an instanced mesh are left alone, or given their own back). Its
+  // own material is never changed: roomkit ownWear(copy) is the material copied.
+  const middle = new THREE.Vector3();
+  function warmThing(o) {
+    if (o.isInstancedMesh) return;
+    const own = ownWear(o.material);
+    let want = own;
+    if (night > 0.02 && own.isMeshLambertMaterial && !own.transparent && own.emissive.getHex() === 0) {
+      const g = o.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      middle.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+      if (litRoomAt(middle.x, middle.y, middle.z)) want = indoorWear(own, night);
+    }
+    if (o.material !== want) o.material = want;
+  }
+  // …and the figures that stand in the city's rooms though they are not the city's own: the PLAYER and a spar foe
+  // (the club's duelist), each a child of the scene itself (the district join's check, 2026-12-15: at a lit table,
+  // or in the ring, after dark they were the only black cut-outs in a warm room). Such a child standing in one of
+  // the rooms by night (its own position, as warmFolk reads a figure's) wears indoorWear of each opaque Lambert
+  // material under it; out of a room, by day, out of the scene, or as the city goes out of sight, its own again.
+  // What another hand has put on one meanwhile (the hit flash's MeshBasic) is left alone and looked at again at the
+  // next tick; its own materials are never changed (copies: roomkit ownWear(copy) is the material copied). Should
+  // one be drawn in another scene while warm (the road to Highstrand from a room), a copy puts its own back as it
+  // is first drawn there.
+  let home = null; // the scene the city stands in
+  const warmed = new Set(); // the scene's children wearing a copy now (or that may: a flash was on)
+  const elsewhere = (renderer, scene, camera, geometry, o) => {
+    if (scene !== home) o.material = ownWear(o.material);
+  };
+  function dress(top, on) {
+    let odd = false; // a mesh in another's material, or none of ours to put on
+    top.traverse((o) => {
+      if (!o.isMesh) return;
+      const own = ownWear(o.material);
+      if (!own.isMeshLambertMaterial || own.transparent) {
+        odd = true;
+        return;
+      }
+      const want = on ? indoorWear(own, night) : own;
+      if (want !== own) want.onBeforeRender = elsewhere;
+      if (o.material !== want) o.material = want;
+    });
+    return odd;
+  }
+  function warmFigures(shown) {
+    if (!home) {
+      home = root;
+      while (home.parent) home = home.parent;
+    }
+    const now = new Set();
+    if (shown && night > 0.02) {
+      for (const c of home.children) {
+        if (c === root || c === live) continue;
+        const q = c.position;
+        if (litRoomAt(q.x, q.y + 0.5, q.z)) now.add(c);
+      }
+    }
+    for (const c of now) warmed.add(c);
+    for (const c of warmed) {
+      const odd = dress(c, now.has(c));
+      if (!now.has(c) && (!odd || c.parent !== home)) warmed.delete(c);
+    }
+  }
+  // RULINGS R37 (f), at its narrowest: while the EYE is in a shut room of the city (walls and a roof all round, no
+  // side open: a dining room, the bar room, the vault), what of the world lies wholly beyond the walls (the land's
+  // far pieces, the roadside, the Foregate, the backdrop forest, a horse at the gate) is not drawn — nothing of it
+  // can be seen from in there (a window or a door shows the street), and in a restaurant it was 270k triangles and
+  // a frame over 400 ms. Its meshes are taken off camera layer 0 as the eye comes in and put back as it leaves —
+  // only those that were on layer 0 alone, and only if nothing has moved them since (the glue's hide rule's layer
+  // 31). The sky (anything whose bounds start FAR_SKY up) and the city's own are never touched; nothing is ever
+  // taken off while the eye is in a street, so the streets' pictures are the same.
+  const FAR_MARGIN = 2;
+  const FAR_SKY = 30;
+  let farOff = null; // the meshes taken off, while the eye is in a shut room
+  const farSphere = new THREE.Sphere();
+  const eyeAt = new THREE.Vector3();
+  // RULINGS R37, the join (the frame's milliseconds, not its calls): while the EYE is in a room of a site, that
+  // site's rooms draw first of the opaque things — its furnished rooms (each room's `room-<id>-furn` group: the
+  // lining of floor, walls and ceiling and the furniture, nearest of all) at renderOrder −3, then its folded insides
+  // (group.userData.insides: roomkit foldShells) at −2; the sky's are −9/−10, the city's fabric and paving −1. In
+  // there the eye meets those first, and the stone behind the lining, the street, the blocks and the land fail the
+  // depth test instead of being shaded and then covered (SwiftShader, each alternated 8 times with the frame as it
+  // was: the insides first, the vault 443 → 395 ms and a restaurant 418 → 342; the furnishings first as well, the
+  // vault 351 → 274, a restaurant 381 → 300, the bar room 279 → 220; the pictures the same but for 2 or 3 pixels in
+  // 921,600 where two faces touch at one depth). NOT always: from the street the rooms' far walls would be shaded
+  // before the fronts that cover them (the insides first everywhere: the Strip's north end 377 → 433 ms). Asked
+  // again each tick (a room furnished while he stands in it is ordered too); put back as the eye leaves the room.
+  // Only the eye's own room's furnishings: another room's behind its walls would be shaded first for nothing.
+  let first = null; // { site, room }: the room the eye is in, whose site's insides and own furnishings draw first
+  function insidesFirst(room) {
+    const order = (at, put) => {
+      const s = at ? siteList.find((x) => x.id === at.site) : null;
+      if (!s) return;
+      const set = (m, k) => {
+        m.userData.ownOrder ??= m.renderOrder;
+        m.renderOrder = put ? k : m.userData.ownOrder;
+      };
+      for (const m of s.kit.group.userData.insides ?? []) set(m, -2);
+      for (const c of s.kit.group.children) {
+        if (c.userData.room !== at.room || !c.name.endsWith('-furn')) continue;
+        c.traverse((o) => o.isMesh && !o.material.transparent && set(o, -3));
+      }
+    };
+    // (a zone inside a room — the vault's duelling floor — is told by roomAt with its room as `within`)
+    const now = room?.site ? { site: room.site, room: room.within ?? room.id } : null;
+    if (first && (!now || now.site !== first.site || now.room !== first.room)) order(first, false);
+    order(now, true);
+    first = now;
+  }
+  function farWorld(camera) {
+    let shut = false;
+    let room = null;
+    if (camera) {
+      camera.getWorldPosition(eyeAt);
+      room = roomAt(eyeAt.x, eyeAt.y, eyeAt.z);
+      shut = room?.shut === true;
+    }
+    insidesFirst(room);
+    if (shut && !farOff) {
+      farOff = [];
+      const scene = root.parent;
+      if (!scene) return;
+      scene.updateMatrixWorld();
+      for (const top of scene.children) {
+        if (top === root || top === live || top.isLight || top.isCamera) continue;
+        top.traverse((o) => {
+          if (!(o.isMesh || o.isPoints || o.isLine) || o.isSkinnedMesh || o.layers.mask !== 1 || !o.frustumCulled) return;
+          if (o.isInstancedMesh && !o.boundingSphere) o.computeBoundingSphere();
+          const g = o.geometry;
+          if (!o.isInstancedMesh && g && !g.boundingSphere) g.computeBoundingSphere();
+          const b = o.isInstancedMesh ? o.boundingSphere : g?.boundingSphere;
+          if (!b || !Number.isFinite(b.radius)) return;
+          farSphere.copy(b).applyMatrix4(o.matrixWorld);
+          if (farSphere.center.y - farSphere.radius > FAR_SKY) return;
+          if (gap(farSphere.center.x, farSphere.center.z) <= farSphere.radius + FAR_MARGIN) return;
+          o.layers.disable(0);
+          farOff.push(o);
+        });
+      }
+    } else if (!shut && farOff) {
+      for (const o of farOff) if (o.layers.mask === 0) o.layers.enable(0);
+      farOff = null;
+    }
+  }
   // opts: { riding } (main.js → world.js → gate.js), handed on to CITY's step as it is (RULINGS R34)
   function update(dt, p, camera, opts) {
     const dx = p.x - MARTIA.x;
@@ -432,7 +613,11 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
     const shown = cityGapMap(mx, mz) < SHOW_WITHIN;
     root.visible = shown;
     live.visible = shown;
-    if (!shown) return;
+    if (!shown) {
+      if (farOff || first) farWorld(null);
+      if (warmed.size) warmFigures(false);
+      return;
+    }
     // at most ONE heavy piece a frame (R33): a room waiting to be finished, or else one site's furnish()
     let heavy = jobs.length > 0;
     if (heavy) runJob();
@@ -443,15 +628,25 @@ export function makeHandle({ root, live, plan, kits, sites = [], setNight = null
         furnish(s, true);
         heavy = true;
       }
-      if (!s.dead && d < UPDATE_WITHIN && s.built.update) {
+      // stepped within UPDATE_WITHIN, and once more the frame he is first beyond it (R37 (a): see above)
+      const within = d < UPDATE_WITHIN;
+      if (!s.dead && (within || s.stepped) && s.built.update) {
         try {
           s.built.update(dt, p);
         } catch (e) {
           faulty(s, 'update()', e);
         }
       }
+      s.stepped = within;
     }
     step?.(dt, p, camera, opts);
+    warmTick += dt;
+    if (warmTick >= WARM_TICK) {
+      warmTick = 0;
+      warmFolk();
+      warmFigures(true);
+      farWorld(camera);
+    }
   }
 
   return {

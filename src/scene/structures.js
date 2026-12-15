@@ -548,7 +548,22 @@ function furnish(g, rng) {
   cloth.visible = false;
   g.add(cloth);
 
-  return { upgrades: { rug, trophy, bolster, cloth }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
+  // 'songbird': the wind-up songbird from Martia's Artificers' Square (save: martia.contest.songbird — not a
+  // chapwoman's ware: main.js's homeGoods() adds its id), brass on a little stand at the pot shelf's west end,
+  // clear of the nearest pot (the district join, R37; square.md §4a, moved 0.05 west off the pot). Hidden, like
+  // every upgrade, until he owns it: a save with no bird draws the hovel as before.
+  const songbird = new THREE.Group();
+  songbird.add(mesh(box(0.08, 0.012, 0.06), WOOD_DARK, { x: -0.71, y: 1.311, z: -1.17, shadow: false })); // its stand
+  songbird.add(mesh(cyl(0.006, 0.006, 0.07, 5), 0x8a6a3a, { x: -0.73, y: 1.35, z: -1.17, shadow: false })); // the perch
+  songbird.add(mesh(new THREE.SphereGeometry(0.03, 7, 5), 0xc9a14a, { x: -0.73, y: 1.405, z: -1.17 })); // its body
+  songbird.add(mesh(new THREE.SphereGeometry(0.018, 6, 4), 0xc9a14a, { x: -0.7, y: 1.43, z: -1.17 })); // its head
+  songbird.add(mesh(box(0.025, 0.006, 0.008), 0xb4703f, { x: -0.675, y: 1.43, z: -1.17, shadow: false })); // the beak
+  songbird.add(mesh(box(0.04, 0.006, 0.03), 0xb4703f, { x: -0.765, y: 1.41, z: -1.17, rz: 0.4, shadow: false })); // the tail
+  songbird.add(mesh(box(0.004, 0.03, 0.004), 0x2f3135, { x: -0.74, y: 1.44, z: -1.17, shadow: false })); // the key
+  songbird.visible = false;
+  g.add(songbird);
+
+  return { upgrades: { rug, trophy, bolster, cloth, songbird }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
 }
 
 export function buildQuestBoard() {

@@ -146,9 +146,18 @@ function applyPurchases() {
     if (o.id !== w.id || weaponHungUp()) looks[o.tier ?? 0] = WEAPON_LOOKS[o.tier ?? 0];
   }
   world.setRackWeapons(looks);
-  world.applyHomeUpgrades(getState().shop.owned);
+  world.applyHomeUpgrades(homeGoods());
+}
+// the home goods shown in the hovel: the chapwoman's (shop.owned), and the songbird bought in Martia's Artificers'
+// Square (martia.contest.songbird: src/martia/contest.js commits it with 'martia') — the district join, R37
+function homeGoods() {
+  const s = getState();
+  return [...s.shop.owned, ...(s.martia?.contest?.songbird ? ['songbird'] : [])];
 }
 applyPurchases();
+onChange((reason) => {
+  if (reason === 'martia') world.applyHomeUpgrades(homeGoods());
+});
 // …and when what he owns or wears of the smith's work changes: state.js's gear mutators end `emit('gear')`
 // (the hand's damage above is worked out once and kept on the player, so it must be worked out again)
 // The wear waits up to a second to be written (gear.js): written at once as the page goes (RULINGS R32).
@@ -762,6 +771,7 @@ keepChronicle().then((wrote) => {
   if (wrote.prose) toast('The Chronicler has written up last week — read it in the Tome.');
 });
 
+let wasInHovel = true; // (the songbird's tune: true at the start, so waking inside does not sing — R37)
 function insideHovel() {
   const z = world.hovelInterior;
   return player.pos.x > z.minX && player.pos.x < z.maxX && player.pos.z > z.minZ && player.pos.z < z.maxZ;
@@ -3406,6 +3416,10 @@ function step(dt) {
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
   world.update(dt, player.pos, camera, { riding: player.mode === 'ride' }); // (riding: the city's crowd gives a horse more room — RULINGS R33, R34)
+  // the songbird from Martia's Artificers' Square sings him in at his own door, while he owns it (R37)
+  const inHovel = insideHovel();
+  if (inHovel && !wasInHovel && getState().martia?.contest?.songbird) sfx.stageTune('lark', 0.45);
+  wasInHovel = inHovel;
 }
 
 // The vow candle burns by the wall clock, panel open or not, game in hand or

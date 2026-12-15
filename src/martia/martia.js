@@ -30,8 +30,9 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   its own id (glue.smith, glue.club …): `window.__game.martia.<id>` under ?smoke=
 //     nearest()     → null | { id, label, martia: true, x, z, spot } — what E would do here, asked FIRST by
 //                   main.js's nearestAction(): only while the city holds him; the nearest spot with dist < radius
-//                   that is not `off` and whose district is sound; while seated only the seated district's; in
-//                   the saddle only a spot of kind 'race'. ONE object, re-used: read it, do not keep it.
+//                   that is not `off` and whose district is sound; while seated only the seated district's, and
+//                   never the sit spot of the very seat he sits on, whatever its radius (the district join, R37);
+//                   in the saddle only a spot of kind 'race'. ONE object, re-used: read it, do not keep it.
 //     interact(a)   → handled. E's FIRST branch in main.js: hands a.spot to its district's interact(spot)
 //     update(dt)    main.js's one world's step (not under a panel, not on a journey): the rules of §4 (peace,
 //                   pace, hide), the timers, every district's update(dt), and a district told abort('left') as he
@@ -103,7 +104,9 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //
 // A DISTRICT is made from DISTRICT_TABLE inside try/catch: one that throws, or comes back without the whole
 // shape, is logged once and left out — the rest still load; one that throws later (update, interact, abort,
-// busy) is logged once and left alone from then on, its spots no longer offered. As each is made: its section
+// busy) is logged once and left alone from then on, its spots no longer offered, and what it may have held of
+// the glue's is let go as abortAll lets it go (the hold, a pace cap, the course), the keys handed back through
+// game.release() if a hold had them and no fade still does (the district join, R37). As each is made: its section
 // of the save is vetted (vet(section) false or throwing → {}), it is told abort('reload') ONCE — the moment to
 // give back what a reload cut short (state.martia.<id>.open) — and its COMMANDS go to the test world.
 //
@@ -166,6 +169,24 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     dead.add(id); // (told once, then left alone: the rest of the city goes on)
     delete districts[id];
     console.error(`Martia: the district '${id}' failed in ${what} and is left alone from here on.`, e);
+    // what a dead district may hold is let go, as abortAll lets it go (R37): it will never say hold(false),
+    // paceCap(null) or onCourse(false) now. (ctx.ride is one for all: today only the race uses these three.)
+    // Unlike abortAll nobody else has cut anything short, so the keys a hold took are handed back here
+    // (keysCheck: game.release(), once no fade of a living district still holds them).
+    // Only what the DEAD may hold, though: while the race lives and is running they are its own (another district
+    // that fails during its count must not hand him the keys before the flag: the district join's check), and it
+    // lets them go itself as ever.
+    let raceOn = false;
+    try {
+      raceOn = id !== 'race' && !!districts.race?.busy?.();
+    } catch {
+      raceOn = false;
+    }
+    if (raceOn) return;
+    held = false;
+    pace = null;
+    onCourse = false;
+    keysCheck();
   }
 
   // ----- the clock -----
@@ -567,6 +588,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       const s = spots[i];
       if (s.off || !districts[s.district]) continue;
       if (sat && s.district !== sat.district) continue;
+      if (sat && s.seat && s.seat === sat.seat) continue; // (never his own seat: he is on it — R37)
       if (riding && s.kind !== 'race') continue; // (in the saddle E gets him down — but for the steward's line)
       const d = Math.hypot(p.x - s.x, p.z - s.z);
       if (d < s.radius && d < bestD) {

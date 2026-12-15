@@ -112,6 +112,7 @@ function makeWriter(maxVerts, name, material) {
   geo.setDrawRange(0, 0);
   const mesh = new THREE.Mesh(geo, material);
   mesh.name = name;
+  mesh.visible = false; // (drawn only while it holds something: done())
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.matrixAutoUpdate = false;
@@ -233,6 +234,7 @@ function makeWriter(maxVerts, name, material) {
       }
     },
     done() {
+      mesh.visible = n > 0; // RULINGS R37 (a): an empty writer is not drawn (three.js counts a call of nothing)
       if (n === 0 && shownN === 0) return; // (nothing then, nothing now: no upload)
       shownN = n;
       geo.setDrawRange(0, n);

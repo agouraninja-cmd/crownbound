@@ -19,13 +19,14 @@
 //     once; the city map's lists; city-board opens the panel 'board' (the village's own) and nothing else;
 //   · BY THE CLOCK, over every hour of a week: at least 5 food stalls and the baker open; all 24 from 8 to 22;
 //     one night's open stalls the same all night; the shut ones' spots off; the jack strikes ONCE on each change of
-//     the hour (168 in the week), never at the first look and never under quiet; the hands at four pinned times on
+//     the hour (168 in the week), heard as the clock's own one-blow tone (audio.js sfx.strike, never a sword's
+//     clash: R37), never at the first look and never under quiet; the hands at four pinned times on
 //     all four dials, and at a fifth seen from Gate Square (beyond the gears' reach: written once a minute);
 //   · CALL-OUTS: over ten minutes on the Strip ctx.hail is asked at most once in 30 s, by a shown holder of an
 //     open stall with one of his own calls; under quiet, never; ≥ 40 distinct calls;
 //   · PEOPLE: the four guards stand on the ground (inside the keeps) and are shown when he is by their gate;
 //     walking him from outside the South Gate up the Strip, round Clock Square's keep and out along the avenue,
-//     never more than 8 of the strip's figures shown at any step; a hidden holder shown at once for E;
+//     never more than the ceiling (6: R22's 8 lowered by R37 (e)) of the strip's figures shown at any step; a hidden holder shown at once for E;
 //   · abort from every state (seated, mid-strike, mid-walk) leaves him free, nothing striking, the glue's keys
 //     free; a bench he sits on is not offered to E again until he is up; vet rejects junk; the test world's row
 //     `strip` (handed a DOOR-shaped game.martia, as main.js hands it; `strip go` from a bench stands him up first
@@ -109,7 +110,7 @@ const map = (p) => {
   const loaf = CONFIG.shop.items.find((i) => i.id === 'loaf');
   want(DATA.loaf.price === loaf.price && DATA.loaf.cap === CONFIG.chest.larderCap, `the loaf is ${js(DATA.loaf)}, the config says price ${loaf.price}, cap ${CONFIG.chest.larderCap}`);
   want(DATA.heal === 4, `a bite mends ${DATA.heal}, not 4`);
-  want(DATA.figures.max === 8, `the strip's figure ceiling is ${DATA.figures.max}, not 8 (RULINGS R22)`);
+  want(DATA.figures.max === 6, `the strip's figure ceiling is ${DATA.figures.max}, not 6 (RULINGS R22, lowered by R37 (e))`);
   const calls = Object.values(DATA.stalls).flatMap((r) => r.calls);
   want(new Set(calls).size >= 40, `only ${new Set(calls).size} distinct calls (≥ 40)`);
   let read = 0;
@@ -331,7 +332,7 @@ const solidM = (mx, mz, pad) => {
 
 // ================================================================ THE GLUE, WITH A FAKE GAME AND THE REAL SAVE FUNCTIONS
 const save = S.getState();
-const seen = { toasts: [], opened: [], added: [], said: [], clash: [], hails: [], talkTo: [] };
+const seen = { toasts: [], opened: [], added: [], said: [], clash: [], strike: [], hails: [], talkTo: [] };
 const hpSeen = [];
 const player = {
   pos: { x: 0, y: 0, z: 0 },
@@ -389,7 +390,7 @@ function makeGame(quiet) {
     runTalk,
     talkTo: async (npc, script) => (seen.talkTo.push(npc), script()),
     talking: () => false,
-    sfx: { clash: (v) => seen.clash.push(v) },
+    sfx: { clash: (v) => seen.clash.push(v), strike: (v) => seen.strike.push(v) },
     foes: {},
     arts: {},
     ascent: {},
@@ -622,6 +623,7 @@ async function press(id, choose = []) {
   // a week by ten-minute steps: one blow on each change of the hour (168), each heard (near the tower)
   const s0 = d.state().strikes;
   seen.clash.length = 0;
+  seen.strike.length = 0;
   const start = new RealDate(2026, 5, 7, 0, 5).getTime();
   for (let m = 0; m < 7 * 24 * 6; m++) {
     clockNow = new RealDate(start + m * 600000);
@@ -630,7 +632,24 @@ async function press(id, choose = []) {
   }
   const s1 = d.state().strikes;
   want(s1 - s0 === 7 * 24, `over a week the jack struck ${s1 - s0} times (168: once each hour)`);
-  want(seen.clash.length === 7 * 24 && seen.clash.every((v) => v > 0 && v <= 1), `the gong was heard ${seen.clash.length} times`);
+  // (the clock's own struck-bronze tone, audio.js sfx.strike — never sfx.clash, a sword's: RULINGS R37): the game's
+  // sfx has it, it makes no sound and throws nothing before the page has sound, and it is ONE blow — no bell, no peal
+  {
+    const { sfx: SFX } = await import('../../src/ui/audio.js');
+    let threw = null;
+    try {
+      SFX.strike(1);
+      SFX.strike(0);
+    } catch (e) {
+      threw = e;
+    }
+    want(typeof SFX.strike === 'function' && !threw, `audio.js has no sfx.strike of its own, or it throws before the page has sound (${threw?.message})`);
+    const src = readFileSync(path.join(ROOT, 'src/ui/audio.js'), 'utf8');
+    const body = src.slice(src.indexOf('  strike: (vol = 1) => {'), src.indexOf('\n  },', src.indexOf('  strike: (vol = 1) => {')));
+    want(body.length > 30 && !/bell\(|PEAL|bells|when:/.test(body), `sfx.strike is no single blow (a bell, a peal or a delayed note in it): ${body.slice(0, 120)}`);
+  }
+  want(seen.strike.length === 7 * 24 && seen.strike.every((v) => v > 0 && v <= 1), `the gong was heard ${seen.strike.length} times`);
+  want(seen.clash.length === 0, `the jack's blow sounded as a sword's clash ${seen.clash.length} times (the clock's own tone is sfx.strike: R37)`);
   // on the hour: once, and not again while the hour stands
   clockNow = new RealDate(2026, 5, 3, 20, 59, 58);
   stepFor(2);
@@ -729,18 +748,18 @@ const asks = [];
       const shown = fig().filter((f) => f.shown).length;
       most = Math.max(most, shown);
       steps++;
-      if (shown > 8) {
+      if (shown > DATA.figures.max) {
         want(false, `walking, ${shown} figures of the strip shown at map (${(ax + ((bx - ax) * k) / n).toFixed(1)}, ${(az + ((bz - az) * k) / n).toFixed(1)})`);
         break;
       }
     }
   }
-  want(most === 8, `the most shown on the walk was ${most} (the ceiling, 8, should be reached on the Strip)`);
+  want(most === DATA.figures.max, `the most shown on the walk was ${most} (the ceiling, ${DATA.figures.max}, should be reached on the Strip)`);
   // at night too (fewer stalls, the same ceiling)
   clockNow = new RealDate(2026, 5, 3, 23, 0);
   setAt(0, -100);
   stepFor(3);
-  want(fig().filter((f) => f.shown).length <= 8 && fig().filter((f) => f.shown && f.kind === 'holder').every((f) => d.state().open.includes(f.id)), 'at night a shut stall’s holder is shown, or more than 8');
+  want(fig().filter((f) => f.shown).length <= DATA.figures.max && fig().filter((f) => f.shown && f.kind === 'holder').every((f) => d.state().open.includes(f.id)), 'at night a shut stall’s holder is shown, or more than the ceiling');
   clockNow = new RealDate(2026, 5, 3, 13, 0);
   // a hidden holder: E shows him at once, within the ceiling
   setAt(0, -100);
@@ -751,7 +770,7 @@ const asks = [];
   picks = [DATA.stalls[far.id] && far.id === DATA.baker ? 2 : 1];
   glue.interact({ spot: spot(far.id) });
   const now = fig().find((f) => f.id === far.id);
-  want(was.shown === false && now.shown === true && fig().filter((f) => f.shown).length <= 8, `E at the far stall ${far.id}: he was ${was.shown ? 'shown' : 'hidden'}, then ${now.shown ? 'shown' : 'hidden'}; ${fig().filter((f) => f.shown).length} shown`);
+  want(was.shown === false && now.shown === true && fig().filter((f) => f.shown).length <= DATA.figures.max, `E at the far stall ${far.id}: he was ${was.shown ? 'shown' : 'hidden'}, then ${now.shown ? 'shown' : 'hidden'}; ${fig().filter((f) => f.shown).length} shown`);
   await settle();
   sayLog();
   say(`people: ${fig().length} figures (${fig().filter((f) => f.made).length} made so far); ${steps} steps walked, at most ${most} shown; the guards shown by their gates`);
@@ -765,6 +784,7 @@ const asks = [];
   const qAsks = [];
   q.ctx.hail = (...a) => (qAsks.push(a), realHail(...a));
   setAt(0, -100);
+  const heard = seen.strike.length + seen.clash.length;
   clockNow = new RealDate(2026, 5, 3, 13, 59, 0);
   for (let i = 0; i < 6000; i++) {
     if (i === 3000) clockNow = new RealDate(2026, 5, 3, 14, 0, 1);
@@ -772,6 +792,7 @@ const asks = [];
   }
   want(qAsks.length === 0, `under quiet ctx.hail was asked ${qAsks.length} times`);
   want(dq.state().strikes === 0, `under quiet the jack struck ${dq.state().strikes} times`);
+  want(seen.strike.length + seen.clash.length === heard, 'under quiet the clock was heard');
   // …and a stallholder still answers E
   save.coins = 50;
   player.hp = 5;
@@ -867,7 +888,7 @@ const asks = [];
   group?.traverse((o) => o.isMesh && (tris += o.geometry.attributes.position.count / 3));
   const live = city.live.children.filter((o) => o.name.startsWith('martia-stalls-'));
   const liveTris = live.reduce((a, o) => a + o.geometry.drawRange.count / 3, 0);
-  say(`weight: the site ${tris} triangles in 2 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ 8`);
+  say(`weight: the site ${tris} triangles in 2 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ ${DATA.figures.max}`);
   const FILES = ['src/scene/martia/sites/strip.js', 'src/martia/stalls.js', 'src/martia/data/stalls.js'];
   const BAD = [/addXp\s*\(/, /(grant|give|award|add|raise|bump|restore|refill)(Xp|XP|Streak|Stamina)\s*\(/, /\b(xp|streak|stamina)\s*(\+=|\+\+|-=)/i, /\.(xp|streak|stamina)\s*=[^=]/i, /Math\.random\(|Date\.now\(|setTimeout\(|setInterval\(/];
   for (const f of FILES) {

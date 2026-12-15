@@ -145,7 +145,18 @@ export function program(day, slot) {
       return clamp(span(rng, DATA.scores[how]) + j.lean[how], 1, 10);
     }),
   );
-  const remarks = entrants.map((e) => JUDGES.map((j) => pick(rng, j[e.works ? 'works' : 'misfire'])));
+  // (a judge never says the same remark twice in one contest: each pick is from his lines not yet said, one draw as
+  // before, so nothing after it is re-rolled — the district join's check, 2026-12-15: two misfires drew the same quip)
+  const said = JUDGES.map(() => new Set());
+  const remarks = entrants.map((e) =>
+    JUDGES.map((j, k) => {
+      const all = j[e.works ? 'works' : 'misfire'];
+      const fresh = all.filter((line) => !said[k].has(line));
+      const line = pick(rng, fresh.length ? fresh : all);
+      said[k].add(line);
+      return line;
+    }),
+  );
   const sum = (i) => scores[i].reduce((a, b) => a + b, 0);
   // one winner alone: a tie at the top is broken by the head judge's casting point
   for (let guard = 0; guard < 20; guard++) {

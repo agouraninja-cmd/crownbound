@@ -45,8 +45,9 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //     spar    { onHit(info), onBlow(), refusal?: string } — a SPAR foe (the ring at the Dented Helm): it takes no
 //             damage and deals none. A blow or art of his that lands with damage calls
 //             onHit({ open, fromBehind, stunned, art }) — ONCE a swing or cast (its blow token), never for a burn:
-//               open        from the end of its windup until stats.open seconds after its blow, hit or miss
-//                           (no stats.open: 0 — open from the windup's end to the blow, no longer)
+//               open        from its BLOW, hit or miss, for stats.open seconds (no stats.open: never open) —
+//                           not from the end of its windup: a man who only keeps swinging into its windup is
+//                           parried, and its blow lands first (the district join, RULINGS R37: the duel's balance)
 //               fromBehind  struck from more than 100° off its facing
 //               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
 //                           make it flinch: a parried blow is no blow)
@@ -163,8 +164,8 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
   const rand = (f) => (f.rng ? f.rng() : Math.random());
   // is it within CITY_LINE of the city's walls? (no hook: far away)
   const nearCity = (f) => (cityGap ? cityGap(f.x, f.z) < CITY_LINE : false);
-  // a spar foe is open from the end of its windup until stats.open seconds after its blow
-  const isOpen = (f) => f.opening || f.openLeft > OPEN_EPS;
+  // a spar foe is open from its blow, hit or miss, for stats.open seconds (R37: no longer from its windup's end)
+  const isOpen = (f) => f.openLeft > OPEN_EPS;
 
   // Bodies made ahead of a muster (src/ascent/arc.js): one is a few milliseconds' work, and a whole
   // band made in the single step he crosses their line would be a frame or two lost just there.
@@ -205,8 +206,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
       dodge: 0, // on its way home and stepping round him: the side it steps to (1 or -1), until it is past him
       rng, // its own stream of chance, or null (Math.random)
       spar: spar ?? null, // the ring's hook (above), or null
-      opening: false, // its blow wound up and not yet struck: open (a spar foe's onHit says so)
-      openLeft: 0, // seconds it stays open after its blow (C.open, counted down)
+      openLeft: 0, // seconds it stays open after its blow, hit or miss (C.open, counted down: a spar foe's onHit says so)
       guardLeft: 0, // seconds left of stepping back to guard (f.guard): untouchable, not striking
       sparred: spar ? new WeakSet() : null, // the blows (arts.js tokens) that have already called onHit
     };
@@ -252,7 +252,6 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     f.windup = 0;
     f.attack = -1;
     f.charge = null;
-    f.opening = false;
     f.openLeft = 0;
     if (f.state === 'windup' || f.state === 'strike' || f.state === 'charge') f.state = 'chase';
   }
@@ -342,10 +341,11 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     return true;
   }
 
-  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back, stunned and slowed as any
-  // militiaman, never feared, rooted or burned, never made to flinch (a parried blow is no blow), and no truce
-  // is broken. A blow that carries damage tells the ring — once a swing or cast (its token), never a burn's tick
-  // (burns never reach a spar foe). Stepped back to guard, it is untouchable: the blow does not land (→ false).
+  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back (never by a plain swing it
+  // parries: below), stunned and slowed as any militiaman, never feared, rooted or burned, never made to flinch (a
+  // parried blow is no blow), and no truce is broken. A blow that carries damage tells the ring — once a swing or
+  // cast (its token), never a burn's tick (burns never reach a spar foe). Stepped back to guard, it is
+  // untouchable: the blow does not land (→ false).
   function sparHit(f, damage, fromX, fromZ, fx, blow) {
     // what the blow found, before it is applied (a stun this blow brings is not one it was struck in)
     const info = {
@@ -358,7 +358,14 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     const dx = f.x - fromX;
     const dz = f.z - fromZ;
     const d = Math.hypot(dx, dz) || 1;
-    const kb = (fx.knock ?? 3) * W.knock;
+    // A plain swing it PARRIES (one that carries damage, from its front, while it is neither open nor stunned) does
+    // not throw it back either: a parried blow is no blow. Otherwise a man who only keeps swinging pushes it out of
+    // its own reach as it winds up (his feet rooted by each swing, its feet still in the windup), its blow falls
+    // short, the window opens on the miss, and his next swing scores: a masher beat rungs 1–3 3–0 untouched (the
+    // district join's check, RULINGS R37). A blow that scores, an art (its row: spent and cooled, never mashed) or
+    // a blow with no damage throws it back as before.
+    const parried = damage > 0 && !info.art && !info.open && !info.fromBehind && !info.stunned;
+    const kb = parried ? 0 : (fx.knock ?? 3) * W.knock;
     f.kbX += (dx / d) * kb;
     f.kbZ += (dz / d) * kb;
     if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
@@ -644,15 +651,13 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
             f.t = 0;
             f.attack = 0;
             f.struck = false;
-            f.opening = true; // (its windup is at an end: it is open until its blow, and C.open after)
           }
         }
       } else if (f.state === 'strike') {
         f.attack = Math.min(1, f.t / 0.36);
         if (!f.struck && f.attack >= 0.5) {
           f.struck = true;
-          f.opening = false;
-          f.openLeft = C.open ?? 0;
+          f.openLeft = C.open ?? 0; // (open from its blow, hit or miss, for C.open: R37)
           strikeMark(f);
         }
         if (f.t >= 0.36) {
@@ -777,8 +782,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
 
       if (f.root > 0 && f.state !== 'charge') speed = 0; // held fast in a snare
       speed *= f.slowK;
-      // (the open window shuts with the blow it opened for: one broken off — a stun, a guard — never opens)
-      if (f.opening && f.state !== 'strike') f.opening = false;
+      // (a blow broken off before it lands — a stun, a guard, a feint — never opens it: the window opens AT the blow)
 
       // it goes where it is going, thrown by what has just struck it
       const x0 = f.x;

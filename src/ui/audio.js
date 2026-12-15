@@ -213,6 +213,16 @@ export const sfx = {
     tone({ freq: 1400 + Math.random() * 300, to: 900, type: 'triangle', dur: 0.12, gain: 0.1 * vol });
   },
   oof: (vol = 1) => tone({ freq: 170, to: 95, type: 'sawtooth', dur: 0.16, gain: 0.2 * vol }),
+  // the hour struck on Martia's clock tower: the jack's hammer on a bronze plate — the knock, a low hum and the
+  // plate's two off-key overtones dying fast. ONE blow, never a peal: a civic clock, not a bell calling anyone
+  // (RULINGS R37; the caller keeps it silent in quiet mode). vol 0…1, fainter with distance.
+  strike: (vol = 1) => {
+    if (vol <= 0.01) return;
+    noise({ dur: 0.05, gain: 0.18 * vol, freq: 650 });
+    tone({ freq: 174, to: 171, dur: 2.2, gain: 0.26 * vol });
+    tone({ freq: 404, dur: 1.1, gain: 0.1 * vol, type: 'triangle' });
+    tone({ freq: 713, dur: 0.45, gain: 0.05 * vol });
+  },
   // a horn blown: the militia called, a parley asked
   horn: () => {
     tone({ freq: 196, to: 196, type: 'sawtooth', dur: 0.5, gain: 0.14 });

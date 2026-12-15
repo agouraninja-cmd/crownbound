@@ -12,7 +12,7 @@
 //   · on the fixture, with the numbers of its own exported description (FIXTURE — never typed here): the
 //     turned-rect math (a rect of the map → the world → back), roomAt inside, outside and above the ceiling
 //     and for a `peace: false` twin, sight clear and blocked, the lintel a walker passes under, the site's
-//     marks and places, furnish within 40 and update within 80;
+//     marks and places, furnish within 40 and update within 80 (and once more the frame he leaves: R37);
 //   · the kit's writers: a rect turned on the map, what they refuse;
 //   · THE GLUE CONTRACT with a stood-in game: the door dormant until the city stands; ctx with exactly the
 //     design's members (ctx 28, ctx.ride 5, ctx.state 11 — each of ctx.state's a function); the three panels a
@@ -473,6 +473,11 @@ if (FIX) {
   city.update(0.05, at(30), null);
   city.update(0.05, at(30), null);
   want(calls().furnish === 1 && calls().update === 3, 'a site 30 off was not furnished exactly once and stepped each time');
+  // RULINGS R37 (a): stepped ONCE more the frame he is first beyond 80 (its rooms see him far), then no more
+  city.update(0.05, at(100), null);
+  want(calls().update === 4, 'a site he has just left (100 off) was not stepped once more');
+  city.update(0.05, at(100), null);
+  want(calls().update === 4, 'a site 100 off was stepped again after the once more');
   city.furnishAll();
   want(calls().furnish === 1, 'furnishAll() furnished a furnished site again');
 }

@@ -13,7 +13,10 @@
 
 // ------------------------------------------------------------------------------------------------ the numbers
 export const NUMBERS = {
-  near: 60, // his people are made, stepped and shown only while he is within this of the course's ground
+  near: 60, // his people are made and the lap is run only while he is within this of the course's ground…
+  // …and DRAWN only within this (R37 (a): from farther he is behind the Strip's blocks or the walls, so the riders
+  // 100–140 off cost ten draws a view he cannot see; made already, they are there the moment he comes in sight)
+  shown: { near: 30, far: 34 },
   figures: 6, // the most of this district's people shown at once (R22): the steward, four riders, a spectator
   fee: 5, // the stakes race's entry fee (R23: a fee, not a stake)
   prizes: [20, 10, 5], // first, second, third — through the purse, whole

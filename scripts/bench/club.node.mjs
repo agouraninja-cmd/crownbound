@@ -24,7 +24,10 @@
 //     gossip by the date (the same date the same lines; a Lord's teased); a toast, the dice (by date), the boast
 //     (none, short, a 200-letter deed cut at a word to ≤ 118);
 //   · THE DUEL: simulated bouts with the real player and the real duelist — a skilled script beats rung 1, a still
-//     man loses 0–3; parried swings, every Nth one scoring with a blade (gear's N), every Mth blow turned by armor
+//     man loses 0–3; THE DUEL'S BALANCE (R37: the duelist open from his blow, hit or miss): a masher who only
+//     keeps swinging loses or scrapes rungs 2–5 (stepping after it, or rooted where he stands by his own swings,
+//     as play roots him), a slow but patient fighter wins rung 1 untouched;
+//     parried swings, every Nth one scoring with a blade (gear's N), every Mth blow turned by armor
 //     (gear's M); the same chance replays the same bout event for event; the fifth rung's feint; engines refused
 //     with the ring's line and nothing spent; a shout scores nothing;
 //   · THE LADDER: once a day; the stake taken before the first blow, at evens through the ONE purse (a part paid,
@@ -740,7 +743,11 @@ const RING = { x: M.ringMid.x, z: M.ringMid.z };
 // a man's ways in the ring, one frame at a time:
 //   skilled  out of its reach while it winds up and strikes; in, and a swing, while it is open
 //   still    never moves, never swings
-//   swinger  in at arm's length and swinging as fast as he can, open or not
+//   swinger  in at arm's length and swinging as fast as he can, open or not (the MASHER of R37)
+//   slow     as skilled, but a third of a second late into each opening (R37: rung 1 stays a gentle first step)
+//   rooted   the masher as play makes him: never steps (each swing roots his feet: player.js), turns to it and
+//            swings as fast as a swing allows, open or not (the join's check: his parried blows must not push it
+//            out of its own reach as it winds up — a parried blow is no blow)
 // A swing is paced as player.js paces one (F starts it; it lands at 0.55 of attackDuration; the next may start
 // when it is over): main.js's onAttackSwing → ascent.swing() is called then.
 const SWING = CONFIG.player.attackDuration;
@@ -749,6 +756,7 @@ function fighter(way) {
   let t = 0;
   let pressed = -Infinity;
   let landed = true;
+  let openedAt = null; // (the slow man's: when the window he waits on opened)
   return () => {
     t += DT;
     if (!landed && t - pressed >= SWING * 0.55) {
@@ -761,12 +769,15 @@ function fighter(way) {
     const dx = player.pos.x - f.x;
     const dz = player.pos.z - f.z;
     const d = Math.hypot(dx, dz) || 1;
-    const open = f.opening || f.openLeft > 0;
+    const open = f.openLeft > 0; // (R37: open from its blow, hit or miss, for its rung's `open`)
+    if (open && openedAt === null) openedAt = t;
+    if (!open) openedAt = null;
     const busy = f.state === 'windup' || f.state === 'strike' || f.state === 'charge';
     // (skilled: close enough to draw its blow; from its windup to its blow just out of its reach (body.reach 1.45
     // + his 0.35 + 0.35 = 2.15), which is still within his own (attackRange 1.9 + its radius); a swing as it opens)
     let to = way === 'swinger' ? 1.3 : busy || open ? 2.22 : 1.55;
     // to the nearest point that far from it inside the ring, at no more than a sprint (walkSpeed × sprintMult)
+    if (way === 'rooted') to = Math.hypot(player.pos.x - f.x, player.pos.z - f.z); // (he stays where he stands)
     let best = null;
     let bestD = Infinity;
     for (let k = 0; k < 48; k++) {
@@ -787,7 +798,8 @@ function fighter(way) {
       player.pos.z += (best[1] - player.pos.z) * k;
     }
     look(f.x, f.z);
-    if ((way === 'swinger' || open) && Math.hypot(player.pos.x - f.x, player.pos.z - f.z) < 2.27 && t - pressed >= SWING) {
+    const late = way === 'slow' ? 0.33 : 0;
+    if ((way === 'rooted' || ((way === 'swinger' || (open && t - openedAt >= late - 1e-9)) && Math.hypot(player.pos.x - f.x, player.pos.z - f.z) < 2.27)) && t - pressed >= SWING) {
       pressed = t;
       landed = false;
     }
@@ -895,7 +907,19 @@ let figuresWorst = 0;
     const L = await fight('swinger', 90);
     swing.push(`${r}:${L.result} ${L.me}-${L.foe} (${L.parries} parried)`);
     want(L.result !== 'off' && L.parries > 0 && evs(L).filter((e) => e === 'me:open').length === L.me, `the swinger at rung ${r}: ${js(evs(L))}`);
+    // (the district join, R37) a man who only keeps swinging must not win rungs 2–5 outright: he loses or scrapes
+    if (r >= 2) want(L.result === 'loss' || (L.result === 'win' && L.foe >= 2), `the masher at rung ${r} won ${L.me}–${L.foe} (R37: he must lose or scrape it): ${js(evs(L))}`);
+    // (the join's check) …and the masher as play makes him, rooted by his own swings where the bout set him
+    command('duel', r);
+    const Ro = await fight('rooted', 90);
+    swing.push(`${r} rooted:${Ro.result} ${Ro.me}-${Ro.foe}`);
+    if (r >= 2) want(Ro.result === 'loss' || (Ro.result === 'win' && Ro.foe >= 2), `the rooted masher at rung ${r} won ${Ro.me}–${Ro.foe} (R37: he must lose or scrape it): ${js(evs(Ro))}`);
   }
+  // (R37) rung 1 stays a gentle first step: a patient man a third of a second late into each opening still wins it
+  command('duel', 1);
+  const slow = await fight('slow', 90);
+  want(slow.result === 'win' && slow.foe === 0, `rung 1 is not gentle: the slow patient man ${slow.result} ${slow.me}–${slow.foe} ${js(evs(slow))}`);
+  swing.push(`rung 1 by a slow patient man: ${slow.result} ${slow.me}-${slow.foe}`);
   // the fifth rung breaks off one windup in each run of four: counted over 30 s of a ghost (no blow lands)
   player.ghost = true;
   command('duel', 5);

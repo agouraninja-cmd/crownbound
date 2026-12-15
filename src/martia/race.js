@@ -16,7 +16,7 @@ import { DATA, NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, TIME_WORDS, P
 //     steward, spectator, riders, gap, board, post, paddock; the spot `steward`; rect) — all WORLD.
 //   · Its people (≤ NUMBERS.figures = 6: the steward, four riders, a spectator in the stand) are made here with
 //     townfolk.js (parent ctx.city.live), lazily, one a step, once he is within NUMBERS.near of the course's ground;
-//     shown nearest first, stepped only while he is that near. The board's WORDS (a canvas on one small plane, only
+//     shown nearest first (drawn only within NUMBERS.shown of the ground: R37), stepped only while shown. The board's WORDS (a canvas on one small plane, only
 //     where there is a document) and the steward's flag are this file's too (R21); dispose() takes them all out.
 //   · update(dt) does the people, the board and the course's pace rule; step(dt) is the clockwork alone (the
 //     count, the race's clock, his laps through the four gates, the field's run, a bump, the riders' lap on the
@@ -385,6 +385,7 @@ export function createRace(ctx) {
     }
   }
   let shown = 0;
+  let drawn = false; // his people drawn (within NUMBERS.shown of the course's ground, R37 (a))
   function arrange(p, far) {
     const list = cast.filter((c) => c.p);
     if (far) {
@@ -951,7 +952,9 @@ export function createRace(ctx) {
     maybeShow(near);
     step(dt);
     if (!castMade) return;
-    arrange(p, !near);
+    // drawn only within NUMBERS.shown of the course's ground (R37 (a)), stepped while drawn
+    drawn = gap <= (drawn ? NUMBERS.shown.far : NUMBERS.shown.near);
+    arrange(p, !near || !drawn);
     if (near) {
       for (const c of cast) {
         if (!c.p || !c.p.shown) continue;

@@ -716,6 +716,58 @@ console.log('8 budgets:\n   ' + lines.join('\n   '));
   console.log('9 check: bad input writes nothing; the shell inside wears the room material; stools, benches, long tables; a doorless vault; the 14 ceiling');
 }
 
+// 10 (the district join, R37) a ground window's glazing bars stand AT the wall's faces, each set facing its own side:
+// set back in the 0.5 reveal a steep look hid one upright behind a jamb and left a lone cross (R35; seen from inside
+// the bar room by the club's checker). Outside, the bars are proud of the face and of the open shutters; inside, of
+// the lining; two uprights and one bar on each side of every window; nothing beside a window in its height stands
+// prouder than its outer bars by more than 0.02 (a lip that could hide an upright only at a grazing look)
+{
+  const k = createKit({ ...makeRoots(new THREE.Scene()), siteId: 'bars' });
+  const X0 = 0, X1 = 14, Z0 = 0, Z1 = 10, T = RK.WALL_T;
+  const room = raiseRoom(k, { id: 'bars', x0: X0, x1: X1, z0: Z0, z1: Z1, doors: [{ side: 's', at: 3 }], windows: [{ side: 'n', at: 4 }, { side: 'n', at: 10 }, { side: 's', at: 8 }, { side: 'e', at: 5 }, { side: 'w', at: 5 }] });
+  const timber = new THREE.Color().setHex(RK.ROOM_STONE.timber);
+  const pos = room.shell.geometry.attributes.position;
+  const col = room.shell.geometry.attributes.color;
+  const OUT = { n: [0, 0, -1], s: [0, 0, 1], e: [1, 0, 0], w: [-1, 0, 0] };
+  const dOf = (side, x, z) => (side === 'n' ? z - Z0 : side === 's' ? Z1 - z : side === 'e' ? X1 - x : x - X0);
+  const uOf = (side, x, z) => (side === 'n' || side === 's' ? x : z);
+  const v = [0, 1, 2].map(() => new THREE.Vector3());
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const WIN = { w: 1.2, y0: 0.95, y1: 2.15 };
+  let windows = 0;
+  for (const wdw of [{ side: 'n', at: 4 }, { side: 'n', at: 10 }, { side: 's', at: 8 }, { side: 'e', at: 5 }, { side: 'w', at: 5 }]) {
+    const { side, at } = wdw;
+    const u0 = at - WIN.w / 2, u1 = at + WIN.w / 2;
+    const bars = { out: [], in: [] };
+    let proud = -Infinity; // the most a neighbour beside the window (not its bars) stands out from the face
+    for (let t = 0; t < pos.count; t += 3) {
+      for (let i = 0; i < 3; i++) v[i].fromBufferAttribute(pos, t + i);
+      const us = v.map((p) => uOf(side, p.x, p.z));
+      const ys = v.map((p) => p.y);
+      const ds = v.map((p) => dOf(side, p.x, p.z));
+      const n = e1.subVectors(v[1], v[0]).cross(e2.subVectors(v[2], v[0])).normalize();
+      const o = OUT[side];
+      const facing = n.x * o[0] + n.z * o[2];
+      const isTimber = Math.abs(col.getX(t) - timber.r) < 1e-6 && Math.abs(col.getY(t) - timber.g) < 1e-6 && Math.abs(col.getZ(t) - timber.b) < 1e-6;
+      const inOpening = us.every((u) => u >= u0 - 1e-6 && u <= u1 + 1e-6) && ys.every((y) => y >= WIN.y0 - 1e-6 && y <= WIN.y1 + 1e-6);
+      const nearFace = ds.every((d) => d > -0.3 && d < T + 0.3) && ds.every((d) => Math.abs(d - ds[0]) < 1e-6); // (this side's wall, not the one across)
+      if (isTimber && inOpening && nearFace && Math.abs(facing) > 0.99) (facing > 0 ? bars.out : bars.in).push(ds[0]);
+      else if (facing > 0.99 && ds.every((d) => d <= 0 && d > -0.3) && ys.some((y) => y > WIN.y0 + 0.01 && y < WIN.y1 - 0.01) && us.some((u) => u > u0 - 1.0 && u < u1 + 1.0)) proud = Math.max(proud, -Math.min(...ds));
+    }
+    windows++;
+    // 2 uprights + 1 bar = 3 quads = 6 triangles a side
+    check(bars.out.length === 6 && bars.in.length === 6, `window ${side}@${at}: ${bars.out.length / 2} bar pieces outside, ${bars.in.length / 2} inside (3 each: two uprights and one across)`);
+    const outD = Math.max(...bars.out);
+    const inD = Math.min(...bars.in);
+    check(outD <= -0.03 - 1e-9, `window ${side}@${at}: its outer bars stand ${outD.toFixed(3)} from the outer face — set back in the reveal (or behind the open shutters)`);
+    check(inD >= T + 0.02 + 1e-9, `window ${side}@${at}: its inner bars stand at ${inD.toFixed(3)}, behind the lining at ${(T + 0.02).toFixed(2)} — set back in the reveal`);
+    check(proud <= -outD + 0.02, `window ${side}@${at}: something beside it stands ${proud.toFixed(3)} out from the face, prouder than its bars (${(-outD).toFixed(3)}) by more than 0.02`);
+  }
+  check(windows === 5 && room.audit().length === 0, `the windowed room: ${windows} windows, audit ${room.audit()}`);
+  console.log(`10 check: ${windows} ground windows, each with two uprights and one bar AT both faces (out proud of the shutters, in proud of the lining) — no reveal to hide an upright (R35, R37)`);
+}
+
 console.log(`(${((performance.now() - t0) / 1000).toFixed(1)} s)`);
 if (faults) {
   console.log(`${faults} FAULT(S)`);

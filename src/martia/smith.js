@@ -49,7 +49,7 @@ import { DATA, fill } from './data/smith.js';
 // WHAT MOVES (RULINGS R21), built here in ctx.city.live (WORLD) at the site's places and taken out in dispose():
 //   the grindstone's stone (turning while he grinds), the test post on its pivot, the barding on the horse-form (one
 //   of DATA.form.shows by the day of ctx.clock(): horse.js bardingModel) and ONE cloud of sparks (no light): off the
-//   anvil at each blow of the smith's hammer, off the stone while he grinds. All of it shown within DATA.show.near
+//   anvil at each blow of the smith's hammer, off the stone while he grinds (to the side, past his body: R37). All of it shown within DATA.show.near
 //   of the site and hidden beyond .far.
 // PEOPLE (RULINGS R22: two): the smith (chore 'hammer' at the anvil; p.hit 'clang' — sparks, and the ring heard
 //   within DATA.anvil.heard) and the apprentice (chore 'bellows' at the forge's bellows by day; abed hours, 'sweep'
@@ -92,6 +92,10 @@ const abed = (d) => !!d && (d.getHours() >= DATA.hours.abedFrom || d.getHours() 
 export function pieceName(slot, mat) {
   const m = GEAR.materialById(mat);
   return m ? fill(P.piece[slot] ?? '{m}', { m: m.name }) : '';
+}
+// the piece after "Your": its name without the article ("Your bronze sword", never "Your a bronze sword")
+export function ownName(slot, mat) {
+  return pieceName(slot, mat).replace(/^an? /, '');
 }
 export function pieceTitle(slot, mat) {
   const m = GEAR.materialById(mat);
@@ -199,6 +203,7 @@ export function createSmith(ctx) {
     const sparks = new THREE.Points(sGeo, sMat);
     sparks.name = 'smith-sparks';
     sparks.frustumCulled = false;
+    sparks.visible = false; // R37 (a): drawn only while a spark flies (three.js counts a call of nothing)
     group.add(sparks);
     ctx.city.live.add(group);
     things = { group, stone, wheel, pivot, sparks, barding: null, bardingMat: null, day: null, geos, materials, shown: true };
@@ -265,6 +270,7 @@ export function createSmith(ctx) {
       col[i * 3 + 2] = 0.22 * f;
     });
     geo.setDrawRange(0, sparkList.length);
+    things.sparks.visible = sparkList.length > 0;
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
   }
@@ -388,7 +394,7 @@ export function createSmith(ctx) {
     const can = GEAR.canSharpen(s, slot);
     if (!can.ok) {
       const row = GEAR.wornRow(s, slot);
-      const form = pieceName(slot, row?.mat ?? 'soft-steel');
+      const form = ownName(slot, row?.mat ?? 'soft-steel');
       if (can.why === 'keen') ctx.toast?.(fill(W.grindKeen, { form }));
       else if (can.why === 'coins') ctx.toast?.(fill(W.grindCoins, { price: can.price, have: can.have }));
       else ctx.toast?.(W.grindNone);
@@ -412,13 +418,18 @@ export function createSmith(ctx) {
     if (p && Math.hypot(p.x - grind.x, p.z - grind.z) > DATA.grind.leave) return grindCut(true);
     grind.t += dt;
     spin = DATA.grind.spin;
-    // the steel on the stone: sparks thrown off its rim away from him, a hiss, and a ring now and then
+    // the steel on the stone: sparks thrown off its rim to the side (the stone's own +x, away from the crank) and a
+    // little back, so they show past his body from behind him (R37's polish); a hiss, and a ring now and then
     const st = places.stone;
     if (st) {
       const fx = Math.sin(st.facing);
       const fz = Math.cos(st.facing);
+      const [sx, sz] = DATA.grind.throw; // (side, back) of the throw
+      const k = Math.hypot(sx, sz);
+      const dx = (Math.cos(st.facing) * sx - fx * sz) / k;
+      const dz = (-Math.sin(st.facing) * sx - fz * sz) / k;
       const n = Math.max(0, Math.round(DATA.grind.spark * dt + rng() - 0.5));
-      emit(n, st.x + fx * st.r * 0.75, st.y + st.r * 0.6, st.z + fz * st.r * 0.75, -fx, -fz, 1.4, 0.35);
+      emit(n, st.x + fx * st.r * 0.75, st.y + st.r * 0.6, st.z + fz * st.r * 0.75, dx, dz, 0.9, 0.45);
     }
     grind.hiss -= dt;
     if (grind.hiss <= 0) {
@@ -437,7 +448,7 @@ export function createSmith(ctx) {
     if (r?.ok) {
       grinds++;
       ctx.sfx?.coin?.();
-      ctx.toast?.(fill(W.grindDone, { form: pieceName(slot, r.row?.mat ?? 'soft-steel'), price: r.price }), 'gold');
+      ctx.toast?.(fill(W.grindDone, { form: ownName(slot, r.row?.mat ?? 'soft-steel'), price: r.price }), 'gold');
     } else ctx.toast?.(whyText(r));
   }
   function stepStone(dt) {
@@ -870,7 +881,9 @@ export const COMMANDS = [
       if (v === 'go') {
         const to = d.travel();
         if (!to) fail('The smithy is not in this city.');
-        game.martia.ctx?.standUp?.();
+        // off a seat first, through the glue's own standUp: in the real game game.martia is the DOOR
+        // (src/martia/door.js), whose ctx is its glue's (door.glue.ctx); under ?smoke= it is the glue itself (R37)
+        (game.martia.glue ?? game.martia).ctx?.standUp?.();
         game.moveTo(to.x, to.z);
         if (to.look) game.face?.(to.look.x, to.look.z);
         return `He stands at the forge, before the anvil.`;

@@ -41,7 +41,7 @@ export const DATA = {
     margin: 3, // and only while he is on the Strip's ground or this near it
   },
   figures: {
-    max: 8, // RULINGS R22: the strip's ceiling of figures shown at once, guards counted in
+    max: 6, // the strip's ceiling of figures shown at once, guards counted in (RULINGS R22's 8, lowered by R37 (e))
     within: 60, // nobody of the strip is shown beyond this
     rerank: 0.5, // seconds between two choices of who is shown
     guardNear: 30, // he is "by a gate" within this of its post: its two guards are shown first

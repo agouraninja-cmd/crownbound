@@ -43,7 +43,7 @@ import { DATA } from './data/stalls.js';
 //   never at the first look, never under ctx.quiet. (The master design asks the hands to read ctx.hour(): they
 //   read ctx.clock() — the same hour in play, and the only one a test can pin.)
 // PEOPLE (RULINGS R22): a stallholder for each of the 24 stalls and the four guards, made lazily (at most one a
-//   frame, nearest first) with townfolk.person under ctx.city.live; never more than DATA.figures.max (8) of them
+//   frame, nearest first) with townfolk.person under ctx.city.live; never more than DATA.figures.max (6: R37 (e)) of them
 //   shown at once: the nearer gate's two guards when he is within .guardNear of their post, then the holders of
 //   open stalls nearest him, within .within of the ground. A hidden holder's stall still sells: E shows him at once
 //   (the farthest shown one is hidden for him).
@@ -547,7 +547,8 @@ export function createStalls(ctx) {
         const h = him();
         if (h && clockAt) {
           const d = Math.hypot(h.x - clockAt.x, h.z - clockAt.z);
-          if (d < DATA.clock.strikeHeard) ctx.sfx?.clash?.(Math.max(0.15, 1 - d / DATA.clock.strikeHeard));
+          // (the clock's own struck-bronze tone, audio.js sfx.strike — never a sword's clash: RULINGS R37)
+          if (d < DATA.clock.strikeHeard) ctx.sfx?.strike?.(Math.max(0.15, 1 - d / DATA.clock.strikeHeard));
         }
       }
       if (p >= 1) strikeT = -1;

@@ -872,7 +872,7 @@ async function grindFor(seconds, cut = null) {
   want(d.buy('sword', 'bronze').ok, 'a bronze sword was not bought');
   S.getState().coins = 100;
   d.interact(spot('grindstone'));
-  want(!d.state().grinding && seen.toasts.at(-1)?.t === fill(W.grindKeen, { form: SMITH.pieceName('sword', 'bronze') }), `a keen blade: ${js(seen.toasts.at(-1))}`);
+  want(!d.state().grinding && seen.toasts.at(-1)?.t === fill(W.grindKeen, { form: SMITH.ownName('sword', 'bronze') }), `a keen blade: ${js(seen.toasts.at(-1))}`);
   GEAR.setWear(S.getState(), 'sword', { sharp: 0.2 });
   S.getState().coins = 14;
   d.interact(spot('grindstone'));
@@ -886,7 +886,8 @@ async function grindFor(seconds, cut = null) {
   a = snap();
   want(a.coins === 85 && a.gear.items[0].sharp === 1 && !d.state().grinding, `as the act ended: coins ${a.coins}, sharp ${a.gear.items[0].sharp}`);
   want(js(onlyIn(diffPaths(g.before, a), ['coins', 'gear.items.0.sharp', 'lastPlayedAt'])) === '[]', `the grindstone changed ${js(diffPaths(g.before, a))}`);
-  want(seen.toasts.some((x) => x.t === fill(W.grindDone, { form: SMITH.pieceName('sword', 'bronze'), price: 15 })), 'no word that the edge was honed');
+  want(seen.toasts.some((x) => x.t === fill(W.grindDone, { form: SMITH.ownName('sword', 'bronze'), price: 15 })), 'no word that the edge was honed');
+  want(seen.toasts.some((x) => x.t === 'Your bronze sword is keen again. 15 coins paid.'), `the honed line does not read plainly: ${js(seen.toasts.at(-1))}`);
   want(seen.sfx.some(([n]) => n === 'reap') && seen.sfx.some(([n, k]) => n === 'art' && k === 'clink'), 'the stone made no sound');
   // cut short at any moment: walking off, or any abort — nothing taken, nothing to give back
   let cuts = 0;
@@ -988,6 +989,23 @@ async function grindFor(seconds, cut = null) {
   };
   let r = run('go');
   want(!r.failed && moved.length === 1 && near(moved[0][0], site.marks.forge.x) && near(moved[0][1], site.marks.forge.z), `smith go: ${js(r)} moved ${js(moved)}`);
+  // (the district join, R37) the row as the TEST WORLD hands it: game.martia is main.js's DOOR (src/martia/door.js:
+  // `glue`, `districts`, no ctx of its own) — `smith go` from a seat stands him up through the glue's own standUp
+  {
+    const door = { glue, get districts() { return glue.districts; } };
+    const viaDoor = { martia: door, moveTo: (x, z) => moved.push([x, z]), face: () => {} };
+    if (player.riding) player.dismount({ atOnce: true });
+    const seat = { x: site.marks.forge.x + 1, z: site.marks.forge.z, facing: 0, stand: { x: site.marks.forge.x + 1.6, z: site.marks.forge.z } };
+    want(ctx.sitDown(seat) === true && ctx.seated() === seat, 'he could not sit before smith go through the door');
+    let said = null;
+    try {
+      said = row.run(['go'], viaDoor, { fail: (m) => { throw new Error(m); } });
+    } catch (e) {
+      said = `FAILED ${e.message}`;
+    }
+    want(/^He stands at the forge/.test(said) && ctx.seated() === null, `smith go through the door, seated: ${said} (seated ${!!ctx.seated()})`);
+    if (player.mode === 'desk') player.leaveDesk();
+  }
   const cases = [
     ['give', ['give', 'sword', 'tungsten-steel'], {}, ['gear', 'shop.owned', 'chest.wielded', 'chest.hungUp']],
     ['give', ['give', 'armor', 'adamant'], {}, ['gear']],

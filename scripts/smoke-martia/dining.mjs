@@ -249,11 +249,19 @@ async function brisk(t) {
   });
   const H = D.HOUSES.r2;
   if (!(await sitAt(t, 2))) return;
-  const order = await talkThrough(t, [0], { one: true });
-  want(order.length === 1 && order[0].who === H.waiter.name && order[0].line === H.lines.menu && order[0].replies.length === H.menu.length + 1, `Bram's order: ${say(order)}`);
-  const served = await g(() => window.__dining.stepUntil('talk', 20));
-  want(served.held, `the bowl never came: ${say(served)}`);
-  const second = await talkThrough(t, []);
+  // (Quick Plate's bowl comes off the tray NUMBERS.setDown = 0.7 s after the order, and in the page the world runs
+  // on between two evaluates: the serve talk can open within the order's own walk-through — the join's run,
+  // 2026-12-15, heard all four lines there. So the order is the FIRST line heard, and the serve talk is the rest of
+  // that walk-through, or, when nothing followed, the talk the stepped world brings.)
+  const heard = await talkThrough(t, [0], { one: true });
+  const order = heard.slice(0, 1);
+  want(order.length === 1 && order[0].who === H.waiter.name && order[0].line === H.lines.menu && order[0].replies.length === H.menu.length + 1, `Bram's order: ${say(heard)}`);
+  let second = heard.slice(1);
+  if (!second.length) {
+    const served = await g(() => window.__dining.stepUntil('talk', 20));
+    want(served.held, `the bowl never came: ${say(served)}`);
+    second = await talkThrough(t, []);
+  }
   want(second.map((x) => x.line).join(' | ') === [H.lines.serve, D.COMMON.youEat, H.lines.parting[0]].join(' | '), `Bram's serving: ${say(second.map((x) => x.line))}`);
   const after = await g(() => {
     window.__dining.steps(20);

@@ -579,6 +579,59 @@ async function press(id, choose = []) {
     const id = C.stall;
     const row = DATA.stalls[id];
     want(!save.martia?.contest?.songbird, 'the save begins with a songbird');
+    // (the district join, R37) the bird AT HOME: main.js's own homeGoods() and its 'martia' listener (read out of
+    // main.js) laid on state.js's own onChange and this very world, so the purchase below must set it on the
+    // hovel's shelf through the real commit; hidden before, on the shelf clear of the pot, the other goods untouched
+    {
+      const mainSrc = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../src/main.js'), 'utf8');
+      const goodsSrc = /function homeGoods\(\) \{[\s\S]*?\n\}/.exec(mainSrc)?.[0];
+      const heardSrc = /onChange\(\(reason\) => \{\n  if \(reason === 'martia'\) world\.applyHomeUpgrades\(homeGoods\(\)\);\n\}\);/.exec(mainSrc)?.[0];
+      want(!!goodsSrc && !!heardSrc && /world\.setRackWeapons\(looks\);\n  world\.applyHomeUpgrades\(homeGoods\(\)\);\n\}/.test(mainSrc), 'main.js does not show the home goods (homeGoods) in applyPurchases or on the reason martia');
+      // …and the lark as he comes into the hovel while he owns the bird (main.js step(), its own lines): never as
+      // he wakes inside, never without the bird, once each time he comes in
+      const tuneSrc = /\n  const inHovel = insideHovel\(\);\n  if \(inHovel && !wasInHovel && getState\(\)\.martia\?\.contest\?\.songbird\) sfx\.stageTune\('lark', 0\.45\);\n  wasInHovel = inHovel;\n/.exec(mainSrc)?.[0];
+      want(!!tuneSrc && /\nlet wasInHovel = true;[^\n]*\nfunction insideHovel\(\) \{/.test(mainSrc), 'main.js does not sing the songbird in at the hovel door');
+      for (const [has, want2] of [[false, 0], [true, 2]]) {
+        const sung = [];
+        const fake = { martia: has ? { contest: { songbird: '2026-06-03' } } : {} };
+        let inside = true;
+        const step = new Function('insideHovel', 'getState', 'sfx', `let wasInHovel = true; return () => {${tuneSrc ?? ''}};`)(() => inside, () => fake, { stageTune: (n, v) => sung.push([n, v]) });
+        for (const at of [true, true, false, false, true, true, false, true, true]) {
+          inside = at;
+          step();
+        }
+        want(sung.length === want2 && sung.every(([n, v]) => n === 'lark' && v === 0.45), `the songbird's tune at the door (bird ${has}): ${js(sung)}`);
+      }
+      if (goodsSrc && heardSrc) new Function('getState', 'world', 'onChange', `${goodsSrc}\n${heardSrc}`)(S.getState, world, S.onChange);
+      const bird = world.homeUpgrades.songbird;
+      want(bird?.isObject3D && bird.visible === false && bird.children.length > 0, `the hovel has no hidden songbird among its goods (${Object.keys(world.homeUpgrades)})`);
+      // on the pot shelf (structures.js's own numbers, read from its source): the stand's foot on its top and within
+      // its ends, the whole bird ≥ 0.02 clear of the westmost pot's widest (every point of the bird, baked or not,
+      // in the hovel's own frame: the bird's Group stands at its origin)
+      const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../src/scene/structures.js'), 'utf8');
+      const shelfSrc = src.slice(src.indexOf('// pot shelf on the -z wall'));
+      const shelf = /add\(box\(([\d.]+), ([\d.]+), [\d.]+\), WOOD_PALE, \{ x: (-?[\d.]+), y: ([\d.]+), z: -1\.18 \}\);/.exec(shelfSrc);
+      const pot = /add\(cyl\(([\d.]+), ([\d.]+), [\d.]+, 7\), CLAY, \{ x: (-?[\d.]+),/.exec(shelfSrc);
+      const pts = [new THREE.Vector3(Infinity, -Infinity, 0)]; // (no bird: a point that fails both checks below)
+      bird?.updateMatrix();
+      for (const m of bird?.children ?? []) {
+        m.updateMatrix();
+        const a = m.geometry.attributes.position;
+        const v = new THREE.Vector3();
+        for (let i = 0; i < a.count; i++) pts.push(v.fromBufferAttribute(a, i).applyMatrix4(m.matrix).applyMatrix4(bird.matrix).clone());
+      }
+      if (bird) pts.shift();
+      const lowY = Math.min(...pts.map((q) => q.y));
+      const foot = pts.filter((q) => q.y < lowY + 0.001);
+      const top = shelf ? +shelf[4] + +shelf[2] / 2 : NaN;
+      const ends = shelf ? [+shelf[3] - +shelf[1] / 2, +shelf[3] + +shelf[1] / 2] : [NaN, NaN];
+      const potWest = pot ? +pot[3] - Math.max(+pot[1], +pot[2]) : NaN;
+      const footX = [Math.min(...foot.map((q) => q.x)), Math.max(...foot.map((q) => q.x))];
+      const maxX = Math.max(...pts.map((q) => q.x));
+      want(Math.abs(lowY - top) < 0.002 && footX[0] >= ends[0] - 1e-9 && footX[1] <= ends[1], `the songbird's stand is not on the shelf (y ${lowY.toFixed(3)} on ${top}; x ${footX.map((x) => x.toFixed(3))} in ${ends})`);
+      want(maxX <= potWest - 0.02, `the songbird reaches x ${maxX.toFixed(3)}, within 0.02 of the pot at ${potWest}`);
+      want(bird?.parent && bird.parent === world.homeUpgrades.rug.parent, 'the songbird is not in the hovel with the other goods');
+    }
     save.coins = 100;
     let b = snapshot();
     let r = await press(id, [1]);
@@ -601,6 +654,12 @@ async function press(id, choose = []) {
     r = await press(id, [0]);
     const day = CLOCK.dayKey(clockNow);
     want(save.coins === 320 && save.martia?.contest?.songbird === day, `the songbird bought: ${save.coins} coins, section ${js(save.martia?.contest)}`);
+    // (R37) …and it stands on the hovel's shelf now (the commit's 'martia', heard by main.js's own listener), the
+    // chapwoman's goods as the save says
+    {
+      const up = world.homeUpgrades;
+      want(up.songbird?.visible === true && ['rug', 'trophy', 'bolster', 'cloth'].every((k) => up[k].visible === save.shop.owned.includes(k)), `after the sale the hovel shows ${js(Object.fromEntries(Object.entries(up).map(([k, o]) => [k, o.visible])))}`);
+    }
     want(js(save.martia.contest) === js({ songbird: day }), `the section after the bird: ${js(save.martia.contest)}`);
     const allowed = ['coins', !b.martia ? 'martia' : !b.martia.contest ? 'martia.contest' : 'martia.contest.songbird'];
     sameBut(b, snapshot(), allowed, 'the songbird');

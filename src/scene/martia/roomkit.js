@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { softDotTexture } from '../sprites.js';
 import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp, rack as rackProp, shelf as shelfProp } from '../peaks/props.js';
 import { PALETTE } from './faces.js';
@@ -15,7 +16,8 @@ import { PALETTE } from './faces.js';
 // finish() from its furnish(), long after. So:
 //   raiseRoom(...)          writes AT ONCE: each wall's colliders (turned rects WALL_T = 0.5 thick), each doorway
 //                           (kit.doorway: the gap left, its lintel { y0: 2.2, y1: 6 }), the sight boxes, the
-//                           camera's room (kit.room: ceilY, dist, peace); builds `shell` and adds it and the
+//                           camera's room (kit.room: ceilY, dist, peace; shut unless a side is open: R37 (f));
+//                           builds `shell` and adds it and the
 //                           empty, hidden `furn` to the site's group (kit.add)
 //   table / counter / bench / hearth / cask / rack / stair / put({ solid })
 //                           write their collider the moment they are called, and only REMEMBER what to draw
@@ -176,6 +178,10 @@ const SILL_Y = 0.95;
 const HEAD_Y = 2.15;
 const FLOOR_Y = 0.05;
 const LINING = 0.02; // the inside faces (furn) stand this far in from the stone's
+// a ground window's glazing bars (R35, R37): outside, this far out from the wall's face (proud of the open shutters
+// at −0.03); inside, BARS_PROUD in front of the lining — never set back in the reveal, where a jamb hides an upright
+const BARS_OUT = -0.035;
+const BARS_PROUD = 0.012;
 const FLAME_BOOST = 1.7;
 const MAX_TOP = 14; // DESIGN §1: no building in a street he walks is over 14 high (audit() names a room that is)
 
@@ -206,9 +212,11 @@ void main() {
 // The room's glow wears the color of what it falls on: the emissive (the knob setGlow turns, as the brief has
 // it) is multiplied in the shader by the surface's own vertex color and a little more on faces that look up, so
 // a lamp-lit room keeps its colors and its shapes instead of one flat wash. Still a MeshLambertMaterial; one
-// program for every room.
+// program for every room. `plain`: a material with no vertex colors (a few of the player's own pieces) wears it in
+// its own color instead (diffuseColor: the color, times the vertex color where there is one), its own program.
 const GLOW_GAIN = 2.6;
-function tintGlow(mat) {
+function tintGlow(mat, plain = false) {
+  const own = plain ? 'diffuseColor.rgb' : 'vColor.rgb';
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
@@ -216,11 +224,11 @@ function tintGlow(mat) {
       {
         vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
         float up = dot(normal, upV);
-        totalEmissiveRadiance *= vColor.rgb * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
+        totalEmissiveRadiance *= ${own} * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
       }`
     );
   };
-  mat.customProgramCacheKey = () => 'roomkit-glow';
+  mat.customProgramCacheKey = () => (plain ? 'roomkit-glow-plain' : 'roomkit-glow');
 }
 
 // ----- small sure things -----
@@ -432,6 +440,139 @@ const PICTO = {
 };
 
 // ======================================================================================================
+// RULINGS R37 (the polish): A FIGURE IN A LAMP-LIT ROOM AFTER DARK. The city's handle (citykit.js) dresses a
+// townsfolk figure standing in one of its rooms by night in indoorWear(its own material, k): a copy of it whose
+// emissive is the rooms' own GLOW × k worn in the figure's own colors (tintGlow, as a room's walls wear theirs) —
+// so a man at a lit table reads as a man, not a dark cut-out. No light is added; out of a room, or by day, the
+// figure wears its own material again (a figure outside the city's rooms never changes). One copy a material.
+// The player and the club's duelist wear it too (citykit.js warmFigures): the player's baked pieces are
+// vertex-colored like a figure's, a few are plain (tintGlow's `plain`). A copy is never shared (bake() folds only
+// `shared` materials); ownWear(copy) is the material it was copied from, ownWear(anything else) the thing itself.
+const indoor = new WeakMap(); // own material → its copy (weak: a duelist's own cloth goes with him)
+const copied = new WeakMap(); // copy → its own material
+export function indoorWear(base, k) {
+  base = ownWear(base);
+  let m = indoor.get(base);
+  if (!m) {
+    m = base.clone();
+    m.name = `${base.name}-indoor`;
+    m.userData.shared = false;
+    tintGlow(m, !base.vertexColors);
+    indoor.set(base, m);
+    copied.set(m, base);
+  }
+  m.emissive.setRGB(GLOW[0] * k, GLOW[1] * k, GLOW[2] * k);
+  return m;
+}
+export const ownWear = (m) => copied.get(m) ?? m;
+
+// RULINGS R37 (b): A SITE'S STONE FOLDED INTO ONE DRAW. The city calls foldShells(kit.group) once a site's builder
+// has returned (every sign and chimney is on by then: R19 — a shell is rebuilt only while its site is built, by
+// sign() and hearth()). Every room shell standing in the group (SHELL_MAT, in the group's own frame) and every other
+// plain stone mesh of the group (a Lambert of vertex colors, flat, casting, nothing else on it: a yard wall, a front)
+// become ONE mesh in SHELL_MAT, 'martia-<site>-stone'; the shells' insides (each in its room's own glowing
+// material) become ONE mesh too, 'martia-<site>-insides' (foldInsides below: each room still glows in its own color,
+// read from its own material every frame), and group.userData.insides lists what draws them (the city hides it
+// while he is far: R37 (a)). The rooms keep their `shell` and `shellInside` objects, out of the scene (audit()
+// reads their geometry; setGlow still turns their materials). Nothing that moves or is shown and hidden is folded.
+// → the folded mesh, or null.
+export function foldShells(group) {
+  const plain = (m) => m === SHELL_MAT || (m?.isMeshLambertMaterial && m.vertexColors && m.flatShading && !m.polygonOffset && !m.map && !m.transparent && m.side === THREE.FrontSide && m.emissive.getHex() === 0 && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey);
+  const sign = (g) => (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map((k) => `${k}${g.attributes[k].itemSize}`).join(',');
+  const shells = group.children.filter((o) => o.isMesh && o.material === SHELL_MAT && o.visible);
+  if (!shells.length) return null;
+  const want = sign(shells[0].geometry);
+  const stone = group.children.filter((o) => o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.visible && o.castShadow && plain(o.material) && sign(o.geometry) === want && (shells.includes(o) || o.children.length === 0));
+  if (stone.length < 2) return null;
+  const geos = stone.map((o) => {
+    if (o.matrixAutoUpdate) o.updateMatrix();
+    return o.geometry.clone().applyMatrix4(o.matrix);
+  });
+  const merged = mergeGeometries(geos, false);
+  for (const g of geos) g.dispose();
+  if (!merged) return null;
+  const mesh = new THREE.Mesh(merged, SHELL_MAT);
+  mesh.name = `${group.name}-stone`;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.matrixAutoUpdate = false;
+  const insides = [];
+  for (const o of stone) {
+    for (const inside of [...o.children]) {
+      group.add(inside); // (a shell's inside: identity in the shell, as in the group)
+      insides.push(inside);
+    }
+    group.remove(o);
+  }
+  group.add(mesh);
+  // (a site's plain floors laid over the ground with the rooms' own depth offset — the smithy's yard — draw with the
+  // insides: their glow is none)
+  const m0 = insides[0]?.material;
+  const laid = (o) => {
+    const m = o.material;
+    return o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.visible && !o.castShadow && o.children.length === 0 && !insides.includes(o) && m?.isMeshLambertMaterial && m.vertexColors && m.flatShading && m.polygonOffset && m.polygonOffsetFactor === m0.polygonOffsetFactor && m.polygonOffsetUnits === m0.polygonOffsetUnits && !m.map && !m.transparent && m.side === THREE.FrontSide && m.emissive.getHex() === 0 && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+  };
+  const floors = m0 ? group.children.filter(laid) : [];
+  group.userData.insides = foldInsides(group, insides, floors);
+  return mesh;
+}
+
+// RULINGS R37 (b): THE ROOMS' INSIDES OF A SITE IN ONE DRAW. Each room's inside faces wear its own material (its
+// glow, set by setGlow, in its own color: a restaurant's is its own). Folded, each vertex carries its room's number
+// (`roomIx`) and the one material reads every room's emissive from that room's own material each time it is drawn
+// (uniform uGlow[], the very Color objects setGlow turns), wearing it as tintGlow does: the same pixels, one draw.
+// The insides must share one kind of geometry and stand at the group's identity (as a shell's inside does); else
+// they are left as they were. `floors` (plain, unlit, the same depth offset) join them with no glow (a black one).
+// While the eye is in one of the site's rooms the city kit draws them first (citykit.js insidesFirst, R37: the
+// frame's milliseconds); their depth offset puts them nearer than any face they lie on, so the order never decides
+// a pixel.
+// → the meshes that draw the insides now.
+function foldInsides(group, insides, floors = []) {
+  const sign = (g) => (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map((k) => `${k}${g.attributes[k].itemSize}`).join(',');
+  const parts = [...insides, ...floors];
+  const ok = parts.length >= 2 && parts.every((o) => o.isMesh && o.material?.isMeshLambertMaterial && o.material.vertexColors && !o.castShadow && o.geometry.attributes.position?.count > 0 && sign(o.geometry) === sign(parts[0].geometry));
+  if (!ok) return insides;
+  const geos = parts.map((o, i) => {
+    if (o.matrixAutoUpdate) o.updateMatrix();
+    const g = o.geometry.clone().applyMatrix4(o.matrix);
+    g.setAttribute('roomIx', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(i), 1));
+    return g;
+  });
+  const merged = mergeGeometries(geos, false);
+  for (const g of geos) g.dispose();
+  if (!merged) return insides;
+  const m0 = parts[0].material;
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: m0.polygonOffsetFactor, polygonOffsetUnits: m0.polygonOffsetUnits });
+  mat.name = `${group.name}-insides`;
+  // (the rooms' own emissive Colors: read, never written, here; a floor's is none)
+  const glows = parts.map((o) => (insides.includes(o) ? o.material.emissive : new THREE.Color(0, 0, 0)));
+  const n = glows.length;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uGlow = { value: glows };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float roomIx;\nvarying float vRoom;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoom = roomIx;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vRoom;\nuniform vec3 uGlow[${n}];`).replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      {
+        vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+        float up = dot(normal, upV);
+        totalEmissiveRadiance = uGlow[int(vRoom + 0.5)] * vColor.rgb * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
+      }`
+    );
+  };
+  mat.customProgramCacheKey = () => `roomkit-glow-${n}`;
+  const mesh = new THREE.Mesh(merged, mat);
+  mesh.name = `${group.name}-insides`;
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  mesh.matrixAutoUpdate = false;
+  for (const o of parts) group.remove(o);
+  group.add(mesh);
+  return [mesh];
+}
+
 export function raiseRoom(kit, spec = {}) {
   if (!kit || typeof kit.rect !== 'function' || typeof kit.doorway !== 'function') fail('raiseRoom needs a city kit (citykit.createKit)');
   const { id, doors = [], open = null, windows = [], peace = true, vault = false, emissive, roof = 'gable', chimneys = [], upperWindows = true } = spec;
@@ -580,7 +721,7 @@ export function raiseRoom(kit, spec = {}) {
     for (const [a, b] of less(span, gaps.map((o) => [o.u0, o.u1]))) boxOf(a, b, 0);
     for (const o of gaps) boxOf(o.u0, o.u1, DOOR_H);
   }
-  const record = kit.room({ id, x0: ix0, x1: ix1, z0: iz0, z1: iz1, ceilY, dist: camDist, peace });
+  const record = kit.room({ id, x0: ix0, x1: ix1, z0: iz0, z1: iz1, ceilY, dist: camDist, peace, shut: !open }); // (shut: R37 (f))
 
   // ----- the room's own material: the shell's inside and the furnishing; its emissive is the night's glow -----
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -682,9 +823,12 @@ export function raiseRoom(kit, spec = {}) {
           strip(side, o.u0 - 0.1, o.u1 + 0.1, o.y0 - 0.1, o.y0, -0.1, 0, stone.sill);
           s.quad(P(side, o.u0 - w / 2 - 0.05, o.y0, -0.03), P(side, o.u0 - 0.05, o.y0, -0.03), P(side, o.u0 - 0.05, o.y1, -0.03), P(side, o.u0 - w / 2 - 0.05, o.y1, -0.03), out, stone.shutter);
           s.quad(P(side, o.u1 + 0.05, o.y0, -0.03), P(side, o.u1 + w / 2 + 0.05, o.y0, -0.03), P(side, o.u1 + w / 2 + 0.05, o.y1, -0.03), P(side, o.u1 + 0.05, o.y1, -0.03), out, stone.shutter);
-          // the glazing bars: two upright and one across at the middle — six lights
+          // the glazing bars: two upright and one across at the middle — six lights. Each side's set stands AT its own
+          // face, just proud of what is beside it (outside the open shutters at −0.03, inside the lining LINING): set
+          // back in the 0.5 reveal, a steep look hid one upright behind a jamb and left a lone cross (R35; the club's
+          // checker saw one from inside the bar room — the district join, R37). Each set faces its own side only.
           const yt = (o.y0 + o.y1) / 2;
-          for (const [d0, n] of [[T * 0.4, neg(out)], [T * 0.6, out]]) {
+          for (const [d0, n] of [[BARS_OUT, out], [T + LINING + BARS_PROUD, neg(out)]]) {
             for (const um of [o.u0 + w / 3, o.u0 + (2 * w) / 3]) s.quad(P(side, um - 0.03, o.y0, d0), P(side, um + 0.03, o.y0, d0), P(side, um + 0.03, o.y1, d0), P(side, um - 0.03, o.y1, d0), n, stone.timber);
             s.quad(P(side, o.u0, yt - 0.03, d0), P(side, o.u1, yt - 0.03, d0), P(side, o.u1, yt + 0.03, d0), P(side, o.u0, yt + 0.03, d0), n, stone.timber);
           }

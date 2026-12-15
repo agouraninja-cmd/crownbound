@@ -236,7 +236,7 @@ async function grind(t) {
   const captions = await t.captions();
   const toasts = await t.toasts();
   want(captions.includes(W.grindStart), `the act began with no caption: ${captions}`);
-  want(toasts.includes(fillIn(W.grindDone, { form: 'a bronze sword', price: 15 })), `no word that the edge was honed: ${toasts}`);
+  want(toasts.includes(fillIn(W.grindDone, { form: 'bronze sword', price: 15 })), `no word that the edge was honed: ${toasts}`);
   // cut short: dulled again, E, a second, two steps off
   await g(() => window.__sm.d().dull() && true);
   await g(() => window.__sm.atSpot('grindstone'));

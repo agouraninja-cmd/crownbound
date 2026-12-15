@@ -278,7 +278,7 @@ export const CHALLENGE = {
   busy: 'One bout at a time, friend. Let this one finish first.',
   replies: { ladder: 'Ladder bout.', friendly: 'Friendly bout.', rules: 'What are the rules?', no: 'Not now.' },
   rules: [
-    'First to three touches wins. He is open as his blow comes and just after it, from behind, or while stunned.',
+    'First to three touches wins. He is open right after his blow, hit or miss, from behind, or while stunned.',
     'Any other blow from his front, he parries. Nobody bleeds here: we score touches, not wounds.',
     'Hands and steel in the ring. No engines, no snares, no fire pots. And a shout scores nothing here.',
     'One ladder bout a day, at a stake of your choosing. Friendly bouts against men you’ve met are free.',

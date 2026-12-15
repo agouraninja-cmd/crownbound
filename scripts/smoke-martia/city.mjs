@@ -515,8 +515,9 @@ const VIEWS = {
   'city-road-180': { him: 'road-180', look: [0, -167, 6] },
 };
 // RULINGS R34: these two are over 250k by the world's weight beyond the walls; the city's own share is held there
+// (R37: the city's fabric PLUS every district site, 85,000 — 60k the city's, 25k the districts'; was 60,000)
 const WORLD_HEAVY = { 'city-strip-north-s': 1, 'city-road-180': 1 };
-const BUDGET = { calls: 120, tris: 250000, ms: 400, cityTris: 60000 };
+const BUDGET = { calls: 120, tris: 250000, ms: 400, cityTris: 85000 };
 
 async function cityWeight(t) {
   const { g, want } = t;
@@ -629,7 +630,7 @@ async function cityWeight(t) {
   for (const r of rows) {
     want(r.calls <= BUDGET.calls, `${r.name}: ${r.calls} draw calls (≤ ${BUDGET.calls})`);
     want(r.ms <= BUDGET.ms, `${r.name}: a frame of ${r.ms} ms (≤ ${BUDGET.ms})`);
-    if (WORLD_HEAVY[r.name]) want(r.cityTris <= BUDGET.cityTris, `${r.name}: the city's own share is ${r.cityTris} triangles (≤ ${BUDGET.cityTris}; RULINGS R34)`);
+    if (WORLD_HEAVY[r.name]) want(r.cityTris <= BUDGET.cityTris, `${r.name}: the city's own share is ${r.cityTris} triangles (≤ ${BUDGET.cityTris}; RULINGS R34, R37)`);
     else want(r.tris <= BUDGET.tris, `${r.name}: ${r.tris} triangles (≤ ${BUDGET.tris})`);
   }
 }

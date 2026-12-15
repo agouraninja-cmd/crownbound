@@ -28,11 +28,12 @@ export const DATA = {
     leave: 1.2, // he may shift this far from where he began before it is cut short (walking off)
     spin: 11, // radians a second of the stone while it turns (it slows to rest after)
     spark: 70, // sparks a second off the stone
+    throw: [1, 0.45], // their way off the rim: to the side (the stone's +x) and a little back from him, past his body
     hiss: 0.14, // seconds between two strokes of the stone's hiss
     ringAt: [0.4, 1.4, 2.4], // seconds into the act at which the steel rings on the stone
   },
   anvil: { sparks: 9, heard: 16, volume: 0.32 }, // a burst at each blow of the smith's hammer; heard within 16
-  sparks: { max: 64, life: 0.45, speed: 2.6, size: 0.06, fall: 7.5 }, // the one cloud of sparks (no light)
+  sparks: { max: 64, life: 0.45, speed: 2.6, size: 0.1, fall: 7.5 }, // the one cloud of sparks (no light)
   post: { stiff: 30, damp: 4.6, kick: 3.2, kickPer: 0.9, kickMax: 9, tiltMax: 0.35 }, // the test post's spring (the pells' own numbers)
   hail: { within: 14 }, // the smith calls out once a visit, by day, when he first comes this near
   // the barding on the horse-form: one of these by the day (ctx.clock()'s date), the smith's work on show

@@ -598,11 +598,22 @@ function standAt(mx, mz) {
   P.pos.x = keeper.x;
   P.pos.z = keeper.z;
   want(glue.nearest() === null, 'seated, E offers another district’s spot');
+  // (the district join, R37) seated, his own district's spots — but never the sit spot of the very seat he sits
+  // on, whatever its radius (the Strip's bench spots are 0.8 round a stand 0.66 from the seat): a spot of the
+  // dining room's laid on the chair's own point for the bench, and taken up again
   P.pos.x = chair.x;
   P.pos.z = chair.z;
-  want(glue.nearest()?.spot === chair, 'seated, E does not offer his own district’s spot');
+  const menu = { id: 'bench-menu', kind: 'talk', district: 'dining', site: 'fixture', x: chair.x, z: chair.z, radius: 1, label: 'the menu', off: false };
+  city.spots.push(menu);
+  want(glue.nearest()?.spot === menu, 'seated, E does not offer his own district’s spot (or offers his own seat over it)');
+  city.spots.pop();
+  const chairRadius = chair.radius;
+  chair.radius = 2;
+  want(glue.nearest() === null, 'seated, E offers the sit spot of the very seat he sits on');
   P.pos.x = sitPos.x;
   P.pos.z = sitPos.z;
+  want(glue.nearest() === null, 'seated, on the seat itself, E offers the sit spot of the very seat he sits on');
+  chair.radius = chairRadius;
 }
 
 // ---------- SITTING ----------
@@ -815,6 +826,62 @@ function standAt(mx, mz) {
   want(P.peaceful === false && world.home.every((h) => h.shown()) && P.paceCap === null, 'a journey from inside the walls did not put back what was before');
   P.respawn(W(0, -10).x, W(0, -10).z);
   glue.update(DT);
+}
+
+// ---------- (the district join, R37) a district that dies holding something: fault() lets it go ----------
+// The race holds the keys through its count, may cap her pace and lets her gallop on the course; a race that throws
+// mid-count would never say hold(false) or onCourse(false). The glue lets go of all three as abortAll does, and
+// hands the keys back through game.release() — at once, or, while a living district's fade still holds them, as
+// it lifts. Last in this part: the race's and the club's spies are dead from here on.
+{
+  standAt(0, -28);
+  P.setEnabled(true);
+  seen.released = 0;
+  const told = console.error;
+  const errors = [];
+  console.error = (...a) => errors.push(a.join(' '));
+  const dies = (id) => {
+    glue.districts[id].update = () => {
+      throw new Error(`the bench's ${id} fails`);
+    };
+    glue.update(DT);
+  };
+  // (0) (the district join's check) the race alive and RUNNING, another district dies: the hold, cap and course
+  // are the race's own and stay (no keys handed back before its flag); the race lets them go itself
+  {
+    ctx.ride.hold(true);
+    ctx.ride.paceCap(3);
+    ctx.ride.onCourse(true);
+    glue.districts.race.busy = () => true;
+    dies('smith');
+    const s0 = glue.state();
+    want(s0.dead.includes('smith') && errors.length === 1, `the smith did not die once (${s0.dead}, ${errors.length} said)`);
+    want(s0.held === true && s0.pace === 3 && s0.onCourse === true && glue.holdsKeys() === true && seen.released === 0 && P.isEnabled() === false, `a running race's hold was let go by the smith's death: held ${s0.held}, pace ${s0.pace}, onCourse ${s0.onCourse}, released ${seen.released}`);
+    delete glue.districts.race.busy;
+    errors.length = 0; // (the parts below count their own)
+  }
+  // (a) the hold alone: given back at once
+  ctx.ride.hold(true);
+  ctx.ride.paceCap(3);
+  ctx.ride.onCourse(true);
+  want(glue.holdsKeys() === true && P.isEnabled() === false && glue.state().pace === 3 && glue.state().onCourse === true, 'the race’s hold, cap and course were not in force');
+  dies('race');
+  let s = glue.state();
+  want(s.dead.includes('race') && !('race' in glue.districts) && errors.length === 1, `the race did not die once (${s.dead}, ${errors.length} said)`);
+  want(s.held === false && s.pace === null && s.onCourse === false, `a dead race still holds: held ${s.held}, pace ${s.pace}, onCourse ${s.onCourse}`);
+  want(glue.holdsKeys() === false && seen.released === 1 && P.isEnabled() === true, `the keys a dead district held were not handed back once (released ${seen.released}, held ${glue.holdsKeys()})`);
+  // (b) the hold, and a fade under way: kept until the fade lifts, then given back once
+  let lifted = null;
+  ctx.ride.hold(true);
+  ctx.fade(0.2).then((v) => (lifted = v));
+  dies('club');
+  s = glue.state();
+  want(s.dead.includes('club') && s.held === false && errors.length === 2, `the club did not die once, or its hold stayed (${s.dead}, held ${s.held})`);
+  want(glue.holdsKeys() === true && seen.released === 1 && P.isEnabled() === false, 'the keys were handed back while a fade still held them');
+  for (let i = 0; i < 40; i++) glue.update(DT);
+  await null;
+  want(lifted === true && glue.holdsKeys() === false && seen.released === 2 && P.isEnabled() === true, `after the fade the keys did not come back once (released ${seen.released}, held ${glue.holdsKeys()})`);
+  console.error = told;
 }
 
 // =====================================================================================================

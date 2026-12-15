@@ -5,14 +5,21 @@
 // main.js stands it up — with two COUNTING functions handed in as `game.wear` (gear.js's own two are ES exports:
 // they cannot be spied on) — then stepped by hand. What it proves:
 //   · a SPAR foe (foes.spawn(…, { spar })) on open ground and in the fixture's room: no HP moves on either side
-//     over 200 exchanged blows; onHit({ open, fromBehind, stunned, art }) — `open` only from the end of its
-//     windup until stats.open seconds after its blow, hit or miss (swept in 0.05 s steps for the five rungs, and
-//     to the blow alone with no stats.open), `fromBehind` past 100° off its facing, `stunned` as it was when
+//     over 200 exchanged blows; onHit({ open, fromBehind, stunned, art }) — `open` only from its blow, hit or
+//     miss, for stats.open seconds (swept in 0.05 s steps for the five rungs; never with no stats.open: R37, no
+//     longer from the end of its windup), `fromBehind` past 100° off its facing, `stunned` as it was when
 //     struck; one swing or art → at most one onHit; burn, fear and root do nothing to it, and turrets, traps and
 //     zones never touch it; its own blow calls onBlow() and blowTaken(), never a hurt; its bar is never drawn;
 //   · the ring's refusal (R24): with spar.refusal given, a turret, a trap, a zone and the Fire Pot (R31) are refused
 //     as 'ring' with that very line said, nothing spent, no cooldown begun; other arts are cast; once it is gone all are;
 //   · f.guard(seconds) (untouchable, not striking, backing off) and f.feint() (a windup broken off);
+//   · THE DUEL'S BALANCE (the district join, R37), on the hook with the ring's own scoring (first to three, both
+//     untouchable 1.2 s after a touch while it steps back to guard): at every rung a scripted MASHER (in at arm's
+//     length, swinging as fast as a swing allows) never finds it open before its blow has touched him, and loses
+//     or scrapes rungs 2–5, and so does a ROOTED masher who never steps (each swing roots his feet in play: his
+//     parried blows must not push it out of its own reach — the join's check); a scripted PATIENT fighter (out of its reach from its windup to its blow, a swing in
+//     the opening) wins every rung and is never touched; rung 1 stays gentle: a slow patient fighter (a third of
+//     a second late into the opening) still wins it;
 //   · `stats` overrides take (the five rungs of DESIGN §6: windup, cooldown, speed, open);
 //   · band 'duel' is no business of arc.js (nothing said, nothing finished, nothing counted);
 //   · `chance` (R25): the same chance plays the same bout step for step with no Math.random at all; two differ;
@@ -75,6 +82,7 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
 const D2R = Math.PI / 180;
 const VERBOSE = process.argv.includes('--verbose');
 const note = (text) => VERBOSE && console.log(`  ${text}`);
+let balanceNote = ''; // (the duel's balance, R37: told on the last line)
 
 // ---------- the BASE commit's own modules (read out of git, their imports pointed at this tree's) ----------
 const BASE_REV = 'cf152f3'; // the commit the Martia builders started from
@@ -316,9 +324,11 @@ for (const [i, stats] of [...RUNGS.map((r, i) => [i + 1, r]), ['no open', { wind
     want(near((o.Tb - o.Ts) * DT, 0.18, DT + 1e-9), `${what}: its blow came ${((o.Tb - o.Ts) * DT).toFixed(3)} s into the stroke`);
     const K = Math.round((stats.open ?? 0) / DT);
     let wrong = 0;
-    for (const p of o.probes) if (p.open !== (o.Ts <= p.k && p.k < o.Tb + K) || p.landed !== true || p.told !== 1) wrong += 1;
+    // (R37: open from its BLOW for stats.open — it was from the end of its windup, Ts; with no stats.open, never)
+    for (const p of o.probes) if (p.open !== (o.Tb <= p.k && p.k < o.Tb + K) || p.landed !== true || p.told !== 1) wrong += 1;
     want(wrong === 0, `${what}: ${wrong} of ${o.probes.length} probes found it open where it was not (or shut where it was open)`);
-    want(o.probes.some((p) => p.open) && o.probes.some((p) => !p.open), `${what}: the sweep never found it both open and shut`);
+    want((K > 0 ? o.probes.some((p) => p.open) : o.probes.every((p) => !p.open)) && o.probes.some((p) => !p.open), `${what}: the sweep never found it both open and shut (or, with no stats.open, found it open)`);
+    want(!o.probes.some((p) => p.open && p.k < o.Tb), `${what}: open before its blow (from its windup's end: R37)`);
     want(o.blows === (miss ? 0 : 1) && o.taken === o.blows && o.hurt === 0, `${what}: its blow called onBlow ${o.blows}, blowTaken ${o.taken}, hurt ${o.hurt}`);
     const C = o.f.C;
     want(C.windup === stats.windup && C.cooldown === stats.cooldown && C.speed === stats.speed && C.open === stats.open && C.hp === CONFIG.foes.militia.hp && C.damage === CONFIG.foes.militia.damage, `${what}: the stats did not take over the kind's own`);
@@ -393,7 +403,7 @@ for (const [i, stats] of RUNGS.entries()) {
   const f = H.foes.spawn('militia', 0, 0, { band: 'duel', stats: RUNGS[1], look: 'duel-4', spar: ring, chance: 9 });
   for (let n = 0; f.state !== 'windup' && n < 2400; n++) H.foes.update(DT);
   f.guard(1.2);
-  want(f.state === 'chase' && f.windup === 0 && f.attack === -1 && !f.opening && f.openLeft === 0, 'guard did not break off the windup in hand');
+  want(f.state === 'chase' && f.windup === 0 && f.attack === -1 && f.openLeft === 0, 'guard did not break off the windup in hand');
   const n0 = ring.hits.length;
   want(f.target.hit(1, 0, 1.2, {}, TOKEN()) === false && ring.hits.length === n0, 'a blow landed on a foe stepped back to guard');
   let struckAt = false;
@@ -423,6 +433,118 @@ for (const [i, stats] of RUNGS.entries()) {
   }
   want(!striking && !opened && ring.blows === 0, 'a feinted windup struck, or left it open');
   want(f.state !== 'windup' && f.feint() === false, 'feint broke off a windup that was not there');
+}
+
+// --- THE DUEL'S BALANCE (the district join, R37): a masher and a patient fighter on the hook, at every rung ---
+// The ring's own scoring, as club.js keeps it: a blow of his with damage scores when it finds the duelist open, from
+// behind or stunned, else it is parried; its blow on him scores for it; after any touch both are untouchable for 1.2 s
+// and it steps back to guard (said after the step, never inside foes.js's own: club.js's guardDue). First to three.
+// His swing is paced as player.js paces one: one every attackDuration, landing 0.55 into it, and only within his
+// reach (attackRange + its body's radius); he moves no faster than a sprint.
+{
+  const SWING = CONFIG.player.attackDuration;
+  const LAND = SWING * 0.55;
+  const SPRINT = CONFIG.player.walkSpeed * CONFIG.player.sprintMult;
+  const REACH = (f) => CONFIG.player.attackRange + f.target.r; // (his bare hands: no weapon's reach added)
+  function duel(stats, way, { chance = 21, late = 0, max = 90 } = {}) {
+    const H = harness({ at: { x: 0, z: 1.3 } });
+    const out = { me: 0, foe: 0, parried: 0, openBeforeBlow: 0, events: [] };
+    let safe = 0;
+    let guardDue = false;
+    let windupSeen = false; // (since its last windup began: did one of his blows find it open before its blow came?)
+    const touch = (side, how) => {
+      out[side] += 1;
+      out.events.push(`${side}:${how}`);
+      safe = 1.2;
+      guardDue = true;
+    };
+    const ring = {
+      onHit(info) {
+        if (safe > 0 || out.me >= 3 || out.foe >= 3) return;
+        if (info.open && windupSeen) out.openBeforeBlow += 1;
+        if (info.open || info.fromBehind || info.stunned) touch('me', info.open ? 'open' : info.fromBehind ? 'behind' : 'stunned');
+        else out.parried += 1;
+      },
+      onBlow() {
+        windupSeen = false;
+        if (safe > 0 || out.me >= 3 || out.foe >= 3) return;
+        touch('foe', 'blow');
+      },
+    };
+    const f = H.foes.spawn('militia', 0, 0, { band: 'duel', home: { x: 0, z: 0, r: 3 }, stats, look: 'duel-1', spar: ring, chance });
+    const me = H.player.pos;
+    let t = 0;
+    let pressed = -Infinity;
+    let lands = null;
+    let openedAt = null; // (the slow fighter's: when the window opened, to come in `late` after it)
+    for (let k = 0; k < max / DT && out.me < 3 && out.foe < 3; k++) {
+      const was = f.state;
+      H.foes.update(DT);
+      if (f.state === 'windup' && was !== 'windup') windupSeen = true;
+      if (guardDue) {
+        guardDue = false;
+        f.guard(safe);
+      }
+      safe = Math.max(0, safe - DT);
+      t += DT;
+      const open = f.openLeft > 0;
+      if (open && openedAt === null) openedAt = t;
+      if (!open) openedAt = null;
+      const busy = f.state === 'windup' || f.state === 'strike';
+      // where he goes: the masher in at arm's length; the patient man just out of its reach (2.15) from its windup
+      // to its blow, else in close enough to draw its windup — and to strike it as the window opens. The ROOTED
+      // masher never steps: in play each swing roots his feet (player.js), and a masher's swings come back to back
+      if (way !== 'rooted') {
+        const want2 = way === 'masher' ? 1.3 : busy ? 2.22 : 1.55;
+        const dx = me.x - f.x;
+        const dz = me.z - f.z;
+        const d = Math.hypot(dx, dz) || 1;
+        const goX = f.x + (dx / d) * want2;
+        const goZ = f.z + (dz / d) * want2;
+        const step = Math.hypot(goX - me.x, goZ - me.z);
+        const most = SPRINT * DT;
+        const kk = step > most ? most / step : 1;
+        me.x += (goX - me.x) * kk;
+        me.z += (goZ - me.z) * kk;
+      }
+      const dNow = Math.hypot(me.x - f.x, me.z - f.z);
+      // his swing: pressed, then landing LAND later within his reach
+      if (lands !== null && t >= lands) {
+        lands = null;
+        if (Math.hypot(me.x - f.x, me.z - f.z) <= REACH(f)) f.target.hit(1, me.x, me.z, {}, TOKEN());
+      }
+      const ready = t - pressed >= SWING;
+      const swingNow = way === 'masher' || way === 'rooted' ? true : open && t - openedAt >= late - 1e-9 && dNow < REACH(f) - 0.15;
+      if (ready && swingNow) {
+        pressed = t;
+        lands = t + LAND;
+      }
+    }
+    out.result = out.me >= 3 ? 'win' : out.foe >= 3 ? 'loss' : 'none';
+    return out;
+  }
+  const table = [];
+  for (const [i, stats] of RUNGS.entries()) {
+    const r = i + 1;
+    const m = duel(stats, 'masher');
+    const p = duel(stats, 'patient');
+    table.push(`${r}: masher ${m.result} ${m.me}–${m.foe} (${m.parried} parried), patient ${p.result} ${p.me}–${p.foe}`);
+    want(m.openBeforeBlow === 0, `rung ${r}: the masher found it open ${m.openBeforeBlow} times before its blow came (R37)`);
+    if (r >= 2) want(m.result === 'loss' || (m.result === 'win' && m.foe >= 2), `rung ${r}: the masher won ${m.me}–${m.foe} (he must lose or scrape it: R37)`);
+    want(m.result !== 'none', `rung ${r}: the masher's bout came to no end in 90 s`);
+    // (the district join's check) the masher as play makes him, rooted where he stands by his own swings: his
+    // parried blows must not push it out of its own reach as it winds up (its blow would fall short, the window
+    // open on the miss, and his next swing score — a parried blow is no blow, and throws it back no more)
+    const ro = duel(stats, 'rooted');
+    table.push(`${r}: rooted masher ${ro.result} ${ro.me}–${ro.foe}`);
+    if (r >= 2) want(ro.result === 'loss' || (ro.result === 'win' && ro.foe >= 2), `rung ${r}: the rooted masher won ${ro.me}–${ro.foe} ${JSON.stringify(ro.events)} (he must lose or scrape it: R37)`);
+    want(ro.result !== 'none', `rung ${r}: the rooted masher's bout came to no end in 90 s`);
+    want(p.result === 'win' && p.foe === 0 && p.events.every((e) => e === 'me:open'), `rung ${r}: the patient fighter ${p.result} ${p.me}–${p.foe} ${JSON.stringify(p.events)} (he must win every rung, untouched)`);
+  }
+  const slow = duel(RUNGS[0], 'patient', { late: 0.33 });
+  want(slow.result === 'win' && slow.foe === 0, `rung 1 is not gentle: a patient fighter a third of a second late lost it ${slow.me}–${slow.foe}`);
+  note(`the duel's balance: ${table.join('; ')}; rung 1 by a slow patient fighter: ${slow.result} ${slow.me}–${slow.foe}`);
+  balanceNote = `${table.map((x) => x.replace(/ \(\d+ parried\)/, '')).join('; ')}; slow at rung 1 ${slow.result} ${slow.me}–${slow.foe}`;
 }
 
 // --- chance (R25): the same chance, the same bout; another, another; and no Math.random at all ---
@@ -1210,5 +1332,5 @@ if (faults.length) {
   for (const f of faults) console.log(`  · ${f}`);
   process.exit(1);
 }
-console.log(`all good: ${checks} checks — the ring's hook, its refusal, chance, looks, the city's line, heights, the post, the home objects, the bars and wear${skipped ? `; ${skipped} BASE comparison${skipped === 1 ? '' : 's'} SKIPPED (no git history: set SPAR_GIT)` : '; every BASE comparison ran'}`);
+console.log(`all good: ${checks} checks — the ring's hook, its refusal, chance, looks, the city's line, heights, the post, the home objects, the bars and wear; the duel's balance (${balanceNote})${skipped ? `; ${skipped} BASE comparison${skipped === 1 ? '' : 's'} SKIPPED (no git history: set SPAR_GIT)` : '; every BASE comparison ran'}`);
 process.exit(0);

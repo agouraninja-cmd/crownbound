@@ -30,6 +30,7 @@ import { buildBar } from './sites/bar.js';
 import { buildSquare } from './sites/square.js';
 import { buildRacecourse } from './sites/racecourse.js';
 import { buildStrip } from './sites/strip.js';
+import { foldShells } from './roomkit.js';
 
 // THE CITY OF MARTIA, BUILT — LAZY: part of the one Martia chunk (src/martia/entry.js), never in the first load.
 // Owner: CITY (laid empty by the wiring commit; raised by CITY-assemble, 2026-12-07, from PLAN's plan.js and
@@ -82,7 +83,11 @@ import { buildStrip } from './sites/strip.js';
 // whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; a district all of whose blocks
 // are head-only draws its far mesh instead; dressing within 90 (± 5); the garden's trees within 150 (± 5) of the
 // garden; the root (and with it the panes, the paving and the rest) and `live` are shown by makeHandle while his
-// gap to the CITY rect is under SHOW_WITHIN (190).
+// gap to the CITY rect is under SHOW_WITHIN (190). RULINGS R37: a district's small things under `live` (a figure,
+// a tool, a lantern, a board; the crowd aside) cast their shadows only within 40 (± 4) of him; a figure's tools
+// are drawn within 40 (± 4) of him and a board's words within 63 (± 3) (camera layer 0, never `visible`); each
+// site's room shells and plain stone are folded into ONE draw as the site is built (roomkit.js foldShells); and
+// while the whole city is far, the rooms' insides are not drawn.
 //
 // COLLIDERS (the city kit's, appended to world.colliders by gate.js after the Foregate's): ONE turned rect a
 // terrace; a circle a tower; NONE for the wall's runs (gate.js's ring); a yard wall's rect; at each arcade a LINTEL
@@ -123,12 +128,30 @@ const FULL_OUT = 120; // …and kept until he is this far
 // least FULL_IN from every one, so outside the walls), the far draw, the paving and the panes are each drawn as
 // ONE mesh of the whole city instead of a slice a district: from the road 180 off the districts' 26 calls were a
 // view's 127 against DESIGN §8's 120. The whole-city geometries are the districts' own buffers (cityWide).
+// RULINGS R37 (b), the district join: the paving and the panes are their whole-city meshes NEAR as well (a draw
+// each where a view drew up to 18 slices; +≤ 17k triangles, 9.3k paving and 7.9k panes, the whole city's).
 const WIDE_O = { x: 0, z: -167 }; // the frame of the whole-city geometries: the CITY rect's middle (map)
 const DRESS_IN = 85; // dressing shown within this…
 const DRESS_OUT = 95; // …hidden beyond this (90 ± 5)
 const TREES_IN = 145; // the garden's trees are drawn within this of the garden's rect…
 const TREES_OUT = 155; // …and kept to this (beyond it they stand behind roofs and walls, or are a few pixels)
 const CROWD_ON = 40; // RULINGS R29: the crowd is on while his gap to the CITY rect is under this
+// RULINGS R37 (c): a SMALL thing of the districts' (under `live`, the crowd aside: a figure, a tool, a lantern, a
+// board; its bounding sphere under SMALL_R) casts its shadow only within SHADE_IN of him, and stops beyond
+// SHADE_OUT; a thing that never cast is never made to
+const SHADE_IN = 36;
+const SHADE_OUT = 44;
+const SMALL_R = 3;
+// RULINGS R37 (a): what is worth drawing only near him — a townsfolk figure's tools (the plain meshes it holds: a
+// hammer, tongs, a halberd, a tray) within TOOLS_IN of him (TOOLS_OUT to hide them again), and a board's words (a
+// canvas on a plane: the contest's notice board, the race's times board, the city's read boards) within BOARD_IN /
+// BOARD_OUT (the board itself stays). Beyond, a hammer is a pixel and the words cannot be read. Hidden through
+// camera layer 0, never `visible`, which is the district's own to turn (townfolk.js shows and hides a figure's
+// tools by it)
+const TOOLS_IN = 36;
+const TOOLS_OUT = 44;
+const BOARD_IN = 60;
+const BOARD_OUT = 66;
 const CROWD_MAX = 150;
 const RIDER_R = 1.6; // RULINGS R33: the crowd's room for a mounted man, beyond his own point
 const LAMP_R = 0.2; // RULINGS R34: a lamp post's collider in a ride way (plan.js's flood counts a lamp solid at 0.2)
@@ -769,7 +792,8 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       tris.panes += dd.panes.count();
     }
   }
-  // the three WHOLE-CITY meshes (shown by the LOD pass instead of the districts' while every block is head-only)
+  // the three WHOLE-CITY meshes (the far one shown by the LOD pass instead of the districts' while every block is
+  // head-only; the paving and the panes always, R37 (b))
   const whole = [];
   for (const [wide, mat, name] of [[farWide, FABRIC, 'far'], [paveWide, PAVING, 'paving'], [paneWide, PANES, 'panes']]) {
     if (!wide) continue;
@@ -859,6 +883,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // the read boards: FACES's board and pictogram (one soup mesh), my words on it; a collider where it is clear of
   // every lane's band
   const boards = [];
+  const boardWords = []; // every board's words (R37 (a): drawn within BOARD_IN of him: shade())
   for (const [id, blk] of B) {
     if (!blk.signs.length) continue;
     const head = createSoup();
@@ -889,6 +914,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     blk.dressing.add(m);
     blk.boardsTris = geo.attributes.position.count / 3;
     for (const w of words) blk.dressing.add(w);
+    boardWords.push(...words);
     tris.words += words.length * 2;
   }
   for (const [, blk] of B) {
@@ -956,10 +982,13 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // ---------- the six sites: each inside try/catch; every write of a site's is made inside its builder ----------
   const kits = [city];
   const sites = [];
+  const insides = []; // every room's inside faces (R37 (a): not drawn while the whole city is far: the LOD pass)
   for (const row of table) {
     const kit = createKit({ root, live, siteId: row.id });
     try {
       const built = row.build(kit, plan) ?? {};
+      foldShells(kit.group); // R37 (b): the site's room shells and plain stone, one draw
+      insides.push(...(kit.group.userData.insides ?? []));
       kits.push(kit);
       sites.push({ id: row.id, kit, rects: row.ground.map((key) => plan.SITES[key]).filter(Boolean), built });
     } catch (e) {
@@ -987,6 +1016,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   let speed = 0;
   let treesOn = true; // (the first pass decides)
   let wholeOn = false; // the whole city drawn as its three whole meshes (the LOD pass decides)
+  let lodOnce = false; // (the first LOD pass sets the rooms' insides either way)
   const blocks = [...B.values()].filter((b) => b.mesh || b.dressing);
   const repaint = (dd) => {
     if (!dd.mesh) return;
@@ -1025,20 +1055,63 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     }
     // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop); and
     // while EVERY block of the city is, the whole city's far draw, paving and panes are three draws in all (WIDE_O)
+    // R37 (b): the paving and the panes are ALWAYS their whole-city meshes (one draw each, near or far: the same
+    // faces and the same shared buffers as the districts' slices, which stay out of the draw — a slice is still
+    // what a district's panes are repainted and read by)
     const allFar = blocks.every((blk) => !blk.mesh || !blk.full);
     for (const [, dd] of D) {
       if (dd.far) dd.farOn = dd.blocks.every((blk) => !blk.full);
       if (dd.far) dd.far.visible = dd.farOn && !allFar;
       for (const blk of dd.blocks) blk.mesh.visible = !(dd.far && dd.farOn) && !allFar;
-      if (dd.pavingMesh) dd.pavingMesh.visible = !allFar;
-      if (dd.mesh) dd.mesh.visible = !allFar;
+      if (dd.pavingMesh) dd.pavingMesh.visible = false;
+      if (dd.mesh) dd.mesh.visible = false;
     }
-    for (const m of whole) m.visible = allFar;
+    for (const m of whole) m.visible = m.material === FABRIC ? allFar : true;
+    // R37 (a): while the whole city is far (he is outside the walls, every block head-only) no room's window can be
+    // seen into: the rooms' inside faces are not drawn (a site's furnishing is hidden by its own room.near)
+    if (allFar !== wholeOn || !lodOnce) for (const m of insides) m.visible = !allFar;
+    lodOnce = true;
     wholeOn = allFar;
     if (lastCamera) {
       lastCamera.updateMatrixWorld?.();
       frustum.setFromProjectionMatrix(m4.multiplyMatrices(lastCamera.projectionMatrix, lastCamera.matrixWorldInverse));
       for (const [, dd] of D) if (dd.dirty && dd.mesh && frustum.intersectsObject(dd.mesh)) repaint(dd);
+    }
+  }
+  // R37 (c): the districts' small things cast only near him; R37 (a): a figure's tools and a board's words (the
+  // districts' and the city's read boards') are drawn only near him (every LOD tick; WORLD numbers)
+  const nearOnly = (o, d, kind) => {
+    const on = o.layers.isEnabled(0);
+    const want = kind === 'board' ? (on ? d < BOARD_OUT : d < BOARD_IN) : on ? d < TOOLS_OUT : d < TOOLS_IN;
+    if (want !== on) {
+      if (want) o.layers.enable(0);
+      else o.layers.disable(0);
+    }
+  };
+  function shade(p) {
+    for (const o of boardWords) {
+      if (!o.parent?.visible) continue; // (its block's dressing is not drawn: beyond DRESS_OUT)
+      const e = o.matrixWorld.elements;
+      nearOnly(o, Math.hypot(e[12] - p.x, e[14] - p.z), 'board');
+    }
+    for (const top of live.children) {
+      if (top.name === 'martia-crowd' || !top.visible) continue;
+      const figure = top.name.startsWith('townfolk:');
+      top.traverse((o) => {
+        if (!o.isMesh && !o.isPoints) return;
+        const u = o.userData;
+        if (u.casts === undefined) {
+          const g = o.geometry;
+          if (g && !g.boundingSphere) g.computeBoundingSphere();
+          u.casts = !!o.castShadow && !!g?.boundingSphere && g.boundingSphere.radius < SMALL_R;
+          u.nearOnly = o.isMesh && !o.isSkinnedMesh && (figure || !!o.material?.map) ? (o.material?.map ? 'board' : 'tool') : null;
+        }
+        if (!u.casts && !u.nearOnly) return;
+        const e = o.matrixWorld.elements;
+        const d = Math.hypot(e[12] - p.x, e[14] - p.z);
+        if (u.casts) o.castShadow = o.castShadow ? d < SHADE_OUT : d < SHADE_IN;
+        if (u.nearOnly) nearOnly(o, d, u.nearOnly);
+      });
     }
   }
   function step(dt, p, camera, opts) {
@@ -1060,6 +1133,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     if (tick < LOD_TICK) return;
     tick = 0;
     lod(mx, mz);
+    shade(p);
   }
 
   // THE CITY DRAWS BEFORE THE LAND: the fabric, the far meshes and the paving go first of the opaque things (after

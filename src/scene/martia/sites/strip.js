@@ -334,10 +334,12 @@ function writeStall(s, st, awning, rng) {
 }
 
 // bunting across the street between two stalls facing each other: poles at their back corners, a sagging string,
-// pennants of plain shapes (a triangle, a chevron, bars, a gear) — never a cross
+// pennants of plain shapes (a triangle, a chevron, bars, a gear) — never a cross. Its lowest pennant hangs at 5.2,
+// over the follow camera's eye (3.9 at its rest, 5.1 drawn back to 9: camera.js): at 4.4 every line of it swept
+// through the view as he walked the Strip, and filled it with dark cloth at night (the district join, R37's look)
 function writeBunting(s, z, rng) {
   const X = 5.62;
-  const top = 4.4;
+  const top = 6.2;
   const sag = 0.55;
   const yAt = (x) => top - sag * (1 - (x / X) ** 2);
   for (const x of [-X, X]) {
