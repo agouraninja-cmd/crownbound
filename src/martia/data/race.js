@@ -17,7 +17,7 @@ export const NUMBERS = {
   // …and DRAWN only within this (R37 (a): from farther he is behind the Strip's blocks or the walls, so the riders
   // 100–140 off cost ten draws a view he cannot see; made already, they are there the moment he comes in sight)
   shown: { near: 30, far: 34 },
-  figures: 6, // the most of this district's people shown at once (R22): the steward, four riders, a spectator
+  figures: 10, // the most of this district's people shown at once (R22, R38): the steward, four riders, a spectator, four watchers
   fee: 5, // the stakes race's entry fee (R23: a fee, not a stake)
   prizes: [20, 10, 5], // first, second, third — through the purse, whole
   minStamina: 45, // no race (a trial or the stakes) begins with less (DESIGN §3)
@@ -50,13 +50,13 @@ export const NUMBERS = {
 
 // ------------------------------------------------------------------------------------------------ the people
 export const STEWARD = {
-  name: 'Ned Farrow',
-  short: 'Ned',
+  name: 'Kell Farrow',
+  short: 'Kell',
   meet: 'martia:race-steward',
   flag: [0x2a4e8a, 0xf2ece0], // his tabard and his flag: blue and white
 };
 // the riders' names and the sashes they may wear (the date deals four of each; a sash's color is said by its word)
-export const RIDERS = ['Wren', 'Kit Ashby', 'Pell', 'Jory', 'Mabry', 'Tamsin', 'Odo', 'Lark', 'Hollis', 'Bea Thorne', 'Fenn', 'Rosa'];
+export const RIDERS = ['Tegan', 'Sully', 'Saffi', 'Coll', 'Mabry', 'Emlyn', 'Odo', 'Asta', 'Tolly', 'Tova', 'Orvin', 'Kerra'];
 export const SASHES = [
   { word: 'blue', hex: 0x2f6fb0 },
   { word: 'red', hex: 0xb23a48 },
@@ -70,6 +70,11 @@ export const SASHES = [
 export const SILKS = [0xe8e0cc, 0x4a5a8a, 0x8a3a2a, 0x6a7a3a, 0xc9a23a, 0x3a6a7a];
 // the spectator in the stand (a person of townfolk's 'diner' kind, seated on the front tier)
 export const SPECTATOR = { kind: 'diner', woman: true };
+// the watchers in the stand (RULINGS R38): townsfolk of the 'diner' kind seated on the stand's four watchers' seats
+// (the site's places.watchers) through the course's hours (NUMBERS.show.from to .to, the hours the riders run their
+// laps) and whenever a race is on; `seed`: the first of their own seeds (one a watcher: seed + i, never a stream drawn
+// from elsewhere); `women`: which of them are women, in the seats' order
+export const WATCHERS = { kind: 'diner', seed: 0x7ace30, women: [false, true, true, false] };
 
 // ------------------------------------------------------------------------------------------------ the words
 export const LABELS = {
@@ -158,7 +163,7 @@ export const BOARD = {
   row: '{rider}, {sash} sash: {time}',
   you: 'You today: {place}, {time}',
 };
-// the day's field said in one line: "Wren in blue, Pell in gold, …"
+// the day's field said in one line: "Tegan in blue, Saffi in gold, …"
 export const FIELD = { one: '{rider} in {sash}', join: ', ' };
 
 // the test world's row (src/proving/commands.js): the word `race`
@@ -182,4 +187,4 @@ export const COMMAND = {
 };
 
 // everything at once, for the words bench (stringsIn) and the district
-export const DATA = { NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, LABELS, TIME_WORDS, PLACES, TALK, CALLS, BOARD, FIELD, COMMAND };
+export const DATA = { NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, WATCHERS, LABELS, TIME_WORDS, PLACES, TALK, CALLS, BOARD, FIELD, COMMAND };

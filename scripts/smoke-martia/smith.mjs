@@ -17,7 +17,7 @@
 //                  number), and the stored save is untouched but for the time it was saved; back in the forge the
 //                  peace holds again
 //   smith-night    the clock pinned at 22:00: the smith abed (hidden), the apprentice minding the forge (shown); E at
-//                  the forge offers "Talk to the apprentice"; Pip's first line; "Show me your work." opens the same panel
+//                  the forge offers "Talk to the apprentice"; Kip's first line; "Show me your work." opens the same panel
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no call-out: rule 5). A talk is walked by clicking the
 // talk box's own buttons and line, never by timing; the place he stands is set and stepped by hand inside one

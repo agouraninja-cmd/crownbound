@@ -3,7 +3,7 @@
 // the HOW-TO. This file imports nothing from the runner; it imports the club's own words (src/martia/data/club.js, pure
 // data) so that what it looks for is what the game says.
 //
-//   club         a Knight with 20 coins: at the bar E offers “Order at the bar”; Maud's greeting with the two drinks
+//   club         a Knight with 20 coins: at the bar E offers “Order at the bar”; Alys's greeting with the two drinks
 //                priced and “Not now.”; an ale: 4 coins gone, in the stored save too; at the stair-head door Garth's
 //                welcome (two lines), `martia.club.member` true in the stored save, and after the fade he stands at the
 //                vault's stair foot (roomAt: club-vault); never more than 5 of the bar room's people shown in it, nor
@@ -160,7 +160,7 @@ async function bar(t) {
   const ale = await pressE(t, [0]);
   want(ale.offered.includes(D.LABELS.barkeep), `the prompt at the counter says “${ale.offered}”`);
   const hello = ale.heard[0];
-  want(hello?.who === D.BAR.barkeep.name && hello.line === D.BAR.barkeep.hello, `Maud's greeting: ${say(hello)}`);
+  want(hello?.who === D.BAR.barkeep.name && hello.line === D.BAR.barkeep.hello, `Alys's greeting: ${say(hello)}`);
   want(hello?.replies.length === 3 && hello.replies[0].text.includes(D.BAR.barkeep.replies.ale) && hello.replies[0].text.includes(`${D.NUMBERS.price} coin`) && hello.replies[2].text.includes(D.BAR.barkeep.replies.no), `her replies: ${say(hello?.replies)}`);
   want(ale.heard[1]?.line === D.BAR.barkeep.ale, `the line after the ale: ${say(ale.heard[1])}`);
   const coins = await g(() => ({ now: window.__game.getState().coins, saved: window.__club.saved()?.coins }));

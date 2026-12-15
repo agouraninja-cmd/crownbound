@@ -95,6 +95,8 @@ const { DATA, fill } = await import('../../src/martia/data/smith.js');
 const SMITH = await import('../../src/martia/smith.js');
 const { smithHtml, TABS } = await import('../../src/ui/smith.js');
 const { DISTRICT_TABLE, initMartia } = await import('../../src/martia/martia.js');
+const HOURS = await import('../../src/martia/data/hours.js');
+const PEOPLE = await import('./martia-people.mjs');
 
 const SITE = PLAN.SITES.smithy;
 const W = DATA.words;
@@ -646,13 +648,40 @@ async function talk(choose) {
   clockNow = new RealDate(2026, 5, 3, 21, 0, 0);
   stepFor(0.5, 1 / 10);
   r = await talk([0]);
-  want(js(r.said) === js([W.pipFirst]) && js(r.opened) === js(['smith']) && S.hasMet('martia:smith-apprentice'), `Pip's first talk said ${js(r.said)}, opened ${js(r.opened)}`);
+  want(js(r.said) === js([W.pipFirst]) && js(r.opened) === js(['smith']) && S.hasMet('martia:smith-apprentice'), `Kip's first talk said ${js(r.said)}, opened ${js(r.opened)}`);
   want(seen.talkTo.at(-1) === d.figures().apprentice, 'the apprentice was not the one turned to talk');
   r = await talk([1]);
-  want(js(r.said) === js([W.pipBack]) && r.opened.length === 0 && r.changed.length === 0, `Pip's second talk said ${js(r.said)}, changed ${js(r.changed)}`);
+  want(js(r.said) === js([W.pipBack]) && r.opened.length === 0 && r.changed.length === 0, `Kip's second talk said ${js(r.said)}, changed ${js(r.changed)}`);
   clockNow = new RealDate(2026, 5, 3, 13, 0, 0);
   stepFor(0.5, 1 / 10);
   say(`talks: ${lines.length} lines said, every one through checkLine`);
+}
+// the hour (RULINGS R38): a whole day of the clock, the forge's talk had fresh at every hour (met forgotten), and no
+// line said out of its hours (data/hours.js); every line of the data that speaks of a time of day gated or excused
+{
+  const unplaced = PEOPLE.hourFaults(DATA, 'smith');
+  want(unplaced.length === 0, `the smithy's lines that know the hour: ${unplaced.slice(0, 3).join(' · ')}`);
+  const out = [];
+  const firsts = new Set();
+  for (const h of PEOPLE.DAY) {
+    clockNow = new RealDate(2026, 5, 3, h, 20, 0);
+    stepFor(0.5, 1 / 10);
+    const s = S.getState();
+    if (s.met) for (const k of ['martia:smith-smith', 'martia:smith-apprentice']) delete s.met[k];
+    d.abort('left');
+    const abed = h >= DATA.hours.abedFrom || h < DATA.hours.abedTo;
+    const r = await talk([abed ? 1 : 2]);
+    for (const t of PEOPLE.outOfHours(r.said, h)) out.push(`${h}:20: “${t}”`);
+    if (abed) {
+      firsts.add(r.said[0]);
+      want(r.said[0] === HOURS.lineFor([W.pipFirst, ...W.pipFirstAlt], h) && HOURS.fitsHour(r.said[0], h), `${h}:20, Kip's first line is “${r.said[0]}”`);
+    } else want(r.said[0] === W.smithFirst, `${h}:20, the smith's first line is “${r.said[0]}”`);
+  }
+  want(out.length === 0, `a line said out of its hours: ${out.slice(0, 4).join(' · ')}`);
+  want(firsts.size === 3, `Kip's first line took ${firsts.size} forms over the night (want 3: evening, the small hours, the morning)`);
+  clockNow = new RealDate(2026, 5, 3, 13, 0, 0);
+  stepFor(0.5, 1 / 10);
+  say(`the hour: the forge's first talk had at every hour of a day, none out of its hours; Kip's first line in ${firsts.size} forms by the hour`);
 }
 
 // ---------------------------------------------------------------- the panel: Buy

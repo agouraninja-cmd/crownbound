@@ -24,7 +24,7 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //     `club`) reaches the district through it (game.martia.districts.club.command).
 //
 // WHAT HAPPENS HERE
-//   THE BAR ROOM (anyone's): Maud the barkeep (an ale or a barley water, 4 coins, a line and nothing else), three
+//   THE BAR ROOM (anyone's): Alys the barkeep (an ale or a barley water, 4 coins, a line and nothing else), three
 //     patrons with a line each, and Garth the doorman at the stair-head door: below Knight he turns him away
 //     kindly and says how many levels he is short (Knight's totalLevels less the sum of his four levels); a
 //     Knight or better passes, the first pass makes him a member for good (section.member), and E there takes
@@ -45,7 +45,7 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //       counters carried between bouts in the section; after any touch both untouchable NUMBERS.untouchable
 //       seconds and the duelist steps back to guard. The fifth rung breaks off one windup in four (f.feint()).
 //       Five rungs won: section.beaten = true, gear.js grantWon(state, 'ladder') and ONE commit('gear').
-//     · THE SHOW BOUT: Sir Roland and Sir Osric walk into the ring and spar (townfolk's chore 'spar') when he is
+//     · THE SHOW BOUT: Sir Talbot and Sir Ewart walk into the ring and spar (townfolk's chore 'spar') when he is
 //       not in it and no bout is on — never under ctx.quiet — and walk back to their places when he steps in
 //       or challenges.
 //   CUT SHORT (any abort, or his leaving the ring's zone mid-bout): no result — the stake back with addCoins,
@@ -861,7 +861,7 @@ export function createClub(ctx) {
     const b = figure(show.b);
     if (!a || !b) return;
     const p = ctx.player.pos;
-    // (a talk at a table, with Maud or a patron leaves the show be: he may sit and watch it while the gossip
+    // (a talk at a table, with Alys or a patron leaves the show be: he may sit and watch it while the gossip
     // goes round; the challenge — Sir Corwin's talk — clears the floor)
     const may = !ctx.quiet && !bout && !trip && !inRing(p) && gapTo(S().rect, p) <= NUMBERS.near && talkingWith !== 'corwin';
     if (!may) {

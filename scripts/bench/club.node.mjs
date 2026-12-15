@@ -30,6 +30,10 @@
 //     parried swings, every Nth one scoring with a blade (gear's N), every Mth blow turned by armor
 //     (gear's M); the same chance replays the same bout event for event; the fifth rung's feint; engines refused
 //     with the ring's line and nothing spent; a shout scores nothing;
+//   · THE DUEL BY A HUMAN HAND (R38; PEOPLE): the club's own friendly bouts fought by scripts/bench/duel-hand.mjs
+//     (the real player.js by keys, a double tap and F; he sees the duelist 0, 120, 200 or 250 ms late; no block in
+//     the game) on every rung over three dates: rungs 1–3 won every time at 250 ms, rung 4 most times, rung 5 at
+//     least one bout in three at 200–250 ms; none cut short by the floor; the table printed;
 //   · THE LADDER: once a day; the stake taken before the first blow, at evens through the ONE purse (a part paid,
 //     and past the purse the ribbon and the stewards' line); a loss keeps it; the armor granted ONCE with ONE
 //     commit('gear'); after a reload the stake back, and the armor handed over when `beaten` and no armor;
@@ -97,6 +101,9 @@ const { initAscent } = await import('../../src/ascent/ascent.js');
 const CLUB = await import('../../src/martia/club.js');
 const { DATA } = await import('../../src/martia/data/club.js');
 const { DISTRICT_TABLE, initMartia } = await import('../../src/martia/martia.js');
+const PEOPLE = await import('./martia-people.mjs');
+const { makeHand, REACTIONS } = await import('./duel-hand.mjs');
+const { makeRng } = await import('../../src/scene/meshUtils.js');
 
 const { NUMBERS, RUNGS, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, BOAST, CHALLENGE, BOUT, LABELS, COMMAND, ROOMS } = DATA;
 const SITE = PLAN.SITES.bar;
@@ -126,14 +133,16 @@ const mapOf = (p) => {
   for (const r of replies) want(checkLine(r, { max: 60 }).length === 0, `the reply or label “${r}” is over 60 letters or breaks the words rule`);
   want(js(NUMBERS.stakes) === js([0, 5, 10, 15]) && NUMBERS.touches === 3 && NUMBERS.price === 4 && NUMBERS.ladderPerDay === 1, `the numbers are ${js(NUMBERS)}`);
   want(NUMBERS.figures.bar === 5 && NUMBERS.figures.vault === 6, `the figure ceilings are ${js(NUMBERS.figures)} (5 in the bar room, 6 in the vault: RULINGS R22)`);
+  // DESIGN §6's rungs as a human hand tuned them (RULINGS R38): rung 4's window 0.5 → 0.6, rung 5's windup 0.4 → 0.38
+  // and its window 0.4 → 0.6 (THE DUEL BY A HUMAN HAND below, and spar.node.mjs)
   const DESIGN6 = [
     { windup: 0.7, cooldown: 2.0, speed: 4.0, open: 1.0 },
     { windup: 0.6, cooldown: 1.8, speed: 4.3, open: 0.8 },
     { windup: 0.52, cooldown: 1.6, speed: 4.6, open: 0.65 },
-    { windup: 0.45, cooldown: 1.4, speed: 4.9, open: 0.5 },
-    { windup: 0.4, cooldown: 1.2, speed: 5.2, open: 0.4 },
+    { windup: 0.45, cooldown: 1.4, speed: 4.9, open: 0.6 },
+    { windup: 0.38, cooldown: 1.2, speed: 5.2, open: 0.6 },
   ];
-  want(js(RUNGS) === js(DESIGN6), `the rungs are not DESIGN §6's: ${js(RUNGS)}`);
+  want(js(RUNGS) === js(DESIGN6), `the rungs are not DESIGN §6's as R38 tuned them: ${js(RUNGS)}`);
   want(KNIGHTS.length === 5 && KNIGHTS.every((k, i) => k.look === `duel-${i + 1}` && MESH.DUEL_LOOKS.includes?.(k.look) !== false), `the knights' duelists are ${KNIGHTS.map((k) => k.look)}`);
   want(new Set(KNIGHTS.map((k) => k.post)).size === 5 && KNIGHTS[0].post === 'ring', 'the knights do not each have a post of their own, or Sir Corwin is not by the ring');
   want(GOSSIP.length >= 40 && new Set(GOSSIP).size === GOSSIP.length, `${GOSSIP.length} gossip lines (≥ 40, none twice)`);
@@ -363,7 +372,12 @@ const horseM = (mx, mz, pad) => {
 
 // ================================================================ THE GLUE: THE REAL PLAYER, ASCENT, THE REAL SAVE FUNCTIONS
 const st = S.getState();
+// (his key listener caught as it is set, for the human hand: R38)
+const caught = [];
+const addWas = globalThis.addEventListener;
+globalThis.addEventListener = (type, fn) => caught.push([type, fn]);
 const player = createPlayer(scene, LAYOUT.playerSpawn);
+globalThis.addEventListener = addWas;
 player.bound = REALM_BOUND;
 player.trySpend = () => true;
 player.tire = () => {};
@@ -729,10 +743,44 @@ setRank('Knight');
   n = seen.said.length;
   await press('knight-edric');
   t = textsSince(n);
-  want(KNIGHTS[1].lines.includes(t[0]) && t.length === 2, `Sir Edric said ${js(t)}`);
+  want(KNIGHTS[1].lines.includes(t[0]) && t.length === 2, `Sir Merrick said ${js(t)}`);
   setRank('Knight');
   facts = { name: 'Wat', doneToday: [] };
   say('the table: the hush once a day for a Lord and a King (named and not), never a Knight; the gossip by date; a toast, the dice, the boast cut to 118');
+}
+
+// ================================================================ THE HOUR (RULINGS R38): a whole day of the club's talks
+{
+  const unplaced = PEOPLE.hourFaults(DATA, 'club');
+  want(unplaced.length === 0, `the club's lines that know the hour: ${unplaced.slice(0, 3).join(' · ')}`);
+  const out = [];
+  let said = 0;
+  st.coins = 200;
+  for (const h of PEOPLE.DAY) {
+    clockNow = new RealDate(2026, 5, 3, h, 20, 0);
+    let n = seen.said.length;
+    ctx.moveTo(M.up);
+    await run(0.3);
+    picks = [0];
+    await press('barkeep');
+    for (const i of BAR.patrons.keys()) await press(`patron${i}`);
+    ctx.moveTo(M.down);
+    await run(0.3);
+    picks = [4];
+    await press('club-seat-0');
+    await run(1);
+    player.leaveDesk?.();
+    await run(0.2);
+    picks = [0];
+    await press('knight-edric');
+    const t = textsSince(n);
+    said += t.length;
+    for (const x of PEOPLE.outOfHours(t, h)) out.push(`${h}:20: “${x}”`);
+  }
+  want(out.length === 0 && said >= 24 * 6, `over a day ${said} lines said; out of their hours: ${out.slice(0, 4).join(' · ')}`);
+  clockNow = new RealDate(2026, 5, 3, 20, 0, 0);
+  await run(0.2);
+  say(`the hour: ${said} lines of the bar, the patrons, the table and a knight over a whole day (each hour at :20), none out of its hours (the club's time words are all habits: data/hours.js)`);
 }
 
 // ================================================================ THE DUEL: the real player against the real duelist
@@ -944,6 +992,101 @@ let figuresWorst = 0;
   // a friendly bout is free: no coin, no try of the day, no rung
   want(st.coins === coins0 && js(st.martia?.day ?? null) === day0 && (sec().rung ?? 0) === 0, `the friendly bouts moved coins (${coins0} → ${st.coins}), the day's tallies or the rung`);
   say(`the bout: the skilled script beats every rung (${results.join(', ')}); a still man loses 0–3; the same chance replays the same bout; a swinger: ${swing.join(', ')}; ${fe} feints in ${windups} windups at rung 5; engines refused, a shout scores nothing`);
+}
+
+// ---------------------------------------------------------------- THE DUEL BY A HUMAN HAND (RULINGS R38)
+// The club's own friendly bouts (its district: the fade, the start bars, the scoring, the guard, the fifth rung's feint,
+// the floor), fought by scripts/bench/duel-hand.mjs: the real player.js by keys held, a double tap and F (main.js's
+// onAttackSwing → ascent.swing()), seeing the duelist 0, 120, 200 or 250 ms late; no blade, no armor (N and M 0).
+// Each rung on HAND_DAYS dates (the duelist's chance and the feint's are the date's). Rungs 1–3 won every time at
+// 250 ms, rung 4 most times, rung 5 at least one bout in three at 200–250 ms; every bout ends (never cut short by
+// the floor); the table printed.
+let handNote = '';
+{
+  const HAND_DAYS = 3;
+  const keyDown = caught.filter(([t]) => t === 'keydown').map(([, f]) => f);
+  const keyUp = caught.filter(([t]) => t === 'keyup').map(([, f]) => f);
+  want(keyDown.length > 0 && keyUp.length > 0, 'the player\'s key listener could not be caught');
+  const ev = (code) => ({ code, key: '', repeat: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault() {} });
+  const held = new Set();
+  const keys = (codes) => {
+    for (const c of [...held]) {
+      if (codes.includes(c)) continue;
+      held.delete(c);
+      for (const f of keyUp) f(ev(c));
+    }
+    for (const c of codes) {
+      if (held.has(c)) continue;
+      held.add(c);
+      for (const f of keyDown) f(ev(c));
+    }
+  };
+  const nowWas = performance.now;
+  let simMs = 1e6;
+  performance.now = () => simMs; // (a double tap as player.js reads it: on the bouts' own clock)
+  const swingWas = player.onAttackSwing;
+  player.onAttackSwing = () => ascent.swing(); // (main.js)
+  const clockWas = clockNow;
+  const floor = Math.min(4.8, site.places.ring?.halfX ?? 4.8);
+  const HDT = 1 / 60;
+  async function handBout(r, reaction, day) {
+    clockNow = new RealDate(2026, 6, 1 + day, 20, 0, 0);
+    keys([]);
+    command('duel', r);
+    want(await untilOn(), `a friendly bout at rung ${r} did not begin (the hand at ${reaction * 1000} ms)`);
+    await run(0.6); // (the keys back after the fade, his body at rest)
+    const hand = makeHand({ reaction, rng: makeRng(0x4a7d + day * 131 + r * 17 + Math.round(reaction * 1000)), ring: { x: RING.x, z: RING.z, r: floor } });
+    let t = 0;
+    for (let k = 0; k < 150 / HDT; k++) {
+      const b = club.state().bout;
+      if (!b || b.phase !== 'on') break;
+      t += HDT;
+      simMs += HDT * 1000;
+      hand.frame(t, { foe: duelist(), safe: b.safe, me: player, keys, attack: () => player.attack(), cam: (y) => (camYaw = y) });
+      player.update(HDT, camYaw, world.colliders);
+      ascent.update(HDT);
+      glue.update(HDT);
+      if (k % 30 === 0) await null;
+    }
+    keys([]);
+    if (club.state().bout) {
+      club.abort('bench');
+      await run(0.1);
+    }
+    await run(3); // (the fade out, and his feet back under him)
+    simMs += 3000;
+    return { ...club.state().last, rolls: hand.stats.rolls };
+  }
+  const table = [`  rung →        ${[1, 2, 3, 4, 5].map((r) => `${r}`.padEnd(15)).join('')}`];
+  const wins = {};
+  for (const R of REACTIONS) {
+    const cells = [];
+    for (let r = 1; r <= 5; r++) {
+      let won = 0;
+      let me = 0;
+      let foe = 0;
+      for (let day = 1; day <= HAND_DAYS; day++) {
+        const L = await handBout(r, R, day);
+        want(L.result === 'win' || L.result === 'loss', `the hand at ${R * 1000} ms, rung ${r}, day ${day}: the bout ended ${L.result} ${js(evs(L))}`);
+        want(!L.events.some((e) => String(e[1]).startsWith('off:')), `the hand at ${R * 1000} ms, rung ${r}, day ${day}: cut short ${js(L.events.filter((e) => String(e[1]).startsWith('off:')))}`);
+        if (L.result === 'win') won += 1;
+        me += L.me ?? 0;
+        foe += L.foe ?? 0;
+      }
+      wins[`${R}:${r}`] = won;
+      cells.push(`${won}/${HAND_DAYS} ${me}–${foe}`.padEnd(15));
+    }
+    table.push(`  ${String(R * 1000).padStart(3)} ms        ${cells.join('')}`);
+  }
+  for (const r of [1, 2, 3]) want(wins[`0.25:${r}`] === HAND_DAYS, `rung ${r} is not won every time at 250 ms (${wins[`0.25:${r}`]}/${HAND_DAYS}: R38)`);
+  want(wins['0.25:4'] * 2 > HAND_DAYS, `rung 4 is not won most times at 250 ms (${wins['0.25:4']}/${HAND_DAYS}: R38)`);
+  for (const R of [0.2, 0.25]) want(wins[`${R}:5`] * 3 >= HAND_DAYS, `rung 5 is won fewer than one bout in three at ${R * 1000} ms (${wins[`${R}:5`]}/${HAND_DAYS}: R38)`);
+  console.log(`the duel by a human hand (R38), the club's own bouts: won of ${HAND_DAYS} and touches (his–its), by his reaction and the rung:\n${table.join('\n')}`);
+  handNote = `by a human hand at 250 ms ${[1, 2, 3, 4, 5].map((r) => `${r}:${wins[`0.25:${r}`]}/${HAND_DAYS}`).join(' ')}, at 200 ms rung 5 ${wins['0.2:5']}/${HAND_DAYS}`;
+  performance.now = nowWas;
+  player.onAttackSwing = swingWas;
+  clockNow = clockWas;
+  want(st.coins >= 0 && (sec().rung ?? 0) === 0, 'the friendly bouts of the hand moved the rung');
 }
 
 // ---------------------------------------------------------------- the blade's N and the armor's M (gear.js)
@@ -1217,7 +1360,7 @@ async function ladderDay(k, { stake, way, purseUsed = 0, rules = false }) {
   want(quietClub.state().show.state === 'idle' && quietClub.state().show.runs === 0, `under quiet the show bout ran: ${js(quietClub.state().show)}`);
   quietClub.dispose();
   await run(0.5);
-  say(`the show bout: Sir Roland and Sir Osric spar (${sh.clashes} clashes, the sound within ${NUMBERS.clashNear}) while he is in the vault and out of the ring, walk back as he steps in; never under quiet`);
+  say(`the show bout: Sir Talbot and Sir Ewart spar (${sh.clashes} clashes, the sound within ${NUMBERS.clashNear}) while he is in the vault and out of the ring, walk back as he steps in; never under quiet`);
 }
 
 // ---------------------------------------------------------------- a city with NO bar site (the fixture city): made, quiet, no throw
@@ -1324,4 +1467,4 @@ if (faults.length) {
   console.log(`${faults.length} faults in ${checks} checks (${secs} s)`);
   process.exit(1);
 }
-console.log(`all good: ${checks} checks in ${secs} s — the Dented Helm: its site, the floods, the people, the gate, the bar, the table, the duel and the ladder, the show bout, vet, the row and dispose`);
+console.log(`all good: ${checks} checks in ${secs} s — the Dented Helm: its site, the floods, the people, the gate, the bar, the table, the duel and the ladder (${handNote}), the show bout, vet, the row and dispose`);

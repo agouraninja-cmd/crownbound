@@ -39,8 +39,8 @@ import { SLOTS, PURPOSES, dayKey, contestAt, nextContest, program, boardLines, t
 // PEOPLE (RULINGS R22), made lazily (one a frame, nearest first) with townfolk under ctx.city.live: the three judges
 //   (seated at their bench, writing), the eight inventors (at their stalls, tinkering), the nine makers who show
 //   (walkers on the stage, each on a lift of its own at the stage's height) and DATA.figures.watchers townsfolk who sit
-//   on the benches and clap while a contest runs. Never more than DATA.figures.max (8) shown: while a contest runs the
-//   judges and its three makers first, then the watchers (what is left of the eight); between contests the nearest of
+//   on the benches and clap while a contest runs. Never more than DATA.figures.max (10, R38) shown: while a contest runs
+//   the judges and its three makers first, then the watchers (what is left of the ten); between contests the nearest of
 //   the judges and the inventors. A hidden inventor's stall still answers E: he is shown at once (the farthest shown
 //   one hidden for him).
 // BETWEEN CONTESTS (E): a stall's inventor pitches an invention in earnest, undone by its own flaw (two a stall, by the
@@ -637,7 +637,7 @@ const DRAW = {
     const DD = tipped(D, 0, 0, tilt);
     w.flat(D, 0, 0.04, 0, 0.32, 8, COL.timberDark);
     w.cyl(DD, 0, 0, 0.21, 0.04, 1.3, 8, COL.pad);
-    // Tinny Tom: squat, his fists on springs
+    // Tinny Tock: squat, his fists on springs
     const sitDown = !works ? ease(ph(tt, 21, 22)) * 0.28 : 0;
     const bob = tt >= 5 && !(sitDown > 0) ? Math.abs(Math.sin(tt * 5)) * 0.05 : 0;
     const R = turned(P, THING.u, bob - sitDown, THING.v, Math.PI / 2);

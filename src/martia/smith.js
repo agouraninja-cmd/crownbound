@@ -6,6 +6,7 @@ import { bardingModel } from '../scene/horse.js';
 import * as GEAR from '../state/gear.js';
 import { buyGear, wearGear, putByGear, reforge, sharpen, mend, outfitShare } from '../state/state.js';
 import { DATA, fill } from './data/smith.js';
+import { lineFor } from './data/hours.js';
 
 // THE SMITH — what happens at the smithy on the Strip's east side: the district `smith` of the site `smithy`.
 // Owner: SMITHY (with src/scene/martia/sites/smithy.js, src/martia/data/smith.js and src/ui/smith.js). LAZY: reached
@@ -32,7 +33,7 @@ import { DATA, fill } from './data/smith.js';
 //     smith')), then a word on his Athleticism (ctx.facts().stats.ath: kind when it is low) or, later in the same
 //     visit, a shorter greeting; replies "Show me your work." (the panel opens after the talk: ctx.openPanel('smith')),
 //     "Where can I test a blade?" (the yard's line) and "Not now.". From DATA.hours.abedFrom to .abedTo the smith is
-//     abed and the apprentice Pip minds the forge and the SAME panel (nothing is ever shut; the spot's label says
+//     abed and the apprentice Kip minds the forge and the SAME panel (nothing is ever shut; the spot's label says
 //     whom he talks to).
 //   THE PANEL (src/ui/smith.js draws view()): every price, damage, share and gate is GEAR's (src/state/gear.js);
 //     every purchase is one of state.js's mutators (RULINGS R4: this file and src/ui/smith.js alone among the
@@ -544,7 +545,8 @@ export function createSmith(ctx) {
         ctx.state.commit('martia');
       }
       let pick;
-      if (pip) pick = await t.say(name, first ? W.pipFirst : W.pipBack, { replies: [W.showWork, W.notNow] });
+      const hour = readClock()?.getHours() ?? 12; // (his first line knows the hour: data/hours.js, RULINGS R38)
+      if (pip) pick = await t.say(name, first ? lineFor([W.pipFirst, ...(W.pipFirstAlt ?? [])], hour) : W.pipBack, { replies: [W.showWork, W.notNow] });
       else {
         if (first) await t.say(name, W.smithFirst);
         const line = greeted ? W.smithBack : athLine();

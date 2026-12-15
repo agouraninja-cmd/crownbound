@@ -46,7 +46,7 @@ export const DATA = {
   ],
 
   // ---------------------------------------------------------------- the people and the spots
-  names: { smith: 'Garrick', apprentice: 'Pip' },
+  names: { smith: 'Garrick', apprentice: 'Kip' },
   labels: { forge: 'Talk to the smith', forgeNight: 'Talk to the apprentice', grindstone: 'Sharpen your blade' },
   words: {
     // the smith, by day
@@ -54,7 +54,12 @@ export const DATA = {
     smithBack: 'Back again? The fire’s hot. What can I make you?',
     yard: 'Out back in the yard there’s a post. Hit it all you like. It pays nothing, and it won’t dull your edge.',
     // the apprentice, minding the forge at night
-    pipFirst: 'Evening! I’m Pip, the apprentice. Garrick’s asleep, so I mind the forge at night. Same work, same prices.',
+    pipFirst: 'Evening! I’m Kip, the apprentice. Garrick’s asleep, so I mind the forge at night. Same work, same prices.',
+    // …and its twins for the small hours and the morning (data/hours.js: smith.js says the one that fits the hour)
+    pipFirstAlt: [
+      'You’re up late! I’m Kip, the apprentice. Garrick’s asleep, so I mind the forge at night. Same work, same prices.',
+      'Morning! I’m Kip, the apprentice. Garrick’s not up yet, so I mind the forge till eight. Same work, same prices.',
+    ],
     pipBack: 'Garrick’s asleep. I can sell you anything he would, at his prices.',
     // the replies (every talk has a free one: RULINGS R31)
     showWork: 'Show me your work.',

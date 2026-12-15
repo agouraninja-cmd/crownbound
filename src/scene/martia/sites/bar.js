@@ -35,7 +35,7 @@ import { LABELS, KNIGHTS } from '../../../martia/data/club.js';
 //           up (where he stands as he comes up), down (the foot of the vault's stair, facing into the vault),
 //           ringHim, ringFoe (the two start bars, facing each other), ringMid
 //   places  barkeep (behind the counter), doorman, patronStand, patronSeats [2], knightSeats [2] (the two knights
-//           who sit), knightPosts [3] (Corwin by the ring, Roland and Osric at the casks), show [2] (the knights'
+//           who sit), knightPosts [3] (Corwin by the ring, Talbot and Ewart at the casks), show [2] (the knights'
 //           show bout: 1.8 apart in the ring, facing each other), ring (the zone's rect)
 //   spots   (district 'club') barkeep (buy), stairhead (door), patron0…2 (talk), bar-seat-* (sit), stairfoot
 //           (door), challenge (duel, at Corwin), knight-edric / -piers / -roland / -osric (talk), table0…3 (talk),

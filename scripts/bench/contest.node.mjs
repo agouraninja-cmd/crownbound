@@ -21,7 +21,7 @@
 //     greyed short of coins; the judges (first meeting, entries “when the guild has its new rules written”, who they
 //     are; busy during a contest); the notice board read to the end and put down; the watch spot; a bench seats him;
 //   · BY THE CLOCK, stepped in game time: a contest begins at its slot, lasts 173 s (150–210), every beat captioned in
-//     order, the winner named with the highest total, the bell rung; the judges, its three makers and two watchers
+//     order, the winner named with the highest total, the bell rung; the judges, its three makers and its watchers
 //     shown (a seat a watcher sits in refuses him; no spot of the city is ever switched off); leaving in the middle (abort 'left') changes nothing of it, no
 //     caption while he is away, and coming back he sees it to its end;
 //   · QUIET: no contest begins by the clock over a slot, the people stand at their posts; a hand start runs whole;
@@ -77,6 +77,8 @@ const CLOCK = await import('../../src/martia/contestClock.js');
 const CLOCK2 = await import('../../src/martia/contestClock.js?second-copy');
 const CONTEST = await import('../../src/martia/contest.js');
 const { DISTRICT_TABLE, initMartia } = await import('../../src/martia/martia.js');
+const HOURS = await import('../../src/martia/data/hours.js');
+const PEOPLE = await import('./martia-people.mjs');
 
 const { SITES, LANES } = PLAN;
 const SQ = SITES.artificersSquare;
@@ -105,7 +107,7 @@ const SFX = new Set([...readFileSync(path.join(ROOT, 'src/ui/audio.js'), 'utf8')
   want(pitched.length >= 8 && pitched.every((p) => p.pitch && p.flaw && p.bye), `${pitched.length} pitches (8 at least), or one lacks its flaw or bye`);
   want(Object.values(DATA.stalls).filter((r) => r.curio).length === 1 && DATA.stalls[DATA.curio.stall]?.curio, 'the curio stall is not one, and DATA.curio.stall');
   want(DATA.curio.price === 180, `the songbird costs ${DATA.curio.price}, not 180`);
-  want(DATA.figures.max === 8, `the square's figure ceiling is ${DATA.figures.max}, not 8 (RULINGS R22)`);
+  want(DATA.figures.max === 10, `the square's figure ceiling is ${DATA.figures.max}, not 10 (RULINGS R22, raised by R38)`);
   want(DATA.purposes.weapon.call === 'Today: build the best long-ranged weapon!' && DATA.purposes.cyberware.call === 'Today: build the best piece of cyberware!' && DATA.purposes.robot.call === 'Today: build the best combat robot!', `the purposes are not in the owner's words: ${js(Object.values(DATA.purposes).map((p) => p.call))}`);
   want(/when the guild has its new rules written/.test(DATA.judgesTalk.enterNo), `the judges' answer on entering: “${DATA.judgesTalk.enterNo}”`);
   want(/not for sale yet/i.test(DATA.curio.compass) && /not for sale yet/i.test(DATA.curio.spyglass), 'the compass and the spyglass are not shown “not for sale yet”');
@@ -833,8 +835,8 @@ let maxDrawn = 0;
   want(bell.length === 1 && Math.abs(bell[0].t - began) < 0.1, `the bell rang ${bell.length} times (once, at the start)`);
   want(seen.sfx.some((s) => s.k === 'applause') && seen.sfx.some((s) => s.k === 'fanfare'), 'no applause and fanfare for the winner');
   want(seen.sfx.every((s) => SFX.has(s.k)), `a sound that is not the game's: ${[...new Set(seen.sfx.map((s) => s.k).filter((k) => !SFX.has(k)))]}`);
-  want(most <= 8, `${most} of the square's figures shown at once`);
-  want(duringOk, 'during the contest the judges, its three makers or two watchers were not all shown, or the writer ran over');
+  want(most <= DATA.figures.max, `${most} of the square's figures shown at once`);
+  want(duringOk, 'during the contest the judges, its three makers or its watchers (DATA.figures.watchers) were not all shown, or the writer ran over');
   want(seatsTakenSeen.size === DATA.figures.watchers && st.seatsTaken.length === 0 && spotsOff === 0, `the watchers' seats ${[...seatsTakenSeen]}; after it ${st.seatsTaken}; spots off ${spotsOff}`);
   want(tried?.handled === true && tried.seated === null && js(tried.toast) === js([DATA.benchTaken]), `E at a watcher's seat: ${js(tried)}`);
   // each maker at his place on the stage while he shows (15 s into his block)
@@ -889,6 +891,51 @@ let maxDrawn = 0;
   say(`come and go: left at ${mid.t.toFixed(1)} s, no caption while away, the contest ran on; back, ${seen.captions.length - c0} captions to its end`);
 }
 
+// ================================================================ THE HOUR (RULINGS R38): no line said out of its hours
+{
+  const unplaced = PEOPLE.hourFaults(DATA, 'contest');
+  want(unplaced.length === 0, `the square's lines that know the hour: ${unplaced.slice(0, 3).join(' · ')}`);
+  // every contest of a month, every beat's words at the hour of the clock they are said (contestClock.program)
+  const out = [];
+  let beats = 0;
+  let gatedSaid = 0;
+  for (let day = 0; day < 31; day++) {
+    const date = new RealDate(2026, 6, 1 + day);
+    for (let slot = 0; slot < 52; slot++) {
+      const start = CLOCK.slotStart(date, slot);
+      const prog = CLOCK.program(CLOCK.dayKey(start), slot);
+      for (const b of prog.beats) {
+        beats++;
+        const hr = new RealDate(start.getTime() + b.t * 1000).getHours();
+        if (HOURS.HOURS.has(b.text)) gatedSaid++;
+        if (!HOURS.fitsHour(b.text, hr)) out.push(`${CLOCK.dayKey(start)} slot ${slot} at ${hr}: “${b.text}”`);
+      }
+    }
+  }
+  // the talks at every hour of a day (at :07, between contests): each inventor's pitch to its end, the judges, the board
+  let talks = 0;
+  for (const h of PEOPLE.DAY) {
+    clockNow = new RealDate(2026, 5, 3, h, 7, 0);
+    setAt(STAGE.mx, STAGE.mz);
+    stepFor(1);
+    for (const s of PITCHES) {
+      const r = await press(s.id, DATA.stalls[s.id].curio ? [] : [0, 0]);
+      talks++;
+      for (const t of PEOPLE.outOfHours(r.said.map((l) => l.text), h)) out.push(`${h}:07 at ${s.id}: “${t}”`);
+    }
+    for (const [id, pick] of [['judges', [1]], ['contest-board', []]]) {
+      const r = await press(id, pick);
+      talks++;
+      for (const t of PEOPLE.outOfHours(r.said.map((l) => l.text), h)) out.push(`${h}:07, ${id}: “${t}”`);
+    }
+  }
+  want(out.length === 0, `a line said out of its hours: ${out.slice(0, 4).join(' · ')}`);
+  want(beats > 31 * 52 * 10 && gatedSaid > 0 && talks >= 24 * 9, `the sweep: ${beats} beats (${gatedSaid} of them gated lines), ${talks} talks`);
+  clockNow = new RealDate(2026, 5, 3, 13, 5, 0);
+  stepFor(1);
+  say(`the hour: ${beats} beats of every contest of a month at the hour each is said (${gatedSaid} of them lines that know the hour), and ${talks} talks over a whole day (each hour at :07): none out of its hours`);
+}
+
 // ================================================================ PEOPLE: never more than 8 shown; a hidden inventor answers
 {
   clockNow = new RealDate(2026, 5, 3, 15, 5, 0); // between contests
@@ -909,13 +956,13 @@ let maxDrawn = 0;
         stepT += 1 / 30;
         const s = shownNow();
         most = Math.max(most, s);
-        if (s > 8 && !over) over = `${s} at map (${(ax + ((bx - ax) * k) / n).toFixed(1)}, ${(az + ((bz - az) * k) / n).toFixed(1)})`;
+        if (s > DATA.figures.max && !over) over = `${s} at map (${(ax + ((bx - ax) * k) / n).toFixed(1)}, ${(az + ((bz - az) * k) / n).toFixed(1)})`;
       }
     }
     return { most, over };
   };
   const between = walk();
-  want(!between.over && between.most === 8, `between contests, walking the square: at most ${between.most} shown (8) ${between.over ?? ''}`);
+  want(!between.over && between.most === DATA.figures.max, `between contests, walking the square: at most ${between.most} shown (${DATA.figures.max}) ${between.over ?? ''}`);
   // the people at their posts: the judges sat at their bench, the inventors in their stalls
   stepFor(3);
   for (const f of d.figures().filter((x) => x.shown && (x.kind === 'judge' || x.kind === 'inventor'))) {
@@ -926,7 +973,7 @@ let maxDrawn = 0;
   want(d.start(30) === true && d.state().how === 'hand', 'start(30) did not begin a contest by hand');
   stepFor(25);
   const during = walk();
-  want(!during.over && during.most === 8, `during a contest, walking the square: at most ${during.most} shown (8) ${during.over ?? ''}`);
+  want(!during.over && during.most === DATA.figures.max, `during a contest, walking the square: at most ${during.most} shown (${DATA.figures.max}) ${during.over ?? ''}`);
   // a hidden inventor's stall answers E: he is shown at once, within the ceiling
   setAt(STAGE.mx, STAGE.mz);
   stepFor(2);
@@ -936,7 +983,7 @@ let maxDrawn = 0;
     picks = [1];
     glue.interact({ spot: spot(hidden.id) });
     const now = d.figures().find((f) => f.id === hidden.id);
-    want(now.shown === true && shownNow() <= 8, `E at the hidden ${hidden.id}: shown ${now.shown}, ${shownNow()} shown`);
+    want(now.shown === true && shownNow() <= DATA.figures.max, `E at the hidden ${hidden.id}: shown ${now.shown}, ${shownNow()} shown`);
     await settle();
     sayLog();
   }
@@ -1100,7 +1147,7 @@ let maxDrawn = 0;
   const st = dq.state();
   want(st.runs === 0 && !st.running, `under quiet ${st.runs} contests began by the clock over 17:00`);
   const figs = dq.figures().filter((f) => f.shown);
-  want(figs.length === 8 && figs.filter((f) => f.kind === 'judge').length === 3 && figs.every((f) => f.kind === 'judge' || f.kind === 'inventor'), `under quiet the people shown are ${js(figs.map((f) => f.id))}`);
+  want(figs.length === DATA.figures.max && figs.filter((f) => f.kind === 'judge').length === 3 && figs.every((f) => f.kind === 'judge' || f.kind === 'inventor'), `under quiet the people shown are ${js(figs.map((f) => f.id))}`);
   // a hand start runs whole
   seen.captions.length = 0;
   want(dq.start(9) === true, 'under quiet start(9) was refused');
@@ -1143,7 +1190,7 @@ let maxDrawn = 0;
   }
   d.dispose();
   want(city.live.children.filter((o) => o.name.startsWith('martia-contest-')).length === 0 && d.figures().every((f) => !f.made), 'dispose left meshes, lifts or figures');
-  say(`weight: the stage's writer at most ${maxDrawn} vertices (${Math.round(maxDrawn / 3)} triangles) in one draw; the board one draw; figures one draw each, ≤ 8`);
+  say(`weight: the stage's writer at most ${maxDrawn} vertices (${Math.round(maxDrawn / 3)} triangles) in one draw; the board one draw; figures one draw each, ≤ ${DATA.figures.max}`);
 }
 
 const ms = ((performance.now() - T0) / 1000).toFixed(1);

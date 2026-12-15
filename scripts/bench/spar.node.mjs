@@ -20,7 +20,12 @@
 //     parried blows must not push it out of its own reach — the join's check); a scripted PATIENT fighter (out of its reach from its windup to its blow, a swing in
 //     the opening) wins every rung and is never touched; rung 1 stays gentle: a slow patient fighter (a third of
 //     a second late into the opening) still wins it;
-//   · `stats` overrides take (the five rungs of DESIGN §6: windup, cooldown, speed, open);
+//   · `stats` overrides take (the five rungs of DESIGN §6: windup, cooldown, speed, open — read from data/club.js
+//     since R38, tuned there by a human hand);
+//   · THE DUEL BY A HUMAN HAND (R38; PEOPLE): a patient man at the keys (scripts/bench/duel-hand.mjs: the real
+//     player.js driven by keys held, a double tap and F; he sees the duelist 0, 120, 200 or 250 ms late) on every
+//     rung over several seeds, scored as the club scores: rungs 1–3 won every time at 250 ms, rung 4 most times,
+//     rung 5 at least one bout in three at 200–250 ms; never off the floor; the table printed;
 //   · band 'duel' is no business of arc.js (nothing said, nothing finished, nothing counted);
 //   · `chance` (R25): the same chance plays the same bout step for step with no Math.random at all; two differ;
 //     a foe given none draws Math.random exactly as the BASE commit's foes.js did (its seed only picks the body);
@@ -125,14 +130,10 @@ function mkRing(refusal) {
   if (refusal !== undefined) r.refusal = refusal;
   return r;
 }
-// the five rungs (DESIGN §6): windup / cooldown / speed / open
-const RUNGS = [
-  { windup: 0.7, cooldown: 2.0, speed: 4.0, open: 1.0 },
-  { windup: 0.6, cooldown: 1.8, speed: 4.3, open: 0.8 },
-  { windup: 0.52, cooldown: 1.6, speed: 4.6, open: 0.65 },
-  { windup: 0.45, cooldown: 1.4, speed: 4.9, open: 0.5 },
-  { windup: 0.4, cooldown: 1.2, speed: 5.2, open: 0.4 },
-];
+// the five rungs (DESIGN §6, tuned by a human hand: RULINGS R38): windup / cooldown / speed / open — the club's own
+// (this bench kept a copy of them until R38; it reads data/club.js now, with the fifth's feint and the touch rules)
+const { RUNGS, FEINT, NUMBERS: CLUB_NUMBERS } = await import('../../src/martia/data/club.js');
+const { makeHand, REACTIONS } = await import('./duel-hand.mjs');
 
 // a foes.js of its own on open ground, with a stand-in for him (no world, no arts): the hook's own rules
 function harness({ make = FOES.createFoes, cityGap, colliders = [], groundAt = () => 0, at = { x: 0, z: 0 } } = {}) {
@@ -662,7 +663,12 @@ else {
 // ===== THE WORLD, with ascent.js as main.js stands it up =====
 const city = await world.martia.load({ fixture: true });
 want(!!city && world.colliders.length > oldWorld.length, 'the fixture did not load into the world');
+// (his key listener caught as it is set, for the human hand below: R38)
+const caught = [];
+const addWas = globalThis.addEventListener;
+globalThis.addEventListener = (type, fn) => caught.push([type, fn]);
 const player = createPlayer(scene, LAYOUT.playerSpawn);
+globalThis.addEventListener = addWas;
 player.bound = REALM_BOUND;
 let spent = 0;
 player.trySpend = (n) => {
@@ -1307,6 +1313,145 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   want(charged > 0 && ring.blows > 0 && H.log.hurt === 0 && worn.taken - t0 === ring.blows, `a spar boar's rush hurt him or was no touch (charged ${charged}, onBlow ${ring.blows}, hurt ${H.log.hurt})`);
 }
 
+// ===== THE DUEL BY A HUMAN HAND (RULINGS R38): a patient man at the keys, seeing it late, on every rung =====
+// The real player.js (keys held and let go, a roll by a double tap, a swing by F → ascent.swing() as main.js has it),
+// the real foes.js through ascent, on the open ground O, scored as club.js scores a bout (first to NUMBERS.touches;
+// both untouchable NUMBERS.untouchable after a touch while it steps back to guard; the fifth rung's feint, one windup
+// in FEINT.every, from a stream of its own). The hand is scripts/bench/duel-hand.mjs (what he has: no block, the step
+// back, the roll, the swing — its head says what each costs and does). Over HAND_SEEDS bouts a cell, at 0, 120, 200
+// and 250 ms: rungs 1–3 won every time at 250 ms, rung 4 most times, rung 5 at least one bout in three at 200 and
+// at 250 ms; he never leaves the floor (the chalk's 4.8), and no bout comes to no end. The table is printed.
+let handNote = '';
+{
+  const HAND_SEEDS = 8;
+  const FLOOR = 4.8; // sites/bar.js RING_R
+  const keyDown = caught.filter(([t]) => t === 'keydown').map(([, f]) => f);
+  const keyUp = caught.filter(([t]) => t === 'keyup').map(([, f]) => f);
+  want(keyDown.length > 0 && keyUp.length > 0, 'the player\'s key listener could not be caught');
+  const ev = (code) => ({ code, key: '', repeat: false, ctrlKey: false, metaKey: false, altKey: false, target: null, preventDefault() {} });
+  const held = new Set();
+  const keys = (codes) => {
+    for (const c of [...held]) {
+      if (codes.includes(c)) continue;
+      held.delete(c);
+      for (const f of keyUp) f(ev(c));
+    }
+    for (const c of codes) {
+      if (held.has(c)) continue;
+      held.add(c);
+      for (const f of keyDown) f(ev(c));
+    }
+  };
+  // the game's clock as player.js reads a double tap (performance.now), run on with the bouts' own time
+  const nowWas = performance.now;
+  let simMs = 1e6;
+  performance.now = () => simMs;
+  const swingWas = player.onAttackSwing;
+  player.onAttackSwing = () => ascent.swing(); // (main.js)
+  setPath(null);
+  arts.reset();
+  const mid = clearSpot(O, 6);
+  const DT = 1 / 60;
+  function bout(r, reaction, seed) {
+    const stats = RUNGS[r - 1];
+    const out = { me: 0, foe: 0, parried: 0, events: [], off: 0, t: 0 };
+    let safe = 0;
+    let guardDue = false;
+    const touch = (side, how) => {
+      out[side] += 1;
+      out.events.push(`${side}:${how}`);
+      safe = CLUB_NUMBERS.untouchable;
+      guardDue = true;
+    };
+    const done = () => out.me >= CLUB_NUMBERS.touches || out.foe >= CLUB_NUMBERS.touches;
+    const hook = {
+      onHit(info) {
+        if (safe > 0 || done()) return;
+        if (info.open || info.fromBehind || info.stunned) touch('me', info.open ? 'open' : info.fromBehind ? 'behind' : 'stunned');
+        else out.parried += 1;
+      },
+      onBlow() {
+        if (safe > 0 || done()) return;
+        touch('foe', 'blow');
+      },
+    };
+    keys([]);
+    put(mid.x - 2.4, mid.z); // (his start bar; its, 2.4 the other side of the middle: bar.js START)
+    player.vel.set(0, 0);
+    look(mid.x, mid.z);
+    const f = foes.spawn('militia', mid.x + 2.4, mid.z, { band: 'duel', home: { x: mid.x, z: mid.z, r: 3 }, stats: { ...stats }, look: `duel-${r}`, spar: hook, chance: 1000 + seed * 37 + r });
+    const hand = makeHand({ reaction, rng: makeRng(0x4a7d + seed * 131 + r * 17 + Math.round(reaction * 1000)), ring: { x: mid.x, z: mid.z, r: FLOOR } });
+    const feint = { rng: makeRng(0xfe17 + seed * 31 + r), n: 0, pick: -1, inWindup: false, armed: false };
+    let t = 0;
+    for (let k = 0; k < 150 / DT && !done(); k++) {
+      t += DT;
+      simMs += DT * 1000;
+      hand.frame(t, { foe: f, safe, me: player, keys, attack: () => player.attack(), cam: (y) => (camYaw = y) });
+      player.update(DT, camYaw, world.colliders);
+      ascent.update(DT);
+      if (guardDue) {
+        guardDue = false;
+        f.guard(safe);
+      }
+      safe = Math.max(0, safe - DT);
+      if (r === 5) {
+        // (club.js stepBout: one windup in each run of FEINT.every broken off at FEINT.at of it)
+        if (f.state === 'windup' && !f.charge) {
+          if (!feint.inWindup) {
+            feint.inWindup = true;
+            if (feint.n % FEINT.every === 0) feint.pick = Math.floor(feint.rng() * FEINT.every);
+            feint.armed = feint.n % FEINT.every === feint.pick;
+            feint.n += 1;
+          }
+          if (feint.armed && f.windup >= FEINT.at && f.feint()) feint.armed = false;
+        } else feint.inWindup = false;
+      }
+      if (Math.hypot(player.pos.x - mid.x, player.pos.z - mid.z) > FLOOR) out.off += 1;
+    }
+    keys([]);
+    foes.remove(f);
+    out.t = t;
+    out.rolls = hand.stats.rolls;
+    out.swings = hand.stats.swings;
+    out.result = out.me >= CLUB_NUMBERS.touches ? 'win' : out.foe >= CLUB_NUMBERS.touches ? 'loss' : 'none';
+    simMs += 2000;
+    return out;
+  }
+  const table = [`  rung →        ${[1, 2, 3, 4, 5].map((r) => `${r}`.padEnd(15)).join('')}`];
+  const wins = {};
+  for (const R of REACTIONS) {
+    const cells = [];
+    for (let r = 1; r <= 5; r++) {
+      let won = 0;
+      let me = 0;
+      let foe = 0;
+      let rolls = 0;
+      for (let seed = 1; seed <= HAND_SEEDS; seed++) {
+        const o = bout(r, R, seed);
+        want(o.off === 0, `the hand at ${R * 1000} ms left the floor in rung ${r}'s bout ${seed} (${o.off} steps off it)`);
+        want(o.result !== 'none', `the hand at ${R * 1000} ms: rung ${r}'s bout ${seed} came to no end in 150 s (${o.me}–${o.foe})`);
+        if (o.result === 'win') won += 1;
+        me += o.me;
+        foe += o.foe;
+        rolls += o.rolls;
+      }
+      wins[`${R}:${r}`] = won;
+      cells.push(`${won}/${HAND_SEEDS} ${me}–${foe}`.padEnd(15));
+    }
+    table.push(`  ${String(R * 1000).padStart(3)} ms        ${cells.join('')}`);
+  }
+  const most = (n) => n * 2 > HAND_SEEDS;
+  for (const r of [1, 2, 3]) want(wins[`0.25:${r}`] === HAND_SEEDS, `rung ${r} is not won every time at 250 ms (${wins[`0.25:${r}`]}/${HAND_SEEDS}: R38)`);
+  want(most(wins['0.25:4']), `rung 4 is not won most times at 250 ms (${wins['0.25:4']}/${HAND_SEEDS}: R38)`);
+  for (const R of [0.2, 0.25]) want(wins[`${R}:5`] * 3 >= HAND_SEEDS, `rung 5 is won fewer than one bout in three at ${R * 1000} ms (${wins[`${R}:5`]}/${HAND_SEEDS}: R38)`);
+  for (const R of REACTIONS) for (let r = 1; r <= 5; r++) want(wins[`${R}:${r}`] >= wins[`0.25:${r}`], `the hand at ${R * 1000} ms won rung ${r} less often than at 250 ms`);
+  console.log(`the duel by a human hand (R38): bouts won of ${HAND_SEEDS} and touches (his–its), by his reaction and the rung (no block in the game; the step back and the roll):\n${table.join('\n')}`);
+  handNote = `by a human hand at 250 ms: ${[1, 2, 3, 4, 5].map((r) => `${r}:${wins[`0.25:${r}`]}/${HAND_SEEDS}`).join(' ')}; at 200 ms rung 5 ${wins['0.2:5']}/${HAND_SEEDS}`;
+  performance.now = nowWas;
+  player.onAttackSwing = swingWas;
+  keys([]);
+}
+
 // ===== THE SOURCE: with no `wear` given, the two called are gear.js's own =====
 {
   want(typeof GEAR.blowLanded === 'function' && GEAR.blowLanded.length === 1 && typeof GEAR.blowTaken === 'function' && GEAR.blowTaken.length === 0, 'gear.js does not export blowLanded(target) and blowTaken()');
@@ -1332,5 +1477,5 @@ if (faults.length) {
   for (const f of faults) console.log(`  · ${f}`);
   process.exit(1);
 }
-console.log(`all good: ${checks} checks — the ring's hook, its refusal, chance, looks, the city's line, heights, the post, the home objects, the bars and wear; the duel's balance (${balanceNote})${skipped ? `; ${skipped} BASE comparison${skipped === 1 ? '' : 's'} SKIPPED (no git history: set SPAR_GIT)` : '; every BASE comparison ran'}`);
+console.log(`all good: ${checks} checks — the ring's hook, its refusal, chance, looks, the city's line, heights, the post, the home objects, the bars and wear; the duel's balance (${balanceNote}); ${handNote}${skipped ? `; ${skipped} BASE comparison${skipped === 1 ? '' : 's'} SKIPPED (no git history: set SPAR_GIT)` : '; every BASE comparison ran'}`);
 process.exit(0);

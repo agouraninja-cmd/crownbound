@@ -43,7 +43,7 @@ import { NUMBERS, LABELS } from '../../../martia/data/race.js';
 //   places  oval ({ x, z, facing: the home straight's running way, straight, bendR, trackWidth, lap, lineA: the
 //           line's distance along the home straight from the oval's middle, railIn, railOut: the rails' circles }),
 //           steward (at the line, on the walk, facing the track), spectator (a seat on the front tier, facing the
-//           track), riders ([4] rest places in the paddock), gap (the outer rail's gap, facing onto the track),
+//           track), watchers ([4] seats in the stand, each { x, z, facing, tier, floor }: R38), riders ([4] rest places in the paddock), gap (the outer rail's gap, facing onto the track),
 //           gateIn (inside the gate, facing in), board ({ x, z, facing, y: its middle's height, w, h }: the blank
 //           face of the times board), post ({ x, z, y: its top }), paddock (a rect), stand (a rect: the tiers)
 //   spots   (district 'race') steward (kind 'race': the one kind the glue offers a man in the saddle)
@@ -69,6 +69,29 @@ export const ROOF = { back: 6.45, front: 5.0, over: 0.6 }; // the lean-to's heig
 const WALK = 2; // the walk before the stand, between the tiers and the outer rail
 const BOARD = { w: 5, h: 2.8, bottom: 1.7, t: 0.12 };
 const POST_H = 2.4;
+
+// THE WATCHERS' SEATS (RULINGS R38; PEOPLE, 2026-12-15): four seats in the stand for the course's watchers, two on
+// the front tier and two on the second, each 0.35 behind its tier's front edge (as the spectator's), facing the track.
+// `floor` is the height the seated figure's feet rest on (the tier below's top; the ground for the front tier): a
+// figure sits SEAT_H above it (townfolk.js), so on the second tier its hips come to rest a hair over that tier's top.
+// None within 2.4 of the spectator's seat (lineZ − 6) or another on its tier, none within 0.9 of a roof post
+// (the posts on the front tier stand 10 in from each end of the stand), all of them in the stand's middle stretch.
+// → [{ mx, mz, facingMap, tier, floor }]
+const WATCH_SEATS = [
+  { tier: 0, dz: -2.6 },
+  { tier: 0, dz: 4.2 },
+  { tier: 1, dz: -4.4 },
+  { tier: 1, dz: 1.8 },
+];
+function watchersOf(front, depth, lineZ) {
+  return WATCH_SEATS.map(({ tier, dz }) => ({
+    mx: front - depth * tier - 0.35,
+    mz: lineZ + dz,
+    facingMap: EAST,
+    tier,
+    floor: tier === 0 ? 0 : SEAT_H + TIERS.rise * (tier - 1),
+  }));
+}
 
 // the layout, all MAP numbers, from the plan
 export function layoutOf(plan) {
@@ -110,6 +133,7 @@ export function layoutOf(plan) {
     outerX,
     steward: { mx: ST.x1 - 0.8, mz: lineZ - 0.6, facingMap: EAST },
     spectator: { mx: ST.x1 - WALK - 0.35, mz: lineZ - 6, facingMap: EAST },
+    watchers: watchersOf(ST.x1 - WALK, (ST.x1 - WALK - (S.x0 + LOT_WALL.t)) / TIERS.n, lineZ),
     riders: [0, 1, 2, 3].map((i) => ({ mx: inner.x0 + 3 + 2.5 * i, mz: northZ + 3, facingMap: SOUTH })),
     gap: { mx: O.x - rOut + RAIL.t / 2 - 0.1, mz: S.door.mz, facingMap: EAST },
     gateIn: { mx: S.x0 + 1.6, mz: S.door.mz, facingMap: EAST },
@@ -407,6 +431,7 @@ export function raiseRacecourse(kit, plan) {
   kit.place('oval', { mx: L.oval.x, mz: L.oval.z, facingMap: NORTH, straight: L.oval.straight, bendR: L.oval.bendR, trackWidth: L.oval.trackWidth, lap: L.oval.lap, lineA: L.lineA, railIn: L.railIn, railOut: L.railOut });
   kit.place('steward', L.steward);
   kit.place('spectator', L.spectator);
+  kit.place('watchers', L.watchers);
   kit.place('riders', L.riders);
   kit.place('gap', L.gap);
   kit.place('gateIn', L.gateIn);

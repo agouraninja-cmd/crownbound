@@ -4,6 +4,7 @@ import { makeRng, mesh, bake } from '../scene/meshUtils.js';
 import { solidAt } from '../combat/bump.js';
 import { todayStr } from '../state/dates.js';
 import { DATA, NUMBERS, ORDER, COMMON, HOUSES, COMMAND } from './data/dining.js';
+import { lineFor, callFor } from './data/hours.js';
 
 // A DISTRICT OF MARTIA — src/martia/dining.js: THE FOUR RESTAURANTS, one waiter's machine and four rows of data.
 // Owner: DINING (with its site src/scene/martia/sites/restaurants.js and its data src/martia/data/dining.js). LAZY:
@@ -90,10 +91,13 @@ export function cardOf(h, hour) {
   if (isOpen(h, hour) || !H.sleepyCard?.length) return H.menu.slice();
   return H.menu.filter((it) => H.sleepyCard.includes(it.key));
 }
-// the joke of the day: fixed for a date and a house (null in a brisk house: no chat)
-export function jokeOf(h, date) {
+// the joke of the day: fixed for a date and a house (null in a brisk house: no chat); given the hour, a joke that
+// knows the hour is told only in its hours (data/hours.js), else the next one round the list
+export function jokeOf(h, date, hour = null) {
   const J = HOUSES[h]?.jokes;
-  return J?.length ? pickOf(J, hashOf(`dining-joke:${date}:${h}`)) : null;
+  if (!J?.length) return null;
+  const n = hashOf(`dining-joke:${date}:${h}`);
+  return hour === null ? pickOf(J, n) : callFor(J, n, hour); // (callFor: the same pick, or the next that fits)
 }
 // the day's recommendation, out of the card it is given → a menu item (or null)
 export function recommendOf(h, date, card) {
@@ -119,12 +123,14 @@ export function usualLineOf(h, name) {
   return name ? fill(L.usual, { name }) : L.usualNameless;
 }
 // the toast: today's done deed as a quotation, cut at a word (and closed with COMMON.cut) so the line keeps to
-// `max`; a kind line when there is none (null in a brisk house: no toast)
-export function toastLine(h, name, deed, max = 118) {
+// `max`; a kind line when there is none (null in a brisk house: no toast) — given the hour, the one of the kind
+// line's twins that fits it (data/hours.js)
+export function toastLine(h, name, deed, max = 118, hour = null) {
   const L = HOUSES[h]?.lines;
   if (!L?.toast) return null;
+  const none = hour === null ? L.toastNone : lineFor([L.toastNone, ...(L.toastNoneAlt ?? [])], hour);
   const text = String(deed ?? '').replace(/\s+/g, ' ').trim();
-  if (!text) return L.toastNone;
+  if (!text) return none;
   const pattern = name ? L.toast : L.toastNameless;
   const line = (d) => fill(pattern, { name, deed: d });
   if (line(text).length <= max) return line(text);
@@ -136,7 +142,7 @@ export function toastLine(h, name, deed, max = 118) {
   // (one word too long for the line: as much of it as fits)
   const room = max - line('').length - COMMON.cut.length;
   if (room > 0) return line(`${text.slice(0, room)}${COMMON.cut}`);
-  return name ? toastLine(h, '', deed, max) : L.toastNone;
+  return name ? toastLine(h, '', deed, max, hour) : none;
 }
 // the house's diners for a date and an hour: [{ chair, woman, seed }] — a count from NUMBERS.diners (the sleepy
 // count outside a lively kitchen's hours), never more than leaves 2 chairs free, never a chair of `keep`
@@ -736,7 +742,7 @@ export function createDining(ctx) {
       if (lively) {
         await t.say(W, greetingOf(h, name, visits));
         if (!isOpen(h, hour)) await t.say(W, L.sleepy);
-        const joke = jokeOf(h, date);
+        const joke = jokeOf(h, date, hour);
         if (joke) await t.say(W, joke);
       }
       if (usual) {
@@ -773,7 +779,7 @@ export function createDining(ctx) {
       if (H.manner === 'lively') {
         const f = ctx.facts?.() ?? {};
         const deed = Array.isArray(f.doneToday) ? f.doneToday[0] : null;
-        await t.say(W, toastLine(m.h, nameNow(), deed));
+        await t.say(W, toastLine(m.h, nameNow(), deed, 118, hourNow()));
       } else await t.say(W, H.lines.serve);
       eat(m);
       await t.say('', COMMON.youEat, { narrate: true });

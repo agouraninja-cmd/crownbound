@@ -12,7 +12,7 @@
     "start": "node server.js",
     "ai-check": "node scripts/ai-proxy-check.mjs",
     "ascent-check": "node scripts/bench/warin.node.mjs && node scripts/bench/ascent.node.mjs && node scripts/bench/glue.node.mjs && node scripts/bench/saves.node.mjs && node scripts/bench/held.node.mjs",
-    "martia-check": "node scripts/bench/martia-words.mjs && node scripts/bench/martia-contract.node.mjs && node scripts/bench/martia-contract.node.mjs --real && node scripts/bench/martia-baseline.mjs --check && node scripts/bench/gear.node.mjs && node scripts/bench/land.node.mjs && node scripts/bench/plan.node.mjs && node scripts/bench/faces.node.mjs && node scripts/bench/martia-node.mjs && node scripts/bench/martia-body.node.mjs && node scripts/bench/spar.node.mjs && node scripts/bench/looks.node.mjs && node scripts/bench/crowd.node.mjs && node scripts/bench/rooms.node.mjs && node scripts/bench/folk-martia.node.mjs"
+    "martia-check": "node scripts/bench/martia-words.mjs && node scripts/bench/martia-contract.node.mjs && node scripts/bench/martia-contract.node.mjs --real && node scripts/bench/martia-baseline.mjs --check && node scripts/bench/gear.node.mjs && node scripts/bench/land.node.mjs && node scripts/bench/plan.node.mjs && node scripts/bench/faces.node.mjs && node scripts/bench/martia-node.mjs && node scripts/bench/martia-body.node.mjs && node scripts/bench/spar.node.mjs && node scripts/bench/looks.node.mjs && node scripts/bench/crowd.node.mjs && node scripts/bench/rooms.node.mjs && node scripts/bench/folk-martia.node.mjs && node scripts/bench/figures.node.mjs && node scripts/bench/map-martia.node.mjs"
   },
   "engines": {
     "node": ">=18"

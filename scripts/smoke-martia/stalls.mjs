@@ -12,7 +12,7 @@
 //                  holds it; the larder full: her line, no coin taken; her bread roll still sold (3)
 //   stalls-night   the clock pinned at 22:30 (DATA.hours.close + half an hour, the guards' night too): 8 stalls open
 //                  (the baker among them), 16 shut with their spots off and their lanterns drawn; at a shut stall E
-//                  offers nothing of it; the gate guard Hal says his NIGHT line; the clock pinned at 13:00 again: all
+//                  offers nothing of it; the gate guard Stig says his NIGHT line; the clock pinned at 13:00 again: all
 //                  24 open, no lantern drawn
 //   stalls-gate    a newcomer at the South Gate: Brann tells him the rule (“…no fighting…The Dented Helm keeps a ring for
 //                  that.”) once, and his day line after; the city map reads its seven lines to “That will do.”; the

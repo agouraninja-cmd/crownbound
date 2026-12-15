@@ -64,7 +64,7 @@ export const HOUSES = {
     name: 'The Merry Ladle',
     manner: 'lively',
     kitchen: 'a roast house',
-    waiter: { name: 'Pip', woman: false, seed: 0xd1e1 },
+    waiter: { name: 'Ludo', woman: false, seed: 0xd1e1 },
     menu: [
       { key: 'chicken', text: 'Roast chicken and potatoes', price: 11, heal: PLATE },
       { key: 'pork', text: 'Pork with baked apples', price: 12, heal: PLATE },
@@ -87,6 +87,11 @@ export const HOUSES = {
       toast: 'Cheers to {name}! Done today: “{deed}”',
       toastNameless: 'Cheers to you! Done today: “{deed}”',
       toastNone: 'Nothing done yet today? The day is still young. A good roast is how big days begin!',
+      // …and its twins for later in the day (data/hours.js: dining.js says the first that fits the hour)
+      toastNoneAlt: [
+        'Nothing done yet today? There’s still time. A good roast is how a big evening begins!',
+        'Nothing done yet today? Then tomorrow’s the day. A good roast helps you sleep on it!',
+      ],
       parting: [
         'Come back soon! The roast will miss you. So will I, but don’t tell the roast.',
         'Off you go, well fed! Tell your friends. Tell your enemies too. They look hungry.',
@@ -147,7 +152,7 @@ export const HOUSES = {
     name: 'Quick Plate',
     manner: 'brisk',
     kitchen: 'a soup-and-bread kitchen',
-    waiter: { name: 'Bram', woman: false, seed: 0xd1e2 },
+    waiter: { name: 'Dag', woman: false, seed: 0xd1e2 },
     menu: [
       { key: 'soup', text: 'Soup and bread', price: 10, heal: PLATE },
       { key: 'stew', text: 'Stew and bread', price: 11, heal: PLATE },
@@ -253,7 +258,7 @@ export const HOUSES = {
     name: 'The Starting Post',
     manner: 'brisk',
     kitchen: 'a noodle-bowl house',
-    waiter: { name: 'Nell', woman: true, seed: 0xd1e4 },
+    waiter: { name: 'Fay', woman: true, seed: 0xd1e4 },
     menu: [
       { key: 'noodles', text: 'Noodle bowl', price: 11, heal: PLATE },
       { key: 'broth', text: 'Broth with dumplings', price: 12, heal: PLATE },

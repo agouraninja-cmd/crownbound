@@ -5,12 +5,12 @@
 // what it looks for is what the game says.
 //
 //   contest           the clock pinned at 14:14:55 on June 3 and stepped 10 s by hand: under quiet NO contest begins
-//                     by the clock, and the judges and inventors stand at their posts (≤ 8 shown); then
+//                     by the clock, and the judges and inventors stand at their posts (≤ 10 shown, R38); then
 //                     `contest.start(17)` (the test world's hook) stepped by hand in one evaluate to its end: it runs
 //                     WHOLE in 173 s of game time, every beat of the program captioned in order (the district's own
 //                     log: the page's #caption is set many times inside one evaluate), the purpose in the owner's words
 //                     (“Today: build the best combat robot!”), the winner named with the highest total; the judges and
-//                     the three makers shown while it runs, never more than 8; the stage's mesh drawn; the last caption
+//                     the three makers shown while it runs, never more than 10 (R38); the stage's mesh drawn; the last caption
 //                     on the screen is the program's last line
 //   contest-songbird  200 coins, between contests: E at the curio stall offers its label; her greeting with the
 //                     songbird at 180 coins; bought: 20 coins left (in the stored save too), the songbird in the save's
@@ -196,7 +196,7 @@ async function contest(t) {
   want(heard.includes(`${DATA.judges[0].name}: ${DATA.purposes[prog.purpose].call}`), `the purpose was not called in the owner's words: ${say(heard.slice(0, 3))}`);
   const top = Math.max(...prog.totals);
   want(prog.totals[prog.winner] === top && heard.some((l) => l.includes(DATA.inventions[prog.entrants[prog.winner].id].maker.name) && /winner/.test(l)), `the winner was not named, or not the highest: ${say(prog.totals)}`);
-  want(ran.most <= DATA.figures.max && ran.crew === 6, `figures: at most ${ran.most} shown (8), judges and makers ${ran.crew} (6)`);
+  want(ran.most <= DATA.figures.max && ran.crew === 6, `figures: at most ${ran.most} shown (${DATA.figures.max}), judges and makers ${ran.crew} (6)`);
   want(ran.drawn > 0, 'the stage drew nothing during the contest');
   want(ran.onScreen === lines.at(-1), `the caption on the screen is “${ran.onScreen}”, not the program's last line`);
   await g(() => window.__game.martia.setClock(null) ?? true);

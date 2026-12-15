@@ -84,6 +84,8 @@ const { initAscent } = await import('../../src/ascent/ascent.js');
 const DINING = await import('../../src/martia/dining.js');
 const { DATA } = await import('../../src/martia/data/dining.js');
 const { DISTRICT_TABLE, initMartia } = await import('../../src/martia/martia.js');
+const HOURS = await import('../../src/martia/data/hours.js');
+const PEOPLE = await import('./martia-people.mjs');
 
 const { NUMBERS, ORDER, LABELS, COMMON, HOUSES, COMMAND } = DATA;
 const inR = (r, x, z, pad = 0) => x >= r.x0 - pad && x <= r.x1 + pad && z >= r.z0 - pad && z <= r.z1 + pad;
@@ -990,6 +992,48 @@ const youEatAt = (said) => said.findIndex((x) => x.text === COMMON.youEat);
   }
   facts = { name: 'Wat', doneToday: [] };
   say('the toast: a name and a deed, either alone, neither, a 200-letter deed (cut at a word with three dots), a long name, a 300-letter word: each ≤ 118 letters and a quotation; the greeting with and without a name');
+}
+
+// ---------------------------------------------------------------- the hour (RULINGS R38): a whole day, no line out of its hours
+{
+  const unplaced = PEOPLE.hourFaults(DATA, 'dining');
+  want(unplaced.length === 0, `the dining houses' lines that know the hour: ${unplaced.slice(0, 3).join(' · ')}`);
+  // a meal in each lively house at every hour of a day, nothing done today (the toast's kind line): its every line
+  const out = [];
+  const toasts = new Set();
+  let meals = 0;
+  for (const hr of PEOPLE.DAY) {
+    clockNow = new RealDate(2026, 5, 3, hr, 20, 0);
+    for (const h of LIVELY) {
+      reset();
+      facts = { name: '', doneToday: [] };
+      const r = await meal(spotsOf(h).find((s) => !s.off).id, { pick: [0] });
+      await standUp();
+      meals++;
+      for (const t of PEOPLE.outOfHours(r.said.map((x) => x.text), hr)) out.push(`${h} at ${hr}:20: “${t}”`);
+      const none = r.said.map((x) => x.text).find((t) => t === HOUSES[h].lines.toastNone || HOUSES[h].lines.toastNoneAlt?.includes(t));
+      want(!!none && none === DINING.toastLine(h, '', null, 118, hr), `${h} at ${hr}:20: the toast with nothing done was “${none}”`);
+      toasts.add(none);
+    }
+  }
+  want(out.length === 0, `a line said out of its hours: ${out.slice(0, 4).join(' · ')}`);
+  // every pick the code can make: the joke of the day for a year of dates, and the toast's kind line, at every hour
+  let tried = 0;
+  for (const h of LIVELY) {
+    for (let day = 0; day < 366; day++) {
+      const date = todayStr(new RealDate(2026, 0, 1 + day, 12, 0, 0));
+      for (const hr of PEOPLE.DAY) {
+        tried++;
+        const j = DINING.jokeOf(h, date, hr);
+        want(HOURS.fitsHour(j, hr) && HOUSES[h].jokes.includes(j), `${h} on ${date} at ${hr}: the joke “${j}” is out of its hours`);
+        if (HOURS.fitsHour(DINING.jokeOf(h, date), hr)) want(j === DINING.jokeOf(h, date), `${h} on ${date} at ${hr}: the joke of the day was changed, though it fits the hour`);
+      }
+    }
+    for (const hr of PEOPLE.DAY) want(HOURS.fitsHour(DINING.toastLine(h, '', null, 118, hr), hr), `${h} at ${hr}: the toast's kind line is out of its hours`);
+  }
+  clockNow = new RealDate(2026, 5, 3, 13, 0, 0);
+  facts = { name: 'Wat', doneToday: [] };
+  say(`the hour: ${meals} meals over a whole day (each hour at :20, both lively houses), no line out of its hours; the toast's kind line in ${toasts.size} forms by the hour; ${tried} jokes of the day picked, each in its hours`);
 }
 
 // ---------------------------------------------------------------- CUT SHORT: standing up at every moment

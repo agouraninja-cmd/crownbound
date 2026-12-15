@@ -3,7 +3,7 @@ import { person, rider } from '../scene/martia/townfolk.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { CONFIG } from '../state/config.js';
 import { todayStr } from '../state/dates.js';
-import { DATA, NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, TIME_WORDS, PLACES, TALK, CALLS, BOARD, FIELD, COMMAND } from './data/race.js';
+import { DATA, NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, WATCHERS, TIME_WORDS, PLACES, TALK, CALLS, BOARD, FIELD, COMMAND } from './data/race.js';
 
 // A DISTRICT OF MARTIA — src/martia/race.js: THE RACECOURSE. Owner: RACE (with its site
 // src/scene/martia/sites/racecourse.js and its data src/martia/data/race.js). LAZY: the one Martia chunk (the glue's
@@ -13,8 +13,9 @@ import { DATA, NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, TIME_WORDS, P
 //   createRace(ctx) → { id: 'race', update(dt), interact(spot) → handled, step(dt), state(), abort(reason),
 //                       vet(section), busy(), dispose(), command(args, fail, game) }
 //   · It reads its site ONLY through ctx.city.sites.racecourse (marks line / walk / railside / gate; places oval,
-//     steward, spectator, riders, gap, board, post, paddock; the spot `steward`; rect) — all WORLD.
-//   · Its people (≤ NUMBERS.figures = 6: the steward, four riders, a spectator in the stand) are made here with
+//     steward, spectator, watchers, riders, gap, board, post, paddock; the spot `steward`; rect) — all WORLD.
+//   · Its people (≤ NUMBERS.figures = 10: the steward, four riders, a spectator in the stand and four watchers seated
+//     in it through the course's hours and while a race is on, R38) are made here with
 //     townfolk.js (parent ctx.city.live), lazily, one a step, once he is within NUMBERS.near of the course's ground;
 //     shown nearest first (drawn only within NUMBERS.shown of the ground: R37), stepped only while shown. The board's WORDS (a canvas on one small plane, only
 //     where there is a document) and the steward's flag are this file's too (R21); dispose() takes them all out.
@@ -243,7 +244,7 @@ export function fieldFor(date, oval) {
     return { name, sash, silk, pace, lane, time: twoLapTime(oval, lane, pace), seed: hashOf(`race-rider:${date}:${name}`) % 99991 };
   });
 }
-// the day's field said in a line: "Wren in blue, Pell in gold, …"
+// the day's field said in a line: "Tegan in blue, Sully in gold, …"
 export const fieldLine = (field) => fill(TALK.field, { list: field.map((r) => fill(FIELD.one, { rider: r.name, sash: r.sash.word })).join(FIELD.join) });
 
 // ------------------------------------------------------------------------------------------------ the test world's row
@@ -342,7 +343,34 @@ export function createRace(ctx) {
       cast.push({ key: `rider${i}`, i, rest, mode: 'rest', x: rest.x, z: rest.z, facing: rest.facing, v: 0, path: null, then: null, date: null, make: null, p: null });
     }
     for (const c of cast) if (c.key.startsWith('rider')) c.make = () => makeRider(c);
+    // the watchers (R38): seated on the stand's seats, each on its tier (made after the riders: a lap waits for those)
+    (P.watchers ?? []).forEach((seat, i) => {
+      const at = { x: seat.x, z: seat.z, facing: seat.facing };
+      const woman = !!WATCHERS.women[i % WATCHERS.women.length];
+      cast.push({ key: `watcher${i}`, watch: true, seat, p: null, make: () => person(WATCHERS.kind, { parent: tierOf(seat.floor), at, seat: at, look: { woman }, seed: WATCHERS.seed + i }) });
+    });
     castMade = true;
+  }
+  // a tier of the stand: a group at the height the seated figure's feet rest on (a figure sits SEAT_H above its
+  // parent's floor: townfolk.js); the front tier's is the ground itself
+  const tiers = new Map();
+  function tierOf(floor) {
+    const y = Number(floor) || 0;
+    if (y <= 0) return ctx.city.live;
+    if (!tiers.has(y)) {
+      const g = new THREE.Group();
+      g.name = `martia-race-tier-${y}`;
+      g.position.y = y;
+      ctx.city.live.add(g);
+      tiers.set(y, g);
+    }
+    return tiers.get(y);
+  }
+  // the watchers sit in the stand through the hours the riders run their laps, and whenever a race is on
+  function watching() {
+    if (run || show) return true;
+    const h = ctx.clock?.()?.getHours?.();
+    return !Number.isFinite(h) || (h >= NUMBERS.show.from && h <= NUMBERS.show.to);
   }
   const entry = (key) => cast.find((c) => c.key === key);
   const figure = (key) => entry(key)?.p ?? null;
@@ -395,9 +423,10 @@ export function createRace(ctx) {
     }
     const at = (c) => (c.key.startsWith('rider') ? c : c.p);
     list.sort((a, b) => Math.hypot(at(a).x - p.x, at(a).z - p.z) - Math.hypot(at(b).x - p.x, at(b).z - p.z));
+    const seated = watching();
     let n = 0;
     for (const c of list) {
-      const on = n < NUMBERS.figures;
+      const on = n < NUMBERS.figures && (!c.watch || seated);
       if (on) n++;
       if (c.p.shown !== on) c.p.show(on);
     }
@@ -748,7 +777,7 @@ export function createRace(ctx) {
       const prize = NUMBERS.prizes[place - 1];
       paid = ctx.state.purseWin(prize);
       line = paid >= prize ? fill(CALLS.won, { paid }) : paid > 0 ? fill(CALLS.wonPart, { paid, prize }) : CALLS.ribbon;
-      if (place === 1) figure('spectator')?.cheer?.();
+      if (place === 1) for (const c of cast) if (c.key === 'spectator' || c.watch) c.p?.cheer?.();
     }
     const two = Number(s.two) || 0;
     const better = !two || time < two;
@@ -1019,6 +1048,7 @@ export function createRace(ctx) {
       riders: castMade ? riders().map((c) => ({ key: c.key, name: c.name ?? null, mode: c.mode, lane: c.lane ?? null, pace: c.pace ?? null, x: c.x, z: c.z, v: c.v, made: !!c.p, shown: !!c.p?.shown })) : [],
       made: cast.filter((c) => c.p).length,
       shown,
+      watchers: cast.filter((c) => c.watch).map((c) => ({ key: c.key, made: !!c.p, shown: !!c.p?.shown, seated: !!c.p?.seated, x: c.p ? c.p.x : c.seat.x, z: c.p ? c.p.z : c.seat.z })),
       steward: figure('steward') ? { made: true, shown: figure('steward').shown, flag: stewardFlag > 0 } : null,
       field: fieldToday().map((r) => ({ name: r.name, sash: r.sash.word, pace: r.pace, lane: r.lane, time: r.time })),
       board: boardText ? boardText.split('|') : S() ? boardLines() : [],
@@ -1043,6 +1073,8 @@ export function createRace(ctx) {
       }
       c.p = null;
     }
+    for (const g of tiers.values()) ctx.city.live.remove(g);
+    tiers.clear();
     if (board) {
       ctx.city.live.remove(board.mesh);
       board.mesh.geometry.dispose();

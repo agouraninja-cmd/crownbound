@@ -79,6 +79,8 @@ const { CONFIG } = await import('../../src/state/config.js');
 const { DATA } = await import('../../src/martia/data/stalls.js');
 const STALLS = await import('../../src/martia/stalls.js');
 const { DISTRICT_TABLE, initMartia } = await import('../../src/martia/martia.js');
+const HOURS = await import('../../src/martia/data/hours.js');
+const PEOPLE = await import('./martia-people.mjs');
 
 const { SITES, LANES } = PLAN;
 const GROUND = ['gateSquare', 'strip', 'clockSquare', 'northAvenue'];
@@ -859,7 +861,7 @@ const asks = [];
     stepFor(0.3);
     want(sat && ctx.seated() === null && Math.hypot(player.pos.x - at.x, player.pos.z - at.z) < 1e-6, `strip go gate from a bench: seated ${sat}, then ${ctx.seated() ? 'still seated' : 'up'}, moved ${Math.hypot(player.pos.x - at.x, player.pos.z - at.z).toFixed(2)} after`);
   }
-  for (const w of ['gate', 'clock', 'north', 'stall7', 'pies', 'baker', 'mabel']) {
+  for (const w of ['gate', 'clock', 'north', 'stall7', 'pies', 'baker', 'bryony']) {
     let out = '';
     try {
       out = row.run(['go', w], fake, { fail });
@@ -879,6 +881,71 @@ const asks = [];
   want(/^Open now \(\d+\)/.test(list), `strip list: ${list}`);
   for (const s of [row.usage, row.about]) want(checkLine(s).length === 0, `the row's words “${s}”: ${checkLine(s)}`);
   say('cut short: up off the bench, no blow left, the keys free; the row strip go / strip list');
+}
+
+// ================================================================ THE HOUR AND THE NAMES (RULINGS R38): a whole day of the clock
+{
+  // the data: every line with a time word gated or excused (data/hours.js) — here the whole city's, and hours.js too
+  const cityFaults = PEOPLE.cityHourFaults();
+  want(cityFaults.length === 0, `the lines that know the hour: ${cityFaults.slice(0, 4).join(' · ')}`);
+  // one first name a person across the whole game
+  const { people, faults: nameFaults } = PEOPLE.nameFaults(ROOT);
+  want(people.length >= 70 && nameFaults.length === 0, `the names (${people.length} people of Martia): ${nameFaults.slice(0, 4).join(' · ')}`);
+  // every hour: each open food stall's greeting, each guard's line, and the call-outs heard for two minutes
+  const out = [];
+  const heard = [];
+  let hourIs = 0;
+  let talks = 0;
+  const real = ctx.hail;
+  ctx.hail = (who, text, at) => (heard.push({ h: hourIs, text }), real(who, text, at));
+  for (const h of PEOPLE.DAY) {
+    hourIs = h;
+    clockNow = new RealDate(2026, 5, 3, h, 20);
+    setAt(0, -100);
+    glue.update(0.01);
+    const open = d.state().open;
+    for (const s of STRIP_STALLS.filter((x) => x.kind === 'food' && open.includes(x.id))) {
+      save.coins = 0;
+      const r = await press(s.id, [s.id === DATA.baker ? 2 : 1]);
+      talks++;
+      for (const t of PEOPLE.outOfHours(r.said.map((l) => l.text), h)) out.push(`${h}:20 at ${s.id}: “${t}”`);
+    }
+    for (const id of Object.keys(DATA.guards)) {
+      const g = DATA.guards[id];
+      const r = await press(`guard-${id}`);
+      talks++;
+      for (const t of PEOPLE.outOfHours(r.said.map((l) => l.text), h)) out.push(`${h}:20, the guard ${id}: “${t}”`);
+      const said = r.said[0];
+      want(said && (said.text === g.night ? said.replies?.[0]?.text === DATA.words.goodNight : said.text === g.day && said.replies?.[0]?.text === DATA.words.thanks), `${h}:20, the guard ${id}: “${said?.text}” answered “${said?.replies?.[0]?.text}”`);
+    }
+    stepFor(120, 0.1);
+  }
+  ctx.hail = real;
+  for (const a of heard) if (!HOURS.fitsHour(a.text, a.h)) out.push(`${a.h}:20, called out: “${a.text}”`);
+  want(out.length === 0, `a line said out of its hours: ${out.slice(0, 5).join(' · ')}`);
+  want(talks > 24 * 8 && heard.length >= 24 * 2, `the day's sweep had ${talks} talks and heard ${heard.length} call-outs`);
+  // …and every pick the code can make, at every hour, by every draw: the greeting's twins and the call-outs
+  let tried = 0;
+  for (const [id, row] of Object.entries(DATA.stalls)) {
+    for (const h of PEOPLE.DAY) {
+      if (row.greet) {
+        tried++;
+        want(HOURS.fitsHour(HOURS.lineFor([row.greet, row.greetAlt], h), h), `${id}: at ${h} no greeting of its own fits the hour`);
+      }
+      for (let i = 0; i < row.calls.length; i++) {
+        tried++;
+        want(HOURS.fitsHour(HOURS.callFor(row.calls, i, h), h), `${id}: at ${h} the call-out drawn ${i} is out of its hours`);
+      }
+    }
+  }
+  // the gated lines were heard in their hours (the sweep is no empty one): Winifred's dawn cakes by day
+  const dawn = DATA.stalls.stall6;
+  want(HOURS.lineFor([dawn.greet, dawn.greetAlt], 13) === dawn.greet && HOURS.lineFor([dawn.greet, dawn.greetAlt], 2) === dawn.greetAlt, 'the honey cakes’ greeting does not turn with the hour');
+  want(HOURS.fitsHour(DATA.guards['south-e'].night, 21) === false && HOURS.fitsHour(DATA.guards['south-e'].night, 23), 'Stig’s night line (“most stalls are shut”) is not kept to the hours the stalls are shut');
+  clockNow = new RealDate(2026, 5, 3, 13, 0);
+  glue.update(0.01);
+  save.coins = 50;
+  say(`the hour: ${talks} talks and ${heard.length} call-outs over a whole day (each hour at :20), none out of its hours; ${tried} picks of the code checked at every hour; the city's lines that know the hour all gated or excused (${HOURS.HOURS.size} gated, ${HOURS.TIMELESS.size} excused); ${people.length} people of Martia, no first name shared in the whole game`);
 }
 
 // ================================================================ WEIGHT, THE SACRED RULE, DISPOSE
@@ -905,5 +972,5 @@ if (faults.length) {
   for (const f of faults.slice(0, 80)) console.log(`  · ${f}`);
   process.exit(1);
 }
-console.log(`all good: ${checks} checks of the strip (site, spots, flood, talks, money, the week's clock, the jack and hands, call-outs, figures, quiet, cut short, the row) in ${ms} s`);
+console.log(`all good: ${checks} checks of the strip (site, spots, flood, talks, money, the week's clock, the jack and hands, call-outs, figures, quiet, cut short, the row, the hour, the names) in ${ms} s`);
 process.exit(0);

@@ -5,7 +5,7 @@
 //
 //   dining        a man named Wat with 40 coins and 12 HP short, set at a free chair of the Merry Ladle by the
 //                 test world's own road (`dine at 1`, the district's command): E offers “Sit down” and seats him;
-//                 the waiter, Pip, comes (stepped by hand) and greets him BY NAME; the card is the three dishes,
+//                 the waiter, Ludo, comes (stepped by hand) and greets him BY NAME; the card is the three dishes,
 //                 each with its price, and “Just looking, thanks.”; he orders the first (11 coins); stepped on, the
 //                 dish is set down and the coins are gone in the stored save (29) before the second talk opens;
 //                 the second talk: the kind toast (no deed yet), “You eat.” — the HP 10 higher there than at the
@@ -24,7 +24,7 @@
 // alone). The node bench (scripts/bench/dining.node.mjs) proves the timings, every chair's way and every cut short.
 //
 // Not run by its author (builders start no browser). The CHECKER ran it once (2026-12-15, a private snapshot's build):
-// `dining` and `dining-cut` passed; `dining-brisk` failed on its own timing (talkThrough read Bram's two talks as
+// `dining` and `dining-cut` passed; `dining-brisk` failed on its own timing (talkThrough read Dag's two talks as
 // one, so "the bowl never came"), and was mended here — `{ one: true }`, the 20 ms breaths, and 12 HP short (a hale
 // man also hears COMMON.hale) — but not run again (a checker runs the scenarios once).
 // `node scripts/smoke-martia.mjs --list` lists it; the lead runs it.
@@ -212,7 +212,7 @@ async function lively(t) {
   const H = D.HOUSES.r1;
   if (!(await sitAt(t, 1))) return;
   const order = await talkThrough(t, [0], { one: true });
-  want(order[0]?.who === H.waiter.name && order[0].line === H.lines.greet.replace('{name}', 'Wat'), `Pip's greeting: ${say(order[0])}`);
+  want(order[0]?.who === H.waiter.name && order[0].line === H.lines.greet.replace('{name}', 'Wat'), `Ludo's greeting: ${say(order[0])}`);
   const menu = order.find((x) => x.line === H.lines.menu);
   want(menu && menu.replies.length === H.menu.length + 1, `the card: ${say(menu?.replies)}`);
   want(menu && H.menu.every((it, i) => menu.replies[i].text.includes(it.text) && menu.replies[i].text.includes(String(it.price))) && menu.replies[H.menu.length].text.includes(H.replies.looking), `the card's prices or its free reply: ${say(menu?.replies)}`);
@@ -255,14 +255,14 @@ async function brisk(t) {
   // that walk-through, or, when nothing followed, the talk the stepped world brings.)
   const heard = await talkThrough(t, [0], { one: true });
   const order = heard.slice(0, 1);
-  want(order.length === 1 && order[0].who === H.waiter.name && order[0].line === H.lines.menu && order[0].replies.length === H.menu.length + 1, `Bram's order: ${say(heard)}`);
+  want(order.length === 1 && order[0].who === H.waiter.name && order[0].line === H.lines.menu && order[0].replies.length === H.menu.length + 1, `Dag's order: ${say(heard)}`);
   let second = heard.slice(1);
   if (!second.length) {
     const served = await g(() => window.__dining.stepUntil('talk', 20));
     want(served.held, `the bowl never came: ${say(served)}`);
     second = await talkThrough(t, []);
   }
-  want(second.map((x) => x.line).join(' | ') === [H.lines.serve, D.COMMON.youEat, H.lines.parting[0]].join(' | '), `Bram's serving: ${say(second.map((x) => x.line))}`);
+  want(second.map((x) => x.line).join(' | ') === [H.lines.serve, D.COMMON.youEat, H.lines.parting[0]].join(' | '), `Dag's serving: ${say(second.map((x) => x.line))}`);
   const after = await g(() => {
     window.__dining.steps(20);
     return { coins: window.__dining.saved()?.coins, n: window.__dining.saved()?.martia?.dining?.h?.r2?.n ?? null };

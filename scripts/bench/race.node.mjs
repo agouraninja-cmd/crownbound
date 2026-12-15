@@ -90,6 +90,7 @@ const { createPlayer } = await import('../../src/player/player.js');
 const RACE = await import('../../src/martia/race.js');
 const { DATA } = await import('../../src/martia/data/race.js');
 const { DISTRICT_TABLE, initMartia, CITY_TROT } = await import('../../src/martia/martia.js');
+const PEOPLE = await import('./martia-people.mjs');
 
 const { NUMBERS, STEWARD, TALK, CALLS, BOARD, PLACES, LABELS, COMMAND, FIELD } = DATA;
 const SITE = PLAN.SITES.racecourse;
@@ -128,7 +129,7 @@ const fill = (text, vals) => String(text).replace(/\{([a-z]+)\}/gi, (m, k) => (v
   for (const r of RACE.fieldFor('2027-03-03', { straight: 60, bendR: 27 })) boardRows.push(fill(BOARD.row, { rider: r.name, sash: r.sash.word, time: RACE.timeWords(r.time) }));
   boardRows.push(fill(BOARD.you, { place: 'second', time: T }), fill(BOARD.two, { time: T }), fill(BOARD.lap, { time: T }));
   for (const l of boardRows) want(checkLine(l, { max: 60 }).length === 0, `a board line “${l}”: ${checkLine(l, { max: 60 })}`);
-  want(NUMBERS.fee === 5 && js(NUMBERS.prizes) === js([20, 10, 5]) && NUMBERS.minStamina === 45 && NUMBERS.figures === 6, `the numbers: fee ${NUMBERS.fee}, prizes ${NUMBERS.prizes}, stamina ${NUMBERS.minStamina}, figures ${NUMBERS.figures}`);
+  want(NUMBERS.fee === 5 && js(NUMBERS.prizes) === js([20, 10, 5]) && NUMBERS.minStamina === 45 && NUMBERS.figures === 10, `the numbers: fee ${NUMBERS.fee}, prizes ${NUMBERS.prizes}, stamina ${NUMBERS.minStamina}, figures ${NUMBERS.figures}`);
   want(js(NUMBERS.paces) === js([0.93, 0.97, 1.0, 1.03]) && js(NUMBERS.lanes) === js([-3, -1, 1, 3]) && NUMBERS.laps.trial === 1 && NUMBERS.laps.stakes === 2 && NUMBERS.stakesPerDay === 1, 'the field\'s paces, lanes or laps are not the brief\'s');
   want(TALK.rules[0].replace('’', "'") === "Every horse here can run. The race is in the rider's line.", `the steward does not say it plainly: “${TALK.rules[0]}”`);
   want(CALLS.ribbon.includes('The stewards have paid one man all they may today.'), 'past the purse the stewards\' line is not said');
@@ -678,8 +679,17 @@ st.horse = { bought: '2026-12-01', name: 'Clover' };
   await run(0.05);
   const after3 = race.state().made;
   await run(0.5);
-  want(after3 >= 1 && after3 <= 3 && race.state().made === 6, `by the steward the people were made ${after3} in 3 updates, ${race.state().made} in all (6: one an update)`);
-  want(race.state().shown === 6 && race.state().steward?.shown, `by the steward ${race.state().shown} are shown (all 6, the steward among them)`);
+  want(after3 >= 1 && after3 <= 3 && race.state().made === NUMBERS.figures, `by the steward the people were made ${after3} in 3 updates, ${race.state().made} in all (${NUMBERS.figures}: one an update)`);
+  want(race.state().shown === NUMBERS.figures && race.state().steward?.shown, `by the steward ${race.state().shown} are shown (all ${NUMBERS.figures}, the steward among them)`);
+  // the watchers (R38): four, each seated on its seat of the stand, the second tier's on a group at that tier's floor
+  {
+    const W = race.state().watchers ?? [];
+    const seats = site.places.watchers ?? [];
+    want(W.length === 4 && seats.length === 4 && W.every((w, i) => w.made && w.shown && w.seated && Math.hypot(w.x - seats[i].x, w.z - seats[i].z) < 0.4), `the watchers by the steward at 14:00: ${js(W)} on ${js(seats)}`);
+    want(seats.filter((q) => q.tier === 0).length === 2 && seats.filter((q) => q.tier === 1).every((q) => Math.abs(q.floor - 0.46) < 1e-9), `the watchers' seats: ${js(seats)}`);
+    const tier1 = city.live.children.find((o) => o.name === `martia-race-tier-${seats[2]?.floor}`);
+    want(!!tier1 && Math.abs(tier1.position.y - seats[2].floor) < 1e-9 && tier1.children.filter((o) => /^townfolk:/.test(o.name)).length === 2, `the second tier's watchers are not on a group at its floor (${tier1?.position.y}, ${tier1?.children.map((o) => o.name)})`);
+  }
   const live = city.live.children.filter((o) => /townfolk/.test(o.name));
   want(live.length >= 6, `the people are not in ctx.city.live (${live.length})`);
   footAt(toWorld(SITE.x0 - 70, SITE.z0 - 20));
@@ -687,7 +697,7 @@ st.horse = { bought: '2026-12-01', name: 'Clover' };
   want(race.state().shown === 0, `70 off the course ${race.state().shown} people are still shown`);
   footAt(M.walk);
   await run(0.2);
-  say(`people: none made far off, 6 made one an update by the steward, all shown there, none 70 off`);
+  say(`people: none made far off, ${NUMBERS.figures} made one an update by the steward, all shown there (four watchers seated in the stand, two a tier), none 70 off`);
 }
 
 // ================================================================ FURNISHED, AND A MINUTE ON: THE SPOT STILL ONE OF THE CITY'S
@@ -762,6 +772,31 @@ async function pressSteward(expect = true) {
   want(stakesReply?.off === true && stakesReply.price === NUMBERS.fee && offSeen === off0 + 1 && !race.busy(), `with 3 coins the stakes reply is ${js(stakesReply)} (greyed: off)`);
   st.coins = 500;
   say('talks: no horse, on foot, the rules to the end, the times, the field, a name, tired, the priced reply greyed — every line by the words rule, a free reply in every choice');
+}
+
+// ================================================================ THE HOUR (RULINGS R38): a whole day of the steward's talk
+{
+  const unplaced = PEOPLE.hourFaults(DATA, 'race');
+  want(unplaced.length === 0, `the course's lines that know the hour: ${unplaced.slice(0, 3).join(' · ')}`);
+  const out = [];
+  let lines = 0;
+  const keep = clockNow;
+  mountAt(M.railside);
+  for (const h of PEOPLE.DAY) {
+    clockNow = new RealDate(2027, 2, 3, h, 20, 0);
+    await run(0.1);
+    race.abort('test');
+    const n = seen.said.length;
+    picks = [2, 0, 0, 0, 0, 0, 3, 4];
+    await pressSteward();
+    const t = said(n);
+    lines += t.length;
+    for (const x of PEOPLE.outOfHours(t, h)) out.push(`${h}:20: “${x}”`);
+  }
+  want(out.length === 0 && lines >= 24 * 5, `over a day the steward said ${lines} lines; out of their hours: ${out.slice(0, 4).join(' · ')}`);
+  clockNow = keep;
+  await run(0.1);
+  say(`the hour: ${lines} lines of the steward's whole talk over a day (each hour at :20), none out of its hours; no line of the course's data speaks of a time of day`);
 }
 
 // ================================================================ THE RACES
@@ -1205,7 +1240,7 @@ const cleanAfter = (what) => {
   const s0 = race.state().shows;
   await run(0.2);
   want(race.state().shows === s0, `at 10:${NUMBERS.show.minutes + 2} a riders' lap began`);
-  // one ridden through: out to the line, flagged away, a lap, home — never more than 6 shown
+  // one ridden through: out to the line, flagged away, a lap, home — never more than NUMBERS.figures (10) shown
   clockNow = new RealDate(2027, 10, 10, 15, 0, 10);
   worstShown = 0;
   await run(0.2);
@@ -1219,8 +1254,21 @@ const cleanAfter = (what) => {
     if (stepsRun % 30 === 0) await null;
   }
   want(!race.state().show && ['out', 'wait', 'run'].every((p) => phases.has(p)) && race.state().riders.every((r) => r.mode === 'rest'), `the riders' lap went ${js([...phases])} and ended ${js(race.state().show)} in ${t.toFixed(0)} s, the riders ${race.state().riders.map((r) => r.mode)}`);
-  want(worstShown <= 6, `${worstShown} of the course's people were shown at once`);
-  say(`the riders' own lap: ${begun.length} over a week (8 to 23, once an hour, within its first ${NUMBERS.show.minutes} minutes), one ridden through in ${t.toFixed(0)} s, never more than 6 shown`);
+  want(worstShown <= NUMBERS.figures, `${worstShown} of the course's people were shown at once`);
+  // the watchers (R38) in the small hours, no lap or race on: the stand empty; at half past three, full again
+  {
+    const keepClock = clockNow;
+    clockNow = new RealDate(2027, 10, 10, 3, 30, 0);
+    await run(0.2);
+    const night = race.state();
+    want(!night.show && !night.run && night.watchers.length === 4 && night.watchers.every((w) => !w.shown) && night.shown <= NUMBERS.figures - 4, `at 03:30, no race on, ${night.shown} shown, the watchers ${js(night.watchers.map((w) => w.shown))}`);
+    clockNow = new RealDate(2027, 10, 10, 15, 30, 0);
+    await run(0.2);
+    want(race.state().watchers.every((w) => w.shown && w.seated), `at 15:30 the watchers ${js(race.state().watchers)}`);
+    clockNow = keepClock;
+  }
+  say(`the watchers: none in the stand at 03:30 with no race on, all four seated again at 15:30`);
+  say(`the riders' own lap: ${begun.length} over a week (8 to 23, once an hour, within its first ${NUMBERS.show.minutes} minutes), one ridden through in ${t.toFixed(0)} s, never more than ${NUMBERS.figures} shown`);
 }
 
 // ================================================================ QUIET: none of the city's own, his whole
@@ -1361,7 +1409,7 @@ const cleanAfter = (what) => {
   const mine0 = city.live.children.length;
   race.dispose();
   const mine1 = city.live.children.length;
-  want(mine0 - mine1 >= 6 && !city.live.children.some((o) => o.name === 'martia-race-board' || /townfolk:rider/.test(o.name)), `dispose took ${mine0 - mine1} things out of ctx.city.live`);
+  want(mine0 - mine1 >= NUMBERS.figures && !city.live.children.some((o) => o.name === 'martia-race-board' || /townfolk:rider/.test(o.name) || /^martia-race-tier-/.test(o.name)), `dispose took ${mine0 - mine1} things out of ctx.city.live`);
   say('the row `race`: go (up and at the line), trial, busy, an unknown word, no horse, no city; dispose clean');
 }
 

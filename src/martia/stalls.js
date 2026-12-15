@@ -3,6 +3,7 @@ import { person } from '../scene/martia/townfolk.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { PALETTE } from '../scene/martia/faces.js';
 import { DATA } from './data/stalls.js';
+import { fitsHour, lineFor, callFor } from './data/hours.js';
 
 // THE STALLS — what happens on the Strip, at Gate Square, at Clock Square and at both gates' guard posts: the
 // district `stalls` of the site `strip`. Owner: STRIP (the strip builder). LAZY: reached only through the Martia
@@ -27,8 +28,8 @@ import { DATA } from './data/stalls.js';
 //   GOODS STALLS  E: a look and a price the holder names, "Not today." — nothing is sold.
 //   GUARDS        two at the South Gate, two at the North Gate: a line by day, another by night (ctx.clock()); the
 //                 first South Gate guard tells a newcomer the city's one rule (then ctx.state.meet('martia:stalls-guard')).
-//   BOARDS        city-map / city-map-clock: a short plain list of where things are (the Map panel shows the realm,
-//                 not the streets: FOUNDATION.md); city-board: ctx.openPanel('board') — the village's own Quest Board.
+//   BOARDS        city-map / city-map-clock: a short plain list of where things are (the Map panel's Martia view
+//                 also shows the city's plan, drawn by the Map itself); city-board: ctx.openPanel('board') — the village's own Quest Board.
 //   BENCHES       E: ctx.sitDown(spot.seat) — the spot's own seat.
 // WHAT MOVES (RULINGS R21), built here in ctx.city.live (WORLD) at the site's places and taken out in dispose():
 //   the let-down part of each stall's awning (one mesh: raised by day, let down over a shut stall), its lantern
@@ -239,6 +240,7 @@ export function createStalls(ctx) {
     const h = d ? d.getHours() : 12;
     return h >= DATA.hours.nightFrom || h < DATA.hours.nightTo;
   };
+  const hourOf = (d) => (d ? d.getHours() : 12); // (the hour a line is gated by: data/hours.js, RULINGS R38)
   function setOpen(now, snap) {
     open = openStalls(now, stalls);
     lit = new Set(stalls.filter((s) => !open.has(s.id)).map((s) => s.id));
@@ -512,7 +514,7 @@ export function createStalls(ctx) {
     const rng = makeRng(seedOf(`stalls-hail:${now ? dayKey(now) : ''}:${hailAsks}`));
     const e = near[Math.floor(rng() * near.length) % near.length];
     const row = DATA.stalls[e.id];
-    const text = row.calls[Math.floor(rng() * row.calls.length) % row.calls.length];
+    const text = callFor(row.calls, Math.floor(rng() * row.calls.length), hourOf(now)); // (the same two draws; a call that knows the hour only in it)
     hailAsks++;
     askTimes.push(ran);
     if (askTimes.length > 64) askTimes.shift();
@@ -656,7 +658,7 @@ export function createStalls(ctx) {
       const replies = [{ text: row.bite.text, price: row.bite.price }];
       if (baker) replies.push({ text: row.loafReply, price: DATA.loaf.price });
       replies.push(DATA.words.notNow);
-      const pick = await t.say(name, row.greet, { replies });
+      const pick = await t.say(name, lineFor([row.greet, row.greetAlt], hourOf(readClock())), { replies });
       if (pick === 0) {
         const how = eatBite(row);
         if (how === 'short') await t.say(name, DATA.words.short);
@@ -688,7 +690,8 @@ export function createStalls(ctx) {
         ctx.state.commit('martia');
         return;
       }
-      const night = isNight(readClock());
+      const now = readClock();
+      const night = isNight(now) && fitsHour(g.night, hourOf(now)); // (a night line said only in its own hours: hours.js)
       await t.say(g.name, night ? g.night : g.day, { replies: [night ? DATA.words.goodNight : DATA.words.thanks] });
     });
   }

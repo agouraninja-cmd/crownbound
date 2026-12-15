@@ -87,7 +87,7 @@ export const DATA = {
     },
     {
       id: 'wren',
-      name: 'Tobin Wren',
+      name: 'Bertil Wren',
       manner: 'the kindly old maker',
       woman: false,
       lean: { works: 1, misfire: 1 },
@@ -118,9 +118,9 @@ export const DATA = {
     bolt: {
       purpose: 'weapon',
       name: 'the Spring-Arm Bolt Thrower',
-      maker: { name: 'Ada Fenwick', woman: true, brass: 'arm' },
+      maker: { name: 'Inga Fenwick', woman: true, brass: 'arm' },
       intro: 'My Spring-Arm Bolt Thrower! Two springs, a long arm and a sight. It hits what you look at.',
-      wind: 'Ada cranks the spring arm back, click by click, and lays a bolt in the groove.',
+      wind: 'Inga cranks the spring arm back, click by click, and lays a bolt in the groove.',
       act: 'She sights the straw target at the far end of the stage and pulls the lever.',
       works: 'Thwack! The bolt flies the whole stage and stands quivering in the middle of the target.',
       misfire: 'The arm swings round the wrong way. The bolt pins its own little banner to the boards.',
@@ -132,12 +132,12 @@ export const DATA = {
     lobber: {
       purpose: 'weapon',
       name: 'the Torsion Pebble Lobber',
-      maker: { name: 'Bram Coggins', woman: false, brass: null },
+      maker: { name: 'Edwy Coggins', woman: false, brass: null },
       intro: 'The Torsion Pebble Lobber! Twisted rope, a throwing arm, and a basket of river pebbles.',
-      wind: 'Bram twists the rope skein tight with a long wooden key. It creaks like an old door.',
+      wind: 'Edwy twists the rope skein tight with a long wooden key. It creaks like an old door.',
       act: 'He aims at the barrel at the far end of the stage and knocks out the pin.',
       works: 'The arm snaps up. The pebble sails high, drops, and lands in the barrel with a fine clunk.',
-      misfire: 'The arm snaps straight up. The pebble flies high, and comes down on Bram’s own hat.',
+      misfire: 'The arm snaps straight up. The pebble flies high, and comes down on Edwy’s own hat.',
       worksSay: 'In the barrel! From here it could hit a barrel two streets away.',
       misfireSay: 'Ow. That is why I wear the hat.',
       thanks: 'I will take the ribbon home and lob it onto the shelf. Thank you!',
@@ -146,9 +146,9 @@ export const DATA = {
     harpoon: {
       purpose: 'weapon',
       name: 'the Steam Harpoon',
-      maker: { name: 'Greta Vane', woman: true, brass: 'leg' },
+      maker: { name: 'Sorrel Vane', woman: true, brass: 'leg' },
       intro: 'My Steam Harpoon! A boiler, a brass tube and a harpoon on a long rope. It throws far.',
-      wind: 'Greta stokes the little boiler. The gauge climbs, and the whistle begins to hum.',
+      wind: 'Sorrel stokes the little boiler. The gauge climbs, and the whistle begins to hum.',
       act: 'She aims the tube at the wooden post and opens the valve.',
       works: 'Whoosh! The harpoon flies out on its rope and bites deep into the post.',
       misfire: 'A sad puff of steam. The harpoon slides out of the tube and flops onto the boards.',
@@ -160,9 +160,9 @@ export const DATA = {
     grip: {
       purpose: 'cyberware',
       name: 'the Clockwork Grip Arm',
-      maker: { name: 'Otto Brask', woman: false, brass: 'arm' },
+      maker: { name: 'Gunter Brask', woman: false, brass: 'arm' },
       intro: 'The Clockwork Grip Arm! Strap it on, and your hand grips like a vise. Watch this walnut.',
-      wind: 'Otto straps the brass arm over his own and winds the key at the elbow.',
+      wind: 'Gunter straps the brass arm over his own and winds the key at the elbow.',
       act: 'He sets a walnut on the block, but first he reaches out to shake Rufus Quill’s hand.',
       works: 'A firm, kind shake. Then crack! The walnut splits clean in two, and the brass fingers open again.',
       misfire: 'The grip closes on Rufus Quill’s hand, and will not let go. They shake, and shake, and shake.',
@@ -188,9 +188,9 @@ export const DATA = {
     boots: {
       purpose: 'cyberware',
       name: 'the Spring-Heel Boots',
-      maker: { name: 'Pip Rowley', woman: false, brass: 'leg' },
+      maker: { name: 'Hux Rowley', woman: false, brass: 'leg' },
       intro: 'Spring-Heel Boots! A coiled spring in each heel. One step, and you are over the fence.',
-      wind: 'Pip winds each heel tight and bounces gently on his toes to warm the springs.',
+      wind: 'Hux winds each heel tight and bounces gently on his toes to warm the springs.',
       act: 'He crouches, eyes the tall crate, and jumps.',
       works: 'Boing! He sails up, lands neatly on top of the crate, and bows.',
       misfire: 'Boing! Boing! Boing! He bounces, and bounces, and cannot stop.',
@@ -216,9 +216,9 @@ export const DATA = {
     ram: {
       purpose: 'robot',
       name: 'the Steam Ram',
-      maker: { name: 'Hob Kettleby', woman: false, brass: 'arm' },
+      maker: { name: 'Bevis Kettleby', woman: false, brass: 'arm' },
       intro: 'The Steam Ram! A boiler on wheels with a head like a bull. It flattens anything in its way.',
-      wind: 'Hob lights the firebox. Steam hisses from every joint, and the little chimney puffs.',
+      wind: 'Bevis lights the firebox. Steam hisses from every joint, and the little chimney puffs.',
       act: 'He points the ram at the straw man and pulls the throttle.',
       works: 'It charges across the stage and flattens the straw man in one butt. Straw everywhere!',
       misfire: 'The wheels spin. It turns in circles, faster and faster, puffing like a kettle.',
@@ -230,15 +230,15 @@ export const DATA = {
     boxer: {
       purpose: 'robot',
       name: 'the Clockwork Boxer',
-      maker: { name: 'Nell Sprocket', woman: true, brass: 'arm' },
-      intro: 'Tinny Tom, the Clockwork Boxer! Two spring fists and no fear at all. Watch him go.',
-      wind: 'Nell winds the key on Tinny Tom’s back. His fists twitch, and he bobs from foot to foot.',
-      act: 'Tinny Tom squares up to the padded dummy and throws a jab.',
-      works: 'Jab, jab, jab! The dummy wobbles, rocks and topples over. Tinny Tom raises both fists.',
+      maker: { name: 'Rilla Sprocket', woman: true, brass: 'arm' },
+      intro: 'Tinny Tock, the Clockwork Boxer! Two spring fists and no fear at all. Watch him go.',
+      wind: 'Rilla winds the key on Tinny Tock’s back. His fists twitch, and he bobs from foot to foot.',
+      act: 'Tinny Tock squares up to the padded dummy and throws a jab.',
+      works: 'Jab, jab, jab! The dummy wobbles, rocks and topples over. Tinny Tock raises both fists.',
       misfire: 'His punches get slower, and slower. He sits down and lets out a long puff of steam, like a snore.',
-      worksSay: 'Light on his feet, heavy with his fists. That is my Tom.',
+      worksSay: 'Light on his feet, heavy with his fists. That is my Tock.',
       misfireSay: 'He trains very hard. He also naps very hard.',
-      thanks: 'Thank you! Tinny Tom will be unbearable about this.',
+      thanks: 'Thank you! Tinny Tock will be unbearable about this.',
       sound: { works: 'thud', misfire: 'whoosh' },
     },
   },
@@ -260,10 +260,10 @@ export const DATA = {
   // curio stall's songbird (below). Prices named in a pitch are the inventor's hopes, never asked of him.
   stalls: {
     art0: {
-      name: 'Wendel Brack',
+      name: 'Cade Brack',
       woman: false,
       brass: 'arm',
-      label: 'Wendel Brack’s inventions',
+      label: 'Cade Brack’s inventions',
       pitches: [
         {
           pitch: 'The Self-Stirring Pot! Wind it up, set it on the fire, and it stirs your soup all day. Twelve coins.',
@@ -310,10 +310,10 @@ export const DATA = {
       ],
     },
     art3: {
-      name: 'Rosa Quirk',
+      name: 'Greer Quirk',
       woman: true,
       brass: null,
-      label: 'Rosa Quirk’s inventions',
+      label: 'Greer Quirk’s inventions',
       pitches: [
         {
           pitch: 'The Self-Buttering Toast Rack! Butter on both sides of every slice, no knife needed. Eight coins.',
@@ -328,10 +328,10 @@ export const DATA = {
       ],
     },
     art4: {
-      name: 'Jory Pell',
+      name: 'Wyn Pell',
       woman: false,
       brass: null,
-      label: 'Jory Pell’s inventions',
+      label: 'Wyn Pell’s inventions',
       pitches: [
         {
           pitch: 'The Windmill Hat! A little windmill on top keeps the rain off and cools your head. Ten coins.',
@@ -346,10 +346,10 @@ export const DATA = {
       ],
     },
     art5: {
-      name: 'Corwin Lark',
+      name: 'Everard Lark',
       woman: false,
       brass: 'arm',
-      label: 'Corwin Lark’s inventions',
+      label: 'Everard Lark’s inventions',
       pitches: [
         {
           pitch: 'Brass Rover, the clockwork dog! He fetches anything you throw. Forty coins.',
@@ -382,10 +382,10 @@ export const DATA = {
       ],
     },
     art7: {
-      name: 'Ivy Marrow',
+      name: 'Clary Marrow',
       woman: true,
       brass: 'arm',
-      label: 'Ivy Marrow’s inventions',
+      label: 'Clary Marrow’s inventions',
       pitches: [
         {
           pitch: 'The Pickle Picker! Spring tongs pull a pickle from the jar, no fingers needed. Five coins.',
@@ -437,7 +437,7 @@ export const DATA = {
     greet: 'Welcome back! Next contest at {time}: {title}. The benches have the best view.',
     enterNo: 'Not yet, I am afraid. Entries for outsiders open when the guild has its new rules written.',
     enterMore: 'Until then, watch and cheer. The cheering is free, and we need plenty of it.',
-    who: 'I am the showman. Hilde Stroud checks the engineering. Tobin Wren has built everything twice.',
+    who: 'I am the showman. Hilde Stroud checks the engineering. Bertil Wren has built everything twice.',
     busy: 'Hush! The judges are judging. Watch from the benches.',
   },
   // ---------------------------------------------------------------- the notice board (drawn, and read on E)
@@ -463,10 +463,10 @@ export const DATA = {
 
   // ---------------------------------------------------------------- the people (RULINGS R22)
   figures: {
-    max: 8, // the square's ceiling of shown figures
+    max: 10, // the square's ceiling of shown figures (R22's 8, raised by R38 for the watchers)
     within: 40, // none shown while he is farther than this from the square's ground
     rerank: 0.5, // seconds between choices of who is shown
-    watchers: 2, // townsfolk who sit on the benches and clap while a contest runs (what is left of the eight)
+    watchers: 4, // townsfolk who sit on the benches and clap while a contest runs (what is left of the ten, R38)
   },
   hear: 36, // captions and sounds reach him within this of the stage, or anywhere on the square's ground
   drawWithin: 70, // the stage's moving pieces are written only while he is this near

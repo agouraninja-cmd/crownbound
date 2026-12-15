@@ -5,7 +5,7 @@
 //
 // Plain modern American English; a speech-box line ≤ 118 letters, a reply ≤ 60; no religion, no real place or
 // year. A line that fills in his name has a second form that reads without one (facts().name may be ''). Fills:
-// {name} his name · {knight} a knight's short name ("Sir Edric") · {n} a number · {deed} his own words, quoted ·
+// {name} his name · {knight} a knight's short name ("Sir Merrick") · {n} a number · {deed} his own words, quoted ·
 // {a} {b} the dice.
 
 // ------------------------------------------------------------------------------------------------ the numbers
@@ -25,13 +25,17 @@ export const NUMBERS = {
   sitTalkAfter: 0.6, // seconds after he sits before the table talks to him
 };
 
-// the five rungs of the ladder (windup / cooldown / speed / open), and the fifth's feint: one windup in four broken off
+// the five rungs of the ladder (windup / cooldown / speed / open), and the fifth's feint: one windup in four broken off.
+// Tuned by a human hand (RULINGS R38; PEOPLE, 2026-12-15: scripts/bench/duel-hand.mjs, proved in spar.node.mjs and
+// club.node.mjs): a patient man at the keys who sees it a quarter of a second late wins rungs 1–4 every time and the
+// fifth about two bouts in three; at a fifth of a second, all five. Rung 4's window was 0.5 and rung 5's 0.4 (and
+// its windup 0.4): no man who sees it late can step in, turn and land a swing (0.19 s) inside those.
 export const RUNGS = [
   { windup: 0.7, cooldown: 2.0, speed: 4.0, open: 1.0 },
   { windup: 0.6, cooldown: 1.8, speed: 4.3, open: 0.8 },
   { windup: 0.52, cooldown: 1.6, speed: 4.6, open: 0.65 },
-  { windup: 0.45, cooldown: 1.4, speed: 4.9, open: 0.5 },
-  { windup: 0.4, cooldown: 1.2, speed: 5.2, open: 0.4 },
+  { windup: 0.45, cooldown: 1.4, speed: 4.9, open: 0.6 },
+  { windup: 0.38, cooldown: 1.2, speed: 5.2, open: 0.6 },
 ];
 export const FEINT = { every: 4, at: 0.5 }; // the fifth rung: one windup in each run of `every` broken off at `at` of it
 
@@ -56,9 +60,9 @@ export const KNIGHTS = [
   },
   {
     key: 'edric',
-    name: 'Sir Edric Mallow',
-    short: 'Sir Edric',
-    label: 'Talk with Sir Edric',
+    name: 'Sir Merrick Mallow',
+    short: 'Sir Merrick',
+    label: 'Talk with Sir Merrick',
     look: 'duel-2',
     dress: { field: 0x2f6b4a, tincture: 0xc9a43a, device: 'bars', chin: 'short' },
     post: 'seat0',
@@ -71,45 +75,45 @@ export const KNIGHTS = [
   },
   {
     key: 'roland',
-    name: 'Sir Roland Teague',
-    short: 'Sir Roland',
-    label: 'Talk with Sir Roland',
+    name: 'Sir Talbot Teague',
+    short: 'Sir Talbot',
+    label: 'Talk with Sir Talbot',
     look: 'duel-3',
     dress: { field: 0x7a2f2a, tincture: 0xc9a43a, device: 'chevron', chin: 'long' },
     post: 'casksS',
     manner: 'proud of his mustache',
     lines: [
       'Admire it if you like. Six years of care, this mustache. It has never lost a bout.',
-      'I wax it with beeswax and a drop of lamp oil. Don’t tell Sir Piers. He would only tease.',
+      'I wax it with beeswax and a drop of lamp oil. Don’t tell Sir Hamon. He would only tease.',
       'In the ring, keep your chin up. It keeps the mustache out of harm’s way.',
     ],
   },
   {
     key: 'piers',
-    name: 'Sir Piers Hartley',
-    short: 'Sir Piers',
-    label: 'Talk with Sir Piers',
+    name: 'Sir Hamon Hartley',
+    short: 'Sir Hamon',
+    label: 'Talk with Sir Hamon',
     look: 'duel-4',
     dress: { field: 0x5a4a6e, tincture: 0xe8e2d0, device: 'bars', chin: 'none' },
     post: 'seat1',
     manner: 'dry wit',
     lines: [
-      'Piers Hartley. I would get up, but the bench and I have an understanding.',
-      'Sir Roland’s mustache has its own chair at this table. We are not allowed to sit in it.',
+      'Hamon Hartley. I would get up, but the bench and I have an understanding.',
+      'Sir Talbot’s mustache has its own chair at this table. We are not allowed to sit in it.',
       'I hear everything said in this cellar. Most of it twice. Some of it I even remember.',
     ],
   },
   {
     key: 'osric',
-    name: 'Sir Osric Thorne',
-    short: 'Sir Osric',
-    label: 'Talk with Sir Osric',
+    name: 'Sir Ewart Thorne',
+    short: 'Sir Ewart',
+    label: 'Talk with Sir Ewart',
     look: 'duel-5',
     dress: { field: 0x1f2a36, tincture: 0xb8bcc0, device: 'chevron', chin: 'long', hair: 0xb4b4b0, beard: 0xb4b4b0 },
     post: 'casksN',
     manner: 'the old gray master',
     lines: [
-      'Osric Thorne. I held a sword before your father could walk. My knees remember every bout.',
+      'Ewart Thorne. I held a sword before your father could walk. My knees remember every bout.',
       'Watch the man’s shoulders, not his blade. The shoulders tell you what is coming.',
       'Strike when he is open, not when you are impatient. Patience wins more bouts than strength.',
       'I am the last rung of the ladder. Most never reach me. The ones who do, I remember.',
@@ -120,7 +124,7 @@ export const KNIGHTS = [
 // ------------------------------------------------------------------------------------------------ the bar room
 export const BAR = {
   barkeep: {
-    name: 'Maud',
+    name: 'Alys',
     meet: 'martia:club-barkeep',
     hello: 'Welcome in! An ale or a barley water? Four coins, either one.',
     replies: { ale: 'An ale, please.', barley: 'A barley water, please.', no: 'Not now.' },
@@ -142,21 +146,21 @@ export const BAR = {
   },
   patrons: [
     {
-      name: 'Tilda',
+      name: 'Hetty',
       lines: [
         'The carts from Saltmouth came in late again. Fish all over the east road, I hear.',
         'My husband says he’ll be a knight one day. He says it every night, right about here.',
       ],
     },
     {
-      name: 'Old Bram',
+      name: 'Old Rudd',
       lines: [
         'I sat at this table before the helm on the sign got its dent. Don’t ask me how it got it.',
         'They say the dent was a lord’s head. Others say it was the other way around. I say more ale.',
       ],
     },
     {
-      name: 'Nell',
+      name: 'Wenna',
       lines: [
         'The knights downstairs talk about the lords all night, they say. I’d give a lot to listen in.',
         'Garth won’t let me down the stair. I asked nicely. I asked rudely. Same answer.',
@@ -227,11 +231,11 @@ export const HUSH = {
 export const TEASE = [
   { named: '{name} used to sit right there and grumble about the lords. Now look at him.', nameless: 'He used to sit right there and grumble about the lords. Now look at him.' },
   { named: 'Careful what you say, lads. {name} might put us all to work building a bridge.', nameless: 'Careful what you say, lads. Our friend here might put us all to work building a bridge.' },
-  { named: 'Remember when {name} lost three bouts in a row to Sir Osric? He blamed his boots.', nameless: 'Remember when our friend lost three bouts in a row to Sir Osric? He blamed his boots.' },
+  { named: 'Remember when {name} lost three bouts in a row to Sir Ewart? He blamed his boots.', nameless: 'Remember when our friend lost three bouts in a row to Sir Ewart? He blamed his boots.' },
   { named: 'Does all that fine cloth itch, {name}? It looks like it itches.', nameless: 'Does all that fine cloth itch, friend? It looks like it itches.' },
-  { named: '{name} still owes Sir Edric a drink from before he went up in the world. We haven’t forgotten.', nameless: 'Our friend still owes Sir Edric a drink from before he went up in the world. We haven’t forgotten.' },
+  { named: '{name} still owes Sir Merrick a drink from before he went up in the world. We haven’t forgotten.', nameless: 'Our friend still owes Sir Merrick a drink from before he went up in the world. We haven’t forgotten.' },
   { named: 'Tell us, {name}, do the great and grand really talk about the weather all day?', nameless: 'Tell us, friend, do the great and grand really talk about the weather all day?' },
-  { named: 'Mind your manners, Piers. {name} dines with the great and grand now. He might tell on you.', nameless: 'Mind your manners, Piers. Our friend dines with the great and grand now. He might tell on you.' },
+  { named: 'Mind your manners, Hamon. {name} dines with the great and grand now. He might tell on you.', nameless: 'Mind your manners, Hamon. Our friend dines with the great and grand now. He might tell on you.' },
 ];
 
 // the table's talk (by E at a table, and as he sits down at one)
@@ -245,18 +249,18 @@ export const TABLE = {
 export const TOASTS = [
   { lead: 'To the Dented Helm, and every dent in it!', answer: 'Every dent in it!' },
   { lead: 'To the lords: long may they not hear us!', answer: 'Long may they not hear us!' },
-  { lead: 'To Sir Osric’s knees, still working after all these years!', answer: 'Still working!' },
-  { lead: 'To Maud upstairs, who truly runs this house!', answer: 'To Maud!' },
+  { lead: 'To Sir Ewart’s knees, still working after all these years!', answer: 'Still working!' },
+  { lead: 'To Alys upstairs, who truly runs this house!', answer: 'To Alys!' },
   { lead: 'To friends at the table and fair foes in the ring!', answer: 'Friends and foes!' },
-  { lead: 'To Sir Roland’s mustache, the finest in the land!', answer: 'The finest in the land!' },
+  { lead: 'To Sir Talbot’s mustache, the finest in the land!', answer: 'The finest in the land!' },
 ];
 // a throw of two dice, for nothing at all ({a} and {b} the dice)
 export const DICE = {
-  sixes: 'Two sixes! The table groans. Sir Piers checks the dice for lead and finds none.',
-  ones: 'Two ones. Sir Edric laughs so hard he spills his wine. The dice don’t seem to mind.',
-  double: 'Double {a}s! Sir Edric slaps the table and nearly spills his wine.',
+  sixes: 'Two sixes! The table groans. Sir Hamon checks the dice for lead and finds none.',
+  ones: 'Two ones. Sir Merrick laughs so hard he spills his wine. The dice don’t seem to mind.',
+  double: 'Double {a}s! Sir Merrick slaps the table and nearly spills his wine.',
   high: '{a} and {b}. A fine throw, and for nothing at all, as the house rules say.',
-  low: '{a} and {b}. Sir Roland throws after you and beats it by a whisker of his mustache.',
+  low: '{a} and {b}. Sir Talbot throws after you and beats it by a whisker of his mustache.',
   mid: '{a} and {b}. Middling. The dice go around the table and come back to you.',
 };
 // the boast: today's done deed, read aloud as he wrote it (a quotation, never a sentence built on it)
