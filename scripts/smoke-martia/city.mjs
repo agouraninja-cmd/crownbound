@@ -477,12 +477,15 @@ async function cityNight(t) {
   const back = await read('city-night-3', [0, -40], { pitch: 0.3, dist: 9 });
   // the panes: how many of the Strip's pane vertices are lit (a lit pane is warm: its red well over its blue)
   const panes = await g(() => {
+    // (the district's panes are its slice of the whole city's: its geometry's draw range over the shared buffer)
     const m = window.__game.scene.getObjectByName('martia-panes-strip');
     const c = m?.geometry.attributes.color;
     if (!c) return null;
+    const from = m.geometry.drawRange.start;
+    const to = Math.min(c.count, from + m.geometry.drawRange.count);
     let lit = 0;
-    for (let v = 0; v < c.count; v++) if (c.getX(v) > 0.5 && c.getX(v) - c.getZ(v) > 0.2) lit++;
-    return { lit, of: c.count };
+    for (let v = from; v < to; v++) if (c.getX(v) > 0.5 && c.getX(v) - c.getZ(v) > 0.2) lit++;
+    return { lit, of: to - from };
   });
   console.log(`city-night: gate square ${say(gateSq)} · strip ${say(strip)} · back ${say(back)} · panes of the Strip ${say(panes)}`);
   want(panes && panes.lit > 200, `at 22:00 the Strip's panes are not lit: ${say(panes)}`);

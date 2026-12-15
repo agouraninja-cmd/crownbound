@@ -119,6 +119,11 @@ const SLICE_MS = 3; // a slice ends once this much work is done (each step after
 const LOD_TICK = 0.25; // seconds between LOD passes
 const FULL_IN = 100; // a block's whole fabric is drawn once he is this near its rect…
 const FULL_OUT = 120; // …and kept until he is this far
+// THE WHOLE CITY AS THREE DRAWS (the integration, 2026-12-14): while every block is drawn head-only (he is at
+// least FULL_IN from every one, so outside the walls), the far draw, the paving and the panes are each drawn as
+// ONE mesh of the whole city instead of a slice a district: from the road 180 off the districts' 26 calls were a
+// view's 127 against DESIGN §8's 120. The whole-city geometries are the districts' own buffers (cityWide).
+const WIDE_O = { x: 0, z: -167 }; // the frame of the whole-city geometries: the CITY rect's middle (map)
 const DRESS_IN = 85; // dressing shown within this…
 const DRESS_OUT = 95; // …hidden beyond this (90 ± 5)
 const TREES_IN = 145; // the garden's trees are drawn within this of the garden's rect…
@@ -137,7 +142,12 @@ const DRESS_OUT_FRONT = 0.7; // how far out from a house front a piece of dressi
 
 const FABRIC = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, shadowSide: THREE.DoubleSide });
 const PAVING = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+// The panes are pulled toward the eye by a CONSTANT offset only (units: whole steps of the depth buffer, which grow
+// with the distance as its precision falls), never by the slope (factor): a pane is parallel to its wall, 0.03 out,
+// so the slope term only ever fought the glazing bars 0.015–0.02 in front of it, and from about 10 m it drew the
+// glass over them — partly, so a six-paned window showed a lone upright and a lone bar: a cross at night (RULINGS
+// R35; the integration, 2026-12-15, seen in city-night-2). With units alone a bar wins wherever it is a pixel wide.
+const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
 
 // faces.js rectFrame's twin (u along a front from its left end, w out of it): a (u, w) of a rect's `face` → the map
 const AXES = { s: [1, 0, 0, 1], n: [-1, 0, 0, -1], e: [0, -1, 1, 0], w: [0, 1, -1, 0] }; // ux, uz, wx, wz
@@ -631,28 +641,88 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     await pause('join');
   }
 
-  // ---------- each district's FAR mesh: the heads of all its blocks again (the kits map §5.3, "the big faces
-  // again"), one draw for the whole district while every block of it is drawn head-only ----------
+  // ONE geometry for the whole city from each district's soups (in D's order, in the city's frame about WIDE_O),
+  // and a SLICE of it for each district that wrote any: a geometry of its own over the very same attributes (three
+  // uploads a buffer once, whichever geometry draws it), its own draw range, and its own bounds (three's
+  // computeBoundingSphere reads the whole buffer, never the draw range) → { geo, slices: Map(dd → { geo, start,
+  // count }) }, or null when no district wrote any. Built a district a STEP (joined and bounded alone, then the
+  // pause), the whole then laid end to end from the districts' own arrays (a copy, no arithmetic): one step of
+  // the whole city's join was 10–20 ms, against R34's 8 ms slice (the integration measured it).
+  async function cityWide(soupsOf, what) {
+    const parts = [];
+    for (const dd of D.values()) {
+      const soups = soupsOf(dd);
+      if (!soups.length) continue;
+      const g = joinSoups(soups, { ox: WIDE_O.x, oy: 0, oz: WIDE_O.z });
+      if (!g.attributes.position.count) continue;
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      parts.push({ dd, g });
+      await pause(what);
+    }
+    if (!parts.length) return null;
+    const total = parts.reduce((n, p) => n + p.g.attributes.position.count, 0);
+    const geo = new THREE.BufferGeometry();
+    for (const [name, first] of Object.entries(parts[0].g.attributes)) {
+      const size = first.itemSize;
+      const arr = new Float32Array(total * size);
+      let at = 0;
+      for (const p of parts) {
+        arr.set(p.g.attributes[name].array, at * size);
+        at += p.g.attributes[name].count;
+      }
+      geo.setAttribute(name, new THREE.BufferAttribute(arr, size));
+    }
+    const slices = new Map();
+    const box = new THREE.Box3();
+    let start = 0;
+    for (const p of parts) {
+      const count = p.g.attributes.position.count;
+      const g = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(geo.attributes)) g.setAttribute(name, attr);
+      g.setDrawRange(start, count);
+      g.boundingBox = p.g.boundingBox;
+      g.boundingSphere = p.g.boundingSphere;
+      box.union(p.g.boundingBox);
+      slices.set(p.dd, { geo: g, start, count });
+      start += count;
+    }
+    // the whole's bounds from its parts' (so the first frame it is drawn does not walk every vertex for them)
+    const centre = box.getCenter(new THREE.Vector3());
+    let r = 0;
+    for (const p of parts) r = Math.max(r, centre.distanceTo(p.g.boundingSphere.center) + p.g.boundingSphere.radius);
+    geo.boundingBox = box;
+    geo.boundingSphere = new THREE.Sphere(centre, r);
+    await pause(what);
+    return { geo, slices };
+  }
+
+  // ---------- THE FAR DRAW: the heads of every block again (the kits map §5.3, "the big faces again") as ONE
+  // geometry for the whole city. Each district of two blocks or more draws its own slice of it (a geometry of its
+  // own over the very same buffers: cityWide above) while every block of it is drawn head-only, and the WHOLE of
+  // it is one draw while every block of the city is (the integration: WIDE_O). Same faces: no pop. ----------
   for (const [, dd] of D) {
-    const d = dd.d;
-    dd.blocks = [...B.values()].filter((blk) => blk.mesh && blk.b.district === d.id);
+    dd.blocks = [...B.values()].filter((blk) => blk.mesh && blk.b.district === dd.d.id);
     dd.far = null;
     dd.farOn = false;
-    if (dd.blocks.length < 2) continue; // (one block: its own mesh is the same one draw)
-    const ox = (d.x0 + d.x1) / 2;
-    const oz = (d.z0 + d.z1) / 2;
-    const m = new THREE.Mesh(joinSoups(dd.blocks.map((blk) => blk.head), { ox, oy: 0, oz }), FABRIC);
-    m.name = `martia-far-${d.id}`;
-    m.position.set(ox, 0, oz);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    m.visible = false; // (the LOD pass shows it)
-    city.add(m);
-    meshes.push(m);
-    dd.far = m;
-    tris.far += m.geometry.attributes.position.count / 3;
-    await pause('far');
   }
+  const farWide = await cityWide((dd) => dd.blocks.map((blk) => blk.head), 'far');
+  if (farWide) {
+    for (const [dd, slice] of farWide.slices) {
+      if (dd.blocks.length < 2) continue; // (one block: its own mesh is the same one draw)
+      const m = new THREE.Mesh(slice.geo, FABRIC);
+      m.name = `martia-far-${dd.d.id}`;
+      m.position.set(WIDE_O.x, 0, WIDE_O.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      m.visible = false; // (the LOD pass shows it)
+      city.add(m);
+      meshes.push(m);
+      dd.far = m;
+    }
+    tris.far += farWide.geo.attributes.position.count / 3;
+  }
+  await pause('far');
 
   // ---------- each district's paving and panes ----------
   const paveKind = (s) => (s.kind === 'strip' ? 'strip' : s.kind === 'lane' ? 'walk' : 'street');
@@ -669,31 +739,51 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     if (g) writePaving(dist(g.district).paving, g, 'walk', (g.x0 * 31 + g.z0 * 17) | 0);
   }
   await pause('paving-write');
+  // (each district's paving and panes are slices of one geometry for the whole city, as the far draw is: drawn
+  // a district each, or whole as one draw while every block is head-only; a district's panes are repainted in
+  // their slice: dd.paneAt is where it starts)
+  const paveWide = await cityWide((dd) => (dd.paving.count() ? [dd.paving] : []), 'paving');
+  const paneWide = await cityWide((dd) => (dd.panes.count() ? [dd.panes] : []), 'panes');
   for (const [, dd] of D) {
     const d = dd.d;
-    const ox = (d.x0 + d.x1) / 2;
-    const oz = (d.z0 + d.z1) / 2;
-    if (dd.paving.count()) {
-      const m = new THREE.Mesh(joinSoups([dd.paving], { ox, oy: 0, oz }), PAVING);
+    const pave = paveWide?.slices.get(dd);
+    if (pave) {
+      const m = new THREE.Mesh(pave.geo, PAVING);
       m.name = `martia-paving-${d.id}`;
-      m.position.set(ox, 0, oz);
+      m.position.set(WIDE_O.x, 0, WIDE_O.z);
       m.receiveShadow = true;
       city.add(m);
       meshes.push(m);
       dd.pavingMesh = m;
       tris.paving += dd.paving.count();
     }
-    if (dd.panes.count()) {
-      const m = new THREE.Mesh(joinSoups([dd.panes], { ox, oy: 0, oz }), PANES);
+    const panes = paneWide?.slices.get(dd);
+    if (panes) {
+      const m = new THREE.Mesh(panes.geo, PANES);
       m.name = `martia-panes-${d.id}`;
-      m.position.set(ox, 0, oz);
+      m.position.set(WIDE_O.x, 0, WIDE_O.z);
       city.add(m);
       meshes.push(m);
       dd.mesh = m;
+      dd.paneAt = panes.start;
       tris.panes += dd.panes.count();
     }
-    await pause('district');
   }
+  // the three WHOLE-CITY meshes (shown by the LOD pass instead of the districts' while every block is head-only)
+  const whole = [];
+  for (const [wide, mat, name] of [[farWide, FABRIC, 'far'], [paveWide, PAVING, 'paving'], [paneWide, PANES, 'panes']]) {
+    if (!wide) continue;
+    const m = new THREE.Mesh(wide.geo, mat);
+    m.name = `martia-whole-${name}`;
+    m.position.set(WIDE_O.x, 0, WIDE_O.z);
+    if (mat === FABRIC) m.castShadow = true;
+    if (mat !== PANES) m.receiveShadow = true;
+    m.visible = false;
+    city.add(m);
+    meshes.push(m);
+    whole.push(m);
+  }
+  await pause('district');
 
   // ---------- the dressing: by the house fronts, a block's own group; the read boards; the garden's ----------
   const dressRng = city.rng(SEED_DRESS);
@@ -896,11 +986,14 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   let last = null; // his last place and the speed worked out from it
   let speed = 0;
   let treesOn = true; // (the first pass decides)
+  let wholeOn = false; // the whole city drawn as its three whole meshes (the LOD pass decides)
   const blocks = [...B.values()].filter((b) => b.mesh || b.dressing);
   const repaint = (dd) => {
     if (!dd.mesh) return;
+    // (the district's slice of the whole city's panes: its windows count from dd.paneAt; only that slice is sent)
     const col = dd.mesh.geometry.attributes.color;
-    paintPanes(col.array, dd.windows, night, 0);
+    paintPanes(col.array, dd.windows, night, dd.paneAt);
+    col.addUpdateRange(dd.paneAt * 3, dd.mesh.geometry.drawRange.count * 3);
     col.needsUpdate = true;
     dd.dirty = false;
   };
@@ -930,14 +1023,18 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       const on = treesOn ? d < TREES_OUT : d < TREES_IN;
       if (on !== treesOn) treesOn = treeMesh.visible = on;
     }
-    // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop)
+    // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop); and
+    // while EVERY block of the city is, the whole city's far draw, paving and panes are three draws in all (WIDE_O)
+    const allFar = blocks.every((blk) => !blk.mesh || !blk.full);
     for (const [, dd] of D) {
-      if (!dd.far) continue;
-      const far = dd.blocks.every((blk) => !blk.full);
-      if (far === dd.farOn) continue;
-      dd.farOn = dd.far.visible = far;
-      for (const blk of dd.blocks) blk.mesh.visible = !far;
+      if (dd.far) dd.farOn = dd.blocks.every((blk) => !blk.full);
+      if (dd.far) dd.far.visible = dd.farOn && !allFar;
+      for (const blk of dd.blocks) blk.mesh.visible = !(dd.far && dd.farOn) && !allFar;
+      if (dd.pavingMesh) dd.pavingMesh.visible = !allFar;
+      if (dd.mesh) dd.mesh.visible = !allFar;
     }
+    for (const m of whole) m.visible = allFar;
+    wholeOn = allFar;
     if (lastCamera) {
       lastCamera.updateMatrixWorld?.();
       frustum.setFromProjectionMatrix(m4.multiplyMatrices(lastCamera.projectionMatrix, lastCamera.matrixWorldInverse));
@@ -1010,7 +1107,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       triangles: { ...tris, fabric: tris.head + tris.tail, total: tris.head + tris.tail + tris.far + tris.panes + tris.paving + tris.dressing + tris.trees + tris.words },
       meshes: meshes.length,
       calls: drawnMeshes(), // the city's meshes drawn as the LOD stands (before the frustum; the shadow pass aside)
-      blocks: { fabric: blocks.filter((b) => b.mesh).length, full: blocks.filter((b) => b.full).length, dressed: blocks.filter((b) => b.dressed).length, farDistricts: [...D.values()].filter((dd) => dd.farOn).length },
+      blocks: { fabric: blocks.filter((b) => b.mesh).length, full: blocks.filter((b) => b.full).length, dressed: blocks.filter((b) => b.dressed).length, farDistricts: [...D.values()].filter((dd) => dd.farOn).length, whole: wholeOn },
       dressing: dressItems.map(({ block, kind, mx, mz, rect, garden: g }) => ({ block, kind, mx, mz, rect, garden: !!g })),
       arcades,
       boards: boards.map(({ id, mx, mz, face, text, board, block }) => ({ id, mx, mz, face, text, board, block })),

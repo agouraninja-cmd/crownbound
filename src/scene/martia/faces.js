@@ -202,17 +202,24 @@ export const PALETTE = {
   // the houses' stone. RULINGS R34 (the owner: "the stone reads light grey"): in full sun the first greys read warm
   // greige, so the integration moved every wall stone a shade cooler and lighter (was 0xc9ccce, 0xc0c4c6, 0xd3d5d4,
   // 0xb9bdc0; warm 0xd2cfc8, 0xc8c4bb; light 0xdcdedd; dark 0xa3a7aa) and the trims with them (trim 0xe2e3e0, band
-  // 0xaeaaa2, quoins 0xaaa497, 0xa09b90, 0xb4aea3, plinth 0x8f9396); the roofs are as they were
-  wall: 0xcfd2d4,
-  walls: [0xcfd2d4, 0xc6cacd, 0xd9dbdc, 0xbfc3c7],
-  wallsWarm: [0xd5d3ce, 0xcbc9c2],
-  wallLight: 0xe1e3e4,
-  wallDark: 0xa8acb0,
-  trim: 0xe6e7e7,
-  band: 0xb3b2ae,
-  quoin: 0xaeaca5,
-  quoins: [0xaeaca5, 0xa4a29d, 0xb8b5ae],
-  plinth: 0x939799,
+  // 0xaeaaa2, quoins 0xaaa497, 0xa09b90, 0xb4aea3, plinth 0x8f9396); the roofs are as they were.
+  // AND AGAIN (the integration's walk, 2026-12-14): in the game's own noon (sky.js: a key of 0xffe0aa at 3.0, its
+  // blue a third of its red) a sunlit front of 0xcfd2d4 still rendered sand (207,190,158), so every stone of the
+  // houses, the ramparts and the chimneys is moved by (−8, −2, +9) more: a sunlit front now renders (198,188,166)
+  // and one in shade a cool grey (91,97,106) (Lambert and the Neutral tone map, worked by hand: the first values of
+  // that move are kept here: wall 0xcfd2d4, walls 0xc6cacd 0xd9dbdc 0xbfc3c7, warm 0xd5d3ce 0xcbc9c2, light
+  // 0xe1e3e4, dark 0xa8acb0, trim 0xe6e7e7, band 0xb3b2ae, quoins 0xaeaca5 0xa4a29d 0xb8b5ae, plinth 0x939799,
+  // ramparts 0xb7bbbd 0xafb3b5 0xbfc2c2, dark 0x989c9f, trim 0xcbcdcc, chimney 0xbab8b1)
+  wall: 0xc7d0dd,
+  walls: [0xc7d0dd, 0xbec8d6, 0xd1d9e5, 0xb7c1d0],
+  wallsWarm: [0xcdd1d7, 0xc3c7cb],
+  wallLight: 0xd9e1ed,
+  wallDark: 0xa0aab9,
+  trim: 0xdee5f0,
+  band: 0xabb0b7,
+  quoin: 0xa6aaae,
+  quoins: [0xa6aaae, 0x9ca0a6, 0xb0b3b7],
+  plinth: 0x8b95a2,
   soffit: 0xa3b9ee, // every underside (cornices, a jetty, the arcade's ceiling and arches): the day's fill light
   // paints a face that looks down with the GROUND's warm tan (sky.js hemiGround 0xa98c60), so a pale blue-grey here
   // reads as pale grey stone there
@@ -221,7 +228,7 @@ export const PALETTE = {
   roofs: [0x58657a, 0x646c76, 0x515a67, 0x6e757d, 0x5d6772],
   ridge: 0x40464e,
   lead: 0x777d84,
-  chimney: 0xbab8b1,
+  chimney: 0xb2b6ba,
   chimneyTop: 0x5a5753,
   pot: 0x9c6449,
   flue: 0x4f4743,
@@ -248,10 +255,10 @@ export const PALETTE = {
   glassLamp: 0x6f6a5a,
   glow: 0xffb45e,
   // the city wall, its towers and gates
-  rampart: 0xb7bbbd,
-  ramparts: [0xb7bbbd, 0xafb3b5, 0xbfc2c2],
-  rampartDark: 0x989c9f,
-  rampartTrim: 0xcbcdcc,
+  rampart: 0xafb9c6,
+  ramparts: [0xafb9c6, 0xa7b1be, 0xb7c0cb],
+  rampartDark: 0x909aa8,
+  rampartTrim: 0xc3cbd5,
   // paving
   paving: 0xb9bbbb,
   pavings: [0xb9bbbb, 0xb1b3b4, 0xc1c2c0, 0xa9acae],
@@ -770,9 +777,13 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     // the sill: its face (and its top, on the ground storey, which the eye looks down on)
     fw(T, P, cx - hw - 0.1, cx + hw + 0.1, ys - 0.12, ys, wpl + 0.12, PALETTE.trim, 1);
     if (storey === 0) hy(T, P, cx - hw - 0.1, cx + hw + 0.1, wpl, wpl + 0.12, ys, true, PALETTE.trim, 1.05);
-    // glazing bars: one upright, one across (small panes)
-    fw(T, P, cx - 0.025, cx + 0.025, ys, yt, wpl + 0.045, PALETTE.trim, 0.95);
-    fw(T, P, cx - hw, cx + hw, ys + h * 0.56 - 0.025, ys + h * 0.56 + 0.025, wpl + 0.045, PALETTE.trim, 0.95);
+    // glazing bars: one upright and TWO across, six panes (RULINGS R35: never a lone upright crossing a lone bar,
+    // which, lit at night, reads as a cross); a third storey's windows are plain sashes, no bars (so the six panes
+    // below keep the fabric within its budget: faces.node, ≤ 180 a lot on average)
+    if (storey < 2) {
+      fw(T, P, cx - 0.025, cx + 0.025, ys, yt, wpl + 0.045, PALETTE.trim, 0.95);
+      for (const k of [0.36, 0.68]) fw(T, P, cx - hw, cx + hw, ys + h * k - 0.025, ys + h * k + 0.025, wpl + 0.045, PALETTE.trim, 0.95);
+    }
     // shutters, open flat to the wall
     if (L.shutters && storey > 0) {
       const sw = hw * 0.85;
@@ -809,7 +820,9 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     const sx1 = L.doorLeft ? W - 0.45 : du - 0.75;
     if (sx1 - sx0 > 0.6) {
       pane(windows, out, [P(sx0, 0.85, 0.03), P(sx1, 0.85, 0.03), P(sx1, 2.55, 0.03), P(sx0, 2.55, 0.03)], PALETTE.glassShop, lit(true));
-      const bars = Math.max(1, Math.round((sx1 - sx0) / 0.9));
+      // its lights: at least three (two uprights and the one bar across: RULINGS R35, never a lone upright
+      // crossing the lone bar — with the bar high, that is the shape of a cross)
+      const bars = Math.max(3, Math.round((sx1 - sx0) / 0.9));
       for (let i = 1; i < bars; i++) {
         const bx = sx0 + ((sx1 - sx0) * i) / bars;
         fw(T, P, bx - 0.035, bx + 0.035, 0.85, 2.55, 0.05, L.shopfront, 1);
