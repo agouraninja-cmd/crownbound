@@ -88,6 +88,7 @@ function fold(key, title, sub, inner) {
 
 // everything put back as it was when the settings shut
 export function resetSettings() {
+  stopSpeaking('sample');
   openFolds.clear();
   pendingImport = null;
   copyVow = false;
@@ -241,17 +242,19 @@ const SAMPLE = [
 
 function voicesSection() {
   const v = voicesSummary();
-  const kinds = !v.can
-    ? 'This browser can’t speak, so every line is read from the box, as before.'
-    : !v.any
-      ? 'This browser hasn’t offered any English voices yet. If none come, every line is read from the box.'
-      : `This browser has ${v.women} ${v.women === 1 ? 'woman’s voice' : 'women’s voices'} and ${v.men} ${v.men === 1 ? 'man’s voice' : 'men’s voices'} to give out${v.natural ? ', natural ones among them' : ''}. Each person keeps the same one, set apart by pitch and pace. (Microsoft Edge has the most natural voices.)`;
+  const kinds = v.cast
+    ? 'The cast speaks on this device. The first time you play with voices on, the game downloads about 50 MB of voice files. Your browser’s voices can fill in if needed.'
+    : !v.can
+      ? 'Speech is unavailable here. You can still read every line in the box.'
+      : !v.any
+        ? 'Waiting for an English voice from this browser.'
+        : `This browser has ${v.women} ${v.women === 1 ? 'woman’s voice' : 'women’s voices'} and ${v.men} ${v.men === 1 ? 'man’s voice' : 'men’s voices'} available as a fallback.`;
   const on = voicesOn();
   const auto = voicesMoveOn();
   return `
     <div class="sheet-section" data-voices-section>
       <h2>Voices <span class="sub">the folk speak aloud</span></h2>
-      <p class="muted">Everyone you talk with says their lines aloud, and the speech box shows them as subtitles. Your own lines and the narrator’s are not spoken. The voices are your browser’s own: nothing is downloaded or sent anywhere. Kept in this browser, outside your save.</p>
+      <p class="muted">Each character keeps their own voice. Your lines and the narrator’s stay in the subtitles. These settings apply to this browser.</p>
       <p class="muted" data-voice-kinds>${kinds}</p>
       <div class="stat-pick">
         <button data-voices="on"${on ? ' class="chosen"' : ''}>Spoken, with subtitles</button>

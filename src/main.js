@@ -1204,7 +1204,7 @@ function castTheVoices() {
   const { CAMPUSES = {}, ROOMS = {} } = CATALOGUE;
   const sexOf = (o) => (o?.woman ? 'f' : 'm');
   castVoice([COUNSELOR.name, COUNSELOR.short], { key: 'counselor', sex: sexOf(COUNSELOR) });
-  for (const c of Object.values(CAMPUSES)) if (c.advisor) castVoice([c.advisor.name, c.advisor.short], { key: `advisor:${c.advisor.name}`, sex: sexOf(c.advisor) });
+  for (const c of Object.values(CAMPUSES)) if (c.advisor && c.advisor.name !== COUNSELOR.name) castVoice([c.advisor.name, c.advisor.short], { key: `advisor:${c.advisor.name}`, sex: sexOf(c.advisor) });
   for (const [id, r] of Object.entries(ROOMS)) {
     if (r.teacher) castVoice([r.teacher.name, r.teacher.short], { key: `prof:${id}`, sex: sexOf(r.teacher) });
     for (const p of r.people ?? []) if (p.name) castVoice([p.name], { key: `person:${id}:${p.name}`, sex: sexOf(p) });
@@ -2968,10 +2968,11 @@ function talkWithPerson(a) {
     return;
   }
   const face = a.person ?? { x: a.x, z: a.z };
-  if (a.woman !== undefined) castVoice([who], { key: `person:${a.id ?? who}`, sex: a.woman ? 'f' : 'm' });
+  const voiceAs = a.room ? `person:${a.room}:${who}` : a.woman !== undefined ? `person:${a.id ?? who}` : who;
+  if (a.woman !== undefined) castVoice([who], { key: voiceAs, sex: a.woman ? 'f' : 'm' });
   talkTo(face, () =>
     runTalk(async (t) => {
-      for (const line of lines) await t.say(who, line);
+      for (const line of lines) await t.say(who, line, { voiceAs });
     }, { you: () => heroName() || 'You' })
   );
 }

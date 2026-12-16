@@ -503,6 +503,25 @@ try {
     }, old);
   }
 
+  if (scenario === 'neural') {
+    // Exercise the real model, including playback without any installed voices.
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(window, 'speechSynthesis', { value: null, configurable: true });
+      window.__clips = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const b = this.buffer;
+        if (b?.duration > 0.25) {
+          let energy = 0;
+          for (const x of b.getChannelData(0)) energy += x * x;
+          const clip = { seconds: b.duration, rate: b.sampleRate, rms: Math.sqrt(energy / b.length), ended: false };
+          window.__clips.push(clip);
+          this.addEventListener('ended', () => { clip.ended = true; });
+        }
+        return start.apply(this, args);
+      };
+    });
+  }
   if (scenario === 'speech') {
     // the folk's voices (src/ui/speech.js): the browser's speaker stood in by one that says nothing and keeps a
     // record — each line's words, its voice, pitch, rate and volume — and says each line in `window.__speakMs` (400)
@@ -652,7 +671,7 @@ try {
     });
   }
 
-  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}${scenario === 'speech' ? '&voices=1' : ''}`, {
+  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}${scenario === 'speech' ? '&voices=1' : scenario === 'neural' ? '&voices=neural' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
   });
@@ -8155,6 +8174,43 @@ try {
     want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
+  } else if (scenario === 'neural') {
+    const cast = await page.evaluate(() => {
+      const { voiceOf } = window.__game.speech;
+      return ['Mabel', 'A neighbor', 'Roger', 'The farmer', 'Sir Warin', 'Isabel', 'Beatrice',
+        'Hob', 'stage:hob', 'Counselor Maren', 'Maren'].map(n => voiceOf(n)?.name);
+    });
+    console.log('neural voices:', cast);
+    if (cast[0] !== cast[1] || cast[2] !== cast[3] || cast[9] !== cast[10] ||
+        new Set(cast).size !== 8 || cast.some(v => !v?.startsWith('VCTK'))) errors.push('neural: alias or cast collision');
+    await page.keyboard.press('Shift');
+    await page.evaluate(() => {
+      window.__game.speech.runTalk(async t => {
+        await t.say('A neighbor', 'Good morning, neighbor. The flax is coming up well.');
+        await t.say('Professor Wren', 'Can you hear the river? I can hear it from the library.');
+        window.__readBoth = true;
+      });
+    });
+    await page.waitForFunction(() => window.__readBoth || window.__game.folk.talkShown()?.how === 'failed', { timeout: 75000 });
+    const result = await page.evaluate(() => ({ ok: !!window.__readBoth, clips: window.__clips, shown: window.__game.folk.talkShown() }));
+    console.log('neural playback:', result);
+    if (!result.ok || result.clips.length < 3 || result.clips.some(c => !(c.rms > 0.01 && c.rms < 0.2)) ||
+        !result.clips.some(c => c.rate === 22050)) errors.push('neural: no audible local synthesis');
+    await page.evaluate(() => {
+      window.__clips.length = 0;
+      window.__game.speech.runTalk(async t => {
+        await t.say('Roger', 'This must stop the instant you skip. This part must never play.');
+        window.__skipped = true;
+      });
+    });
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.voiced);
+    await new Promise(r => setTimeout(r, 400)); // allow the talk box’s 300 ms key guard to expire
+    await page.keyboard.press('e');
+    await page.waitForFunction(() => window.__skipped, { timeout: 5000 });
+    const before = await page.evaluate(() => window.__clips.length);
+    await new Promise(r => setTimeout(r, 2500));
+    const after = await page.evaluate(() => window.__clips);
+    if (after.length !== before || after.some(c => !c.ended)) errors.push('neural: skipped line started late or kept playing');
   } else if (scenario === 'speech') {
     // Every line said in the speech box is spoken aloud in its speaker's own voice, the box its subtitles (the
     // browser's speaker stood in: the stub above). A line is shown whole at once and moves the talk on by itself
@@ -8241,11 +8297,17 @@ try {
       { who: 'Mabel', text: 'Mark my words.' },
     ]);
     await onLine('He looks at the sky');
+    // The narrator is written out one frame at a time. Wait for the last frame
+    // before timing the key guard, even when software rendering is slow.
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.written);
     await wait(1600);
     want((await shown())?.text === 'He looks at the sky.' && (await said()).length === 0, 'the narrator was spoken, or did not wait');
     await page.keyboard.press('Enter');
-    await onLine('Rain by evening');
-    await page.evaluate(() => document.body.classList.add('talk-held'));
+    await page.waitForFunction(() => {
+      if (window.__game.folk.talkShown()?.text !== 'Rain by evening.') return false;
+      document.body.classList.add('talk-held');
+      return true;
+    }, { polling: 30, timeout: 8000 });
     await wait(2000);
     want((await shown())?.text === 'Rain by evening.', 'a spoken line moved on under a sheet of his');
     await page.evaluate(() => document.body.classList.remove('talk-held'));
@@ -8307,6 +8369,7 @@ try {
     await clear();
     await run([{ who: 'Mabel', text: 'Now you read me, the old way.' }]);
     await onLine('the old way');
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.written);
     const quiet = await shown();
     want(!quiet?.voiced && (await said()).length === 0, `a line was spoken with the voices off ${JSON.stringify(quiet)}`);
     await wait(1500);

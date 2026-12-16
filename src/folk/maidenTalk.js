@@ -216,7 +216,7 @@ export function introduceFor(id) {
     const her = M.F.name;
     const known = heroName();
     const first = M.first(at, now.hour);
-    await t.say(M.stranger, first.text, { aside: first.aside, replies: [M.meetReply] });
+    await t.say(M.stranger, first.text, { voiceAs: her, aside: first.aside, replies: [M.meetReply] });
     await t.say(her, M.name(), { replies: [known ? `Good to meet you, ${her}. I’m ${known}.` : `Good to meet you, ${her}.`] });
     meetFolk(id, `Met ${her}, the ${id === 'weaver' ? 'weaver' : 'chandler'}’s daughter`);
     noteCourtVisit(id);

@@ -43,15 +43,9 @@ export const CONFIG = {
     dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
   },
 
-  // The voices (2026-12-15, the owner: "make all of the NPCs actually speak instead of you having to read. but
-  // with subtitles"): every line said in the speech box is spoken aloud by the browser's own voices
-  // (speechSynthesis — free, nothing downloaded, nothing sent to the game's server), each speaker in a voice of
-  // their own; the box is its subtitles (src/ui/speech.js). The player's own lines and the narrator's are not
-  // spoken. `ages`: pitch and rate by age; `jitter`: how far each speaker is set apart from the next (by a hash of
-  // their name, so the same person sounds the same on every load); `cast`: a few voices set by hand (by the name
-  // the box shows; `pick`: which of the machine's voices of their sex, counted round — so the masters and the folk
-  // are not given the same one by chance); `beat`: ms between a line said and the next, when lines move on by
-  // themselves.
+  // Dialogue and subtitles. The neural cast is in ui/voiceCast.js. Ages and
+  // speaker aliases also guide the browser fallback, which uses pitch, rate,
+  // jitter and pick (the index into the available voices). Beat is in ms.
   speech: {
     volume: 0.9,
     beat: 650,

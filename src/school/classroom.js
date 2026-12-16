@@ -10,8 +10,8 @@ import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSt
 import { runTest } from './exam.js';
 import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.js';
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
-import { hush, canSpeak } from './voice.js';
-import { speakLine } from '../ui/speech.js';
+import { hush } from './voice.js';
+import { speakLine, stopSpeaking, voicesSummary } from '../ui/speech.js';
 import { voicesOn, setVoicesOn } from '../state/prefs.js';
 import { SCHOOL, classRoaming } from './session.js';
 import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
@@ -161,7 +161,7 @@ function showBar(title, sub) {
       <button class="sc-btn" data-act="ask" title="Ask your professor anything — Q, or hold V and speak">Ask <kbd>Q</kbd><kbd>V</kbd></button>
       <button class="sc-btn" data-act="notes" title="Your notebook">Notebook <kbd>N</kbd></button>
       <button class="sc-btn${prefs.board ? ' on' : ''}" data-act="board" title="The board, written out">Board <kbd>B</kbd></button>
-      ${canSpeak() ? `<button class="sc-btn${voicesOn() ? ' on' : ''}" data-act="voice" title="Every line spoken aloud, the box as its subtitles (the Voices setting)">Voices</button>` : ''}
+      ${voicesSummary().can ? `<button class="sc-btn${voicesOn() ? ' on' : ''}" data-act="voice" title="Every line spoken aloud, the box as its subtitles (the Voices setting)">Voices</button>` : ''}
       <button class="sc-btn quiet" data-act="leave" title="Leave the lesson — your place is kept">Leave <kbd>Esc</kbd></button>
     </div>`;
   if (!bar.isConnected) document.body.appendChild(bar);
@@ -220,7 +220,10 @@ function tool(act) {
     bar?.querySelector('[data-act="board"]')?.classList.toggle('on', prefs.board);
   } else if (act === 'voice') {
     setVoicesOn(!voicesOn());
-    if (!voicesOn()) hush();
+    if (!voicesOn()) {
+      stopSpeaking();
+      hush();
+    }
     bar?.querySelector('[data-act="voice"]')?.classList.toggle('on', voicesOn());
   } else if (act === 'leave') {
     leaveTalk();
@@ -248,7 +251,7 @@ async function answer(question, code = null) {
   if (r.text) {
     live.asked.push({ q: question, a: r.text });
     keepQuestion({ lesson: live.lesson?.id ?? null, q: question, a: r.text });
-    speakLine(T.short, r.text); // (her answer, read aloud in her own voice)
+    speakLine(T.short, r.text, { tag: 'teacher' }); // (her answer, read aloud in her own voice)
     return r;
   }
   return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
@@ -538,7 +541,7 @@ async function readDraft(T, lesson, x, text) {
   if (r.why === 'away') return { text: null, said: 'I can’t read drafts just now. Until I can, the checks and the model answer will guide you.' };
   if (!r.text) return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
   keepQuestion({ lesson: lesson.id, q: `Please read my draft of “${x.title}”.`, a: r.text });
-  speakLine(T.short, r.text);
+  speakLine(T.short, r.text, { tag: 'teacher' });
   return r;
 }
 
@@ -650,6 +653,7 @@ async function finalTest(say, c) {
           SCHOOL.test = !!on;
           if (on) {
             closeAsk();
+            stopSpeaking('teacher');
             hush();
           }
         },
@@ -833,6 +837,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
   );
   } finally {
   // over, or left: the screens come down; a lesson left partway keeps its place (keepPlace, each step)
+  stopSpeaking('teacher');
   hush();
   hideScreens();
   clearTimeout(live?.turnBack);
