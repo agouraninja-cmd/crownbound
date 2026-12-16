@@ -499,6 +499,69 @@ try {
     }, old);
   }
 
+  if (scenario === 'speech') {
+    // the folk's voices (src/ui/speech.js): the browser's speaker stood in by one that says nothing and keeps a
+    // record — each line's words, its voice, pitch, rate and volume — and says each line in `window.__speakMs` (400)
+    // ms; its voices a natural British and Irish set, a child among them, and a desktop man
+    await page.evaluateOnNewDocument(() => {
+      const voice = (name, lang) => ({ name, lang, localService: false, default: false, voiceURI: name });
+      const voices = [
+        voice('Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Libby Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Emily Online (Natural) - English (Ireland)', 'en-IE'),
+        voice('Microsoft Ryan Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Thomas Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Connor Online (Natural) - English (Ireland)', 'en-IE'),
+        voice('Microsoft Maisie Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft David - English (United States)', 'en-US'),
+        voice('Microsoft Hedda - German (Germany)', 'de-DE'),
+      ];
+      window.__said = [];
+      window.__cancels = 0;
+      window.__speakMs = 400;
+      let now = null;
+      const fake = {
+        speaking: false,
+        pending: false,
+        getVoices: () => voices,
+        addEventListener() {},
+        removeEventListener() {},
+        speak(u) {
+          window.__said.push({ text: u.text, voice: u.voice?.name ?? null, pitch: u.pitch, rate: u.rate, volume: u.volume, at: performance.now() });
+          now = u;
+          fake.speaking = true;
+          u.__timer = setTimeout(() => {
+            if (now !== u) return;
+            now = null;
+            fake.speaking = false;
+            u.onend?.({});
+          }, window.__speakMs);
+        },
+        cancel() {
+          window.__cancels++;
+          const u = now;
+          now = null;
+          fake.speaking = false;
+          if (u) {
+            clearTimeout(u.__timer);
+            u.onerror?.({ error: 'interrupted' });
+          }
+        },
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) {
+          this.text = text;
+          this.voice = null;
+          this.lang = '';
+          this.pitch = 1;
+          this.rate = 1;
+          this.volume = 1;
+        }
+      };
+    });
+  }
+
   if (scenario === 'voices') {
     // the neighbours' free talk (src/ai/voices.js): the AI switched on and the
     // game's server stubbed at the fetch layer, as the sage scenario does —
@@ -564,7 +627,7 @@ try {
     });
   }
 
-  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}`, {
+  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}${scenario === 'speech' ? '&voices=1' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
   });
@@ -7997,6 +8060,182 @@ try {
     want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
+  } else if (scenario === 'speech') {
+    // Every line said in the speech box is spoken aloud in its speaker's own voice, the box its subtitles (the
+    // browser's speaker stood in: the stub above). A line is shown whole at once and moves the talk on by itself
+    // once said; E cuts it short; a reply waits for him and cuts the voice; the narrator is not spoken; a sheet of
+    // his (talk-held) holds the talk; a hail taken up by the talk is not said twice; each speaker keeps a voice of
+    // their sex and age; the real folk speak; the Voices setting turns it off (the box as it was) and on again.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`speech: ${what}`);
+    };
+    const said = () => page.evaluate(() => window.__said);
+    const shown = () => page.evaluate(() => window.__game.folk.talkShown());
+    const clear = () => page.evaluate(() => { window.__said = []; window.__cancels = 0; });
+    const run = (lines) =>
+      page.evaluate((lines) => {
+        window.__talkDone = null;
+        window.__game.speech
+          .runTalk(async (t) => {
+            const out = [];
+            for (const l of lines) out.push(await t.say(l.who, l.text, l.opts ?? {}));
+            return out;
+          })
+          .then((ok) => (window.__talkDone = { ok }));
+      }, lines);
+    const done = (ms = 15000) => page.waitForFunction(() => !!window.__talkDone, { timeout: ms, polling: 50 }).then(() => true, () => false);
+    const onLine = (has, ms = 8000) => page.waitForFunction((w) => window.__game.folk.talkShown()?.text?.includes(w), { timeout: ms, polling: 30 }, has).then(() => true, () => false);
+
+    want(await page.evaluate(() => window.__game.speech.usable()), 'voices are not usable with &voices=1');
+
+    // 1) three plain lines, three speakers: each spoken whole at once, in a voice of their own, and the talk runs
+    //    to its end by itself
+    await clear();
+    await run([
+      { who: 'Mabel', text: 'Good morning, neighbor. The flax is coming up well — see?' },
+      { who: 'Roger', text: 'Ground’s fit today. Mind the furrows.' },
+      { who: 'The potter', text: 'Clay digs gray and fires red. Every time.' },
+    ]);
+    want(await onLine('Good morning'), 'the first line never came');
+    const first = await shown();
+    want(first?.voiced && first.written, `the first line is not spoken and shown whole ${JSON.stringify(first)}`);
+    want(await done(), 'the talk did not run to its end by itself');
+    let s = await said();
+    console.log('spoken:', JSON.stringify(s.map((x) => [x.voice, +x.pitch.toFixed(2), +x.rate.toFixed(2), x.text])));
+    want(s.length === 3, `${s.length} lines spoken, not 3`);
+    want(s[0]?.text === 'Good morning, neighbor. The flax is coming up well, see?', `the words were not tidied for the voice: ${s[0]?.text}`);
+    const woman = /Sonia|Libby|Emily/;
+    const man = /Ryan|Thomas|Connor/;
+    want(woman.test(s[0]?.voice ?? ''), `Mabel's voice is not a woman's: ${s[0]?.voice}`);
+    want(man.test(s[1]?.voice ?? '') && man.test(s[2]?.voice ?? ''), `the men's voices: ${s[1]?.voice}, ${s[2]?.voice}`);
+    want(s[1]?.pitch < 0.95 && s[1]?.rate < 0.98, `Roger is not an old man's voice (${s[1]?.pitch}, ${s[1]?.rate})`);
+    want(s.every((x) => Math.abs(x.volume - 0.9) < 1e-6), 'the volume is not the setting’s');
+    want(s[1].at - s[0].at >= 400 + 500, `the second line came before the first was said and a beat had passed (${Math.round(s[1].at - s[0].at)} ms)`);
+    // the same speaker, the same voice, on every line and every load
+    const again = await page.evaluate(() => ['Mabel', 'Roger', 'Sir Warin', 'Dame Idonea', 'Isabel', 'Counselor Maren', 'Professor Marsh', 'The miller'].map((w) => window.__game.speech.voiceOf(w)?.name ?? null));
+    console.log('voices:', JSON.stringify(again));
+    want(again[0] === s[0].voice && again[1] === s[1].voice, 'a speaker’s voice changed between asks');
+    want(man.test(again[2]) && woman.test(again[3]) && woman.test(again[4]) && woman.test(again[5]) && woman.test(again[6]) && man.test(again[7]), `the cast's voices ${JSON.stringify(again)}`);
+
+    // 2) E cuts a line short and moves on; a reply waits once said, and choosing one is the answer
+    await clear();
+    await page.evaluate(() => (window.__speakMs = 3000));
+    await run([
+      { who: 'Mabel', text: 'This one is long, and you will not wait for me to finish it.' },
+      { who: 'Mabel', text: 'Well?', opts: { replies: ['Yes.', 'No.'] } },
+    ]);
+    await onLine('This one is long');
+    await wait(450);
+    await page.evaluate(() => (window.__speakMs = 300)); // (the next line said quickly)
+    await page.keyboard.press('Enter');
+    want(await onLine('Well?', 3000), 'E did not move a spoken line on');
+    want((await page.evaluate(() => window.__cancels)) >= 1, 'the voice was not cut short');
+    await wait(1800);
+    const asked = await shown();
+    want(asked?.text === 'Well?' && asked.spoken && asked.replies?.length === 2, `a line with replies did not wait for him ${JSON.stringify(asked)}`);
+    await page.keyboard.press('Digit2');
+    want(await done(4000), 'the reply did not end the talk');
+    want(JSON.stringify(await page.evaluate(() => window.__talkDone)) === '{"ok":true}', 'the talk did not end well');
+
+    // 3) the narrator is not spoken and waits for him; a sheet of his holds a spoken line
+    await clear();
+    await run([
+      { who: '', text: 'He looks at the sky.', opts: { narrate: true } },
+      { who: 'Mabel', text: 'Rain by evening.' },
+      { who: 'Mabel', text: 'Mark my words.' },
+    ]);
+    await onLine('He looks at the sky');
+    await wait(1600);
+    want((await shown())?.text === 'He looks at the sky.' && (await said()).length === 0, 'the narrator was spoken, or did not wait');
+    await page.keyboard.press('Enter');
+    await onLine('Rain by evening');
+    await page.evaluate(() => document.body.classList.add('talk-held'));
+    await wait(2000);
+    want((await shown())?.text === 'Rain by evening.', 'a spoken line moved on under a sheet of his');
+    await page.evaluate(() => document.body.classList.remove('talk-held'));
+    want(await onLine('Mark my words', 3000), 'the held line did not move on once the sheet was gone');
+    want(await done(), 'the talk did not end');
+
+    // 4) a hail taken up by the talk is said once, not twice
+    await clear();
+    await page.evaluate(() => window.__game.speech.callOut('Mabel', 'Are you my new neighbor?', { seconds: 0 }));
+    await wait(150);
+    await run([{ who: 'Mabel', text: 'Are you my new neighbor?', opts: { replies: ['I am.'] } }]);
+    await onLine('new neighbor');
+    await wait(900);
+    s = await said();
+    want(s.length === 1, `the hail was said ${s.length} times`);
+    await page.keyboard.press('Enter');
+    await done(4000);
+
+    // 5) the real folk: Mabel's visit, spoken in her voice
+    await page.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('crownbound_save'));
+      const d = new Date();
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      st.name = 'Wat';
+      st.folk = { flaxwife: { met: ymd, noticed: ymd } };
+      localStorage.setItem('crownbound_save', JSON.stringify(st));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await page.waitForFunction(() => !!window.__game, { timeout: 30000 });
+    await wait(2500);
+    await clear();
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await wait(1000);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    want(await page.waitForFunction(() => window.__game.folk.talkShown()?.text?.includes('Wat'), { timeout: 20000 }).then(() => true, () => false), 'Mabel’s greeting never came');
+    await wait(900);
+    s = await said();
+    const greet = await shown();
+    console.log('mabel said:', JSON.stringify(s.map((x) => [x.voice, x.text])));
+    want(s.length >= 1 && woman.test(s.at(-1).voice) && greet?.voiced && s.at(-1).text.includes('Wat'), `Mabel’s greeting was not spoken in her voice ${JSON.stringify(s)}`);
+    await page.keyboard.press(`Digit${greet?.replies?.length ?? 4}`); // goodbye
+    await page.waitForFunction(() => !window.__game.folk.visiting(), { timeout: 15000 }).catch(() => {});
+    await wait(1200);
+
+    // 6) the Voices setting: in the settings, and off → the box as it was (written out, nothing spoken)
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 8000 }).catch(() => {});
+    want(!!(await page.$('[data-voices-section]')), 'the settings have no Voices section');
+    const kinds = await page.$eval('[data-voice-kinds]', (el) => el.textContent).catch(() => '');
+    console.log('voices line:', kinds);
+    want(/3 women’s voices and 3 men’s voices/.test(kinds), `the settings do not say what the browser has: ${kinds}`);
+    await page.click('[data-voices="off"]');
+    want((await page.evaluate(() => localStorage.getItem('crownbound_voices'))) === 'off', 'Subtitles only was not kept');
+    want(!(await page.$('[data-voice-volume]')), 'the volume still shows with the voices off');
+    await page.screenshot({ path: 'scripts/smoke-speech-settings.png' });
+    await wait(350);
+    await page.keyboard.press('Escape');
+    await wait(500);
+    await clear();
+    await run([{ who: 'Mabel', text: 'Now you read me, the old way.' }]);
+    await onLine('the old way');
+    const quiet = await shown();
+    want(!quiet?.voiced && (await said()).length === 0, `a line was spoken with the voices off ${JSON.stringify(quiet)}`);
+    await wait(1500);
+    want((await shown())?.text === 'Now you read me, the old way.', 'with the voices off a line moved on by itself');
+    await page.keyboard.press('Enter');
+    await done(4000);
+    await page.evaluate(() => localStorage.setItem('crownbound_voices', 'on'));
+    await clear();
+    await run([{ who: 'Mabel', text: 'And now you hear me again.' }]);
+    await done();
+    want((await said()).length === 1, 'turned back on, the voice did not speak');
+    // …and the settings with them on: the volume, the sample and "Move on by itself"
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    await page.waitForSelector('[data-voice-volume]', { timeout: 8000 }).catch(() => {});
+    want(!!(await page.$('[data-voice-volume]')) && !!(await page.$('[data-voice-sample]')) && !!(await page.$('[data-voice-auto="on"].chosen')), 'the settings with the voices on lack the volume, the sample or the choice to move on');
+    await page.$eval('[data-voices-section]', (el) => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: 'scripts/smoke-speech-on.png' });
+    await clear();
+    await page.click('[data-voice-sample]');
+    await page.waitForFunction(() => window.__said.length >= 4, { timeout: 15000 }).catch(() => {});
+    s = await said();
+    console.log('the sample:', JSON.stringify(s.map((x) => x.voice)));
+    want(s.length === 4 && woman.test(s[0].voice) && man.test(s[1].voice) && man.test(s[2].voice) && woman.test(s[3].voice), `Hear the village did not give four voices in turn ${JSON.stringify(s.map((x) => x.voice))}`);
+    await page.evaluate(() => window.__game.closePanel());
   } else if (scenario === 'journal') {
     // The journal (2026-12-12): the Quest Board's post and the settings' button are
     // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of

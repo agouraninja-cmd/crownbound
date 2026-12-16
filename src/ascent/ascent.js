@@ -76,6 +76,7 @@ import {
 } from './mentorTalk.js';
 import { setCharacterView, characterStage } from '../ui/character.js';
 import { talking, leave as leaveTalk } from '../ui/talk.js';
+import { lineSaid } from '../ui/speech.js';
 
 // The Ascension, wired into the game (v5; The Four Masters). main.js gives this one handle (`game`: the
 // scene, the player, the world, its own staging and toasts, `insides`) and calls back at a few places —
@@ -667,6 +668,7 @@ export function initAscent(game) {
       g.speaking(true);
       callOut(who, lines.knock, { seconds: 4 });
       await beat(3.2);
+      await lineSaid(); // (spoken aloud: heard to its end — speech.js)
       g.speaking(false);
       player.knock();
       later(KNOCK_RAPS[0], () => sfx.knock());
@@ -678,8 +680,10 @@ export function initAscent(game) {
       g.speaking(true);
       callOut(who, lines.opens, { seconds: 3.4 });
       await beat(3.2);
+      await lineSaid();
       callOut(who, lines.below, { seconds: 4.4 });
       await beat(4.2);
+      await lineSaid();
       g.speaking(false);
       fade?.classList.add('show');
       await beat(0.8);

@@ -38,7 +38,18 @@
 // instead: say() then answers the reply's index, or else whatever `until`
 // resolved to. A narrator's line (`narrate: true`) has no name over it and is
 // set in italics: what he sees, not what anyone says.
+//
+// SPOKEN ALOUD (2026-12-15, speech.js): every line a speaker says is said in their own voice, and the box is its
+// subtitles — the whole line at once, not written out letter by letter. Once it has been said, a line with nothing
+// to answer moves the talk on by itself (a beat later: CONFIG.speech.beat) unless that is switched off in the
+// settings; E / Enter / Space still move on at once, cutting the voice short, and choosing a reply or writing an
+// answer cuts it too. The narrator's lines and his own are not spoken. runTalk's `voice(who, step)` may say
+// false to keep a line silent (a class with a phrase of another language on the screen). With the voices off, or a
+// browser that cannot speak, the box is as it always was.
 import { sfx } from './audio.js';
+import { CONFIG } from '../state/config.js';
+import { voicesMoveOn } from '../state/prefs.js';
+import { speakLine, stopSpeaking, speakingNow, whenSaid } from './speech.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -76,10 +87,10 @@ function write() {
 
 // Write `text` out letter by letter, then done(). A line already part-written
 // in the box (her hail, as the talk takes it up) goes on from where it stood.
-function takeUpPen(text, done) {
+function takeUpPen(text, done, whole = false) {
   cancelAnimationFrame(raf);
   const sofar = pen && pen.text === text ? Math.max(pen.shown, 0) : 0;
-  pen = { text, t0: calm() ? -1e9 : performance.now() - (sofar / PACE) * 1000, shown: -1, done };
+  pen = { text, t0: calm() || whole ? -1e9 : performance.now() - (sofar / PACE) * 1000, shown: -1, done };
   write();
 }
 
@@ -113,13 +124,16 @@ function hideBox() {
 export function callOut(who, text, { aside = '', hint = '', seconds = 9 } = {}) {
   if (live) return;
   hush();
-  called = { who, timer: seconds > 0 ? setTimeout(hush, seconds * 1000) : 0 };
+  const mine = (called = { who, timer: 0 });
   head(who, aside);
   answerEl.innerHTML = '';
   hintEl.textContent = hint;
   document.body.classList.add('called');
   showBox('call');
-  takeUpPen(text, null);
+  const spoken = speakLine(who, text, { tag: 'call' });
+  takeUpPen(text, null, spoken);
+  // it stands its time — and, spoken, until it has been said (the subtitle does not leave before the voice)
+  if (seconds > 0) mine.timer = setTimeout(() => (spoken ? whenSaid(() => called === mine && hush()) : hush()), seconds * 1000);
 }
 
 // …and taken back (it has stood its time; he has walked on; a talk begins)
@@ -139,7 +153,7 @@ function ready() {
   const s = live.step;
   s.ready = performance.now();
   root.dataset.talk = 'ready';
-  live.onVoice?.(s.who, false);
+  if (!s.voiced) live.onVoice?.(s.who, false);
   if (s.replies?.length === 1) {
     // one thing to say: his own line, under his own name
     answerEl.innerHTML = `<button class="talk-mine on" data-reply="0"><i>${esc(live.you())}</i><span>${esc(s.replies[0])}</span></button>`;
@@ -216,6 +230,8 @@ function begin(step) {
   hintEl.textContent = '';
   showBox('writing');
   step.t0 = performance.now();
+  step.talk = live; // (whose line: a voice that ends after its talk is over tells no later talk of it)
+  step.voiced = !step.narrate && !!step.who && sayAloud(step);
   if (!step.narrate) live.onVoice?.(step.who, true);
   if (step.until) {
     // the line stands until the world answers: his walk, his sheet
@@ -224,7 +240,46 @@ function begin(step) {
       () => live?.step === step && settle(null)
     );
   }
-  takeUpPen(step.text, ready);
+  takeUpPen(step.text, ready, step.voiced);
+}
+
+// ---------- the line said aloud ----------
+
+// Say the step's line in its speaker's voice — or take up the very line a neighbour has just called out to him (her
+// hail, as the talk begins), without saying it twice. True if it is (or was just) being said.
+function sayAloud(step) {
+  if (live.voice && live.voice(step.who, step) === false) return false;
+  const now = speakingNow();
+  if (now && now.tag === 'call' && now.who === step.who && now.text === step.text && (!now.ended || performance.now() - now.endedAt < 4000)) {
+    whenSaid((how) => spoken(step, how));
+    return true;
+  }
+  return speakLine(step.who, step.text, { onEnd: (how) => spoken(step, how) });
+}
+
+// The voice is done with the line: the lips stop, and a line said to its end with nothing to answer moves the talk
+// on by itself a beat later — if it is still the line in hand, the talk has not been left, and no sheet of his
+// stands over the talk (the notebook, a question to a professor: body.talk-held — it waits for them). A line cut
+// off (another voice took over, the professor answering his question) or one the browser would not say waits for
+// his press, as every line did before the voices.
+function spoken(step, how = 'said') {
+  if (step.spoken) return;
+  step.spoken = true;
+  step.how = how;
+  if (!live || live !== step.talk) return;
+  live.onVoice?.(step.who, false);
+  if (how !== 'said' || live.step !== step || live.left || step.replies || step.ask || step.until || !voicesMoveOn()) return;
+  const go = () => {
+    if (live?.step !== step || live.left) return;
+    if (document.body.classList.contains('talk-held')) step.timer = setTimeout(go, 400);
+    else settle();
+  };
+  step.timer = setTimeout(go, CONFIG.speech.beat);
+}
+
+// he moved on before the voice had done: it stops
+function cutVoice(s) {
+  if (s?.voiced && !s.spoken) stopSpeaking();
 }
 
 function settle(value) {
@@ -241,7 +296,10 @@ function answerAsk() {
   const s = live.step;
   const input = answerEl.querySelector('input');
   const said = s.ask.clean ? s.ask.clean(input.value) : input.value.trim();
-  if (!said && s.ask.optional && !input.value.trim()) return settle(''); // nothing written, and nothing was needed
+  if (!said && s.ask.optional && !input.value.trim()) {
+    cutVoice(s);
+    return settle(''); // nothing written, and nothing was needed
+  }
   if (!said) {
     // nothing written: the question stands, and says so
     input.value = '';
@@ -252,6 +310,7 @@ function answerAsk() {
     input.classList.add('wanted');
     return;
   }
+  cutVoice(s);
   settle(said);
 }
 
@@ -277,9 +336,15 @@ function press() {
   if (s.replies) {
     // (a deliberate choice: none is taken till he has picked one — a press on its own only says so)
     if (s.on < 0) hintEl.textContent = `Choose one: 1–${s.replies.length}, or ↑ ↓ then Enter`;
-    else settle(s.on);
+    else {
+      cutVoice(s);
+      settle(s.on);
+    }
   } else if (s.ask) answerEl.querySelector('input').focus();
-  else if (!s.until) settle();
+  else if (!s.until) {
+    cutVoice(s);
+    settle();
+  }
 }
 
 // a box of his own being written in elsewhere (the notebook, a question to a
@@ -310,6 +375,7 @@ function onKey(e) {
   } else if (s.replies && s.ready && performance.now() - s.ready >= SETTLE) {
     if (e.key >= '1' && e.key <= '9' && Number(e.key) <= s.replies.length) {
       highlight(Number(e.key) - 1);
+      cutVoice(s);
       settle(s.on);
     } else if (e.code === 'ArrowDown' || (e.code === 'KeyS' && !roaming)) {
       highlight(s.on + 1);
@@ -331,6 +397,7 @@ function onClick(e) {
   if (reply && s.replies) {
     if (performance.now() - s.ready < SETTLE) return;
     highlight(Number(reply.dataset.reply));
+    cutVoice(s);
     settle(s.on);
   } else if (e.target.closest('[data-talk-say]')) {
     answerAsk();
@@ -383,6 +450,7 @@ const box = {
 export function jump() {
   const s = live?.step;
   if (!s || live.left) return false;
+  cutVoice(s);
   live.step = null;
   answerEl.innerHTML = '';
   clearTimeout(s.focus);
@@ -396,6 +464,7 @@ export function jump() {
 export function leave() {
   if (!live || live.left) return;
   live.left = true;
+  stopSpeaking();
   const s = live.step;
   live.step = null;
   answerEl.innerHTML = ''; // (a name box left focused in a hidden box would go on swallowing his keys)
@@ -409,12 +478,13 @@ export function leave() {
 // Run a talk. script(box) is the conversation. onVoice(who, speaking) is told
 // as each line begins to be said and when it has been (her lips, as it were);
 // you() is what his own lines are headed with (his name, once he has one).
-// roam: { on(), takesE(), takesSpace() } — see "A talk may ROAM" at the top.
+// roam: { on(), takesE(), takesSpace() } — see "A talk may ROAM" at the top. voice(who, step): false keeps
+// that line silent (see "SPOKEN ALOUD").
 // The box comes up with the first line said. Answers true if the script ran to
 // its end, false if the talk was left.
-export async function runTalk(script, { onVoice = null, you = () => 'You', roam = null } = {}) {
+export async function runTalk(script, { onVoice = null, you = () => 'You', roam = null, voice = null } = {}) {
   if (live) return false;
-  live = { step: null, left: false, onVoice, you, roam };
+  live = { step: null, left: false, onVoice, you, roam, voice };
   document.body.classList.add('talking');
   sfx.page();
   try {
@@ -437,7 +507,7 @@ export const talking = () => live !== null;
 // what the box shows, for the smoke suite
 export const talkShown = () => {
   const s = live?.step;
-  if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false, until: !!s.until, narrate: !!s.narrate };
+  if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false, until: !!s.until, narrate: !!s.narrate, voiced: !!s.voiced, spoken: !!s.spoken, how: s.how ?? null };
   if (s?.kind === 'wait') return { who: s.who, text: '', written: false, replies: null, asking: false, call: false, waiting: true };
   if (called && pen) return { who: called.who, text: pen.text, written: written(), replies: null, asking: false, call: true };
   return null;

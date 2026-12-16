@@ -58,7 +58,7 @@ src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farme
 src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
-src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load), own localStorage slots outside the save
+src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load; the voices — on, volume, move on by itself), own localStorage slots outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
 src/scene/layout.js   where everything stands: LAYOUT positions, NORTH (the compass), the path's centreline, dirt patches, the field's own frame (fieldToWorld / worldToField / fieldGap / trackGap), the neighbours' plots and the lanes between them (houseToWorld / worldToHouse / doorstep / houseGap / yardGap / doorGap / laneGap); `masters`, the four masters' places out in the Brackenwood (The Four Masters: each a few walkable `pieces`, a `path` in from its `mouth`, its own rects and its `ceremony` mark — v5's `drill` and drillGap are gone)
@@ -141,7 +141,8 @@ src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep 
 src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, through the game's server — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
-src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
+src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his); since The Voices every line spoken aloud (speech.js), the box its subtitles
+src/ui/speech.js      the folk's voices (The Voices): every speaker in a voice of their own from the browser's speechSynthesis — castVoice (who is a man or a woman, young or old), speakLine / stopSpeaking / lineSaid, the voices chosen by name, sort and accent, pitched and paced by age and a hash
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
 src/ui/panels.js      the journal (#journal-panel, the Esc panel's third tab, drawn full screen in the settings' place under the same row of tabs — #journal-top, showEscTab: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
@@ -5166,6 +5167,55 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   NOT part of it — they stay in both. No rule or save change. How much faster classic is on a real GPU is not measured
   (the grade is a few operations a fragment, the halos one draw at night; the occlusion is load time, not frames).
 
+- The Voices (2026-12-15), the owner: "I want to make all of the NPCs actually speak instead of you having to read.
+  but with subtitles". Every line said in the speech box is now spoken aloud in its speaker's own voice, and the box
+  is its subtitles. No rule, reward or save changed. What a future session must know:
+  - The voice is the BROWSER'S OWN (window.speechSynthesis): free, nothing downloaded, nothing sent to the game's
+    server, no key. What it sounds like is the machine's — Edge on Windows has many natural British and Irish voices,
+    Chrome on Windows has Microsoft David, Mark and Zira and Google's UK and US voices, a phone its own. Claude's
+    choice (the owner may revisit): a paid voice service would need a second key on the server and a budget, and
+    recorded lines would break "no model files" and could not say his name or the day's numbers.
+  - src/ui/speech.js: `castVoice(names, { key, sex, age, pitch?, rate? })` — who a speaker is, by every name the box
+    may call them (a stranger's name and their own share a key, so Mabel is one voice as "A neighbor" and as
+    "Mabel"); main.js `castTheVoices()` tells it at load of the folk, the householders (old by `stoop` or "old" in the
+    title, young by "young"), Hugh, the librarian, every counselor, professor and classroom person (the catalogue's
+    `woman`), the theater's cast; the child is told as it speaks. A name nobody told of is guessed from its words
+    (Lady, Dame, wife, maid… a woman; else a man). `CONFIG.speech.cast` tunes a few by hand (the four masters, the
+    miller, the folk). A voice is chosen from the machine's English voices of that sex (`sexOfVoice`: known by NAME,
+    the browsers say nothing of sex), the best sort first (natural/neural/online > Google > the rest; with fewer than
+    three of the best, the next sort too), the voices of these islands first when there are two or more; then a
+    pitch and rate by age (`CONFIG.speech.ages`) set apart by a hash of the speaker's key (`jitter`) — the same voice
+    on every load. Child voices (Maisie, Ana…) only for a child. `spokenText` strips what is for the eye (links,
+    backticks, ♪, " — " and " · " made commas).
+  - The box (talk.js "SPOKEN ALOUD"): a voiced line is shown WHOLE at once (no letter-by-letter writing) and its
+    replies or answer box at once; the lips move until the voice ends (onVoice false then, not as the writing ends).
+    Said to its end, a line with nothing to answer moves the talk on by itself `CONFIG.speech.beat` (650 ms) later —
+    unless the settings say "Wait for E", the line was cut off or refused by the browser (it waits for a press, as
+    every line did), or a sheet of his stands over the talk (body.talk-held: the notebook, a question box — it waits
+    for them). E / Enter / Space move on at once and CUT the voice; choosing a reply or writing an answer cuts it too;
+    Esc stops it. The narrator's lines and his own are never spoken. runTalk's `voice(who, step)` may return false to
+    keep a line silent (the classroom: never over a phrase of the room's language on the screen). A callOut is spoken
+    too (tag 'call') and its subtitle stands until the voice is done; a talk whose first line is the very line just
+    called out takes it up without saying it twice. Lines are tied to their own talk (`step.talk`).
+  - Spoken outside the box as well: the theater's stage captions (in the performer's voice, never over a talk of his;
+    a song's lines are not), the miller's tally at E, and a neighbour's words called through a shut door (main.js
+    `sayToast`: "X calls through the door: “…”"). The Coronation's and the stone's showing's timed call-outs wait
+    for the master's words to end before the next (speech.js `lineSaid`), so he is never cut off by himself — with the
+    voices off that wait is nothing. A classroom person's card (E at a person mid-lesson) is NOT spoken: it would cut
+    the professor.
+  - The classroom's old "Read aloud" (its own speak() of the professor's lines, off by default) is gone: the speech
+    box speaks her lines; the bar's button is now "Voices", the game's own setting. Her typed answers and her reading
+    of a draft are spoken in her voice (`speakLine(T.short, …)`); a line cut that way waits for his press.
+  - Settings (Esc) → Voices: "Spoken, with subtitles" / "Subtitles only" (`crownbound_voices`), the volume
+    (`crownbound_voice_volume`, default `CONFIG.speech.volume` 0.9), "Hear the village" (four voices in turn), and
+    "Move on by itself" / "Wait for E" (`crownbound_voice_auto`) — device preferences in prefs.js, outside the save,
+    read live. The section says how many women's and men's voices the browser has.
+  - OFF under the smoke suite (`?smoke=`) unless `&voices=1`, and with `?voices=0` anywhere. Scenario `speech` (the
+    browser's speaker stood in by a silent recorder) checks it; every other scenario is as it was.
+  - How to Play ("Your Neighbors") and CROWNBOUND-Guide.docx (rebuilt) say so.
+  - Not done (ask first): a voice for the narrator or for his own lines; voices fading with distance; a paid,
+    more natural voice service; the classroom people's cards spoken; the toasts read aloud; lip shapes.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -6728,6 +6778,12 @@ headlessly; everything else covered by the regression suite below.
   Kind Each" under Noted decisions.
 - [x] Post-v2 — "The Cart Lady Gone" (2026-12-12): the peddler, her cart, mule, hours, rotating stock and shop
   panel removed; owned items kept. Details: "The Cart Lady Gone" under Noted decisions.
+- [x] Post-v5 — "The Voices" (2026-12-15), the owner: "make all of the NPCs actually speak instead of you having to
+  read. but with subtitles". Everyone who talks in the speech box speaks aloud in a voice of their own (the browser's
+  speech; a woman's or a man's, older or younger, the same each time), the box showing the line whole as its subtitle;
+  a line said moves the talk on by itself, E skips ahead. Also the stage's players, the miller's tally and words called
+  through a door. Settings → Voices: on / subtitles only, volume, a sample, wait for E. New: src/ui/speech.js,
+  `CONFIG.speech`, prefs.js's voice slots, smoke scenario `speech`. Details: "The Voices" under Noted decisions.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
@@ -7045,6 +7101,7 @@ headlessly; everything else covered by the regression suite below.
   `character` the Character page: Esc opens the panel on Settings with its two tabs; a peasant's page (its title, "No name yet", health, stamina and the stick in hand, the four virtues, the Four Paths told, no Ascension, the figure drawn — triangles on its own canvas, nothing worn); Esc shuts it and frees the figure, and it opens on Settings again; a wounded Knight wizard (his vitals, with "Arts strike" and every part of its sum — Wisdom's, a Knight's, the staff's —, his own virtue marked, each art's state, the Ascension's rows — the wolves done, the boar taken, the bandits closed —, the militia's "3 of 8 neighbors know you by name", the crown's row, "never XP", the figure in a wizard's second outfit with the staff in hand, nothing on the page to press, the Settings tab back, "Return to the game"); a Lord swordsman who has done none of the work ("Your blow" with the weapon's, a Lord's training and Athleticism's share; the wolves "Sir Warin has it to give", the boar "After the wolves", the camp "After the boar") (screenshot → scripts/smoke-character.png) ·
   `ascension` the Ascension's work (saves seeded; the fights stepped by hand): a peasant's gates; a Squire swordsman takes the wolves from Sir Warin in talk — the mark, the pack of five whole, a watch fire refused to a man of little Wisdom, the pack fought and killed after its first bite is taken on purpose (each bite its damage less his outfit's 30%), +60 coins and no XP, the 'chapter' deed, the caption and the bounty's toast, quiet afterwards, and "That is work for a Knight."; a Squire wizard felled by them (the line of the wolves, awake and whole at home, the foes gone, the work kept, nothing paid), the pack whole again, the three fires lit with real presses of E (by wits, +60, its deed); the road — with the pack on him he takes the Map's road to Highstrand, is not touched behind the journey's card, arrives whole with no foe abroad and the work still his; a Knight wizard: Sir Warin raises the militia and gives the boar, the pit covered, the boar seen to wind up and charge and taken in the pit with him unhurt (by wits, +120); a Knight swordsman kills it by arms (its blows 5 less 45%); a Lord wizard: the camp of six, three of the militia fallen in, the toll post's "call for a parley", Fulk talked off the road (by wits, +250, "without a blow"); a Lord swordsman of little Wisdom: "Not today." in the speech box — Fulk beside him seven seconds into his own talk, "Then go back the way you came.", the truce holding while he stands, no one marking him, no "Take him" —, then a second parley that offers no wise word and names the Wisdom it wants, the threat answered, and the camp broken by arms with the militia ("…, with the militia") (screenshots → scripts/smoke-ascension-wolves.png, -fires.png, -pit.png, -parley.png, -camp.png) ·
   `coronation` a King not yet crowned (seeded): owed, and not crowned; the Quest Board's "The crown is earned. Sir Warin waits in the training yard to set it on your head."; "Not yet" holds nothing and the talk goes on as a visit; "I am ready" → the village come to the yard, the keys withheld, a deed's lock told to wait (`ascent.busy()`), he kneels, the guard drawn up (six or more, gone afterwards), `arc.crowned`, the crown worn, "Long live the King", the gold toast, the keys back, the lock no longer held off, nothing paid; the Board then giving the day the crown was SET (today), not the day it was earned; a visit after is only a visit; a reload keeps the crown; the Character page reads "King, crowned" (screenshots → scripts/smoke-coronation-kneel.png, -crowned.png, -page.png) ·
+  `speech` the folk's voices (the browser's speaker stood in by a silent recorder, `&voices=1`): three speakers spoken whole at once in voices of their own (women's and men's, Roger lower and slower), the talk running to its end by itself a beat after each, the words tidied for the voice, the volume the setting's, the cast's voices the same on every ask; E cutting a line short; a line with replies waiting once said and a reply ending it; the narrator unspoken and waiting; a sheet of his (talk-held) holding a spoken line; a hail taken up by the talk said once; Mabel's real greeting in her voice; the settings' Voices section and what the browser has, Subtitles only kept and the box as it was (written out, nothing spoken, waiting for E), and on again (screenshot → scripts/smoke-speech-settings.png) ·
   `aerial`/`front` screenshots.
 - The Four Paths' own checks (2026-12-06), besides its four scenarios. (As v5 built them. Since The Four Masters `npm
   run ascent-check` runs FOURTEEN — "The Four Masters' own checks", below: warin.node.mjs was remade as

@@ -210,6 +210,11 @@ export function rulesHtml() {
         are doing, what the village news is, and the one question each of them answers in their own way: they
         see how your day is going and say so plainly. It earns no XP and no coins; a village is just people who
         know each other&#8217;s names.</p>
+        ${CONFIG.speech ? `<p class="muted">Everyone you talk with speaks aloud — your neighbors, the miller, the four
+        masters, the professors and counselors at Highstrand — each in a voice of their own, and the speech box shows
+        what they say as subtitles. Once a line has been said the talk moves on by itself; press E, Enter or Space to
+        move on sooner. The voices are your browser&#8217;s own (Microsoft Edge has the most natural ones); turn them
+        off, change their volume, or have each line wait for E in the settings, under Voices.</p>` : ''}
       </div>`
     : '';
 

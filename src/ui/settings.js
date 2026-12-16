@@ -15,7 +15,8 @@
 // itself (panels.js), shown in the settings' place with the same row of tabs.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
-import { mouseFeelId, setMouseFeel, lightingId, setLighting } from '../state/prefs.js';
+import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoicesOn, voiceVolume, setVoiceVolume, voicesMoveOn, setVoicesMoveOn } from '../state/prefs.js';
+import { voicesSummary, sampleVoices, stopSpeaking } from './speech.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
@@ -143,6 +144,7 @@ function draw() {
         <button data-lighting="classic"${lightingId() === 'classic' ? ' class="chosen"' : ''}>Classic (faster)</button>
       </div>
     </div>
+    ${voicesSection()}
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
@@ -198,6 +200,49 @@ function draw() {
   bind();
 }
 
+// ---------- the voices (src/ui/speech.js) ----------
+
+// a few of the village, for "Hear the village": each in the voice the game gives them
+const SAMPLE = [
+  { who: CONFIG.folk.flaxwife.name, text: 'Good morning, neighbor. The flax is coming up well.' },
+  { who: CONFIG.folk.farmer.name, text: 'Ground’s fit today. Mind the furrows.' },
+  { who: 'Sir Warin', text: 'Again. Slower this time, and keep your feet under you.' },
+  { who: CONFIG.folk.weaver.name, text: 'You again? I was starting to hope you’d come by.' },
+];
+
+function voicesSection() {
+  const v = voicesSummary();
+  const kinds = !v.can
+    ? 'This browser can’t speak, so every line is read from the box, as before.'
+    : !v.any
+      ? 'This browser hasn’t offered any English voices yet. If none come, every line is read from the box.'
+      : `This browser has ${v.women} ${v.women === 1 ? 'woman’s voice' : 'women’s voices'} and ${v.men} ${v.men === 1 ? 'man’s voice' : 'men’s voices'} to give out${v.natural ? ', natural ones among them' : ''}. Each person keeps the same one, set apart by pitch and pace. (Microsoft Edge has the most natural voices.)`;
+  const on = voicesOn();
+  const auto = voicesMoveOn();
+  return `
+    <div class="sheet-section" data-voices-section>
+      <h2>Voices <span class="sub">the folk speak aloud</span></h2>
+      <p class="muted">Everyone you talk with says their lines aloud, and the speech box shows them as subtitles. Your own lines and the narrator’s are not spoken. The voices are your browser’s own: nothing is downloaded or sent anywhere. Kept in this browser, outside your save.</p>
+      <p class="muted" data-voice-kinds>${kinds}</p>
+      <div class="stat-pick">
+        <button data-voices="on"${on ? ' class="chosen"' : ''}>Spoken, with subtitles</button>
+        <button data-voices="off"${!on ? ' class="chosen"' : ''}>Subtitles only</button>
+      </div>
+      ${
+        on && v.can
+          ? `<div class="voice-row"><label>Volume <input type="range" min="0" max="1" step="0.05" value="${voiceVolume()}" data-voice-volume /></label>
+              <button data-voice-sample>Hear the village</button></div>
+            <p class="muted">Once a line has been said:</p>
+            <div class="stat-pick">
+              <button data-voice-auto="on"${auto ? ' class="chosen"' : ''}>Move on by itself</button>
+              <button data-voice-auto="off"${!auto ? ' class="chosen"' : ''}>Wait for E</button>
+            </div>
+            <p class="muted">E, Enter or Space always moves on at once, cutting the voice short.</p>`
+          : ''
+      }
+    </div>`;
+}
+
 function bind() {
   bindTabs();
   body.querySelector('[data-resume]').addEventListener('click', () => resume());
@@ -226,6 +271,22 @@ function bind() {
       location.reload(); // the lighting is laid into the shaders and the world as they are built
     });
   }
+
+  for (const btn of body.querySelectorAll('[data-voices]')) {
+    btn.addEventListener('click', () => {
+      setVoicesOn(btn.dataset.voices === 'on');
+      if (!voicesOn()) stopSpeaking();
+      draw();
+    });
+  }
+  for (const btn of body.querySelectorAll('[data-voice-auto]')) {
+    btn.addEventListener('click', () => {
+      setVoicesMoveOn(btn.dataset.voiceAuto === 'on');
+      draw();
+    });
+  }
+  body.querySelector('[data-voice-volume]')?.addEventListener('change', (e) => setVoiceVolume(e.target.value));
+  body.querySelector('[data-voice-sample]')?.addEventListener('click', () => sampleVoices(SAMPLE));
 
   body.querySelector('[data-export]')?.addEventListener('click', () => {
     const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });

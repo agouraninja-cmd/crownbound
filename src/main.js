@@ -32,6 +32,7 @@ import { motivate, writtenLine } from './ai/motivator.js';
 import { spanLabel } from './state/plans.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
+import { castVoice, speakLine, stopSpeaking, voicesUsable, speechVoiceOf } from './ui/speech.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
 import { farmerWants, FARMER } from './folk/farmer.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
@@ -1078,13 +1079,17 @@ function millerGreeting() {
     return;
   }
   const n = getState().counters.ratsKilled;
-  if (n === 0) {
-    toast('Rats in my grain again, friend. Two coins a tail — the offer stands.', '');
-  } else if (n < CONFIG.rats.count) {
-    toast(`${n === 1 ? 'One tail' : `${n} tails`} today. The grain breathes easier.`, 'gold');
-  } else {
-    toast('The granary is quiet at last. Until tomorrow, anyway.', 'gold');
-  }
+  const line = n === 0 ? 'Rats in my grain again, friend. Two coins a tail — the offer stands.' : n < CONFIG.rats.count ? `${n === 1 ? 'One tail' : `${n} tails`} today. The grain breathes easier.` : 'The granary is quiet at last. Until tomorrow, anyway.';
+  toast(line, n === 0 ? '' : 'gold');
+  speakLine('The miller', line); // (his own words, said aloud)
+}
+
+// A toast that tells of words called through a door ("The potter calls through the door: “…”"): told, and the words
+// said aloud in the caller's voice (speech.js).
+function sayToast(text) {
+  toast(text, '');
+  const m = /^(.+?) calls (?:through the door|from inside): “(.+)”$/.exec(text ?? '');
+  if (m) speakLine(m[1], m[2]);
 }
 
 // ---------- the folk ----------
@@ -1171,6 +1176,37 @@ function stepAgnesAsleep() {
   agnesAsleep = now;
 }
 initTalk();
+
+// ---------- the voices (src/ui/speech.js) ----------
+// Every line said in the speech box is spoken aloud in its speaker's own voice. Who is a man or a woman, and young
+// or old, is told here by every name the box may call them by (a stranger's name and their own share one voice);
+// CONFIG.speech.cast tunes a few by hand.
+function castTheVoices() {
+  const F = CONFIG.folk;
+  castVoice(['A neighbor', F.flaxwife.name], { key: 'flaxwife', sex: 'f', age: 'young' });
+  castVoice(['A woman', F.clerkwife.name], { key: 'clerkwife', sex: 'f', age: 'adult' });
+  castVoice(['The farmer', F.farmer.name], { key: 'farmer', sex: 'm', age: 'old' });
+  for (const id of ['weaver', 'chandler']) castVoice([F[id].name], { key: id, sex: 'f', age: 'young' });
+  for (const h of HOUSEHOLDS) {
+    const old = (h.stoop ?? 0) >= 0.15 || /\bold\b/i.test(h.title);
+    const young = /\byoung\b|maid\b/i.test(h.title);
+    castVoice([h.name, h.title], { key: h.id, sex: h.sex, age: old ? 'old' : young ? 'young' : 'adult' });
+  }
+  castVoice([DEALER.name, DEALER.trade], { key: 'hugh', sex: 'm', age: 'adult' });
+  castVoice(['Aldous Penn', 'Aldous', 'the librarian'], { key: 'librarian', sex: 'm', age: 'old' });
+  const { CAMPUSES = {}, ROOMS = {} } = CATALOGUE;
+  const sexOf = (o) => (o?.woman ? 'f' : 'm');
+  castVoice([COUNSELOR.name, COUNSELOR.short], { key: 'counselor', sex: sexOf(COUNSELOR) });
+  for (const c of Object.values(CAMPUSES)) if (c.advisor) castVoice([c.advisor.name, c.advisor.short], { key: `advisor:${c.advisor.name}`, sex: sexOf(c.advisor) });
+  for (const [id, r] of Object.entries(ROOMS)) {
+    if (r.teacher) castVoice([r.teacher.name, r.teacher.short], { key: `prof:${id}`, sex: sexOf(r.teacher) });
+    for (const p of r.people ?? []) if (p.name) castVoice([p.name], { key: `person:${id}:${p.name}`, sex: sexOf(p) });
+  }
+  for (const show of CONFIG.theater?.shows ?? [])
+    for (const c of Object.values(show.cast ?? {})) castVoice([c.name], { key: `cast:${show.id}:${c.name}`, sex: sexOf(c), age: /\bold\b/i.test(c.name) ? 'old' : 'adult' });
+  // (the four masters, the miller and the folk's own are tuned by hand: CONFIG.speech.cast)
+}
+castTheVoices();
 
 const NEIGHBOURS = [
   {
@@ -1534,7 +1570,7 @@ async function knockAt(n) {
     player.knock();
     setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
     await until(() => false, 1.5);
-    if (!abed() && b.stance() === 'within') toast(n.words.within(skyClock().getHours(), folkMet(n.id)), '');
+    if (!abed() && b.stance() === 'within') sayToast(n.words.within(skyClock().getHours(), folkMet(n.id)));
   } finally {
     if (mine && player.route === mine) player.route = null;
     player.attend = null;
@@ -2453,11 +2489,14 @@ function stepStage() {
     stageEl.classList.add('hidden');
     return;
   }
+  // spoken from the stage too, in the player's own voice (never over a talk of his: the box has the voice then)
+  if (cap.name && !cap.sing && !talking()) speakLine(cap.name, cap.text, { tag: 'stage' });
   const words = cap.sing ? `♪ ${escHtml(cap.text)} ♪` : escHtml(cap.text);
   stageEl.innerHTML = `${cap.rehearsal ? '<span class="stage-note">In rehearsal</span>' : ''}${cap.name ? `<b>${escHtml(cap.name)}</b>` : ''}<span${cap.sing ? ' class="stage-sung"' : ''}>${words}</span>`;
   stageEl.classList.remove('hidden');
 }
 function hushStage() {
+  if (stageSaid) stopSpeaking('stage');
   stageSaid = null;
   stageEl?.classList.add('hidden');
 }
@@ -2815,6 +2854,7 @@ function talkWithPerson(a) {
     return;
   }
   const face = a.person ?? { x: a.x, z: a.z };
+  if (a.woman !== undefined) castVoice([who], { key: `person:${a.id ?? who}`, sex: a.woman ? 'f' : 'm' });
   talkTo(face, () =>
     runTalk(async (t) => {
       for (const line of lines) await t.say(who, line);
@@ -3275,11 +3315,14 @@ window.addEventListener('keydown', (e) => {
     millerGreeting();
   } else if (a.id === 'child') {
     const w = wifeWords.childWord();
-    if (w?.line) callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    if (w?.line) {
+      castVoice([w.who], { key: 'child', sex: getState().family?.child?.sex === 'daughter' ? 'f' : 'm', age: 'child' });
+      callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    }
     else if (w) toast(w.aside, '');
   } else if (neighbour(a.id)) {
     const n = neighbour(a.id);
-    if (n.gone?.()) toast(n.words.gone(), '');
+    if (n.gone?.()) sayToast(n.words.gone());
     else if (a.kind === 'knock' && n.light) knockAt(n);
     else visit(n, a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
@@ -3388,7 +3431,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue }, speech: { runTalk, callOut, voiceOf: speechVoiceOf, usable: voicesUsable } };
 }
 
 // …and the roads and the university, for the `university` scenario
