@@ -875,6 +875,20 @@ export function scheduleDeed(date, which, { at = null, hour = null, mins = null,
   return true;
 }
 
+// an undone deed renamed: only its words change (its time, place and virtues kept);
+// the lock's line written for the old words is let go. Blank words are refused.
+export function renameDeed(date, which, text) {
+  const q = deedAt(date, which);
+  const t = String(text ?? '').trim().slice(0, 120);
+  if (!q || !t) return false;
+  if (t === q.text) return true;
+  q.text = t;
+  delete q.quote;
+  save();
+  emit('quests');
+  return true;
+}
+
 // the virtues an undone deed trains — its colour on the calendar (the Sage's
 // verdict when it is set, or the player's own choice); an empty list unnames it
 export function nameDeedVirtues(date, which, virtues) {

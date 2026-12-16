@@ -50,6 +50,7 @@ import {
   isCrowned,
   mentorId,
   sleepAsks,
+  renameDeed,
 } from '../state/state.js';
 import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { inWords } from '../state/paths.js';
@@ -251,6 +252,7 @@ let calAdd = null; // the minute (from midnight) a new deed's form is set at (on
 let calDraft = BLANK_DRAFT(); // that form's words so far, its length, and any virtue ticked
 let calOpen = null; // the deed whose editor is open (the deed itself)
 let calMove = null; // the open deed's time and place as they are being changed: { at, mins, where }
+let calRename = null; // the deed whose name is being rewritten (a click on its title in its editor)
 let calNote = ''; // a word over the open deed (a carried deed is asked its time outright)
 let calFocus = null; // a minute to bring into view at the next drawing
 let calSwallow = false; // a drag just ended: the click that follows it is not a click
@@ -391,7 +393,10 @@ function deedDetail(q, i, date) {
         title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to Google Calendar</a>`
     : '';
   return `<div class="cal-detail" data-deed-detail="${i}">
-      <div class="cal-detail-head"><span class="cal-detail-title">${esc(q.text)}</span>${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
+      <div class="cal-detail-head">${calRename === q
+        ? `<span class="row cal-rename"><input type="text" class="grow" data-deed-rename-input maxlength="120" value="${esc(q.text)}" aria-label="The deed's name" />
+            <button data-deed-rename-save>Rename</button><button class="tr-quiet" data-deed-rename-cancel>Cancel</button></span>`
+        : `<button class="cal-detail-title" data-deed-rename title="Click to rename it">${esc(q.text)}</button>`}${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
       ${calNote ? `<p class="cal-note">${calNote}</p>` : ''}
       <div class="row cal-move">
         <label class="cal-field">Day <select data-move-day aria-label="Which day">${dayOptions(date)}</select></label>
@@ -921,6 +926,42 @@ function bindCalendar() {
   const startSel = detail.querySelector('[data-move-start]');
   const lenSel = detail.querySelector('[data-move-len]');
   const whereIn = detail.querySelector('[data-move-where]');
+  const renameBtn = detail.querySelector('[data-deed-rename]');
+  renameBtn?.addEventListener('click', () => {
+    calRename = q;
+    renderBoard();
+    const box = journalBody.querySelector('[data-deed-rename-input]');
+    box?.focus();
+    box?.select();
+  });
+  const renameIn = detail.querySelector('[data-deed-rename-input]');
+  if (renameIn) {
+    const keep = () => {
+      if (!renameIn.value.trim()) {
+        toast('A deed needs a name.', 'grim');
+        return;
+      }
+      renameDeed(date, i, renameIn.value);
+      calRename = null;
+      renderBoard();
+    };
+    renameIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') keep();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        calRename = null;
+        renderBoard();
+        return;
+      }
+      e.stopPropagation();
+    });
+    detail.querySelector('[data-deed-rename-save]').addEventListener('click', keep);
+    detail.querySelector('[data-deed-rename-cancel]').addEventListener('click', () => {
+      calRename = null;
+      renderBoard();
+    });
+  }
   const keepMove = () => (calMove = { at: Number(startSel.value), mins: Number(lenSel.value), where: whereIn.value });
   for (const sel of [startSel, lenSel]) {
     sel.addEventListener('change', keepMove);

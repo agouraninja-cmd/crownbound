@@ -4787,6 +4787,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     follows it there. Refused for a full day. ("Moving a deed to another day", under The Calendar's "Not done",
     is done now.)
   - Still a rolling seven days from today (`CONFIG.quests.calendarDays`), not a Monday-to-Sunday week.
+  - **Renamed** (2026-12-16, the owner: "Above where it says tomorrow, you should be able to left click and rename the
+    task"): an open undone deed's title, at the top of its editor, is a button; a click opens a box in its place —
+    Enter or Rename keeps the new words (state.js `renameDeed(date, which, text)`: its time, place, virtues and day
+    kept, the lock's line written for the old words, `quote`, let go), Esc or Cancel keeps the old, an empty name is
+    refused. Hooks `[data-deed-rename]`, `[data-deed-rename-input]`, `-save`, `-cancel`; the `quests` scenario checks it.
   - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
     the Week view, more than seven days ahead.
 

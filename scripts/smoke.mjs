@@ -779,6 +779,26 @@ try {
     const set0 = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]);
     if (set0.hour !== 7 || set0.where !== 'the gym' || set0.plan !== 'at 7 AM, at the gym' || set0.virtues?.join() !== 'ath' || set0.completed)
       errors.push(`calendar: the deed kept ${JSON.stringify(set0)}`);
+    // renamed: a click on the open deed's title opens a box; Enter keeps the new words (its time, place and
+    // virtue kept); an empty name is refused; Cancel keeps the old
+    await page.click('[data-deed="0"]');
+    await page.click('[data-deed-rename]');
+    await page.evaluate(() => { const i = document.querySelector('[data-deed-rename-input]'); i.value = ''; });
+    await page.click('[data-deed-rename-save]');
+    const emptyKept = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0].text);
+    if (emptyKept !== 'Bench press session') errors.push(`rename: an empty name was kept ("${emptyKept}")`);
+    await page.evaluate(() => { const i = document.querySelector('[data-deed-rename-input]'); i.value = ''; });
+    await page.type('[data-deed-rename-input]', 'Bench and squats');
+    await page.keyboard.press('Enter');
+    const renamed = await page.evaluate(() => ({ q: window.__game.getState().quests.daily.deeds[0], box: !!document.querySelector('[data-deed-rename-input]'), title: document.querySelector('[data-deed-rename]')?.textContent, open: !!window.__game.openPanelId() }));
+    if (renamed.q.text !== 'Bench and squats' || renamed.q.hour !== 7 || renamed.q.where !== 'the gym' || renamed.q.virtues?.join() !== 'ath' || renamed.box || renamed.title !== 'Bench and squats' || !renamed.open)
+      errors.push(`rename: ${JSON.stringify(renamed)}`);
+    await page.click('[data-deed-rename]');
+    await page.type('[data-deed-rename-input]', ' extra');
+    await page.click('[data-deed-rename-cancel]');
+    const cancelled = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0].text);
+    if (cancelled !== 'Bench and squats') errors.push(`rename: Cancel changed the name ("${cancelled}")`);
+    await page.click('[data-cal-close]');
     await completeDeed(0);
     const s = await page.evaluate(() => {
       const st = window.__game.getState();
