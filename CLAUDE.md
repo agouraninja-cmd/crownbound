@@ -7340,6 +7340,13 @@ headlessly; everything else covered by the regression suite below.
   with `node scripts/render-greetings.mjs` after tuning. Check `scripts/bench/cast.node.mjs`,
   `scripts/bench/emotion.node.mjs` and the `neural` and `speech` smoke scenarios.
 
+- [x] Post-v5 — Character previews (2026-12-16). Esc → Character now puts the portrait and vitals beside
+  the five fighting styles. Click a style for a sample or any of the 43 arts for its own three- or four-second
+  clip, even before choosing a mentor. Replay repeats it and × returns to the portrait. The clips use the
+  game's animator, arts and effects in a separate practice yard. They leave the player, stamina and keys
+  alone. See src/ui/characterStage.js, artDemo.js and previewYard.js, the character and held benches and
+  the character browser smoke test.
+
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
   `node scripts/bench/light.mjs <dir> <out-prefix> [view…] [scale=1] [port=5207]` serves that build, loads the real

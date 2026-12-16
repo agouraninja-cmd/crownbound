@@ -2249,7 +2249,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
   if (scenario === 'character') {
     // The Character page: a second tab of the Esc panel, beside Settings — every hook of it (DESIGN §9, ui.md),
     // before a mentor and after one: the five virtues and all his XP, the five masters, the arts of the five
-    // kinds and how each stands; the keys set there by clicks, the art bar following.
+    // kinds and how each stands, their previews and the keys set there by clicks, the art bar following.
     const tabs = () => g(() => [...document.querySelectorAll('#settings-panel [data-tab]')].map((b) => `${b.textContent}${b.getAttribute('aria-selected') === 'true' ? '*' : ''}`).join(' | '));
     const read = () =>
       g(() => {
@@ -2284,6 +2284,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
           artWords: Object.fromEntries(all('[data-ch-arts] [data-art]').map((a) => [a.dataset.art, a.querySelector('.ch-art-state')?.textContent ?? ''])),
           artsText: text('[data-ch-arts]'),
           artsHead: text('[data-ch-arts] h2'),
+          styles: all('[data-ch-arts] button[data-style]').map((b) => b.dataset.style),
+          previews: all('[data-ch-arts] [data-art]').filter((a) => a.querySelector('button[data-preview]')?.dataset.preview === a.dataset.art).length,
           // (each kind's heading — how many arts, by which virtue, from which master — and the word under its arts)
           groups: all('[data-ch-arts] [data-ch-path]').map((el) => `${el.dataset.chPath}: ${el.querySelector('h3').textContent.replace(/\s+/g, ' ').trim()}`),
           notes: Object.fromEntries(all('[data-ch-arts] [data-ch-path]').map((el) => [el.dataset.chPath, el.querySelector('p.muted')?.textContent.replace(/\s+/g, ' ').trim() ?? ''])),
@@ -2312,7 +2314,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     // all his XP, as its row says it; and the line under it, naming the arts that weigh a mind against it
     const xpRow = (levels, xp) => `${xpWords(totalXp(levels, xp))} — every point you have ever earned, in all ${inWords(VIRTUES.length)} virtues`;
     const weighers = ARTS.filter((a) => a.does.some((d) => typeof d.under === 'number'));
-    const mindsLine = `${listOf(weighers.map((a) => a.name))} weigh a creature’s XP against this number (${listOf([...new Set(weighers.map((a) => `the ${PATHS[a.path].name}’s`))])} arts, below).`;
+    const mindsLine = `${listOf(weighers.map((a) => a.name))} weigh a creature’s XP against this number (${listOf([...new Set(weighers.map((a) => `the ${PATHS[a.path].name}’s`))])} arts).`;
     // the word under the dragic's arts and the meric's: nothing in the hand; what lasts, and how it is ended; his XP
     const noteOf = (id, levels) => {
       const lasting = artsOf(id).filter((a) => a.cast.again).map((a) => a.name);
@@ -2326,7 +2328,8 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     const kindsRead = (r, levels, whose) => {
       want(r.virtuesHead === `The ${cap(inWords(VIRTUES.length))} Virtues earned by real deeds`, `${whose}: the virtues' heading reads “${r.virtuesHead}”`);
       want(r.xp === xpRow(levels) && r.minds === mindsLine, `${whose}: all his XP reads “${r.xp}” / “${r.minds}”, not “${xpRow(levels)}” / “${mindsLine}”`);
-      want(r.artsHead === `The Arts all ${inWords(PATH_ORDER.length)} kinds, each from its own master and by its own virtue`, `${whose}: the arts' heading reads “${r.artsHead}”`);
+      want(r.artsHead === 'Fighting Styles' && r.styles.join() === PATH_ORDER.join(), `${whose}: “${r.artsHead}” offers ${r.styles}`);
+      want(r.previews === ARTS.length, `${whose}: only ${r.previews} of ${ARTS.length} arts have their own preview`);
       want(r.groups.join(' | ') === PATH_ORDER.map((id) => groupOf(id, levels[VIRTUES.indexOf(PATHS[id].virtue)])).join(' | '), `${whose}: the kinds' headings read “${r.groups.join(' | ')}”`);
       for (const id of PATH_ORDER) want(r.arts.filter((a) => a.startsWith(`${id}/`) && !/\/F:/.test(a)).length === COUNT[id] && artsOf(id).length === COUNT[id], `${whose}: the ${PATHS[id].name}'s arts on the page are not its ${COUNT[id]}`);
       for (const id of ['dragic', 'meric']) want(r.notes[id] === noteOf(id, levels), `${whose}: under the ${PATHS[id].name}'s arts: “${r.notes[id]}”, not “${noteOf(id, levels)}”`);
@@ -2367,11 +2370,33 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     want(numbered.length === 41 && numbered.every((a) => a.endsWith(':mentor')), `before a mentor every one of the 41 arts is a master's to teach a squire: ${numbered.length}, ${numbered.filter((a) => !a.endsWith(':mentor'))}`);
     // (each by its own kind's master, from its own virtue's level: the first and the last of the two new kinds)
     for (const a of [artsOf('dragic')[0], artsOf('dragic').at(-1), artsOf('meric')[0], artsOf('meric').at(-1)])
-      want(p.artWords[a.id] === `${masterWho(masterOf(a.path))} teaches this to a squire, from ${VIRTUE[PATHS[a.path].virtue]} ${a.level}`, `before a mentor ${a.name} reads “${p.artWords[a.id]}”`);
+      want(p.artWords[a.id] === `${CONFIG.paths.minRank} · ${VIRTUE[PATHS[a.path].virtue]} ${a.level}`, `before a mentor ${a.name} reads “${p.artWords[a.id]}”`);
     want(p.arc === null, 'the Ascension is shown to a peasant who has none of it');
     want(!/workshop|underground|knock/i.test(p.page), 'a peasant’s page gives Master Gervase’s workshop away');
     want(p.resume, 'no way back to the game on the Character tab');
     want(p.none || (p.figure?.triangles > 400 && p.figure.worn.path === null && p.figure.weapon), `his figure is not drawn, a peasant with his stick (${JSON.stringify(p.figure)})`);
+
+    // Even before a mentor, he can watch a whole art, replay it and switch styles in mid-clip.
+    const preview = async (selector, path, id) => {
+      await page.click(`#settings-panel ${selector}`, { button: 'left' });
+      want(await until(([path, id]) => {
+        const panel = document.querySelector('#settings-panel .ch-figure[data-playback="playing"]');
+        const art = document.querySelector('#settings-panel [data-ch-path]:not([hidden]) .ch-art.active');
+        return panel?.querySelector('progress').value > 0 && !window.__game.player.isEnabled() &&
+          document.querySelector('#settings-panel [data-style][aria-pressed="true"]')?.dataset.style === path &&
+          art?.closest('[data-ch-path]').dataset.chPath === path && (!id || art.dataset.art === id) &&
+          panel.querySelector('[role="status"]').textContent === art.querySelector('.ch-art-name').textContent;
+      }, [path, id], 15000), `clicking ${selector} did not play the ${id ?? path} preview with the game paused`);
+    };
+    const snapshot = () => g(() => JSON.stringify([localStorage.getItem('crownbound_save'), window.__game.getState(), window.__game.player.hp, window.__game.player.pos]));
+    const before = await snapshot();
+    await preview('[data-ch-arts] [data-preview="lunge"]', 'sword', 'lunge');
+    want(await until(() => document.querySelector('.ch-figure[data-playback="ended"] progress')?.value === 1), 'Lunge never reached the end of its clip');
+    await preview('[data-replay]', 'sword', 'lunge');
+    await preview('[data-style="wizard"]', 'wizard');
+    await page.click('#settings-panel [data-end-preview]');
+    want(await g(() => !document.querySelector('.ch-figure[data-playback], .ch-art.active') && window.__game.ascent.figure()?.triangles > 400), 'closing a preview did not return to the portrait');
+    want(await snapshot() === before, 'watching previews changed the save or the player in the world');
     await page.keyboard.press('Escape');
     want((await g(() => window.__game.ascent.figure())) === null, 'his figure’s drawing surface was not given back when the panel shut');
     want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled(), null, 10000), 'Esc did not shut the Character tab and hand back the keys');
@@ -2458,7 +2483,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       chain: `After ${artById('shout').name}`,
       starfall: `At ${VIRTUE.wis} ${artById('starfall').level}`,
       caltrops: `After ${artById('crossbow').name}`,
-      lunge: 'Learned · on key 5',
+      lunge: 'Learned',
       wild: 'Learned · on no key',
       mindspeech: `${masterWho('basilia')} can teach you this now`,
       shadowstep: `After ${artById('mindspeech').name}`,
@@ -2498,16 +2523,18 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
     await step('[data-put="lunge:2"]', ',lunge,ward,fireball,frost,firebolt', 'the Lunge put on key 2, where the Frost Shard was');
     const cleared = await step('[data-clear="3"]', ',lunge,,fireball,frost,firebolt', 'key 3 cleared');
     want(cleared.puts.includes('ward:on no key:') && cleared.artWords.ward === 'Learned · on no key', `the Ward, off every key, reads ${cleared.puts} / “${cleared.artWords.ward}”`);
-    // nothing else on the page is a thing to press: the keys' buttons, the tabs and the way back
-    const pressable = await g(() => [...document.querySelectorAll('#settings-panel [data-character] button, #settings-panel [data-character] input, #settings-panel [data-character] a')].filter((b) => !b.matches('[data-put], [data-clear]')).length);
-    want(pressable === 0, `${pressable} things to press on the Character page that are not its keys`);
+    // Only key assignments and preview controls belong on the sheet.
+    const pressable = await g(() => [...document.querySelectorAll('#settings-panel [data-character] button, #settings-panel [data-character] input, #settings-panel [data-character] a')].filter((b) => !b.matches('[data-put], [data-clear], [data-preview], [data-style], [data-replay], [data-end-preview]')).length);
+    want(pressable === 0, `${pressable} unexpected controls on the Character page`);
     await shutSheet();
     want(await until((t) => [...document.querySelectorAll('#hud-arts .art-tile')].map((x) => `${x.dataset.slot}:${x.dataset.art ?? ''}:${x.dataset.state}`).join(' ') === t, '1::empty 2:lunge:ready 3::empty 4:fireball:ready 5:frost:ready 6:firebolt:ready', 8000), `the art bar does not follow the keys set on the page (${await tiles()})`);
     await load();
     want((await g(() => window.__game.getState().training.keys.map((x) => x ?? '').join())) === ',lunge,,fireball,frost,firebolt', 'the keys set on the page were not kept across a reload');
     await openSheet();
+    await preview('[data-key-slot="5"] [data-preview]', 'wizard', 'frost');
     await page.click('#settings-panel [data-tab="settings"]');
     want(await until(() => !document.querySelector('#settings-panel [data-character]') && document.querySelector('#settings-panel h1').textContent === 'Settings', null, 8000), 'the Settings tab did not come back');
+    want(await g(() => window.__game.ascent.figure() === null), 'leaving Character during a preview kept its stage alive');
     await page.click('#settings-panel [data-resume]');
     want(await until(() => window.__game.openPanelId() === null, null, 8000), '“Return to the game” did not shut the panel');
 

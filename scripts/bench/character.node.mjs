@@ -384,7 +384,7 @@ function checkPage(name, man) {
   want(xpRow === `${thousands(whole)} — every point you have ever earned, in all five virtues`, `${where}: his whole XP reads “${xpRow}” — not ${thousands(whole)}, in all five virtues`);
   const weighers = mindArts();
   const mindsLine = flat(block(html, 'data-ch-minds') ?? '');
-  want(mindsLine === `${listOf(weighers.map((a) => a.name))} weigh a creature’s XP against this number (the Dragic’s arts, below).`, `${where}: the arts that weigh a mind against his XP are told as “${mindsLine}”`);
+  want(mindsLine === `${listOf(weighers.map((a) => a.name))} weigh a creature’s XP against this number (the Dragic’s arts).`, `${where}: the arts that weigh a mind against his XP are told as “${mindsLine}”`);
 
   // what he is worth in a fight
   const weapon = S.wieldedWeapon();
@@ -509,7 +509,13 @@ function checkPage(name, man) {
   want(arts.size === ARTS.length, `${where}: ${arts.size} arts shown, not all ${ARTS.length}`);
   const groupsShown = [...html.matchAll(/data-ch-path="(\w+)"/g)].map((x) => x[1]);
   want(groupsShown.join() === PATH_ORDER.join() && groupsShown.length === 5, `${where}: the kinds of art shown are ${groupsShown.join(', ')} — not the five (${PATH_ORDER.join(', ')})`);
-  want(flat(block(html, 'data-ch-arts') ?? '').startsWith('The Arts all five kinds'), `${where}: the arts are not headed as all five kinds`);
+  const catalogue = block(html, 'data-ch-arts') ?? '';
+  want(flat(catalogue).startsWith('Fighting Styles'), `${where}: missing style heading`);
+  const styles = [...catalogue.matchAll(/data-style="(\w+)" aria-pressed="(true|false)"/g)];
+  want(styles.map((m) => m[1]).join() === PATH_ORDER.join(), `${where}: missing style choices`);
+  want(styles.filter((m) => m[2] === 'true').map((m) => m[1]).join() === (title ?? PATH_ORDER[0]), `${where}: wrong initial style`);
+  const previews = [...catalogue.matchAll(/<button data-preview="([^"]+)"/g)].map((m) => m[1]);
+  want(previews.length === ARTS.length && ARTS.every((art) => previews.includes(art.id)), `${where}: incomplete art previews`);
   for (const id of PATH_ORDER) {
     const g = block(html, `data-ch-path="${id}"`) ?? '';
     const mine = ARTS.filter((a) => a.path === id);
@@ -630,11 +636,11 @@ function expectedArt(a, f) {
   if (a.slot === 'air') return f.learned[a.with] ? { state: 'learned', word: 'Yours: F, in the air', key: 'F' } : { state: 'locked', word: `Comes with the ${artById(a.with).name}`, key: 'F' };
   if (f.learned[a.id]) {
     const k = f.keys.indexOf(a.id) + 1;
-    return { state: 'learned', word: k ? `Learned · on key ${k}` : 'Learned · on no key', key: k ? String(k) : '' };
+    return { state: 'learned', word: k ? 'Learned' : 'Learned · on no key', key: k ? String(k) : '' };
   }
   // (One Kind Each: an art is taught by its own kind's master, to any squire)
   const who = masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === a.path));
-  if (!f.mentor) return { state: 'mentor', word: `${who} teaches this to a squire, from ${V} ${a.level}`, key: '' };
+  if (!f.mentor) return { state: 'mentor', word: `${CONFIG.paths.minRank} · ${V} ${a.level}`, key: '' };
   if (f.building === a.id) {
     const bench = T.benchOf(f.mentor, f.shown);
     return { state: 'build', word: `Taught — build it at ${bench}${/\.\s/.test(bench) ? '.' : ''}`, key: '' };
@@ -929,8 +935,9 @@ section('a key set from the keyboard keeps his place: the focus goes back to the
   // where the focus is owed after a key set: the button pressed, drawn afresh — or, as it is disabled now (his art
   // is on that key; the key is empty), the next button on from it that is not (with none after it, the last before)
   const owed = (sel) => {
-    const at = el.buttons.indexOf(el.querySelector(sel));
-    return el.buttons.slice(at).find((b) => !b.disabled) ?? el.buttons.slice(0, at).reverse().find((b) => !b.disabled) ?? null;
+    const keys = el.buttons.filter((b) => b.dataset.put || b.dataset.clear);
+    const at = keys.indexOf(el.querySelector(sel));
+    return keys.slice(at).find((b) => !b.disabled) ?? keys.slice(0, at).reverse().find((b) => !b.disabled) ?? null;
   };
   const press = (sel, what) => {
     const b = el.querySelector(sel);

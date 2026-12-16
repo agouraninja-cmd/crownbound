@@ -20,6 +20,7 @@ import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, sleepAsks, sleepPlan, setSleepPlan, answerSleep, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farmStanding, farmLessonDue, farmCall, farmFired, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, openJournalPage, isPanelOpen } from './ui/panels.js';
+import { settingsTab } from './ui/settings.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
@@ -3916,7 +3917,9 @@ function tick() {
   updateDamage(Math.min(frameDt, MAX_CATCHUP), camera);
   if (!away) ascent.frame(camera); // the bars over the foes
 
-  renderer.render(away ? away.scene : scene, camera);
+  // The full-screen Character sheet has its own 3D view. Keep the clock
+  // running, but don't draw the entire world behind its portrait and clips.
+  if (openPanelId() !== 'settings' || settingsTab() !== 'character') renderer.render(away ? away.scene : scene, camera);
   requestAnimationFrame(tick);
 }
 
