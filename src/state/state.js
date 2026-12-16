@@ -8,7 +8,7 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
-import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
+import { parseHm, hmOf, sleepQuestion, nightEntry, loggedEntry, nightOfEntry } from './sleep.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, V5_KEYS, V5_TITLE, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 
@@ -372,6 +372,22 @@ export function answerSleep(night, answers) {
   if (!plan || state.sleep.log.some((n) => n.night === night)) return null;
   const entry = nightEntry(night, plan, answers);
   state.sleep.log.push(entry);
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
+  return entry;
+}
+
+// a night he writes down himself (the Sleep page's "Log a night"): bed and up, 'HH:MM' each. Replaces what was
+// written of that night before; the log kept in the order of its nights. Pays nothing.
+export function logSleep(night, bedHm, wakeHm) {
+  const entry = loggedEntry(night, state.sleep.plan, bedHm, wakeHm);
+  if (!entry) return null;
+  const log = state.sleep.log.filter((n) => nightOfEntry(n) !== night);
+  const at = log.findIndex((n) => (nightOfEntry(n) ?? '') > night);
+  if (at < 0) log.push(entry);
+  else log.splice(at, 0, entry);
+  state.sleep.log = log;
   if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
   save();
   emit('sleep');

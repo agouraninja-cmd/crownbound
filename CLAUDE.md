@@ -4991,6 +4991,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     wakeAt? })` → a log entry (kept / partly / missed, with ISO bed and wake times where known); `passSleep(night)`
     ("I don't remember": asked no more, nothing written). A night is named by its evening; a planned bedtime
     before noon is after midnight.
+  - Log a night (2026-12-16, the owner: "make sure I can log my sleep in the sleep tab in settings"): the Sleep page
+    has a "Log a night" card — any of the last seven nights (last night first), when he went to bed and got up —
+    with or without a plan (state.js `logSleep`, sleep.js `loggedEntry`: `logged: true`, ISO bed and wake; judged
+    kept / partly / missed against a plan if there is one, else verdict 'logged'). A night already written is
+    replaced; the log is kept in the order of its nights. Pays nothing. Hooks `[data-sleep-log-night]`,
+    `-bed`, `-wake`, `-save`; the `journal` scenario's step 8 checks it.
   - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
     once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
     class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load, on the Journal tab's Sleep page.

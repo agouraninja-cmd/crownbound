@@ -68,7 +68,7 @@ export function facts(spec, now = {}) {
     night: now.night ?? dark(hour),
     moonLit: now.moonLit ?? 0.5,
     waxing: now.waxing ?? true,
-    slept: night?.night && night.night === shiftDate(todayStr(), -1) ? (night.verdict === 'kept' ? 'dawn' : 'late') : null,
+    slept: night?.night && night.plan && night.night === shiftDate(todayStr(), -1) ? (night.verdict === 'kept' ? 'dawn' : 'late') : null,
     sleepHours: CONFIG.sleep.hours,
   };
 }

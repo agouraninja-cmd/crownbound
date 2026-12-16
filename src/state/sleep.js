@@ -166,6 +166,29 @@ export function hoursSlept(n) {
 // the last seven nights written, newest first, and how many of the plan's were kept
 export function lastNights(log = [], count = 7) {
   const nights = log.slice(-count).reverse();
-  const planned = nights.filter((n) => n.night && n.verdict);
+  const planned = nights.filter((n) => n.night && n.plan && n.verdict);
   return { nights, planned: planned.length, kept: planned.filter((n) => n.verdict === 'kept').length };
+}
+
+// A night he writes down himself, from the Sleep page's "Log a night" (2026-12-16, the owner: "make sure I can
+// log my sleep in the sleep tab"): when he went to bed and when he got up, 'HH:MM' each, for any of the last
+// seven nights — with or without a plan. A bedtime before noon is after midnight, the waking the first such
+// time after it. With a plan, it is judged against it (in bed by the plan's time, up by its time); without
+// one, verdict 'logged'. null when a time is missing or the night would be longer than 20 hours.
+export function loggedEntry(night, plan, bedHm, wakeHm) {
+  const bed = bedTimeOf(night, bedHm);
+  const wake = bed ? wakeTimeOf(night, bedHm, wakeHm) : null;
+  if (!bed || !wake || (wake - bed) / 3600e3 >= 20) return null;
+  const entry = { night, logged: true, bed: bed.toISOString(), wake: wake.toISOString() };
+  if (plan && parseHm(plan.bed) !== null && parseHm(plan.wake) !== null) {
+    const planBed = bedTimeOf(night, plan.bed);
+    const planWake = wakeTimeOf(night, plan.bed, plan.wake);
+    entry.plan = { bed: plan.bed, wake: plan.wake };
+    entry.bedOk = bed <= planBed;
+    entry.wakeOk = wake <= planWake;
+    entry.verdict = nightVerdict(entry.bedOk, entry.wakeOk);
+  } else {
+    entry.verdict = 'logged';
+  }
+  return entry;
 }

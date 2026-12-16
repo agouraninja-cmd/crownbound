@@ -8532,6 +8532,33 @@ try {
     await page.click('#journal-body [data-sleep-clear]');
     await wait(300);
     want(!(await page.evaluate(() => window.__game.getState().sleep.plan)) && (await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-set]'))), 'the plan was not taken away');
+
+    // 8) a night logged by hand, with no plan (2026-12-16, the owner: "make sure I can log my sleep in the sleep
+    // tab"): last night 11:45 PM to 7:30 AM; then the night before it, judged against a plan written since, and
+    // last night written again (replaced, not doubled); the log kept in the order of its nights; nothing paid
+    const statsBefore = await page.evaluate(() => JSON.stringify(window.__game.getState().stats));
+    want(await until(() => !!document.querySelector('#journal-body [data-sleep-log-save]'), null, 8000), 'no "Log a night" on the Sleep page');
+    const logNight = async (back, bed, wake) => {
+      await page.evaluate((b) => {
+        const sel = document.querySelector('#journal-body [data-sleep-log-night]');
+        sel.selectedIndex = b - 1;
+        sel.dispatchEvent(new Event('change'));
+      }, back);
+      await fill('#journal-body [data-sleep-log-bed]', bed);
+      await fill('#journal-body [data-sleep-log-wake]', wake);
+      await page.click('#journal-body [data-sleep-log-save]');
+      await wait(300);
+    };
+    await logNight(1, '23:45', '07:30');
+    const hand = await page.evaluate(() => ({ log: window.__game.getState().sleep.log, row: document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? '' }));
+    want(hand.log.length === 1 && hand.log[0].verdict === 'logged' && !hand.log[0].plan && /7h 45m/.test(hand.row) && /logged/.test(hand.row), `the night logged with no plan ${JSON.stringify(hand)}`);
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    await logNight(2, '22:15', '06:15');
+    await logNight(1, '00:30', '06:00');
+    const twice = await page.evaluate(() => ({ log: window.__game.getState().sleep.log.map((n) => [n.night, n.verdict]), kept: document.querySelector('#journal-body [data-sleep-kept]')?.textContent ?? '' }));
+    want(twice.log.length === 2 && twice.log[0][1] === 'kept' && twice.log[1][1] === 'partly' && twice.log[0][0] < twice.log[1][0] && /1 of 2/.test(twice.kept), `two nights logged against the plan ${JSON.stringify(twice)}`);
+    want((await page.evaluate(() => JSON.stringify(window.__game.getState().stats))) === statsBefore, 'logging a night paid something');
     await page.keyboard.press('Escape');
     await wait(300);
     // nothing of the sleep tool in the history, ever
