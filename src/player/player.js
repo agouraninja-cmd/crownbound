@@ -1,3 +1,5 @@
+import { REAL_HERO } from './heroLook.js';
+import { hideClassic, wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
@@ -10,6 +12,9 @@ import { HORSE } from '../scene/horse.js';
 const P = CONFIG.player;
 const S = CONFIG.swim;
 const RADIUS = 0.35; // the player's own girth
+const STAND_TOP = 1.48; // the top of his head over his feet, standing, as the figure was built (5′7″)
+const DUCK_DROP = 0.26; // how far his head comes down crouched (crouch01 = 1), at that size
+const HEAD_R = 0.18; // his head's girth, against what hangs over it
 const WORLD_RADIUS = 78;
 const SLOPE_PROBE = 0.25; // how far each way the ground is felt for its tilt
 const TAU = Math.PI * 2;
@@ -43,6 +48,11 @@ function lerpAngle(a, b, t) {
 
 export function createPlayer(scene, spawn) {
   const m = buildPlayerMesh();
+  // the realistic hero (a test): the figure built in code hidden at once, the real body put on once it has loaded
+  if (REAL_HERO) {
+    hideClassic(m);
+    wearRealBody(m).catch((e) => console.error('the realistic hero did not load', e));
+  }
   const anim = createPlayerAnimator(m); // every joint is his to turn
   m.group.position.set(spawn.x, terrainHeight(spawn.x, spawn.z), spawn.z);
   m.group.rotation.y = Math.PI / 3;
@@ -128,11 +138,26 @@ export function createPlayer(scene, spawn) {
     slope: { x: 0, z: 0 }, // the ground's rise per unit along world x and z, under the feet
     turnRate: 0, // radians per second the body is turning
     crouching: false,
-    crouch01: 0, // eased crouch amount, 0 standing → 1 fully crouched
+    crouch01: 0, // eased crouch amount, 0 standing → 1 fully crouched (C held, or ducking under a low head: `overheads`)
+    // What hangs low over a man walking under it — a doorway's head, a low passage (the masters' places give theirs:
+    // { minX, maxX, minZ, maxZ, top }, `top` the underside's height). Coming under one lower than he stands, he
+    // stoops to it (crouch01, looks only: his pace and footprint are as ever), and a hat too tall to stoop under comes
+    // off (`hatOff`: the glue takes it off his head) until he is clear. headTop / bareTop: how tall he stands with
+    // his headgear and without it (the glue sets them from his looks and his outfit).
+    overheads: [],
+    headTop: STAND_TOP,
+    bareTop: STAND_TOP,
+    hatOff: false,
     lie01: 0, // eased lying-down amount on the cot, 0 upright → 1 flat
     rising: null, // getting up off the cot in plain sight (the opening): { spot, facing, onUp, t, from }
     restY: 0, // where the waist settles on the mattress, above the ground (in his own frame: his size divides it)
     bodyScale: 1, // his size against the figure as built (his height: setLooks) — looks only, his footprint and pace are a man's
+    // The proving ground's pace (`speed` in commands.js). 1 is the walk and
+    // sprint in CONFIG.player. It is not saved and never written back into
+    // CONFIG, so the true world stays as it is. Crouch, the weary walk home
+    // and the plough's walk are shares of the same walk, so they follow; a
+    // sprint stays sprintMult times the walk. A reload builds him anew at 1.
+    paceScale: 1,
     hearth: null, // { x, z } of the campfire he sits down by (main.js sets it)
     attend: null, // { x, z } someone he is talking with: stood still, he turns to face them (main.js)
     knocking: -1, // seconds into a knock at a door (-1: not knocking) — looks only, playerAnim.js raps the fist
@@ -151,6 +176,14 @@ export function createPlayer(scene, spawn) {
     guard: 0, // ...and a wizard's ward, while it stands
     ghost: false, // nothing touches him (a flash step in hand)
     dropping: false, // a Falling Cut on its way down
+    // The Five Virtues (2026-12-14): what the dragic's and the meric's arts lay on him (src/combat/arts.js)
+    swift: 1, // his pace against his own (a wolf's shape, lightning taken into his body)
+    aloft: null, // { height } while he flies: held that far over the ground, steered as on it, out of every reach
+    unseen: false, // he wears another's body (the Body Switch): nothing takes him for a man to hunt, and nothing bites him
+    kin: null, // the kind whose shape he wears (Shape Shift): its own take him for one of theirs (src/combat/foes.js)
+    hushed: 0, // the share of its notice a foe keeps of him while he is unheard (0: he is heard as ever)
+    silent: false, // …and his footfalls make no sound (main.js)
+    shaped: false, // another body is drawn in his place (main.js leaves his own undrawn; the glue draws the other)
     implement: null, // a thing of his path in his hands (a wand, a staff, a book, a crossbow): the weapon rides on his back
     onAttack: null, // () → true if an art took the press of F (else the plain swing is thrown)
     onHpChange: () => {},
@@ -166,6 +199,9 @@ export function createPlayer(scene, spawn) {
     // where there are floors one above another (floors.js — the university's
     // halls and bridges), fromY is the height he is felt for from — his feet
     groundAt: terrainHeight,
+    // the drawn steps of a stair (floors.js stepAt: how far the tread at x, z stands above the slope he walks; null
+    // off a stair): the animator sets each foot on its tread. The village has none (null)
+    stepAt: null,
     // the walkable land: a circle he is kept inside (the village's, unless
     // main.js has taken him somewhere else)
     bound: { x: 0, z: 0, r: WORLD_RADIUS },
@@ -214,7 +250,7 @@ export function createPlayer(scene, spawn) {
     route: null,
     onAttackSwing: null, // called once at the active frame of a swing
     onActionBlocked: () => {},
-    // gear from the chapwoman (main.js applies ownership on load + purchase)
+    // gear he owns (main.js applies ownership on load and when it changes)
     attackDamage: CONFIG.player.attackDamage,
     attackReach: CONFIG.player.attackRange,
     setWeaponTier(t) {
@@ -547,6 +583,39 @@ export function createPlayer(scene, spawn) {
       } else if (p.x > c.minX - r && p.x < c.maxX + r && p.z > c.minZ - r && p.z < c.maxZ + r) return true;
     }
     return false;
+  }
+
+  // How much room there is over his head where he stands and a step ahead of him (Infinity: nothing low hangs
+  // over him), from `overheads` — and so how far he must stoop (0..1 of a crouch), the hat taken off when stooping
+  // will not bring it under.
+  function roomOver(x, z, feet) {
+    let room = Infinity;
+    for (const b of player.overheads) {
+      if (feet > b.top - 0.3) continue; // (on it, or above it: not over him)
+      if (x < b.minX - HEAD_R || x > b.maxX + HEAD_R || z < b.minZ - HEAD_R || z > b.maxZ + HEAD_R) continue;
+      room = Math.min(room, b.top - feet);
+    }
+    return room;
+  }
+  function duckUnder() {
+    if (!player.overheads.length || player.mode === 'sleep' || player.mode === 'desk' || player.mode === 'ride' || player.swimming) {
+      player.hatOff = false;
+      return 0;
+    }
+    const p = player.pos;
+    const ax = p.x + player.vel.x * 0.3; // (a step ahead, on the ground there: a stair down brings him lower)
+    const az = p.z + player.vel.y * 0.3;
+    const room = Math.min(roomOver(p.x, p.z, p.y), roomOver(ax, az, player.groundAt(ax, az, p.y)));
+    if (room === Infinity) {
+      player.hatOff = false;
+      return 0;
+    }
+    const drop = DUCK_DROP * (player.bodyScale || 1);
+    const hatted = player.headTop > player.bareTop + 0.01;
+    // off it comes when stooping will not bring it under, and it stays off until there is room for it again
+    player.hatOff = hatted && (player.headTop + 0.02 - room > drop || (player.hatOff && player.headTop + 0.1 > room));
+    const top = player.hatOff ? player.bareTop : player.headTop;
+    return clamp((top + 0.02 - room) / drop, 0, 1);
   }
 
   // colliders are circles {x, z, r} (trees, rocks), axis-aligned rects
@@ -1094,6 +1163,7 @@ export function createPlayer(scene, spawn) {
 
   player.takeDamage = function takeDamage(amount, srcX, srcZ) {
     if (player.invulnerable || player.ghost || player.hp <= 0 || player.riding) return; // (a rat nips at the hooves of a mounted man, and gets nowhere)
+    if (player.aloft || player.unseen) return; // (in the air, out of every reach — or in a body that is not his)
     // his path's outfit turns part of every blow aside, and a wizard's ward more of it
     amount *= (1 - player.armor) * (1 - player.guard);
     player.hp = Math.max(0, player.hp - amount);
@@ -1432,6 +1502,7 @@ export function createPlayer(scene, spawn) {
     player.mode = 'normal';
     player.invulnerable = false;
     player.ghost = player.dropping = false; // no art left half done
+    player.aloft = null;
     player.guard = 0;
     player.lie01 = 0;
     player.rising = null;
@@ -1496,7 +1567,8 @@ export function createPlayer(scene, spawn) {
     const sprinting = keys.has('ShiftLeft') || keys.has('ShiftRight');
 
     player.crouching = keys.has('KeyC') && player.mode === 'normal' && !player.airborne && !player.haul;
-    player.crouch01 += ((player.crouching ? 1 : 0) - player.crouch01) * (1 - Math.exp(-dt * 12));
+    const duck = duckUnder();
+    player.crouch01 += (Math.max(player.crouching ? 1 : 0, duck) - player.crouch01) * (1 - Math.exp(-dt * 12));
 
     const fwdX = -Math.sin(camYaw);
     const fwdZ = -Math.cos(camYaw);
@@ -1713,6 +1785,7 @@ export function createPlayer(scene, spawn) {
     player.sit01 = player.sitK * player.sitK * (3 - 2 * player.sitK);
 
     let haulTurn = 0; // how far the plough lets him turn this step
+    const paceScale = player.paceScale; // 1 unless the proving ground has said otherwise
     if (player.mode === 'normal' && player.haul) {
       // The plough goes only the way it points: he turns it toward where he
       // is steered (no faster than it will come round) and walks on as it
@@ -1735,7 +1808,7 @@ export function createPlayer(scene, spawn) {
         } else if (!turning) {
           const lined = clamp((Math.cos(off) - 0.6) / 0.35, 0, 1); // far off the line he only turns
           const gait = player.route ? CONFIG.stamina.homewardPace : 1;
-          want = P.walkSpeed * W.haulPace * gait * lined * (back ? -0.6 : 1);
+          want = P.walkSpeed * paceScale * W.haulPace * gait * lined * (back ? -0.6 : 1);
           if (!player.route) {
             player.fatigue += CONFIG.stamina.walkDrain * dt;
             if (player.fatigue >= 1) {
@@ -1748,7 +1821,7 @@ export function createPlayer(scene, spawn) {
       }
       let pace = player.vel.x * sin + player.vel.y * cos; // what he has along its line; the rest is shed
       const gap = want - pace;
-      pace += Math.sign(gap) * Math.min(Math.abs(gap), (len > 0 ? P.accel : P.brake) * 0.6 * dt);
+      pace += Math.sign(gap) * Math.min(Math.abs(gap), (len > 0 ? P.accel : P.brake) * paceScale * 0.6 * dt);
       player.vel.set(sin * pace, cos * pace);
     } else if (player.mode === 'normal' && player.route?.turning) {
       // at the end of a walk he was asked to take: round to the way he was asked to face
@@ -1768,8 +1841,11 @@ export function createPlayer(scene, spawn) {
       const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
       // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
       const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
-      const pace = P.walkSpeed * gait * (1 - player.sit01) * wade;
-      if (player.airborne) {
+      const pace = P.walkSpeed * paceScale * gait * (1 - player.sit01) * wade * player.swift;
+      if (player.airborne && player.aloft) {
+        // flying: he goes where he is steered, as on the ground (and stops when he is not)
+        steer(dirX * pace * player.aloft.swift, dirZ * pace * player.aloft.swift, len > 0 ? P.accel : P.brake, dt);
+      } else if (player.airborne) {
         // nothing to push against: momentum carries the leap, the keys only nudge it
         if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel, dt);
       } else {
@@ -1778,7 +1854,7 @@ export function createPlayer(scene, spawn) {
         const want = len > 0 ? pace * (1 - grade * (grade > 0 ? P.climbDrag : P.descentGain)) : 0;
         // pushing off toward the wanted pace, or braking: easing off, or turning back on himself
         const turnedBack = player.vel.x * dirX + player.vel.y * dirZ < 0;
-        steer(dirX * want, dirZ * want, len > 0 && !turnedBack ? P.accel : P.brake, dt);
+        steer(dirX * want, dirZ * want, (len > 0 && !turnedBack ? P.accel : P.brake) * paceScale, dt);
         // walking and running wear on the stamina pool (the walk home is free)
         if (len > 0 && !player.route) {
           const ST = CONFIG.stamina;
@@ -1812,6 +1888,14 @@ export function createPlayer(scene, spawn) {
         player.art.move = null;
         break;
       }
+      // A move of many hops climbs with the ground as it goes. The ground is asked from his feet, and finds
+      // nothing more than a step above them: a rush up a stair at a pace a frame (Dame Idonea's has no
+      // risers) would leave the treads out of that reach by the frame's end and set him down on the floor
+      // under them. (A walk is one hop a step: it climbs below, as ever.)
+      if (hops > 1 && !player.airborne) {
+        const ground = player.groundAt(player.pos.x, player.pos.z, player.pos.y);
+        if (ground > player.pos.y) player.pos.y = ground;
+      }
     }
     if (player.haul && player.mode === 'normal') resolveHaul(colliders); // at work its line is clear by the laying-out
     const px = player.pos.x;
@@ -1837,6 +1921,10 @@ export function createPlayer(scene, spawn) {
     }
     if (player.mode === 'swim') {
       // just gone in off his feet: the water has him from the next step
+    } else if (player.airborne && player.aloft && !player.dropping) {
+      // flying (the dragic's Flight): held a set height over the ground under him, eased up to it and along the land
+      player.vy = 0;
+      player.pos.y += (groundY + player.aloft.height - player.pos.y) * (1 - Math.exp(-dt * 2.6));
     } else if (player.airborne) {
       // an art done in the air: he hangs there a little while he is at it (a plunge does not)
       const hang = player.mode === 'art' && !player.dropping && player.vy < 3 ? CONFIG.paths.hang : 1;
@@ -1950,10 +2038,13 @@ export function createPlayer(scene, spawn) {
     airFrom = player.pos.y;
     leapt = true;
   };
-  // set down somewhere else at once (a blink): out of anything solid, on the ground there
-  player.teleport = function teleport(x, z) {
+  // set down somewhere else at once (a blink): out of anything solid, on the ground there. fromY, if given, is
+  // the floor he was carried along to (a blink up a stair rises with its treads): the ground there is found
+  // from it — from his old feet, a stair's treads are out of reach and he would stand on the floor under them.
+  player.teleport = function teleport(x, z, fromY) {
     player.pos.x = x;
     player.pos.z = z;
+    if (fromY !== undefined && !player.airborne) player.pos.y = player.groundAt(x, z, fromY);
     if (player.lastColliders) resolveCollisions(player.lastColliders);
     if (!player.airborne) player.pos.y = player.groundAt(player.pos.x, player.pos.z, player.pos.y);
   };

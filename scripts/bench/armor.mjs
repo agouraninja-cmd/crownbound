@@ -1,16 +1,16 @@
-// Photograph the outfits of the four paths on the armor bench (scripts/bench/armor.html):
+// Photograph the outfits of the five paths on the armor bench (scripts/bench/armor.html):
 //   node scripts/bench/armor.mjs                      every shot, to scripts/bench/armor-<name>.png
 //   node scripts/bench/armor.mjs sword1 wizard2       just these (an outfit and its tier, at rest)
 //   node scripts/bench/armor.mjs sword1 -- peace=1    extra query after `--` goes on every shot
 // The bench is served by the dev server on a port of its own:  npx vite --port 5201 --strictPort
-// The shots: every outfit × tier at rest (sword0 … sorcerer2); one mid-stride and one crouched for each path
+// The shots: every outfit × tier at rest (sword0 … meric2); one mid-stride and one crouched for each path
 // (sword-stride, sword-crouch …); the crowned head (crown, crown-sword); each thing held, as it is carried and
 // in the pose it is used in (wand, wand-cast, staff, staff-walk, staff-cast, book, book-read, crossbow,
 // crossbow-aim …); the weapon slung behind each outfit (slung…); `count`, which prints every outfit's numbers.
 // GEAR · LOOKS: `blades` (every material's sword and mace); the worn armor layer in bronze over the swordsman's,
-// the artificer's and the wizard's outfits and the plain tunic, at rest, mid-stride and crouched (layer-sword,
-// layer-sword-stride, layer-sword-crouch, … layer-plain-crouch), in mail (mail-…), over the sorcerer's
-// (layer-sorcerer: bracers), in other metals (layer-orichalcum, layer-star-iron), a tinted sword in hand
+// the artificer's, the meric's and the wizard's outfits and the plain tunic, at rest, mid-stride and crouched
+// (layer-sword, layer-sword-stride, layer-sword-crouch, … layer-plain-crouch), in mail (mail-…), over the dragic's
+// (layer-dragic: bracers) and a Lord meric's bark and leaves (layer-meric-lord, mail-meric-lord), in other metals (layer-orichalcum, layer-star-iron), a tinted sword in hand
 // (steel-bronze); a mare in barding, standing and mid-gallop, in three metals (horse-bronze, horse-bronze-gallop,
 // horse-chain…, horse-orichalcum…), none (horse), at grass (horse-graze), and the barding alone (horse-form).
 // The layer swinging the weapon in hand (layer-sword-swing, mail-artificer-swing), sat by a fire (layer-plain-sit,
@@ -21,7 +21,7 @@
 // clean, or two rigs that share anything.
 import puppeteer from 'puppeteer-core';
 
-const PATHS = ['sword', 'wizard', 'artificer', 'sorcerer'];
+const PATHS = ['sword', 'wizard', 'artificer', 'dragic', 'meric'];
 const CLOSE = 'views=20,4,1.5,0.62;-90,4,1.5,0.62;180,20,1.5,0.62;90,4,1.5,0.62';
 const WIDE = 'ahead=0.4&views=-90,6,4.1,0.42;-35,10,4.1,0.42;150,14,4.1,0.42';
 const RIDE = 'views=-90,6,3.4,-0.2;-30,12,3.4,-0.2;150,14,3.4,-0.2'; // a man astride, the horse under him in the frame
@@ -35,8 +35,10 @@ const ALL = [
   ['wizard-crouch', 'path=wizard&tier=1&pose=crouch'],
   ['artificer-stride', 'path=artificer&tier=2&pose=stride'],
   ['artificer-crouch', 'path=artificer&tier=0&pose=crouch'],
-  ['sorcerer-stride', 'path=sorcerer&tier=2&pose=stride'],
-  ['sorcerer-crouch', 'path=sorcerer&tier=1&pose=crouch'],
+  ['dragic-stride', 'path=dragic&tier=2&pose=stride'],
+  ['dragic-crouch', 'path=dragic&tier=1&pose=crouch'],
+  ['meric-stride', 'path=meric&tier=2&pose=stride'],
+  ['meric-crouch', 'path=meric&tier=1&pose=crouch'],
   ['wizard-sprint', 'path=wizard&tier=2&pose=sprint&hand=staff'],
   ['crown', `crowned=1&${CLOSE}`],
   ['crown-sword', 'path=sword&tier=2&crowned=1'],
@@ -49,7 +51,7 @@ const ALL = [
   ['staff-cast', `path=wizard&tier=1&hand=staff&pose=art&art=cast&at=0.6&${TALL}`],
   ['staff-raise', `path=wizard&tier=2&hand=staff&pose=art&art=raise&at=0.6&${TALL}`],
   ['book', `path=wizard&tier=1&hand=book&${WIDE}`],
-  ['book-read', `path=sorcerer&tier=0&hand=book&pose=read&${WIDE}`],
+  ['book-read', `path=dragic&tier=0&hand=book&pose=read&${WIDE}`],
   ['book-flick', `path=wizard&tier=0&hand=book&pose=art&art=flick&at=0.5&${WIDE}`],
   ['crossbow', `path=artificer&tier=1&hand=crossbow&${WIDE}`],
   ['crossbow-level', `path=artificer&tier=1&hand=crossbow&pose=aim&${WIDE}`],
@@ -59,15 +61,17 @@ const ALL = [
   ['slung-artificer', 'path=artificer&tier=2&peace=1&weapon=4'],
   // GEAR · LOOKS
   ['blades', 'blades=1'],
-  ...[['sword', 'path=sword&tier=1'], ['artificer', 'path=artificer&tier=1'], ['wizard', 'path=wizard&tier=1'], ['plain', 'tier=0']].flatMap(([n, o]) => [
+  ...[['sword', 'path=sword&tier=1'], ['artificer', 'path=artificer&tier=1'], ['meric', 'path=meric&tier=1'], ['wizard', 'path=wizard&tier=1'], ['plain', 'tier=0']].flatMap(([n, o]) => [
     [`layer-${n}`, `${o}&armor=bronze`],
     [`layer-${n}-stride`, `${o}&armor=bronze&pose=stride`],
     [`layer-${n}-crouch`, `${o}&armor=bronze&pose=crouch`],
     [`mail-${n}`, `${o}&armor=chain`],
     [`mail-${n}-stride`, `${o}&armor=chain&pose=stride`],
   ]),
-  ['layer-sorcerer', 'path=sorcerer&tier=1&armor=bronze'],
-  ['mail-sorcerer', 'path=sorcerer&tier=2&armor=chain&pose=stride'],
+  ['layer-dragic', 'path=dragic&tier=1&armor=bronze'],
+  ['mail-dragic', 'path=dragic&tier=2&armor=chain&pose=stride'],
+  ['layer-meric-lord', 'path=meric&tier=2&armor=bronze'],
+  ['mail-meric-lord', 'path=meric&tier=2&armor=chain'],
   ['layer-lord', 'path=artificer&tier=2&armor=tempered-steel'],
   ['layer-orichalcum', 'path=sword&tier=2&armor=orichalcum&pose=stride'],
   ['layer-star-iron', 'path=wizard&tier=2&armor=star-iron'],

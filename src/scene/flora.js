@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { terrainHeight, dirtAmount, grassTint } from './terrain.js';
-import { LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap, drillGap } from './layout.js';
+import { LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
 import { withWind } from './wind.js';
 
 // Everything that grows low: grass tufts, tall meadow grass, wildflowers,
@@ -15,10 +15,12 @@ const col = (hex) => new THREE.Color(hex);
 // Bare ground under and around the things people use. Circles {x, z, r}.
 function keepClear(scatter) {
   const L = LAYOUT;
-  const th = L.cart.rotY;
+  const th = Math.PI / 2 + 0.15; // the turn the peddler's cart stood at
   const zones = [
     { x: L.campfire.x, z: L.campfire.z, r: 1.3 },
-    { x: L.questBoard.x, z: L.questBoard.z, r: 1.2 },
+    // where the Quest Board stood until 2026-12-12 (the journal took its place):
+    // kept bare for the same reason as the Charter's post, just below
+    { x: 4, z: -2, r: 1.2 },
     { x: L.tome.x, z: L.tome.z, r: 0.85 },
     // where the Village Charter's post stood until 2026-12-02: kept bare, because
     // the meadow is drawn from one stream of chance and a tuft no longer refused
@@ -27,8 +29,10 @@ function keepClear(scatter) {
     { x: L.exchequer.x, z: L.exchequer.z, r: 2.0 },
     { x: L.dummy.x, z: L.dummy.z, r: 0.75 },
     { x: L.miller.x, z: L.miller.z, r: 0.8 },
-    { x: L.cart.x, z: L.cart.z, r: 2.0 },
-    { x: L.cart.x + 1.9 * Math.cos(th), z: L.cart.z - 1.9 * Math.sin(th), r: 1.0 }, // the mule
+    // where the peddler's cart and mule stood until 2026-12-12: kept bare for the
+    // same reason as the Charter's post above (one stream of chance)
+    { x: 3.2, z: 8.5, r: 2.0 },
+    { x: 3.2 + 1.9 * Math.cos(th), z: 8.5 - 1.9 * Math.sin(th), r: 1.0 },
   ];
   for (const t of scatter.trees) zones.push({ x: t.x, z: t.z, r: 0.45 * t.s + 0.12 });
   for (const r of scatter.rocks) zones.push({ x: r.x, z: r.z, r: r.s * 0.95 });
@@ -197,9 +201,9 @@ const BUSH = [
 ];
 const FERN = [col(0x3d6b33), col(0x7fa648)];
 
-function addBush(batch, rng, x, z, size) {
+// (exported for the masters' woods, masterwoods.js, which stands them on the drawn land: `y`)
+export function addBush(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const [shade, light] = BUSH[Math.floor(rng() * BUSH.length)];
-  const y = terrainHeight(x, z);
   const n = 2 + Math.floor(rng() * 2);
   for (let k = 0; k < n; k++) {
     const r = size * (0.55 + rng() * 0.45);
@@ -218,7 +222,7 @@ function addBush(batch, rng, x, z, size) {
   }
 }
 
-function addFern(batch, rng, x, z, size) {
+export function addFern(batch, rng, x, z, size, y = terrainHeight(x, z)) {
   const g = raggedCone(size, size * 0.42, 7, rng, 0.22);
   g.rotateX(Math.PI); // fronds arch up and out from the heart
   g.translate(0, size * 0.42, 0);
@@ -227,7 +231,7 @@ function addFern(batch, rng, x, z, size) {
     out.copy(FERN[0]).lerp(FERN[1], smoothstep(Math.hypot(vx, vz) / size, 0.2, 1)).multiplyScalar(tone);
   });
   setSway(g, (vx, vy, vz) => (Math.hypot(vx, vz) / size) * 0.45);
-  batch.add(g, { x, y: terrainHeight(x, z) - 0.02, z, ry: rng() * Math.PI * 2 });
+  batch.add(g, { x, y: y - 0.02, z, ry: rng() * Math.PI * 2 });
 }
 
 // ---------- the whole flora ----------
@@ -247,9 +251,7 @@ export function buildFlora(scatter) {
   // (a whole yard counts: it is trodden, dug and grazed, and what stands in it
   // — a pond, a bed of leeks, a heap of chips — must not have meadow growing through)
   // (the miller's shed behind his granary is weeded the same way)
-  // (and the training yard north-west of the green: trampled earth, weeded the same way)
-  const built = (x, z, pad = 0) =>
-    houseGap(x, z) < 0.5 + pad || yardGap(x, z) < 0.1 + pad || shedGap(x, z) < 0.35 + pad || drillGap(x, z) < 0.3 + pad;
+  const built = (x, z, pad = 0) => houseGap(x, z) < 0.5 + pad || yardGap(x, z) < 0.1 + pad || shedGap(x, z) < 0.35 + pad;
   const trodden = (x, z) => doorGap(x, z) < 0.9 || laneGap(x, z) < 0.5;
 
   // thin blades are lit as if they lay flat like the ground (see wind.js)

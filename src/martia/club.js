@@ -26,7 +26,7 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 // WHAT HAPPENS HERE
 //   THE BAR ROOM (anyone's): Alys the barkeep (an ale or a barley water, 4 coins, a line and nothing else), three
 //     patrons with a line each, and Garth the doorman at the stair-head door: below Knight he turns him away
-//     kindly and says how many levels he is short (Knight's totalLevels less the sum of his four levels); a
+//     kindly and says how many levels he is short (Knight's totalLevels less the sum of his five levels); a
 //     Knight or better passes, the first pass makes him a member for good (section.member), and E there takes
 //     him down: ctx.fade, then ctx.moveTo the vault's stair foot (and up the same way from the foot).
 //   THE CLUB (the vault): five knights, two at a table, two at the casks, Sir Corwin by the ring.
@@ -131,10 +131,10 @@ export function diceFor(date, n) {
   return { a, b, text: fill(t, { a, b }) };
 }
 
-// the levels he is short of Knight: Knight's totalLevels less the sum of his four levels
+// the levels he is short of Knight: Knight's totalLevels less the sum of his five virtues' levels (The Five Virtues)
 export function levelsShort(state) {
   const need = CONFIG.ranks.find((r) => r.title === 'Knight').totalLevels;
-  const have = ['ath', 'int', 'wis', 'inf'].reduce((a, k) => a + (Number(state?.stats?.[k]?.level) || 0), 0);
+  const have = ['ath', 'int', 'wis', 'inf', 'mnd'].reduce((a, k) => a + (Number(state?.stats?.[k]?.level) || 0), 0);
   return need - have;
 }
 

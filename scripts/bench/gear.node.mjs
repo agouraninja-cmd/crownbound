@@ -54,6 +54,9 @@ const want = (ok, what) => {
 };
 const fn = (v) => typeof v === 'function';
 const near = (a, b, e = 1e-9) => Number.isFinite(a) && Math.abs(a - b) < e;
+// a training under the master whose own path is this title, with nothing learned (state.js `training`, since the
+// Five Paths: v5's one `path` is gone, and his outfit is his title's)
+const trainAs = (title) => ({ mentor: Object.keys(CONFIG.masters).find((m) => CONFIG.masters[m].path === title), since: 'x', title, learned: {}, keys: [null, null, null, null, null, null] });
 
 S.loadState(); // (a blank save, as a new player's)
 
@@ -99,16 +102,16 @@ S.loadState(); // (a blank save, as a new player's)
       want(GEAR.armorShareWith(st, share) === share, `armorShareWith changes the ${pathId}'s share ${share}`);
     }
   }
-  want(shares === 12, `there are ${shares} outfit shares, not twelve`);
-  st.path = { id: 'sword' };
+  want(shares === 15, `there are ${shares} outfit shares, not fifteen`);
+  st.training = trainAs('sword');
   const ranks = CONFIG.ranks.map((r) => r.title ?? r.name ?? r); // (GEAR-rules: rows have `title` — it asked one tier five times)
-  if (fn(S.armorShare) && fn(S.pathId) && S.pathId() === 'sword') {
+  if (fn(S.armorShare) && fn(S.titlePath) && S.titlePath() === 'sword') {
     for (const rank of ranks) {
       st.rank = rank;
       want(S.armorShare() === table.sword[P.armorTier(rank)], `state.js armorShare() at ${rank} is not the table’s own number`);
     }
-  } else want(false, 'state.js armorShare() was not asked at any rank: armorShare or pathId is gone, or a path set in the save is not read back'); // (the independent check, 2026-12-07: five checks may not go missing unsaid)
-  delete st.path;
+  } else want(false, 'state.js armorShare() was not asked at any rank: armorShare or titlePath is gone, or a training set in the save is not read back'); // (the independent check, 2026-12-07: five checks may not go missing unsaid)
+  delete st.training;
   st.rank = 'Peasant';
   const forms = [CONFIG.chest.stick, ...CONFIG.shop.items.filter((i) => i.category === 'hand')];
   want(forms.length === 5, `there are ${forms.length} forms, not five`);
@@ -170,7 +173,8 @@ advance(5000); // (any write the throttle remembers is long past)
 S.loadState();
 const blank = JSON.parse(S.exportSave({ vow: true }));
 const LEVELS = { Peasant: [1, 1, 1, 1], Squire: [3, 3, 3, 3], Knight: [7, 6, 6, 6], Lord: [12, 12, 12, 12], King: [18, 18, 17, 17] };
-const statsOf = (lv) => ({ ath: { level: lv[0], xp: 0 }, int: { level: lv[1], xp: 0 }, wis: { level: lv[2], xp: 0 }, inf: { level: lv[3], xp: 0 } });
+// (the fifth virtue, Mindfulness, at level 1 as a v14 save gets it at load: every rank's sum is one more since The Five Virtues)
+const statsOf = (lv) => ({ ath: { level: lv[0], xp: 0 }, int: { level: lv[1], xp: 0 }, wis: { level: lv[2], xp: 0 }, inf: { level: lv[3], xp: 0 }, mnd: { level: lv[4] ?? 1, xp: 0 } });
 // one save, stored as text and loaded as the game loads it → the live save
 const load = (rank = 'Peasant', fields = {}) => {
   const save = { ...structuredClone(blank), rank, stats: statsOf(LEVELS[rank]), ...fields };
@@ -229,16 +233,17 @@ const M = (id) => GEAR.materialById(id);
   let outfits = 0;
   for (const rank of CONFIG.ranks.map((r) => r.title)) {
     st.rank = rank;
-    for (const pathId of [...Object.keys(CONFIG.paths.armor), null]) {
-      if (pathId) st.path = { id: pathId, chosenAt: 'x', learned: {} };
-      else delete st.path;
-      // v5's armorShare() was `table ? table[armorTier(state.rank)] : 0` — state.js outfitShare() keeps that body
-      const v5 = CONFIG.paths.armor[S.pathId()] ? CONFIG.paths.armor[S.pathId()][P.armorTier(st.rank)] : 0;
-      want(S.outfitShare() === v5 && S.armorShare() === v5 && GEAR.armorShareWith(st, v5) === v5, `${rank} ${pathId}: the share is not v5's own (${S.armorShare()} / ${v5})`);
+    for (const title of [...Object.keys(CONFIG.paths.armor), null]) {
+      if (title) st.training = trainAs(title);
+      else delete st.training;
+      // v5's armorShare() was `table ? table[armorTier(state.rank)] : 0` — state.js outfitShare() keeps that body,
+      // read by his title (no mentor: 0)
+      const v5 = CONFIG.paths.armor[S.titlePath()] ? CONFIG.paths.armor[S.titlePath()][P.armorTier(st.rank)] : 0;
+      want(S.outfitShare() === v5 && S.armorShare() === v5 && GEAR.armorShareWith(st, v5) === v5, `${rank} ${title}: the share is not v5's own (${S.armorShare()} / ${v5})`);
       outfits++;
     }
   }
-  delete st.path;
+  delete st.training;
   st.rank = 'King';
   let forms = 0;
   for (const id of ['stick', ...CONFIG.shop.items.filter((i) => i.category === 'hand').map((i) => i.id)]) {
@@ -248,7 +253,7 @@ const M = (id) => GEAR.materialById(id);
     want(w.id === id && GEAR.handDamage(st, w) === (w.damage ?? CONFIG.player.attackDamage), `${id} in hand: handDamage ${GEAR.handDamage(st, w)} is not v5's own (applyPurchases' w.damage ?? …)`);
     forms++;
   }
-  want(outfits === 25 && forms === 5, `identity asked over ${outfits} path × rank and ${forms} forms`);
+  want(outfits === 30 && forms === 5, `identity asked over ${outfits} title × rank and ${forms} forms`);
   want(JSON.stringify(GEAR.wornGear(st)) === '{}' && GEAR.parryBreakEvery(st) === 0 && GEAR.armorTurnEvery(st) === 0 && !GEAR.hasGear(st), 'a save with no gear wears something, or its counters are not 0');
 }
 
@@ -263,15 +268,15 @@ const M = (id) => GEAR.materialById(id);
     st.chest.wielded = slot;
     want(GEAR.parryBreakEvery(st) === 0, `a dull soft-steel ${slot} breaks a parry in the ring`);
   }
-  // and the peddler's form with no row is that same blade: soft steel at sharp 0, today's number
-  const peddler = load('Lord', { shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
-  const v = GEAR.gearRows(peddler);
-  want(v.length === 1 && v[0].virtual && v[0].id === 'sword' && v[0].mat === 'soft-steel' && v[0].sharp === 0 && v[0].damage === 4 && v[0].worn && !GEAR.hasGear(peddler) && JSON.stringify(GEAR.wornGear(peddler)) === '{}', `the peddler's sword reads ${JSON.stringify(v)}`);
+  // and his old blade (a shop form with no row) is that same blade: soft steel at sharp 0, today's number
+  const oldBlade = load('Lord', { shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
+  const v = GEAR.gearRows(oldBlade);
+  want(v.length === 1 && v[0].virtual && v[0].id === 'sword' && v[0].mat === 'soft-steel' && v[0].sharp === 0 && v[0].damage === 4 && v[0].worn && !GEAR.hasGear(oldBlade) && JSON.stringify(GEAR.wornGear(oldBlade)) === '{}', `his old sword reads ${JSON.stringify(v)}`);
 }
 
 // ===== handDamage and armorShareWith with gear: §5's formulas =====
 {
-  const st = load('King', { path: { id: 'sword', chosenAt: 'x', learned: {} } });
+  const st = load('King', { training: trainAs('sword') });
   for (const m of GEAR.MATERIALS) {
     for (const slot of ['sword', 'mace']) {
       if (m.edge == null) continue;
@@ -410,12 +415,12 @@ const M = (id) => GEAR.materialById(id);
   const md = S.mend('armor');
   want(md.ok && md.price === 38 && GEAR.mendPrice(0.62) === 38 && GEAR.mendPrice(0.5) === 50 && GEAR.mendPrice(0.555) === 45 && st.coins === coinsM - 38 && GEAR.wornRow(st, 'armor').cond === 1, `mend: ${JSON.stringify(md)}`);
   want(S.mend('armor').why === 'whole' && S.mend('sword').why === 'unknown', 'mending sound armor, or a sword');
-  // the peddler's form: honed, its row is written (soft steel); re-forged likewise
+  // his old blade (a shop form): honed, its row is written (soft steel); re-forged likewise
   st = load('Lord', { coins: 9000, shop: { owned: ['sword', 'mace'] }, chest: { wielded: 'mace', loaves: 0 } });
   const hm = S.sharpen('mace');
-  want(hm.ok && st.gear.items.length === 1 && hm.row.slot === 'mace' && hm.row.mat === 'soft-steel' && hm.row.sharp === 1 && st.gear.worn.mace === hm.row.id && st.coins === 9000 - 15, `honing the peddler's mace: ${JSON.stringify(hm)} ${JSON.stringify(st.gear)}`);
+  want(hm.ok && st.gear.items.length === 1 && hm.row.slot === 'mace' && hm.row.mat === 'soft-steel' && hm.row.sharp === 1 && st.gear.worn.mace === hm.row.id && st.coins === 9000 - 15, `honing his old mace: ${JSON.stringify(hm)} ${JSON.stringify(st.gear)}`);
   const rs = S.reforge('sword', 'bronze');
-  want(rs.ok && rs.price === 1500 && rs.row.mat === 'bronze' && st.gear.worn.sword === rs.row.id && st.chest.wielded === 'mace', `re-forging the peddler's sword: ${JSON.stringify(rs)}`);
+  want(rs.ok && rs.price === 1500 && rs.row.mat === 'bronze' && st.gear.worn.sword === rs.row.id && st.chest.wielded === 'mace', `re-forging his old sword: ${JSON.stringify(rs)}`);
   // barding needs a horse; once he has one it is sold
   st.horse = { bought: '2026-12-01' };
   const bd = S.buyGear('barding', 'bronze');
@@ -499,7 +504,9 @@ const M = (id) => GEAR.materialById(id);
     }
     want(!fault && (m.holds ? row.sharp === 0 : row.sharp === 1), `${m.id}: the edge does not fall 1/${m.holds} a blow to exactly 0 (${fault || row.sharp})`);
   }
-  // only the blade IN HIS HAND; the target is not looked at; wood, empty hands, a focus: nothing
+  // only the blade IN HIS HAND; the target is not looked at; wood, empty hands: nothing. With a wizard's spellcaster
+  // in hand the blade he wields is not HELD (heldSlot null: no tint, no ring counter), but a call — which only a
+  // swordsman's cut makes then, borrowing his weapon (arts.js) — wears it once
   {
     const st = load('Lord', { shop: { owned: ['sword', 'mace', 'cudgel'] } });
     const sw = GEAR.giveGear(st, 'sword', 'bronze');
@@ -514,10 +521,14 @@ const M = (id) => GEAR.materialById(id);
     delete st.chest.hungUp;
     st.chest.wielded = 'cudgel';
     GEAR.blowLanded({ kind: 'rat' });
+    want(JSON.stringify(st.gear) === was, 'a blow wore a blade on the rack, or with wood in hand');
     st.chest.wielded = 'sword';
-    st.path = { id: 'wizard', chosenAt: 'x', learned: {}, focus: 'wand' };
+    st.training = { ...trainAs('wizard'), learned: { firebolt: '2026-12-01', whirl: '2026-12-01' }, keys: ['firebolt', 'whirl', null, null, null, null], focus: 'wand' };
+    want(GEAR.heldSlot(st) === null, `with the wand in hand the sword counts as held (${GEAR.heldSlot(st)})`);
     GEAR.blowLanded({ kind: 'rat' });
-    want(JSON.stringify(st.gear) === was, 'a blow wore a blade on the rack, with wood in hand, or behind a wizard\'s wand');
+    want(near(sw.sharp, 1 - 1 / 45) && near(mc.sharp, 1 - 2 / 45), `a cut with the wand in hand (his sword borrowed) did not wear the sword once, and only it (sword ${sw.sharp}, mace ${mc.sharp})`);
+    delete st.training.focus;
+    want(GEAR.heldSlot(st) === 'sword', `with the wand put away the sword is not held (${GEAR.heldSlot(st)})`);
   }
   // armor: 0.02 a blow taken, to 0.5 and no lower; nothing worn, nothing changed
   {
@@ -693,8 +704,8 @@ const M = (id) => GEAR.materialById(id);
   // a save with no gear and no won work: loads, steps and writes as it did (nothing of gear added, read or written)
   for (const [what, fields] of [
     ['a peasant', {}],
-    ['a Knight swordsman with the peddler\'s sword', { shop: { owned: ['cudgel', 'sword'] }, chest: { wielded: 'sword', loaves: 2 }, path: { id: 'sword', chosenAt: 'x', learned: {} }, arc: { wolves: { taken: 'x', done: '2026-12-01', how: 'wits' }, boar: { taken: 'x' } } }],
-    ['a Lord wizard with a staff', { path: { id: 'wizard', chosenAt: 'x', learned: {}, focus: 'staff' }, shop: { owned: ['mace'] }, chest: { wielded: 'mace', loaves: 0 }, martia: { club: { member: true } } }],
+    ['a Knight swordsman with his old blade', { shop: { owned: ['cudgel', 'sword'] }, chest: { wielded: 'sword', loaves: 2 }, training: trainAs('sword'), arc: { wolves: { taken: 'x', done: '2026-12-01', how: 'wits' }, boar: { taken: 'x' } } }],
+    ['a Lord wizard with a staff', { training: { ...trainAs('wizard'), learned: { firebolt: '2026-12-01' }, keys: ['firebolt', null, null, null, null, null], focus: 'staff' }, shop: { owned: ['mace'] }, chest: { wielded: 'mace', loaves: 0 }, martia: { club: { member: true } } }],
   ]) {
     const st = load(what === 'a peasant' ? 'Peasant' : what.includes('Knight') ? 'Knight' : 'Lord', fields);
     const first = stored();
@@ -791,9 +802,10 @@ const M = (id) => GEAR.materialById(id);
     });
     return html;
   };
-  const rows = (html) => Object.fromEntries([...html.matchAll(/<div class="ch-row"><span>([^<]*)<\/span><b>([^<]*)<\/b><\/div>/g)].map((m) => [m[1], m[2]]));
+  // (a row may carry a hook — main's Your blow is `data-blow` — but never a second class)
+  const rows = (html) => Object.fromEntries([...html.matchAll(/<div class="ch-row"[^>]*><span>([^<]*)<\/span><b>([^<]*)<\/b><\/div>/g)].map((m) => [m[1], m[2]]));
   const LABELS = ['Your sword', 'Your mace', 'Your armor', 'Your horse’s armor', 'Put by'];
-  let st = load('Knight', { path: { id: 'sword', chosenAt: 'x', learned: {} }, shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
+  let st = load('Knight', { training: trainAs('sword'), shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
   let r = rows(page());
   want(!LABELS.some((l) => l in r) && r['In hand'] === 'An arming sword — damage 4' && /^\d/.test(r['Your blow'] ?? '') && r['Your blow'].includes('the weapon’s 4 +'), `no gear: the page reads ${JSON.stringify(r)}`);
   // with gear
@@ -807,7 +819,7 @@ const M = (id) => GEAR.materialById(id);
   const html = page();
   r = rows(html);
   const dealt = GEAR.handDamage(st, S.wieldedWeapon());
-  const blow = (dealt + CONFIG.paths.edge.Knight) * S.pathPower();
+  const blow = (dealt + CONFIG.paths.edge.Knight) * S.pathPower('sword');
   want(near(dealt, 4 * 1.1 * 1.05) && r['In hand'] === `An arming sword — damage ${Number(dealt.toFixed(1))}`, `with gear, In hand reads “${r['In hand']}” (${dealt})`);
   want(Math.abs(Number.parseFloat(r['Your blow']) - blow) < 0.006 && r['Your blow'].includes(`the weapon’s ${Number(dealt.toFixed(1))} +`), `“Your blow: ${r['Your blow']}” is not the swing's ${blow}`);
   want(r['Your sword'] === `Bronze (rare), 50% sharp — damage ${Number(dealt.toFixed(1))} a blow (a plain sword: 4)`, `Your sword: ${r['Your sword']}`);
@@ -842,14 +854,14 @@ const M = (id) => GEAR.materialById(id);
   }
   const bad = [...new Set(lines)].map((l) => [l, checkLine(l)]).filter(([, f]) => f.length);
   want(bad.length === 0, `lines the words rule faults: ${JSON.stringify(bad)}`);
-  // the peddler's sword and mace say they are soft steel (wares.js), and say it in plain words
+  // the shop's sword and mace (his old blades) say they are soft steel (wares.js), and say it in plain words
   const { wareLore } = await import('../../src/ui/wares.js');
   load('Lord');
   for (const id of ['sword', 'mace']) {
     const text = wareLore(CONFIG.shop.items.find((i) => i.id === id)).replace(/<[^>]*>/g, ' ').replace(/&#8217;/g, '’').replace(/&#82\d\d;/g, '"').replace(/\s+/g, ' ');
     const about = /class="ware-about">([^<]*)</.exec(wareLore(CONFIG.shop.items.find((i) => i.id === id)))?.[1] ?? '';
-    want(/soft steel/.test(about) && checkLine(about, { max: 400 }).length === 0, `the peddler's ${id} read-more: “${about}” ${checkLine(about, { max: 400 })}`);
-    want(text.includes(`${CONFIG.shop.items.find((i) => i.id === id).damage} damage a blow`), `the peddler's ${id} read-more does not give its own damage`);
+    want(/soft steel/.test(about) && checkLine(about, { max: 400 }).length === 0, `the shop's ${id} read-more: “${about}” ${checkLine(about, { max: 400 })}`);
+    want(text.includes(`${CONFIG.shop.items.find((i) => i.id === id).damage} damage a blow`), `the shop's ${id} read-more does not give its own damage`);
   }
   // a blade the smith worked: the chest's read-more gives what it deals, the cart's still the cart's soft steel
   const worked = load('Lord', { shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 } });
@@ -857,7 +869,7 @@ const M = (id) => GEAR.materialById(id);
   const sword = CONFIG.shop.items.find((i) => i.id === 'sword');
   const dealt = Number(GEAR.handDamage(worked, sword).toFixed(1));
   want(dealt === 4.8 && wareLore(sword, true).includes(`>${dealt} damage a blow`) && wareLore(sword, false).includes(`>${sword.damage} damage a blow`), `a bronze sword's read-more: in the chest ${/>([\d.]+) damage a blow/.exec(wareLore(sword, true))?.[1]}, at the cart ${/>([\d.]+) damage a blow/.exec(wareLore(sword, false))?.[1]}`);
-  // ...and in the chest names HIS metal, not the peddler's soft steel (RULINGS R32), in plain words; the cart's
+  // ...and in the chest names HIS metal, not the old blade's soft steel (RULINGS R32), in plain words; the cart's
   // read-more is still the cart's soft steel; a mace of aluminum reads "An aluminum head"
   const aboutOf = (html) => /class="ware-about">([^<]*)</.exec(html)?.[1] ?? '';
   const chestAbout = aboutOf(wareLore(sword, true));
@@ -896,5 +908,5 @@ if (faults.length) {
 }
 const shares = Object.values(CONFIG.paths.armor).flat().length;
 const forms = 1 + CONFIG.shop.items.filter((i) => i.category === 'hand').length;
-console.log(`all good: ${checks} checks — the save’s Martia part vetted, the day’s tallies, the shared purse of ${CONFIG.martia.purse} (a read writes nothing); with no gear the two rules are identities (=== over ${shares} outfit shares and ${forms} forms, every path × rank); ${GEAR.MATERIALS.length} materials in ${GEAR.GRADES.length} grades, priced and gated as §5; the six mutators; wear written at most once a second; the ring's counters; won pieces once; saves vetted and given their pieces once; the Character page; the words; no XP, streak or stamina`);
+console.log(`all good: ${checks} checks — the save’s Martia part vetted, the day’s tallies, the shared purse of ${CONFIG.martia.purse} (a read writes nothing); with no gear the two rules are identities (=== over ${shares} outfit shares and ${forms} forms, every title × rank); ${GEAR.MATERIALS.length} materials in ${GEAR.GRADES.length} grades, priced and gated as §5; the six mutators; wear written at most once a second; the ring's counters; won pieces once; saves vetted and given their pieces once; the Character page; the words; no XP, streak or stamina`);
 process.exit(0);

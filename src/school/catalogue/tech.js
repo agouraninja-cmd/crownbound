@@ -23,7 +23,7 @@ export const HALLS = {
   cs: { name: 'the Hall of Computer Science', short: 'the CS hall', where: 'up the north steps from the plaza, on the left', subject: 'Computer Science',
     tab: 'Computer Science & Software Engineering',
     mark: 'the domed one across from the Lattice', catalogue: 'on the front wall inside, by the first classroom',
-    look: 'Two storeys under a copper dome, arched windows along its front, facing the Lattice across the north garden.' },
+    look: 'Two stories under a copper dome, arched windows along its front, facing the Lattice across the north garden.' },
 };
 
 // The classrooms and who teaches in each. `subject` is what the professor

@@ -16,11 +16,12 @@ import { oak, pine, birch, tuftGeometry, plantTufts, flowerGeometry, FLOWERS, ra
 // until the Foregate's first houses. A signpost where it leaves the village, a
 // waystone on its steps half way. Grass, and flowers in drifts, on the verges.
 //
-//   buildRoadside({ scene }) → { group, colliders }   (colliders: circles and turned rects, in the world)
+//   buildRoadside({ scene }) → { group, colliders, trees }   (colliders: circles and turned rects, in the world;
+//                                                          trees: those drawn, { x, z, s, kind }, and the boulders)
 //
 // Everything is drawn from streams of its own (makeRng), so the village's
 // woods and meadow are what they were; the village's own far forest keeps
-// out of the way (scatter.js asks walkGap).
+// out of the way (scatter.js asks legacyWalkGap).
 //
 // The city (2026-12-07; owner of this file in the Martia build: LAND). Since the road runs on across
 // the Foregate's yard to the South Gate's sill (realm.js ROAD), what stood along it before is FROZEN:
@@ -101,6 +102,8 @@ export function buildRoadside({ scene }) {
     else if (kind === 'birch') birch(gone ? NOWHERE : batch, rng, t, y, { detail: 0 });
     else pine(gone ? NOWHERE : batch, rng, t, y, { boughs: 4, spokes: 6 });
     trees.push(t); // (kept, gone or not: the next tree's spacing asks it)
+    t.kind = kind; // (after the draws: what kind it is, for the shade under its crown — occlusion.js)
+    if (gone) t.gone = true; // (never drawn: no shade under it, and not in the list returned)
     if (reach && !gone) colliders.push({ x, z, r: 0.45 * s });
   };
   const kindIn = (woodK) => {
@@ -229,7 +232,7 @@ export function buildRoadside({ scene }) {
       const s = 0.45 + brng() * 0.7;
       if (cityClears(p.x, p.z)) {
         brng(); // (its turn, drawn as it would have been: the next boulder is the same boulder)
-        trees.push({ x: p.x, z: p.z });
+        trees.push({ x: p.x, z: p.z, gone: true });
         n++;
         continue;
       }
@@ -306,6 +309,7 @@ export function buildRoadside({ scene }) {
 
   // ----- the road's new stretch (2026-12-07): across the Foregate's yard to the city's South Gate -----
   // Last of all, and from streams of its own, so the old road's things and their 111 colliders are as they were.
+  const approachTrees = [];
   {
     const approach = new THREE.Group();
     approach.name = 'roadside-approach';
@@ -319,6 +323,8 @@ export function buildRoadside({ scene }) {
       const y = H(p.x, p.z) - 0.1;
       if (kind === 'oak') oak(grove, arng, t, y, { detail: 0, blobs: 3 });
       else birch(grove, arng, t, y, { detail: 0 });
+      t.kind = kind; // (after the draws, as the old road's: the shade under its crown)
+      approachTrees.push(t);
       colliders.push({ x: p.x, z: p.z, r: 0.45 * s });
     }
     const groveMesh = grove.build(leafMat);
@@ -354,5 +360,7 @@ export function buildRoadside({ scene }) {
     bakeDeep(approach, { smallBelow: 0.36 });
   }
 
-  return { group, colliders };
+  // the trees drawn (the old road's, less any the city cleared, and the approach's), for the shade under their
+  // crowns (world.js, occlusion.js); the boulders kept in `trees` for spacing have no size and shade nothing
+  return { group, colliders, trees: [...trees.filter((t) => !t.gone), ...approachTrees] };
 }

@@ -29,14 +29,14 @@ import { fitsHour, lineFor, callFor } from './data/hours.js';
 //   GUARDS        two at the South Gate, two at the North Gate: a line by day, another by night (ctx.clock()); the
 //                 first South Gate guard tells a newcomer the city's one rule (then ctx.state.meet('martia:stalls-guard')).
 //   BOARDS        city-map / city-map-clock: a short plain list of where things are (the Map panel's Martia view
-//                 also shows the city's plan, drawn by the Map itself); city-board: ctx.openPanel('board') — the village's own Quest Board.
+//                 also shows the city's plan, drawn by the Map itself); city-board: ctx.openPanel('board') — a deed board: the journal, on its Deeds page.
 //   BENCHES       E: ctx.sitDown(spot.seat) — the spot's own seat.
 // WHAT MOVES (RULINGS R21), built here in ctx.city.live (WORLD) at the site's places and taken out in dispose():
 //   the let-down part of each stall's awning (one mesh: raised by day, let down over a shut stall), its lantern
 //   (one mesh, lit only on a shut stall, drawn only while one is), and the clock's hands, five turning gears and
 //   the brass jack that strikes the gong once on the hour (one mesh).
 // BY THE CLOCK (ctx.clock(): the city's clock, the one `martia hour` / setClock pins — in play it is the sky's own
-//   hour, main.js cartClock): every stall stands from DATA.hours.open to .close; at any other hour one in three — the
+//   hour, main.js worldClock): every stall stands from DATA.hours.open to .close; at any other hour one in three — the
 //   baker, five other food stalls and two goods stalls, drawn once a NIGHT from a stream of the evening's date (the
 //   same stalls stand open from close to open, across midnight: one he found open at 23:00 is open at 2:00) —
 //   and the rest are shut (awning down, lantern lit, spot.off, holder away). The guards' night line from

@@ -5,6 +5,7 @@ import { bake, bakeDeep } from './meshUtils.js';
 import { skinFigure } from '../folk/skin.js';
 import { raiseHouse, houseColliders, turnedRect } from './cottage.js';
 import { HOUSES } from './houses/index.js';
+import { createHalos, haloSpot } from './halos.js';
 
 // The neighbours' houses, assembled: each of the 24 plots in LAYOUT.houses is
 // built by its own file (src/scene/houses/<id>.js) out of the cottage and toft
@@ -32,6 +33,7 @@ const STEEP = 1.15; // a line climbing faster than this (the thatch's own slope)
 // a doorway by day, and with the hearth showing through it after dark
 const DARK_WITHIN = new THREE.Color(0x2a1c12);
 const FIRE_WITHIN = new THREE.Color(0xe08a34);
+const HALO = 0.7; // how strongly a lit opening's glow shows after dark (halos.js), of its firelight
 
 // What a doorway or window shows (written into `into`): the dark within by
 // day; after dark the hearth's light, by how well `lit` the house is (0–1).
@@ -154,6 +156,19 @@ export function buildVillage(terrainHeight, today = {}) {
     glow.name = 'village-windows';
     group.add(glow);
     const c = new THREE.Color();
+    // a glow before each lit opening after dark (halos.js): the pieces of one doorway or window (a doorway's
+    // lining is five planes) gathered into one glow, as bright as the brightest of them
+    const glowsAt = [];
+    for (const w of windows) {
+      if (!(w.value > 0)) continue;
+      const plot = LAYOUT.houses.find((p) => p.id === w.id);
+      const at = haloSpot(w.geo, plot);
+      const same = glowsAt.find((g) => g.id === w.id && Math.hypot(g.x - at.x, g.y - at.y, g.z - at.z) < 0.9);
+      if (same) same.value = Math.max(same.value, w.value);
+      else glowsAt.push({ ...at, id: w.id, value: w.value });
+    }
+    const halos = createHalos(glowsAt, { size: 2 });
+    group.add(halos.points);
     lit = () => {
       let o = 0;
       for (const w of windows) {
@@ -165,6 +180,10 @@ export function buildVillage(terrainHeight, today = {}) {
         }
       }
       merged.attributes.color.needsUpdate = true;
+      halos.paint((i, out) => {
+        const g = glowsAt[i];
+        out.copy(FIRE_WITHIN).multiplyScalar(HALO * g.value * (glows[g.id] ?? 1) * night * night);
+      });
     };
     lit();
   }

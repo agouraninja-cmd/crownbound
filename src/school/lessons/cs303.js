@@ -537,7 +537,7 @@ console.log(planWeeks(plan, 5));
           after: 'A real schedule, from real numbers. When a week slips, and one will, run it again. Plans are tools, not promises.',
         },
       },
-      { say: "Then put the very first task on your Quest Board tonight. A plan you've started is worth ten you haven't." },
+      { say: "Then put the very first task in your journal tonight. A plan you've started is worth ten you haven't." },
       {
         explain: {
           ask: 'Explain why breaking a project into small tasks helps someone who loves starting things but struggles to finish them.',
@@ -562,7 +562,7 @@ console.log(planWeeks(plan, 5));
     ],
     homework: {
       deed: 'Write my capstone’s task list, data model and page sketch',
-      how: '1. Make a new repository on GitHub for the project (as in CS 104), with a README.md.\n2. In the README, write your one-sentence pitch and your must-have user stories.\n3. Break each story into tasks of one or two hours, each starting with a verb. Give each a priority (1–3) and an hour guess, then double the guess.\n4. Sketch your tables on paper: names, columns, and the keys that link them. Take a photo and add it to the repo.\n5. Sketch the main page on paper and show it to your real user. Write down what they say.\n6. Decide how many hours a week you truly have, and mark which tasks fit in week one. Put the first one on your Quest Board.',
+      how: '1. Make a new repository on GitHub for the project (as in CS 104), with a README.md.\n2. In the README, write your one-sentence pitch and your must-have user stories.\n3. Break each story into tasks of one or two hours, each starting with a verb. Give each a priority (1–3) and an hour guess, then double the guess.\n4. Sketch your tables on paper: names, columns, and the keys that link them. Take a photo and add it to the repo.\n5. Sketch the main page on paper and show it to your real user. Write down what they say.\n6. Decide how many hours a week you truly have, and mark which tasks fit in week one. Put the first one in your journal.',
       link: 'https://docs.github.com/en/repositories',
     },
   },
@@ -822,7 +822,7 @@ console.log(streaks(days));
     ],
     homework: {
       deed: 'Build my MVP’s first feature in small steps, with 3+ git commits',
-      how: '1. Open your project in VS Code. Build the walking skeleton: one page that shows one hard-coded item (one fake lease, say).\n2. Run it (open the page, or start your server with node). When it works, commit: git add . then git commit -m "Add walking skeleton", then git push.\n3. Take your top task. Make the smallest change toward it, run it, and commit when it works. Repeat until the first must-have story is done.\n4. If you use an AI tool, say what and why with context, ask for one small step, and read every line before you keep it.\n5. Check your history with git log --oneline: at least three commits, each saying what changed.\n6. Log today on your Quest Board, and start your streak.',
+      how: '1. Open your project in VS Code. Build the walking skeleton: one page that shows one hard-coded item (one fake lease, say).\n2. Run it (open the page, or start your server with node). When it works, commit: git add . then git commit -m "Add walking skeleton", then git push.\n3. Take your top task. Make the smallest change toward it, run it, and commit when it works. Repeat until the first must-have story is done.\n4. If you use an AI tool, say what and why with context, ask for one small step, and read every line before you keep it.\n5. Check your history with git log --oneline: at least three commits, each saying what changed.\n6. Log today in your journal, and start your streak.',
       link: 'https://code.visualstudio.com/docs/sourcecontrol/overview',
     },
   },
@@ -1309,7 +1309,7 @@ console.log(triage(feedback));
             'Shrink the task until starting is easy',
             'Same time, same place: make it a habit',
             'Miss a day? Fine. Never miss twice.',
-            'Track it: a streak, a log, your Quest Board',
+            'Track it: a streak, a log, your journal',
           ],
         },
       },
@@ -1317,7 +1317,7 @@ console.log(triage(feedback));
       { say: 'So make starting tiny. Not “work on the app”. “Open the project and fix one thing.” Twenty minutes. Once you have started, you usually keep going.' },
       { say: 'Miss a day? Fine. Life happens. The rule is: never miss twice. One day off is rest. Two days off is the start of quitting.' },
       { say: 'On a bad day, do the smallest version: open the project, read your task list, fix one typo. The habit survives, and so does the project.' },
-      { say: 'And you have a Quest Board right here, tracking real deeds. Use it. Seeing the streak grow is half the motivation.' },
+      { say: 'And you have a journal right here, tracking real deeds. Use it. Seeing the streak grow is half the motivation.' },
       {
         note: {
           prompt: 'Write your launch plan: where it will be hosted, your first five users by name, and the small daily habit that will keep it going.',
@@ -1350,7 +1350,7 @@ console.log(triage(feedback));
     ],
     homework: {
       deed: 'Deploy my capstone and send the link to 5 real users',
-      how: '1. Deploy it. A plain HTML, CSS and JS site: in your GitHub repo open Settings → Pages and publish from your main branch. A Node server: create a web service on a host that runs Node (such as Render) from your GitHub repo, with npm start as the start command and your keys in its environment variables.\n2. Open the live link on your phone and a laptop, and fix anything that breaks.\n3. Send it to 5 real people who have the problem, with one clear ask: “Try to …”. Watch at least one of them use it.\n4. Collect every piece of feedback in one place (a note, or a GitHub issue each). Sort it: bugs first, then ideas by how many asked.\n5. Ship the top fix within a week, and tell the person who asked for it.\n6. Add a daily deed to your Quest Board: 20 minutes on the project. Never miss twice.',
+      how: '1. Deploy it. A plain HTML, CSS and JS site: in your GitHub repo open Settings → Pages and publish from your main branch. A Node server: create a web service on a host that runs Node (such as Render) from your GitHub repo, with npm start as the start command and your keys in its environment variables.\n2. Open the live link on your phone and a laptop, and fix anything that breaks.\n3. Send it to 5 real people who have the problem, with one clear ask: “Try to …”. Watch at least one of them use it.\n4. Collect every piece of feedback in one place (a note, or a GitHub issue each). Sort it: bugs first, then ideas by how many asked.\n5. Ship the top fix within a week, and tell the person who asked for it.\n6. Add a daily deed to your journal: 20 minutes on the project. Never miss twice.',
       link: 'https://docs.github.com/en/pages',
     },
   },
@@ -3518,4 +3518,27 @@ git push origin v1.0.0
       link: "https://semver.org/",
     },
   },
+];
+
+export const EXAM = [
+  {"ask":"You are building a recipe app. Which is the right MVP?","replies":["Save, share, rate, comment and plan meals","A login page and a settings page first","Save a recipe and see your saved recipes","A logo, a color theme and an About page"],"right":2,"why":"The MVP is the smallest version that is truly useful. Saving and seeing recipes is that; the rest goes on the later list."},
+  {"ask":"A friend suggests five features before anyone has used your app. What do you do with them?","replies":["Put them on the later list, and let real users show what is needed","Build all five before launch","Build the hardest one first","Ask the friend to build them"],"right":0,"why":"Features added before launch are guesses. After launch, real users show which ones matter, so build those."},
+  {"ask":"In \"As a landlord, I want reminders, so that I am paid on time,\" what does the so-that part give you?","replies":["The name of the person who will code it","The deadline for the feature","The list of screens to build","The reason, which tells you what done really means"],"right":3,"why":"The why says what the feature is for. A reminder that does not help her get paid on time is not done, however well it works."},
+  {"ask":"Your tasks: the core feature users need, polishing the logo, and dark mode. Which comes first?","replies":["Polishing the logo","The core feature users need","Dark mode","Whichever is the most fun tonight"],"right":1,"why":"Order tasks by priority first. The core feature is why anyone uses the app; the logo and dark mode can wait."},
+  {"ask":"What is a walking skeleton?","replies":["A design with every screen drawn","The thinnest version of the app that works end to end","A list of every bug found so far","The app with all its features half done"],"right":1,"why":"Start with something tiny that works from start to finish, then thicken it one story at a time, keeping it working after each step."},
+  {"ask":"An AI coding tool writes 200 lines for you at once. What is the better way to work?","replies":["Paste all 200 lines and push them straight away","Never use AI tools for any part of the code","Trust the code, since the tool is usually right","Ask for one small step, then read, run and test what it wrote"],"right":3,"why":"Describe what and why with context, ask for a small step, and check every line. You are still responsible for code you ship."},
+  {"ask":"A user types \"abc\" into the quantity box. How should your app handle it?","replies":["Reject it with a clear message, by a rule you chose on purpose","Save it as it is and show it later","Let the app crash so the user notices","Quietly save 0 instead"],"right":0,"why":"Unhappy paths need a decision: accept, clean or reject. Never crash and never save garbage; tell the user plainly what to fix."},
+  {"ask":"Why write a failing test for a bug before you fix it?","replies":["Failing tests make the app run faster","It lets you skip running the app","It proves you reproduced the bug, and that your fix truly works","Tests only count if they fail first forever"],"right":2,"why":"A test that fails shows the bug is caught. When it passes after your change, you know the fix worked, and the test keeps it from coming back."},
+  {"ask":"You missed a day on your project. What does \"never miss twice\" advise?","replies":["Make up for it with a ten-hour day","Start the project over from scratch","Do one tiny step tomorrow, at your usual time","Wait until you feel ready again"],"right":2,"why":"Consistency beats intensity. One missed day is nothing; the habit survives as long as the next day has a small step in it."},
+  {"ask":"Why commit every time the app works?","replies":["Commits make the app load faster","So you can always go back to the last working point","GitHub deletes code that is not committed daily","It means you never need tests"],"right":1,"why":"Each commit is a save point. If the next change breaks things, you can see what changed and return to code that worked."},
+  {"ask":"Your average pace is 3 stories a week, and 1.0 has 10 stories. How long should you plan?","replies":["4 weeks","3 weeks","10 weeks","2 weeks"],"right":0,"why":"10 stories at 3 a week is about 3.3 weeks. Round the weeks up, since plans run long; 4 weeks is the honest estimate."},
+  {"ask":"Your app loads a save with JSON.parse, and the saved text is broken. What should happen?","replies":["Let the error stop the app","Show the broken text to the user","Delete the user's browser history","Catch the error and fall back to a copy of the defaults"],"right":3,"why":"Never trust a save. Wrap the parse in try/catch, and when it fails, start from a fresh copy of your defaults so the app still works."},
+  {"ask":"Users want to save photos in your localStorage app, and use it on several devices. What do you need?","replies":["A bigger font for the photo names","Nothing; localStorage holds any amount","A second browser tab for each photo","A server to store the files and share them across devices"],"right":3,"why":"localStorage keeps a few megabytes of strings for one site in one browser. Big files and data shared across devices need a server."},
+  {"ask":"A cart adds prices as  0.1 + 0.2  and shows 0.30000000000000004. What fixes the cause?","replies":["Count money in whole cents: 10 + 20 = 30","Round the number only when it is shown","Use a bigger font so it fits","Subtract 0.00000000000000004 each time"],"right":0,"why":"Decimal fractions are not exact in binary. Keeping money in whole cents fixes the cause; rounding only for display hides it."},
+  {"ask":"A bug appeared somewhere in your last 64 commits. Halving the search with git bisect, about how many tests does it take?","replies":["About 64","About 6","About 32","About 2"],"right":1,"why":"Each test throws away half the commits: 64, 32, 16, 8, 4, 2, 1. That is about 6 steps, the same halving as binary search."},
+  {"ask":"Which alt text is best for a product photo of a blue rain jacket?","replies":["image.jpg","Photo","Blue rain jacket with a hood","Click here to see it"],"right":2,"why":"Alt text says what the picture shows, so a screen reader user gets the same information. A file name or a vague word tells them nothing."},
+  {"ask":"A customer writes only \"it's broken.\" Which detail turns that into a bug report you can work on?","replies":["The exact steps that make it happen","How upset the customer feels","The customer's favorite feature","What the customer paid last month"],"right":0,"why":"A good bug report has steps to reproduce, expected, actual and where. With the steps you can make it happen yourself and start to fix it."},
+  {"ask":"A visitor's comment holds  <b>hi</b>  and you show it with textContent. What appears?","replies":["The word hi in bold","Nothing at all","The letters <b>hi</b>, as plain text","An error in the console"],"right":2,"why":"textContent never reads text as HTML, so tags show as typed and no visitor code can run. innerHTML would have made it bold."},
+  {"ask":"Your host promises 99.9% uptime. In a 30-day month, about how much downtime does that allow?","replies":["About 4 minutes","About 9 hours","About 3 days","About 43 minutes"],"right":3,"why":"A 30-day month has 43,200 minutes. 0.1% of that is about 43 minutes, so even 99.9% uptime allows a short outage each month."},
+  {"ask":"Your app is at 1.4.2. You change how saved files are stored, so old saves no longer load. What's the next version?","replies":["1.5.0","2.0.0","1.4.3","1.4.2"],"right":1,"why":"Semantic versions are MAJOR.MINOR.PATCH. A change that breaks what worked before raises MAJOR and resets the others: 2.0.0."},
 ];

@@ -5,12 +5,18 @@
 //   library.html?view=gate       (see VIEWS below)
 //   &hour=15                     the hour the sky keeps
 //   &cut=1                       leave the rock out (to see in from above)
+//   &doors=open|shut             the Quiet Rooms' three doors (each view has its own way: see DOORS)
+//   &base=1                      the library as it was at the commit the Quiet Rooms were built on
+//                                (for a cost's before and after: write it there first, and delete it after —
+//                                `git show fc1608f:src/scene/campus/library.js > src/scene/campus/_base_library.js`;
+//                                never committed)
 // window.__bench: draw calls, triangles, spots — and errors, if any.
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
 import { createFloors } from '../../src/scene/floors.js';
 import { mesh, bakeDeep, makeRng } from '../../src/scene/meshUtils.js';
-import { buildLibrary, LIBRARY as L } from '../../src/scene/campus/library.js';
+import { LIBRARY as L } from '../../src/scene/campus/library.js';
+import { LIBRARY_ANNEX as A } from '../../src/scene/campus/terrain.js';
 import { buildVines } from '../../src/scene/campus/vines.js';
 import { buildPlayerMesh } from '../../src/player/playerMesh.js';
 import { windTime } from '../../src/scene/wind.js';
@@ -36,6 +42,7 @@ const scene = new THREE.Scene();
 const sky = createSky(scene, clock);
 const land = (x, z) => (z > -44 && z < -36 && x > -27 && x < -13 ? -0.4 : 0.05); // the pool under the falls
 const floors = createFloors(land);
+const { buildLibrary } = q.get('base') === '1' ? await import(/* @vite-ignore */ '../../src/scene/campus/_base' + '_library.js') : await import('../../src/scene/campus/library.js');
 const lib = buildLibrary({ floors, scene });
 scene.add(lib.group);
 scene.add(buildVines(lib.vines, { seed: 11 }));
@@ -48,7 +55,11 @@ const rockBox = (x0, x1, y0, y1, z0, z1) => out.add(mesh(new THREE.BoxGeometry(x
 // the crag over and round the library (left open at its two doors)
 rockBox(L.x0 - 4, L.x1 + 4, 10.6, 16, L.z0 - 4, L.z1 + 0.01); // above (the light-well pokes up into it: left a hole)
 rockBox(L.x0 - 4, L.x0, -1, 16, L.z0 - 4, L.z1 + 6);
-rockBox(L.x1, L.x1 + 4, -1, 16, L.z0 - 4, L.z1 + 6);
+// (east of it, round the Quiet Rooms' box, which closes itself with its own rock)
+rockBox(L.x1, A.x1 + 4, -1, 16, L.z0 - 4, A.z0);
+rockBox(L.x1, A.x1 + 4, -1, 16, A.z1, L.z1 + 6);
+rockBox(A.x1, A.x1 + 4, -1, 16, A.z0, A.z1);
+rockBox(L.x1, A.x1, A.ceil + 0.5, 16, A.z0, A.z1);
 rockBox(L.x0, L.x1, -1, 16, L.z0 - 4, L.z0);
 // the cliff's face south of the box, with the grotto and the tunnel in it
 rockBox(L.x0, -24, -1, 16, L.z1, L.z1 + 6);
@@ -116,9 +127,74 @@ const VIEWS = {
   well: [-16.5, 1.4, -59.5, -20, 9.6, -54.07, null],
   nook: [-22.3, 1.7, -53.0, -25.8, 0.8, -49.8, { x: -22.6, z: -51.5, facing: -1.0 }],
   plan: [-20, 34, -40, -20, 0, -57.5, null],
+  // the Quiet Rooms (The Tutors and the Quiet Rooms): their door from the hall's east aisle, a study room
+  // from beside its table, its whiteboard close, the tutors' room from its archway, and the wing from above (cut=1)
+  quiet: [-9.25, 1.7, -61.7, -4.0, 1.75, -62.25, { x: -3.6, z: -61.9, facing: Math.PI / 2 }],
+  study: [-4.6, 1.85, -63.9, -3.0, 1.9, -68.1, { x: -1.95, z: -67.15, facing: Math.PI }],
+  board: [-3.3, 2.05, -66.0, -3.3, 2.2, -68.1, null],
+  tutors: [-0.4, 2.45, -62.95, -0.4, 0.9, -57.4, { x: 1.2, z: -59.9, facing: 0.15 }],
+  passage: [-5.6, 1.7, -62.6, 5.0, 1.4, -62.0, null],
+  wing: [0, 20, -50.5, -0.2, 0, -62.4, null],
 };
+// the campus's one room light (campus.js roomLight), at the lamp of the Quiet Rooms' room a view is in, as the
+// campus lights it while he stands there (the bench builds no campus: &roomlight=0 leaves it out)
+const LIT = { quiet: 'passage', passage: 'passage', study: 'study:0', board: 'study:0', tutors: 'tutors' };
+{
+  const which = q.get('roomlight') === '0' ? null : LIT[view];
+  const room = which === 'passage' ? lib.passage : which === 'tutors' ? lib.tutorsRoom : lib.studyRooms?.find((r) => r.id === which);
+  if (room?.lamp) {
+    const l = new THREE.PointLight(0xffdcae, 14, 20, 1.0);
+    l.position.set(room.lamp.x, room.lamp.y, room.lamp.z);
+    scene.add(l);
+  }
+}
+// the doors in each view (open, unless the address says otherwise)
+const DOORS = { quiet: 'open', study: 'shut', board: 'shut', tutors: 'open', passage: 'shut', wing: 'open' };
+const doorsOpen = (q.get('doors') ?? DOORS[view] ?? 'shut') === 'open';
+for (const d of lib.doors ?? []) if (doorsOpen) d.swing.open();
+// something on Study Room I's board, written as a man would with the markers, at the sizes the whiteboard keeps
+// (marker 12 px and up, writing 64 px and up on the 2048 × 1024 canvas), so the pictures say whether it reads
+{
+  const b = lib.studyRooms?.[0]?.board;
+  if (b) {
+    const c = b.canvas.getContext('2d');
+    const hand = (px) => `${px}px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive`;
+    c.fillStyle = '#1b1b1b';
+    c.font = hand(96);
+    c.fillText('Newton’s second law', 120, 180);
+    c.strokeStyle = '#c0392b';
+    c.lineWidth = 12;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(120, 215);
+    c.lineTo(1040, 210);
+    c.stroke();
+    c.fillStyle = '#1f5fbf';
+    c.font = hand(150);
+    c.fillText('F = m · a', 160, 420);
+    c.fillStyle = '#1b1b1b';
+    c.font = hand(70);
+    c.fillText('2 kg pushed with 10 N  →  a = 5 m/s²', 120, 620);
+    c.fillText('double the mass: half the acceleration', 120, 730);
+    c.strokeStyle = '#1b1b1b';
+    c.lineWidth = 14;
+    c.strokeRect(1380, 330, 260, 200);
+    c.strokeStyle = '#2e7d32';
+    c.beginPath();
+    c.moveTo(1180, 430);
+    c.lineTo(1360, 430);
+    c.moveTo(1320, 395);
+    c.lineTo(1360, 430);
+    c.lineTo(1320, 465);
+    c.stroke();
+    c.fillStyle = '#2e7d32';
+    c.font = hand(80);
+    c.fillText('F', 1220, 380);
+    b.refresh();
+  }
+}
 const v = VIEWS[view] ?? VIEWS.gate;
-const camera = new THREE.PerspectiveCamera(view === 'plan' ? 40 : 58, W / H, 0.05, 1200);
+const camera = new THREE.PerspectiveCamera(view === 'plan' || view === 'wing' ? 40 : view === 'tutors' ? 64 : 58, W / H, 0.05, 1200);
 camera.position.set(v[0], v[1], v[2]);
 camera.lookAt(v[3], v[4], v[5]);
 const man = buildPlayerMesh();
@@ -130,7 +206,9 @@ if (v[6]) {
 }
 
 // the printers at work: printer 0 mid-feed with one sheet already lying, printer 1 with three waiting
-const at = new THREE.Vector3(v[0], v[1], v[2]);
+// (where the library thinks he stands: the camera, but in the Quiet Rooms for the plan of the wing — what stands
+// in the wing is drawn only while he is there or its door is open)
+const at = view === 'wing' ? new THREE.Vector3(-0.4, 0.6, -62.2) : new THREE.Vector3(v[0], v[1], v[2]);
 lib.printers[1].feed({ title: 'a' });
 lib.printers[1].feed({ title: 'b' });
 lib.printers[1].feed({ title: 'c' });
@@ -144,5 +222,5 @@ lib.update(0.016, at); // once more, now the sky has set the hour's haze
 renderer.render(scene, camera);
 renderer.render(scene, camera);
 const info = renderer.info.render;
-window.__bench = { view, calls: info.calls, triangles: info.triangles, spots: lib.spots.length, colliders: lib.colliders.length, waiting: lib.printers.map((p) => p.waiting()) };
+window.__bench = { view, calls: info.calls, triangles: info.triangles, spots: lib.spots.length, colliders: lib.colliders.length, waiting: lib.printers.map((p) => p.waiting()), doors: (lib.doors ?? []).map((d) => `${d.id} ${d.swing.state}`) };
 document.getElementById('tag').textContent = `${view}  calls ${info.calls}  tris ${info.triangles}`;

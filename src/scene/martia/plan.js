@@ -79,7 +79,7 @@ function makeSites() {
   return {
     southGate: gateRect('southGate', LAND_GATES.south, { what: 'the east road comes in; two guards', kind: 'gate', name: 'The South Gate' }),
     gateSquare: rect('gateSquare', -16, 16, -48, IN.z1, {
-      what: 'a trough, the city map board, a second Quest Board (spot id `city-board`)', kind: 'open', name: 'Gate Square',
+      what: 'a trough, the city map board, a deed board (spot id `city-board`: the journal, on its Deeds page)', kind: 'open', name: 'Gate Square',
       // the trough and the boards, and the South Gate's two guards at its south edge, one either side of the gate's
       // line: two rects either side of the rider's 7-wide passage, clear of the gate's towers
       keep: [{ x0: -11.8, x1: -3.6, z0: -41, z1: -27 }, { x0: 3.6, x1: 11.8, z0: -41, z1: -27 }],

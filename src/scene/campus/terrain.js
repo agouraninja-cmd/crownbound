@@ -57,6 +57,12 @@ export const TUNNEL = { x0: -12, x1: -10, z0: -48, z1: -44, floor: 0.05, ceil: 2
 // steps up at its two doors: the land under it lies at the doors' sills); its light-well rises
 // through the crag to the sky, out of the floor of the cleft the falls come down
 export const LIBRARY_BOX = { x0: -34, x1: -6, z0: -66, z1: -48, land: 0.05, floor: 0.6, ceil: 10, well: { x: -20, z: -54.07, r: 1.1, top: 10.7 } };
+// The Quiet Rooms (2026-12-13): the library's closed-off wing, carved into the rock east of the hall —
+// a passage, two study rooms north of it and the tutors' room south of it (library.js builds it all; the
+// land under it lies at the doors' sills, as the hall's). Its west wall is the hall's own east rock, and its
+// one way in is the door cut through that rock on the ground floor (`door`, along z; its sill the floor).
+// The one place the annex's box is written: library.js imports it.
+export const LIBRARY_ANNEX = { x0: -6, x1: 6, z0: -69, z1: -56, t: 0.8, land: 0.05, floor: 0.6, ceil: 4.0, door: { z0: -62.8, z1: -61.6, spring: 2.4, top: 3.0 } };
 // the falls: their lip in the crag's face, and the cleft the water comes down to it in
 export const FALLS = { x0: -22.8, x1: -16.2, lip: 14, face: -44, foot: -41.7, spill: { x0: -24.2, x1: -23.0 } };
 // the top of the falls: flat rocks either side of the stream where it pours over (a man
@@ -145,6 +151,7 @@ const CARVES = [
   { id: 'grotto', x0: GROTTO.x0, x1: GROTTO.x1, z0: GROTTO.z0, z1: GROTTO.z1, h: grottoFloor, tag: 'grotto', ceil: GROTTO.ceil },
   { id: 'tunnel', x0: TUNNEL.x0, x1: TUNNEL.x1, z0: TUNNEL.z0, z1: TUNNEL.z1, y: TUNNEL.floor, tag: 'tunnel', ceil: TUNNEL.ceil },
   { id: 'library', x0: LIBRARY_BOX.x0, x1: LIBRARY_BOX.x1, z0: LIBRARY_BOX.z0, z1: LIBRARY_BOX.z1, y: LIBRARY_BOX.land, tag: 'library', ceil: LIBRARY_BOX.ceil + 0.6 },
+  { id: 'library-annex', x0: LIBRARY_ANNEX.x0, x1: LIBRARY_ANNEX.x1, z0: LIBRARY_ANNEX.z0, z1: LIBRARY_ANNEX.z1, y: LIBRARY_ANNEX.land, tag: 'library', ceil: LIBRARY_ANNEX.ceil + 0.6 }, // the Quiet Rooms (one piece with the hall: its tag)
 ].map((c) => ({ walk: true, face: 'rock', rail: null, drop: 0, ground: 'rock', carve: true, ...c }));
 
 const STAIR_PADS = STAIRS.filter((s) => !s.viaduct).map((s) => ({ id: `stair:${s.id}`, x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, y: s.low, walk: true, face: 'wall', rail: null, drop: 3, sink: 1.4, ground: 'paving', stair: s }));

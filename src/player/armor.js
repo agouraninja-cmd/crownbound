@@ -1,10 +1,11 @@
+import { REAL_HERO } from './heroLook.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mesh, bake, hull, tone } from '../scene/meshUtils.js';
 import { box, cyl, LEATHER, WOOD, WOOD_DARK, WOOD_PALE, PAGE, INK, ROPE } from '../scene/kit.js';
 import { RIG, metalLook, metalColor } from './playerMesh.js';
 
-// What he wears once he has chosen a path: the outfits of the four paths at
+// What he wears once he has a mentor: the outfits of the five paths (his TITLE's) at
 // Squire, Knight and Lord, the crown, and the things of a path that are held
 // in the hand (a wand, a staff, a book, a crossbow).
 //
@@ -34,7 +35,7 @@ import { RIG, metalLook, metalColor } from './playerMesh.js';
 // has on (or the plain tunic) — `setMetal(mat)`, mat a material id of src/state/gear.js (null: none, and the
 // figure is exactly as before: nothing of the layer exists until armor is first worn). Plate is a breastplate,
 // pauldrons and greaves; chain mail is a mail mantle, sleeves and the hauberk's skirt in rows of small dull
-// links; over the wizard's and the sorcerer's robes, bracers alone (the rules protect all the same). NEVER a
+// links; over the wizard's robes and the dragic's bare arms, bracers alone (the rules protect all the same). NEVER a
 // helm: the head is left as it is. Built as the outfits are — ONE mesh a joint (≤ 220 triangles in all),
 // made the first time a fit is worn and kept; shown and hidden by set() / setMetal(); a change of metal
 // recolours its vertices in place (no geometry, no material made). Each layer mesh wears the material the
@@ -49,7 +50,7 @@ import { RIG, metalLook, metalColor } from './playerMesh.js';
 //   head   origin at the neck: the skull's middle is at y 0.17 (r 0.17), the brows at 0.23, the hair's top at 0.36.
 //   thigh / shin / upper / fore   origin at the joint, the limb running down −y (0.265, 0.255, 0.22, 0.27 long).
 
-export const OUTFITS = ['sword', 'wizard', 'artificer', 'sorcerer'];
+export const OUTFITS = ['sword', 'wizard', 'artificer', 'dragic', 'meric'];
 
 // ---------- the palette ----------
 const SKIN = 0xd9a877; // the body's own (playerMesh.js)
@@ -70,7 +71,12 @@ const HIDE = 0x7f5030; // an artificer's leather
 const HIDE_DARK = 0x56351f;
 const BRASS = 0xb8913c;
 const PURPLE = 0x602e8e; // Influence's purple
-const DUSK = 0x352c3c; // a sorcerer's dark cloth
+const DUSK = 0x352c3c; // a dragic's dark cloth
+const MOSS = 0x4a7a40; // Mindfulness's green
+const MOSS_DARK = 0x35592f;
+const BARK = 0x6a5238; // a meric's armor is bark, grown to him
+const BARK_DARK = 0x4a3826;
+const LEAF = 0x7aa648;
 const WRAP = 0xcbbda3; // linen bindings
 const BONE = 0xefe6c8;
 const STONE_PALE = 0xdcebf0; // the staff's stone
@@ -629,13 +635,13 @@ function dressArtificer(wear, rig) {
   }, { headgear: true });
 }
 
-// ---------- the sorcerer: light, bare-armed, in purple and gold ----------
-function dressSorcerer(wear, rig) {
+// ---------- the dragic (the dark magic user; v5's sorcerer wore this): light, bare-armed, in dusk, purple and gold ----------
+function dressDragic(wear, rig) {
   const { chest, hips, head, arms, legs } = rig;
   const mantle = tone(PURPLE, 0.8);
 
   for (const t of [0, 1, 2]) {
-    wear('sorcerer', [t], chest, (g) => {
+    wear('dragic', [t], chest, (g) => {
       if (t < 2) {
         trunk(g, DUSK);
         yoke(g, DUSK, { rx: 0.29 });
@@ -673,7 +679,7 @@ function dressSorcerer(wear, rig) {
         put(g, cyl(0.04, 0.04, 0.016, 6), GOLD, { x: 0.165, y: 0.42, z: 0.142, rx: Math.PI / 2 - 0.42 });
       }
     }, { hides: true });
-    wear('sorcerer', [t], hips, (g) => {
+    wear('dragic', [t], hips, (g) => {
       waist(g, t === 2 ? PURPLE : DUSK);
       // a purple sash, knotted at the off hip, its ends hanging
       put(g, tube(0.278, 0.281, 0.1), PURPLE, { y: 0.1, sz: BELT.sz });
@@ -685,18 +691,18 @@ function dressSorcerer(wear, rig) {
     }, { hides: true });
     arms.forEach((arm, i) => {
       const s = SIDES[i];
-      wear('sorcerer', [t], arm.upper, (g) => {
+      wear('dragic', [t], arm.upper, (g) => {
         // the arm bare from the shoulder
         ball(g, 0.084, SKIN);
         put(g, cyl(0.076, 0.068, RIG.upperArm, 8), SKIN, { y: -RIG.upperArm / 2 });
         ball(g, 0.068, SKIN, { y: -RIG.upperArm });
         if (t >= 1) put(g, cyl(0.079, 0.077, 0.036, 8), GOLD, { y: -0.09 });
       }, { hides: true });
-      wear('sorcerer', [t], arm.fore, (g) => {
+      wear('dragic', [t], arm.fore, (g) => {
         bands(g, 0.078, 0.0745, -0.02, -0.212, 4, [WRAP, tone(WRAP, 0.84)]); // cloth wraps; the hand left bare
         if (t === 2) put(g, cyl(0.081, 0.08, 0.022, 8), GOLD, { y: -0.2 });
       });
-      wear('sorcerer', [t], legs[i].thigh, (g) => {
+      wear('dragic', [t], legs[i].thigh, (g) => {
         if (t === 2) {
           g.add(mesh(halfSkirt(s, [-0.01, 0.262, 0.172], [-0.3, 0.3, 0.2], { front: 0.03 }), PURPLE)); // the coat's tails
           g.add(mesh(halfSkirt(s, [-0.01, 0.25, 0.166], [-0.16, 0.264, 0.18]), DUSK));
@@ -706,7 +712,7 @@ function dressSorcerer(wear, rig) {
         }
       });
       if (t === 2) {
-        wear('sorcerer', [2], legs[i].shin, (g) => {
+        wear('dragic', [2], legs[i].shin, (g) => {
           g.add(mesh(halfSkirt(s, [0.03, 0.306, 0.206], [-0.11, 0.32, 0.216], { front: 0.03 }), PURPLE));
           g.add(mesh(halfSkirt(s, [-0.08, 0.3195, 0.2155], [-0.114, 0.324, 0.22], { front: 0.034 }), GOLD));
         });
@@ -714,9 +720,83 @@ function dressSorcerer(wear, rig) {
     });
   }
   // a Lord's gold circlet on his brow
-  wear('sorcerer', [2], head, (g) => {
+  wear('dragic', [2], head, (g) => {
     put(g, cyl(0.188, 0.186, 0.028, 10), GOLD, { y: 0.262, sx: 0.96, sz: 1.01 });
     g.add(mesh(box(0.034, 0.04, 0.02), PURPLE, { y: 0.266, z: 0.19, rz: Math.PI / 4 }));
+  }, { headgear: true });
+}
+
+// ---------- the meric: green wool under bark grown to him — the best armor of all ----------
+// (The Five Virtues: "the highest defence and health out of any fighting style." A Squire's is a green tunic
+// with bark at the wrists; a Knight's a cuirass and greaves of bark; a Lord's the heavier, under a mantle of
+// leaves and a wreath.)
+function dressMeric(wear, rig) {
+  const { chest, hips, head, arms, legs } = rig;
+  for (const t of [0, 1, 2]) {
+    const plate = t === 2 ? BARK_DARK : BARK;
+    wear('meric', [t], chest, (g) => {
+      trunk(g, MOSS);
+      yoke(g, MOSS);
+      collar(g, MOSS_DARK, { rt: 0.12, rb: 0.16, y: 0.49, h: 0.07 });
+      if (t === 0) {
+        rod(g, [-0.19, 0.43, 0.125], [0.2, 0.05, 0.2], 0.03, BARK, 0.018); // a vine for a baldric
+      } else {
+        // a cuirass of bark, grown in plates, and bark over the shoulders
+        put(g, tube(0.25, 0.268, 0.38), plate, { y: 0.16, sz: 0.78 });
+        for (const y of [0.05, 0.17, 0.29]) put(g, tube(0.2545, 0.2625, 0.018), tone(plate, 0.72), { y, sz: 0.78 });
+        for (const s of SIDES) {
+          g.add(mesh(hull([
+            [s * 0.15, 0.475, -0.1], [s * 0.15, 0.475, 0.1], [s * 0.37, 0.465, -0.115], [s * 0.37, 0.465, 0.115],
+            [s * 0.41, 0.36, -0.1], [s * 0.41, 0.36, 0.1], [s * 0.2, 0.385, 0.125], [s * 0.2, 0.385, -0.125],
+          ]), plate));
+        }
+      }
+      if (t === 2) {
+        // a Lord's: a mantle of leaves down his back, and a flowering vine across the bark
+        cloakDown(g, [[0.47, 0.2, -0.08, -0.2], [0.3, 0.34, -0.09, -0.25], [-0.1, 0.3, -0.05, -0.26], [-0.42, 0.37, -0.07, -0.34]], LEAF);
+        g.add(mesh(cloak([-0.4, 0.372, -0.07, -0.341], [-0.44, 0.378, -0.07, -0.347]), MOSS_DARK));
+        rod(g, [-0.2, 0.43, 0.15], [0.2, 0.05, 0.215], 0.028, MOSS_DARK, 0.018);
+        for (const [x, y] of [[-0.12, 0.355], [0.0, 0.24], [0.12, 0.125]]) g.add(mesh(box(0.05, 0.03, 0.018), LEAF, { x, y, z: front(y, 1.06) + 0.034, rz: 0.6 }));
+      }
+    }, { hides: true });
+    wear('meric', [t], hips, (g) => {
+      waist(g, MOSS);
+      belt(g, t === 0 ? ROPE : BARK_DARK);
+      pouch(g, 2, MOSS_DARK); // his seeds
+      if (t >= 1) put(g, tube(0.286, 0.3, 0.085), plate, { y: 0.03, sz: 0.78 });
+    }, { hides: true });
+    arms.forEach((arm, i) => {
+      const s = SIDES[i];
+      wear('meric', [t], arm.upper, (g) => {
+        sleeve(g, MOSS);
+        if (t >= 1) put(g, cyl(0.094, 0.091, 0.07, 8), plate, { y: -0.1 });
+      }, { hides: true });
+      wear('meric', [t], arm.fore, (g) => {
+        cuff(g, MOSS, { y1: -0.08 });
+        cuff(g, plate, { top: 0.085, bottom: 0.08, y0: -0.06, y1: -0.215 }); // bark at the wrists
+        for (const y of [-0.1, -0.19]) put(g, cyl(0.088, 0.087, 0.014, 8), tone(plate, 0.7), { y });
+      });
+      wear('meric', [t], legs[i].thigh, (g) => {
+        const hem = t === 2 ? -0.24 : -0.165;
+        g.add(mesh(halfSkirt(s, [-0.01, 0.258, 0.168], [hem, 0.29, 0.196]), MOSS));
+        g.add(mesh(halfSkirt(s, [hem + 0.016, 0.2905, 0.1965], [hem - 0.006, 0.294, 0.2]), t === 2 ? LEAF : MOSS_DARK));
+        if (t >= 1) g.add(mesh(halfSkirt(s, [-0.005, 0.27, 0.178], [-0.11, 0.282, 0.19], { back: -0.02 }), plate)); // a tasset of bark before each thigh
+      });
+      if (t >= 1) {
+        wear('meric', [t], legs[i].shin, (g) => {
+          bands(g, 0.099, 0.094, 0.012, -0.125, 2, [plate, tone(plate, 0.76)]); // greaves
+        });
+      }
+    });
+  }
+  wear('meric', [1], head, (g) => hood(g, MOSS_DARK), { headgear: true });
+  // a Lord's wreath of leaves on his brow
+  wear('meric', [2], head, (g) => {
+    put(g, cyl(0.19, 0.188, 0.026, 10), MOSS_DARK, { y: 0.262, sx: 0.96, sz: 1.01 });
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      g.add(mesh(box(0.05, 0.05, 0.014), i % 2 ? LEAF : tone(LEAF, 0.8), { x: Math.sin(a) * 0.185, y: 0.278, z: Math.cos(a) * 0.195, ry: a, rz: Math.PI / 4 }));
+    }
   }, { headgear: true });
 }
 
@@ -886,8 +966,14 @@ function crossbowLine(arm, out) {
 // a dome of radius r, its middle `out` toward his outside and `lift` up, tipped `tilt` out over the shoulder),
 // `greave` (each shin: radius at the knee and at the ankle). Mail: `mantle` (chest), `sleeve` (each upper arm:
 // radius at the shoulder and the elbow), `skirt` (the hauberk's: a half on each thigh, as the outfits' skirts
-// are — or, over the plain tunic that hangs from the hips, one ring on the hips). Robes: `bracer` (each
-// forearm, plate or mail alike), and nothing else.
+// are — or, over the plain tunic that hangs from the hips, one ring on the hips). Robes, and the dragic's light
+// dress (v5's sorcerer's, which these bracers were measured on: the merge with main kept its every piece): `bracer`
+// (each forearm, plate or mail alike), and nothing else. The meric's (the merge, 2026-12-16) clears his bark: the
+// cuirass a little deeper than the sword's for the vine across his chest, and the pauldrons over the bark grown on
+// his shoulders (measured with the merge's own probes: on the plate, nothing of his pokes through further than of
+// the sword's or the artificer's own outfit — the yoke at the arm, a Lord's leaves down his back over it, as their
+// cloaks; the vine's two ends show over the plate as a baldric would. Over the mail his bark shoulders stand out
+// as spaulders: a mantle wide enough to hide them would be crossed by his arm whenever it is raised).
 const LAYER_FITS = {
   plain: {
     cuirass: [[-0.02, 0.29, 0.222], [0.17, 0.284, 0.226], [0.3, 0.265, 0.21], [0.4, 0.2, 0.16]],
@@ -914,7 +1000,15 @@ const LAYER_FITS = {
     skirt: { y: [-0.005, -0.08, -0.16, -0.235], top: [0.277, 0.226], bottom: [0.314, 0.23] },
   },
   wizard: { bracer: [[-0.05, 0.107], [-0.11, 0.116], [-0.17, 0.124]] },
-  sorcerer: { bracer: [[-0.055, 0.088], [-0.12, 0.09], [-0.185, 0.091]] },
+  dragic: { bracer: [[-0.055, 0.088], [-0.12, 0.09], [-0.185, 0.091]] },
+  meric: {
+    cuirass: [[-0.02, 0.29, 0.265], [0.17, 0.286, 0.262], [0.33, 0.272, 0.25], [0.46, 0.21, 0.2]],
+    pauldron: { r: 0.14, out: 0.014, lift: 0.016, tilt: 0.5 },
+    greave: [0.112, 0.1],
+    mantle: { y: [0.55, 0.47, 0.39], r: [0.16, 0.222, 0.28], sz: 0.95 },
+    sleeve: [0.112, 0.1],
+    skirt: { y: [-0.005, -0.08, -0.16, -0.235], top: [0.275, 0.222], bottom: [0.314, 0.228] },
+  },
 };
 const fitOf = (path) => (LAYER_FITS[path] ? path : 'plain');
 const PLATE_RIM = 0.78; // the shade of a plate's rolled rim and its lames
@@ -1149,27 +1243,46 @@ export function buildArmor(rig) {
     bake(g);
     g.visible = false;
     joint.add(g);
-    pieces.push({ g, path, tiers, joint, hides, headgear });
+    // a hat's or a helm's top over the head's pivot, in the head's own frame (how much taller it makes him:
+    // headExtra — a man stoops under a low door to it, or takes it off)
+    let top = -Infinity;
+    if (headgear) {
+      g.updateMatrix();
+      g.traverse((o) => {
+        if (!o.isMesh) return;
+        o.geometry.computeBoundingBox();
+        o.updateMatrix();
+        const box = o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(g.matrix, o.matrix));
+        top = Math.max(top, box.max.y);
+      });
+    }
+    pieces.push({ g, path, tiers, joint, hides, headgear, top });
   }
   dressSword(wear, rig);
   dressWizard(wear, rig);
   dressArtificer(wear, rig);
-  dressSorcerer(wear, rig);
+  dressDragic(wear, rig);
+  dressMeric(wear, rig);
 
   const crownOn = new THREE.Group();
   crown(crownOn);
   bake(crownOn);
   crownOn.visible = false;
+  // on the realistic hero's real-sized head (a test): smaller, and lower on the head's pivot
+  if (REAL_HERO) { crownOn.scale.setScalar(0.52); crownOn.position.set(0, 0.035, 0.012); }
   rig.head.add(crownOn);
 
   // path: one of OUTFITS, or null — nothing worn, the plain peasant as he was built.
   // tier: 0 Squire, 1 Knight, 2 Lord. crowned: the crown on his bare head.
   let worn = { path: null, tier: 0, crowned: false, pieces: 0, metal: null };
+  let doffed = false; // his headgear taken off for a moment (under a low door: doff)
   function set({ path = null, tier = 0, crowned = false } = {}) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
     for (const p of pieces) {
-      p.g.visible = p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      // (the realistic hero — a test — wears no outfit yet: these are cut for the figure built in code)
+      p.on = !REAL_HERO && p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      p.g.visible = p.on && !(p.headgear && doffed);
       if (p.g.visible && p.hides) covered.add(p.joint);
     }
     for (const [joint, meshes] of bodies) {
@@ -1299,5 +1412,28 @@ export function buildArmor(rig) {
 
   // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of the outfit are shown, metal:
   // the smith's armor's material id or null }
-  return { set, setMetal, layer, setHand, hand: () => shown, tip, items, worn: () => worn };
+  // how much taller his headgear makes him than his bare hair (0.36 over the head's pivot), in the head's own frame:
+  // hat (the outfit's, while it is on), crown (once he is crowned: it is never taken off)
+  const HAIR_TOP = 0.36;
+  crownOn.updateMatrix();
+  let crownTop = -Infinity;
+  crownOn.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.computeBoundingBox();
+    o.updateMatrix();
+    crownTop = Math.max(crownTop, o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(crownOn.matrix, o.matrix)).max.y);
+  });
+  function headExtra() {
+    let hat = 0;
+    for (const p of pieces) if (p.on && p.headgear) hat = Math.max(hat, p.top - HAIR_TOP);
+    return { hat, crown: worn.crowned ? Math.max(0, crownTop - HAIR_TOP) : 0 };
+  }
+  // his headgear off (under a low door) or back on
+  function doff(off) {
+    if (doffed === !!off) return;
+    doffed = !!off;
+    for (const p of pieces) if (p.headgear) p.g.visible = !!p.on && !doffed;
+  }
+
+  return { set, setMetal, layer, setHand, hand: () => shown, tip, items, worn: () => worn, headExtra, doff, doffed: () => doffed };
 }

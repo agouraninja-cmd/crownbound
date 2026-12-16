@@ -23,6 +23,10 @@ import {
   whereChips,
   deedTime,
   deedXp,
+  dayRoom,
+  fitsDay,
+  dayFullWords,
+  dayCapWords,
   lockingDeed,
   shareXp,
   deedVirtues,
@@ -32,7 +36,6 @@ import {
   completeMonthly,
   setEpicText,
   setEpicProgress,
-  buyItem,
   ownedWeapons,
   wieldedWeapon,
   wieldWeapon,
@@ -45,25 +48,28 @@ import {
   folkMet,
   coronationOwed,
   isCrowned,
+  mentorId,
+  sleepAsks,
 } from '../state/state.js';
-import { CONFIG } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { inWords } from '../state/paths.js';
+import { voiceOf } from '../ascent/mentorTalk.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
-import { stockOn, daysUntil } from '../state/stock.js';
-import { renderSettings, resetSettings } from './settings.js';
+import { renderSettings, resetSettings, escTabsHtml, showSettingsTab } from './settings.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, timeLabel, spanLabel, lengthLabel, WHERE_MAX } from '../state/plans.js';
 import { notifyState, askNotify } from './notify.js';
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
+import { renderSleep, resetSleep } from './journal.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
 import { handDamage } from '../state/gear.js';
 import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
+let overlay, journalPanel, journalTop, tomePanel, treasuryPanel, settingsPanel, chestPanel, rackPanel, mapPanel, journalBody, journalTabs, tomeBody, treasuryBody, settingsBody, chestBody, rackBody, mapBody;
 let smithPanel, smithBody; // the smith's panel (Martia): the parchment is here, what fills it is not (hostPanel, below)
 let smithView = null; // { open(), close() } — whoever draws it, once Martia's own chunk is in (src/ui/smith.js)
 let open = null;
@@ -72,6 +78,26 @@ let onOpenChange = () => {};
 // may open them now (settingsAllowed) and what returning to the game does (onResume)
 let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null, settingsAllowed: () => false, onResume: () => {} };
 let settingsAt = -1e9; // when the settings last opened (performance.now())
+// The journal (2026-12-12, the owner: "Instead of the task board in settings and in the game
+// make it a journal that you open pressing e you have the sleep tracker in there also along with
+// the addiction thing"): one panel of three pages — Deeds (what was the Quest Board: the calendar,
+// what was left undone, the bounty, the campaign, the Epic), Sleep (journal.js) and The Vow
+// (vow.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
+// their page. Since the same evening (the owner: "Never mind just move that to settings with the
+// escape button it will be labeled in one of the tabs as journal") it is no longer carried on keys
+// of its own (J, or E with nothing near, are gone): it is the third tab of the Esc panel —
+// Settings · Character · Journal. The journal panel is drawn full screen in the settings' place
+// with the same row of tabs over its own three (showEscTab), so going from tab to tab is going from
+// panel to panel, without the panels' easing in. The hovel's board and its candle, the rest card
+// and the sleep question still open it straight on their page.
+const JOURNAL_PAGES = [
+  ['deeds', 'Deeds'],
+  ['sleep', 'Sleep'],
+  ['vow', 'The Vow'],
+];
+const PAGE_OF = { board: 'deeds', ledger: 'sleep', vow: 'vow' };
+let journalPage = 'deeds';
+const onDeeds = () => open === 'journal' && journalPage === 'deeds';
 // The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
@@ -109,12 +135,18 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // The road to the crown: the Coronation is earned at King, not scheduled — and
-// since v5 it is HELD, in Sir Warin's yard, when he is ready (ascent/coronation.js).
-// Between the two the crown is earned and waiting; once it is on his head, the day
-// told is the day it was set there (arc.crowned).
-function crownText() {
+// since v5 it is HELD, by his mentor at the mentor's own place, when he is ready
+// (ascent/coronation.js). Between the two the crown is earned and waiting (a King
+// with no mentor chooses one first: his mentor sets it on his head); once it is on
+// his head, the day told is the day it was set there (arc.crowned).
+export function crownText() {
   const s = getState();
-  if (coronationOwed()) return `The crown is earned. Sir ${CONFIG.knight.name} waits in the training yard to set it on your head.`;
+  if (coronationOwed()) {
+    const m = mentorId();
+    return m
+      ? `The crown is earned. ${masterWho(m)} waits ${voiceOf(m).waitsAt} to set it on your head.`
+      : `The crown is earned. Choose a mentor among the ${inWords(MASTER_ORDER.length)} masters of the Brackenwood: your mentor will set it on your head.`; // ("five": read, never typed)
+  }
   if (isCrowned()) {
     const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.arc.crowned);
     const d = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : new Date(s.coronationAt ?? NaN);
@@ -199,10 +231,10 @@ function questSlot({ kind, q, sub, placeholder }) {
 // general". Today's deeds — and the next six days' — are set at an hour, with a
 // place said under them in the same box, and each box wears the colour of the
 // virtue it trains: Athleticism red, Intelligence blue, Wisdom yellow, Influence
-// purple. The Sage names the virtue as a deed is set (src/ai/sage.js, under the
+// purple (and, since The Five Virtues, Mindfulness green). The Sage names the virtue as a deed is set (src/ai/sage.js, under the
 // owner's cost limit); without him, or past the limit, the player names it.
 
-const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf'];
+const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf', 'mnd'];
 
 // The calendar's measure (2026-12-03, the owner: "make a calendar editing option
 // like Google Calendar"): a day is a column of 24 hours, a deed a box as tall as
@@ -398,6 +430,8 @@ function addForm(at) {
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
       : 'Which virtue does it train? (The sage can’t be reached just now, so name it yourself.)';
+  const room = dayRoom(deedsOn(shownDay()));
+  const tooLong = calDraft.mins > room.left;
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -415,9 +449,10 @@ function addForm(at) {
       <div class="plan-chips cal-also" data-cal-also><span class="plan-chips-label">Also on</span>${alsoChips(shownDay(), calDraft.also, 'data-cal-also-day')}<button class="tr-quiet tr-link" data-cal-also-week>Weekdays</button></div>
       <p class="muted cal-ask">${ask}</p>
       <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
+      ${tooLong ? `<p class="muted" data-day-full>${dayFullWords(room.left, { today: shownDay() === todayStr(), name: dayName(shownDay()) })}</p>` : ''}
       <div class="row right">
         <button class="tr-quiet" data-cal-cancel>Cancel</button>
-        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}${calDraft.also.length ? ` · ${calDraft.also.length + 1} days` : ''}</button>
+        <button class="primary" data-cal-set ${(judged || calDraft.virtues.length) && !tooLong ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}${calDraft.also.length ? ` · ${calDraft.also.length + 1} days` : ''}</button>
       </div>
     </div>`;
 }
@@ -441,7 +476,7 @@ function askSage(date, q) {
           : 'The sage is silent. Name its virtue yourself.',
         'grim'
       );
-    if (open === 'board') renderBoard();
+    if (onDeeds()) renderBoard();
   });
 }
 
@@ -474,7 +509,7 @@ function layoutDay(list) {
   return pos;
 }
 
-// The reminders' line on the board: what the lock does, and the device's
+// The reminders' line on the calendar: what the lock does, and the device's
 // notifications (a click is the only way a page may ask for them).
 function remindLine() {
   const n = notifyState();
@@ -507,11 +542,17 @@ function weekGrid() {
               <span class="cal-wk-time">${t ? spanLabel(t.at, t.mins) : 'no time yet'}</span><span class="cal-wk-text">${esc(q.text)}</span></button>`;
         })
         .join('');
-      const full = list.length >= CONFIG.quests.dailyMax;
+      const room = dayRoom(list);
+      const name = dayLabel(d, i);
+      const left = room.left <= 0
+        ? `<p class="muted cal-wk-none" data-day-left>${dayFullWords(0, { today: d === today, name })}</p>`
+        : `<p class="muted cal-wk-none" data-day-left>${lengthLabel(room.left)} left</p>`;
+      const add = room.left < QUARTER ? '' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`;
       return `<div class="cal-wk-col${d === today ? ' today' : ''}" data-wk-col="${d}">
-          <div class="cal-wk-head">${dayLabel(d, i)}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
-          ${items || '<p class="muted cal-wk-none">Nothing set</p>'}
-          ${full ? '<p class="muted cal-wk-none">Full</p>' : `<button class="tr-quiet cal-wk-add" data-wk-add="${d}">+ Add</button>`}
+          <div class="cal-wk-head">${name}<span class="cal-wk-date">${dayTitle(d).split(', ')[1]}</span></div>
+          <div class="cal-wk-list">${items || '<p class="muted cal-wk-none">Nothing set</p>'}</div>
+          ${left}
+          ${add}
         </div>`;
     })
     .join('');
@@ -528,9 +569,6 @@ function calendarBlock(sub) {
   if (calOpen && !list.includes(calOpen)) calOpen = calMove = null;
   // any deed with no virtue yet goes to the sage, if he may be asked
   for (const q of list) if (!q.completed && !q.virtues?.length && sageWillJudge(q.text)) askSage(date, q);
-  const max = CONFIG.quests.dailyMax;
-  const full = list.length >= max;
-  if (full) calAdd = null;
   const strip = days
     .map((d, i) => {
       const n = deedsOn(d).length;
@@ -565,20 +603,22 @@ function calendarBlock(sub) {
   let lines = '';
   for (let h = 0; h < 24; h++) lines += `<div class="cal-hourline" data-cal-line="${h}" style="top:${h * HOUR_PX}px"><span class="cal-time">${hourLabel(h)}</span></div>`;
   let quarters = '';
-  if (!full) {
-    for (let m = 0; m < DAY_MIN; m += QUARTER) {
-      const top = m % 60 === 0;
-      quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
-        aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
-    }
+  for (let m = 0; m < DAY_MIN; m += QUARTER) {
+    const top = m % 60 === 0;
+    quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
+      aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
   }
   const boxes = list.map((q, i) => (pos.has(q) ? deedBox(q, i, { ...pos.get(q), running: q === running }) : '')).join('');
   const done = isToday && list.some((q) => q.completed);
+  const room = dayRoom(list);
+  const budget = room.left <= 0
+    ? dayFullWords(0, { today: isToday, name: dayName(date) })
+    : `${lengthLabel(room.left)} left of ${dayCapWords()}`;
   return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}">
       <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
       <div class="cal-days" data-cal-days>${strip}</div>
-      <div class="cal-head">${views}<span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
+      <div class="cal-head">${views}<span class="cal-dayname">${dayTitle(date)}</span><span class="cal-dayleft" data-day-left>${budget}</span><span class="cal-legend">${legend}</span></div>
       ${list.length ? '' : `<p class="muted">${isToday ? 'What real deeds will you do today? Click a time — or drag down over the hours it takes — and set one.' : 'Nothing set for this day yet. Click a time and set a deed.'}</p>`}
       ${editor}
       ${loose}
@@ -594,7 +634,6 @@ function calendarBlock(sub) {
           </div>
         </div>
       </div>
-      ${full ? `<p class="muted">The board holds ${max} deeds a day — this day is full.</p>` : ''}
       ${done ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
       ${remindLine()}
     </div>`;
@@ -635,14 +674,14 @@ function dragFrom(e, { move, end }) {
 }
 
 function bindCalendar() {
-  const block = boardBody.querySelector('[data-cal]');
+  const block = journalBody.querySelector('[data-cal]');
   if (!block) return;
   const date = block.dataset.cal;
   const list = deedsOn(date);
   const typing = (input, onEnter) => {
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') onEnter();
-      if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the board)
+      if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the journal)
     });
   };
   const quiet = (sel) => sel?.addEventListener('keydown', (e) => e.key !== 'Escape' && e.stopPropagation());
@@ -653,7 +692,7 @@ function bindCalendar() {
     calDraft = BLANK_DRAFT(mins);
     calFocus = calAdd;
     renderBoard();
-    boardBody.querySelector('[data-cal-text]')?.focus();
+    journalBody.querySelector('[data-cal-text]')?.focus();
   };
   const showDay = (d) => {
     calView = 'day';
@@ -675,7 +714,7 @@ function bindCalendar() {
   block.querySelector('[data-notify-ask]')?.addEventListener('click', async () => {
     const got = await askNotify();
     toast(got === 'granted' ? 'Reminders are on — this device will tell you when a deed’s time comes, while the game is open.' : 'No reminders on this device — the game will still remind you while it is open.', got === 'granted' ? 'gold' : '');
-    if (open === 'board') renderBoard();
+    if (onDeeds()) renderBoard();
   });
   // the week at a glance: a deed opens on its day, "+ Add" sets one there
   if (block.dataset.calMode === 'week') {
@@ -780,7 +819,11 @@ function bindCalendar() {
             if (dragged) renderBoard();
             return;
           }
-          scheduleDeed(date, i, resizing ? { at: t.at, mins } : { at, mins: t.mins });
+          if (!scheduleDeed(date, i, resizing ? { at: t.at, mins } : { at, mins: t.mins })) {
+            toast(dayFullWords(dayRoom(deedsOn(date)).left, { today: date === todayStr(), name: dayName(date) }), 'grim');
+            renderBoard();
+            return;
+          }
           sfx.page();
           calFocus = null;
           if (calOpen === q) calMove = null;
@@ -821,13 +864,15 @@ function bindCalendar() {
       }
       const q = postDaily(words, { date, at: Number(start.value), mins: Number(len.value), where: where.value, virtues: calDraft.virtues });
       if (!q) {
-        toast('That day is full.', 'grim');
+        const roomNow = dayRoom(deedsOn(date));
+        toast(dayFullWords(roomNow.left, { today: date === todayStr(), name: dayName(date) }), 'grim');
         return;
       }
       sfx.page();
       const also = calDraft.also.length ? repeatDeed(date, q, calDraft.also) : null;
       toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}${also?.set.length ? ` — and on ${also.set.length} more day${also.set.length > 1 ? 's' : ''}` : ''}.`, 'gold');
-      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+      if (also?.skipped.length) toast(`Not set on ${also.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
+      for (const d of also?.full ?? []) toast(dayFullWords(dayRoom(deedsOn(d)).left, { today: d === todayStr(), name: dayName(d) }), 'grim');
       calFocus = q.at;
       calAdd = null;
       calDraft = BLANK_DRAFT();
@@ -885,9 +930,13 @@ function bindCalendar() {
     quiet(sel);
   }
   whereIn.addEventListener('input', keepMove);
-  const move = () => {
+    const move = () => {
     keepMove();
-    scheduleDeed(date, i, calMove);
+    if (!scheduleDeed(date, i, calMove)) {
+      toast(dayFullWords(dayRoom(deedsOn(date)).left, { today: date === todayStr(), name: dayName(date) }), 'grim');
+      renderBoard();
+      return;
+    }
     toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}. When the time comes, go.`, 'gold');
     calFocus = q.at;
     calOpen = calMove = null;
@@ -903,7 +952,7 @@ function bindCalendar() {
     if (to === date) return;
     const moved = moveDeedDay(date, i, to);
     if (!moved) {
-      toast(`${dayName(to)} is full — take a deed down there first.`, 'grim');
+      toast(dayFullWords(dayRoom(deedsOn(to)).left, { today: to === todayStr(), name: dayName(to) }), 'grim');
       renderBoard();
       return;
     }
@@ -934,7 +983,8 @@ function bindCalendar() {
       sfx.page();
       toast(`Set on ${res.set.map(dayName).join(', ')} too.`, 'gold');
     }
-    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day is full or already has it.`, 'grim');
+    if (res.skipped.length) toast(`Not set on ${res.skipped.map(dayName).join(', ')} — that day already has it.`, 'grim');
+    for (const d of res.full ?? []) toast(dayFullWords(dayRoom(deedsOn(d)).left, { today: d === todayStr(), name: dayName(d) }), 'grim');
     calAlso = [];
     renderBoard();
   });
@@ -971,7 +1021,7 @@ function bindCalendar() {
 // After a drawing: the column keeps its scroll, or is brought round to the
 // minute that matters — a deed just set, the open deed's, the form's, now.
 function settleCalendarScroll(prev) {
-  const box = boardBody.querySelector('[data-cal-hours]');
+  const box = journalBody.querySelector('[data-cal-hours]');
   if (!box) return;
   const want = calFocus ?? (calOpen && hasTime(calOpen) ? deedTime(calOpen).at : calAdd);
   calFocus = null;
@@ -1012,7 +1062,8 @@ const unfinishedKey = (u) => `${u.from}|${u.text}`;
 function unfinishedBlock() {
   const list = unfinishedDeeds();
   if (!list.length) return '';
-  const full = dailyDeeds().length >= CONFIG.quests.dailyMax;
+  const room = dayRoom(dailyDeeds());
+  const carryFits = fitsDay(dailyDeeds(), CONFIG.rewards.daily.minutes);
   const rows = list
     .map((u, i) => {
       const st = settling.get(unfinishedKey(u)) ?? {};
@@ -1029,13 +1080,13 @@ function unfinishedBlock() {
           <div class="row">
             <input type="text" class="grow" data-shrink-input maxlength="120" value="${esc(st.draft ?? '')}"
               placeholder="e.g. just the first step of it..." />
-            <button class="primary" data-shrink-post ${full ? 'disabled' : ''}>Post the smaller deed</button>
+            <button class="primary" data-shrink-post ${carryFits ? '' : 'disabled'}>Post the smaller deed</button>
           </div>
           <div class="row right"><button class="tr-quiet" data-shrink-cancel>Never mind</button></div>`
         : `<div class="row right undone-acts">
             <button class="tr-quiet" data-let>Let it go</button>
-            <button data-shrink ${full ? 'disabled' : ''} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
-            <button data-carry ${full ? 'disabled' : ''} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
+            <button data-shrink ${carryFits ? '' : 'disabled'} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
+            <button data-carry ${carryFits ? '' : 'disabled'} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
@@ -1058,14 +1109,14 @@ function unfinishedBlock() {
     <div class="quest-block undone-block" data-kind="undone">
       <h2>Left Undone <span class="sub">no XP lost, whichever you choose</span></h2>
       <p class="muted">Posted, and not done. A miss is a clue, not a crime — carry each to today, make it smaller, or let it go.</p>
-      ${full ? `<p class="muted">Today’s board is full (${CONFIG.quests.dailyMax} deeds). Take one down, or let these go.</p>` : ''}
-      ${rows}
+      ${carryFits ? `<p class="muted" data-day-left>${lengthLabel(room.left)} left today.</p>` : `<p class="muted" data-day-full>${dayFullWords(room.left, { today: true })}</p>`}
+      <div class="undone-list">${rows}</div>
       ${pattern}
     </div>`;
 }
 
 function bindUnfinished() {
-  for (const el of boardBody.querySelectorAll('[data-undone]')) {
+  for (const el of journalBody.querySelectorAll('[data-undone]')) {
     const i = Number(el.dataset.undone);
     const u = unfinishedDeeds()[i];
     if (!u) continue;
@@ -1080,7 +1131,7 @@ function bindUnfinished() {
     }
     const settle = (fate, text) => {
       if (!settleUnfinished(i, fate, { text, reason: st().reason })) {
-        toast(fate === 'shrink' ? 'Write it smaller than it was.' : 'Today’s board is full.', 'grim');
+        toast(fate === 'shrink' && (!String(text ?? '').trim() || String(text).trim() === u.text) ? 'Write it smaller than it was.' : dayFullWords(dayRoom(dailyDeeds()).left, { today: true }), 'grim');
         return;
       }
       settling.delete(key);
@@ -1095,7 +1146,7 @@ function bindUnfinished() {
           : 'It slipped once. Give it an hour today — and a place.';
       }
       toast(
-        fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
+        fate === 'carry' ? 'Carried to today.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
         fate === 'let' ? '' : 'gold'
       );
       renderBoard();
@@ -1147,9 +1198,9 @@ function renderBoard() {
           <button data-epic-edit>Rewrite</button>
         </div>`;
 
-  const hoursBox = boardBody.querySelector('[data-cal-hours]');
+  const hoursBox = journalBody.querySelector('[data-cal-hours]');
   const prevScroll = hoursBox ? { day: hoursBox.dataset.day, top: hoursBox.scrollTop } : null;
-  boardBody.innerHTML = `
+  journalBody.innerHTML = `
     ${unfinishedBlock()}
     ${calendarBlock(`+${r.daily.xpPer15} XP each 15 minutes · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
@@ -1196,7 +1247,7 @@ function bindBoard() {
   bindUnfinished();
   bindCalendar();
   // posting: one box per kind (the daily's adds another deed to today's list)
-  for (const block of boardBody.querySelectorAll('.quest-block[data-kind]')) {
+  for (const block of journalBody.querySelectorAll('.quest-block[data-kind]')) {
     const kind = block.dataset.kind;
     const input = block.querySelector('[data-input]');
     const postBtn = block.querySelector('[data-post]');
@@ -1214,7 +1265,7 @@ function bindBoard() {
   }
 
   // a posted quest's own buttons
-  for (const el of boardBody.querySelectorAll('[data-slot]')) {
+  for (const el of journalBody.querySelectorAll('[data-slot]')) {
     const slot = el.dataset.slot;
     el.querySelector('[data-complete]')?.addEventListener('click', () => {
       if (!sageEnabled()) {
@@ -1278,10 +1329,10 @@ function bindBoard() {
     });
   }
 
-  const epicInput = boardBody.querySelector('[data-epic-input]');
+  const epicInput = journalBody.querySelector('[data-epic-input]');
   if (epicInput) {
     epicInput.addEventListener('keydown', (e) => e.stopPropagation());
-    boardBody.querySelector('[data-epic-save]').addEventListener('click', () => {
+    journalBody.querySelector('[data-epic-save]').addEventListener('click', () => {
       if (!epicInput.value.trim()) return;
       setEpicText(epicInput.value);
       editingEpic = false;
@@ -1289,17 +1340,17 @@ function bindBoard() {
       renderBoard();
     });
   }
-  boardBody.querySelector('[data-epic-edit]')?.addEventListener('click', () => {
+  journalBody.querySelector('[data-epic-edit]')?.addEventListener('click', () => {
     editingEpic = true;
     renderBoard();
   });
-  boardBody.querySelector('[data-epic-update]')?.addEventListener('click', () => {
-    const v = Number(boardBody.querySelector('[data-epic-pct]').value);
+  journalBody.querySelector('[data-epic-update]')?.addEventListener('click', () => {
+    const v = Number(journalBody.querySelector('[data-epic-pct]').value);
     setEpicProgress(v);
     toast(`The great work stands at ${getState().quests.epic.progressPct}%.`, 'gold');
     renderBoard();
   });
-  boardBody.querySelector('[data-epic-pct]')?.addEventListener('keydown', (e) => e.stopPropagation());
+  journalBody.querySelector('[data-epic-pct]')?.addEventListener('keydown', (e) => e.stopPropagation());
 }
 
 // ---------- Character Sheet (the Tome) ----------
@@ -1312,7 +1363,7 @@ function deedDate(ymd) {
 }
 
 function deedRows(history) {
-  if (!history.length) return `<p class="muted">No deeds written yet. The board is waiting.</p>`;
+  if (!history.length) return `<p class="muted">No deeds written yet. Your journal is waiting.</p>`;
   return [...history]
     .reverse()
     .map((h) => {
@@ -1349,7 +1400,7 @@ function patternSection() {
   const p = dailyPattern(30);
   const posted = p.done + p.undone;
   if (!posted) {
-    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show you where your days go and where they slip.</p>`;
+    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Set them in your journal — in a few days this will show you where your days go and where they slip.</p>`;
   }
   const rows = [
     `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
@@ -1386,7 +1437,7 @@ function patternSection() {
       <p class="muted">Try this: ${REASON_HINTS[why[0][0]]}</p>
     </div>`);
   } else if (p.undone) {
-    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show you what stops you most often.</p>`);
+    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why in your journal — this will show you what stops you most often.</p>`);
   }
   return `<div data-pattern>${rows.join('')}</div>`;
 }
@@ -1514,58 +1565,6 @@ function renderTome() {
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-function nightDate(iso) {
-  const d = new Date(iso);
-  return `${WEEKDAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
-}
-
-function nightTime(iso) {
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-}
-
-const NIGHT_TAGS = {
-  dawn: ['well rested', 'tag-gold'],
-  late: ['up too late', 'tag-grim'],
-  unwitnessed: ['morning not logged', ''],
-};
-
-function renderLedger() {
-  const log = getState().sleep.log;
-  const week = log.slice(-7).reverse(); // newest morning first
-  const wellRested = week.filter((n) => n.verdict === 'dawn').length;
-
-  const rows = week
-    .map((n) => {
-      const [tagText, tagClass] = NIGHT_TAGS[n.verdict] ?? ['—', ''];
-      let times = `in bed ${nightTime(n.bed)}`;
-      if (n.wake) {
-        const mins = Math.max(0, Math.round((new Date(n.wake) - new Date(n.bed)) / 60000));
-        times += ` · up ${nightTime(n.wake)} · ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
-      } else {
-        times += ' · no morning logged';
-      }
-      return `<div class="deed">
-        <span class="deed-date">${nightDate(n.wake ?? n.bed)}</span>
-        <span class="deed-text">${times}</span>
-        <span class="deed-tag ${tagClass}">${tagText}</span>
-      </div>`;
-    })
-    .join('');
-
-  ledgerBody.innerHTML = `
-    <div class="sheet-section">
-      <p class="muted">Sleep in your cot to log the night; come back in the morning to log the morning.
-      Seven hours in bed and back by ${CONFIG.sleep.wakeByHour} o&#8217;clock earns the Well-Rested bonus.</p>
-      ${
-        week.length
-          ? `<div class="kv"><span>This week</span>
-              <span class="v">${wellRested} of ${week.length} night${week.length === 1 ? '' : 's'} well-rested</span></div>
-            <div class="deed-list">${rows}</div>`
-          : `<p class="muted" style="text-align:center; margin-top:14px">No nights recorded yet.
-              Sleep in your cot, and the morning will be counted.</p>`
-      }
-    </div>`;
-}
 
 // ---------- the wares' pictures and their "read more" (shop + chest) ----------
 
@@ -1603,93 +1602,6 @@ function bindWareToggles(body, rerender) {
       else openWares.add(id);
       sfx.page();
       rerender();
-    });
-  }
-}
-
-// ---------- The Chapwoman's Cart (open by day: CONFIG.shop.opens–closes) ----------
-
-const SHOP_SECTIONS = [
-  ['hand', 'Wares for the Hand'],
-  ['home', 'Wares for the Home'],
-  ['comforts', 'Small Comforts'],
-];
-
-function renderShop() {
-  const s = getState();
-  const rankIdx = (title) => CONFIG.ranks.findIndex((r) => r.title === title);
-  const today = todayStr();
-  const carried = stockOn(today);
-  const owned = (item) => item.once && s.shop.owned.includes(item.id);
-  // the wares still to be had that are not on her cart today, soonest first
-  const later = CONFIG.shop.items
-    .filter((i) => !owned(i) && !carried.includes(i.id))
-    .map((i) => ({ item: i, days: daysUntil(i.id, today) }))
-    .filter((w) => w.days !== null)
-    .sort((a, b) => a.days - b.days);
-  const whenWords = (d) => (d === 1 ? 'tomorrow' : `in ${d} days`);
-
-  const sections = SHOP_SECTIONS.map(([cat, title]) => {
-    const rows = CONFIG.shop.items
-      .filter((i) => i.category === cat && carried.includes(i.id) && !owned(i))
-      .map((item) => {
-        const locked = item.minRank && rankIdx(s.rank) < rankIdx(item.minRank);
-        const larderFull = item.id === 'loaf' && s.chest.loaves >= CONFIG.chest.larderCap;
-        const action = locked
-          ? `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`
-          : `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
-            title="${larderFull ? 'The larder in your chest is full.' : ''}">${item.price}c</button>`;
-        return `<div class="deed ware${locked ? ' locked' : ''}">
-          ${warePic(item)}
-          <span class="deed-text"><b>${item.name}</b> — <span class="muted">${item.flavor}</span>
-            ${wareMoreLink(item)}</span>
-          ${action}
-          ${wareMore(item)}
-        </div>`;
-      })
-      .join('');
-    const none = `<p class="muted" data-shop-none="${cat}">Nothing of this kind on her cart today.</p>`;
-    return `<div class="sheet-section"><h2>${title}</h2>${rows || none}</div>`;
-  }).join('');
-
-  const laterRows = later
-    .map(
-      ({ item, days }) =>
-        `<li data-stock-later="${item.id}"><b>${item.name}</b> <span class="muted">— ${whenWords(days)}, ${item.price}c</span></li>`
-    )
-    .join('');
-  const laterSection = later.length
-    ? `<div class="sheet-section"><h2>Coming Another Day</h2>
-        <p class="muted">Her wares change from day to day, and each one comes round at least once every
-          ${CONFIG.shop.rotation} days. Bread she brings every day.</p>
-        <ul class="stock-later">${laterRows}</ul></div>`
-    : '';
-
-  shopBody.innerHTML = `
-    <div class="sheet-section">
-      <div class="kv"><span>Your purse</span><span class="v">${s.coins} coins</span></div>
-      <p class="muted">The peddler sells comfort and swagger. Virtue is not for sale, at any price.
-        Click an item&#8217;s picture to read more about it.</p>
-    </div>
-    ${sections}
-    ${laterSection}`;
-
-  bindWareToggles(shopBody, renderShop);
-
-  for (const btn of shopBody.querySelectorAll('[data-buy]')) {
-    btn.addEventListener('click', () => {
-      const res = buyItem(btn.dataset.buy);
-      if (res.ok) {
-        const where = res.item.id === 'loaf' ? ' It’s waiting in your chest at home.' : '';
-        toast(`${res.item.name} — bought and paid for.${where}`, 'gold');
-        sfx.questDone();
-        shopActions.onPurchase(res.item);
-      } else if (res.why === 'coins') {
-        toast('You don’t have enough coins for that.', 'grim');
-      } else if (res.why === 'stock') {
-        toast('She hasn’t that on her cart today — look for it another day.', 'grim');
-      }
-      renderShop();
     });
   }
 }
@@ -1773,7 +1685,7 @@ function renderChest() {
           <span class="muted">${
             loaves
               ? 'A loaf heals every wound at once. Bread keeps; eat it when you’re hurt.'
-              : `Empty. The peddler sells loaves at her cart, ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`
+              : 'Empty.'
           }</span>
           ${wareMoreLink(loaf)}
         </div>
@@ -1797,10 +1709,9 @@ function renderChest() {
 
 // ---------- open/close ----------
 
-function close() {
-  if (!open) return;
-  const was = open;
-  open = null;
+// what a journal page holds while it is shown (a form half filled, a deed open), let go
+// as he turns to another page or shuts the journal
+function resetPages() {
   pickFor = null;
   picked = [];
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
@@ -1811,21 +1722,28 @@ function close() {
   calDay = calAdd = calOpen = calMove = calFocus = null;
   calNote = '';
   calDraft = BLANK_DRAFT();
+  resetVow();
+  resetSleep();
+}
+
+function close() {
+  if (!open) return;
+  resetPages();
   openWares.clear();
   resetTreasury();
-  resetVow();
+  const was = open; // (the smith's panel is told it is shut: below)
+  open = null;
   resetSettings();
+  settingsPanel.classList.remove('tab-switch');
+  journalPanel.classList.remove('tab-switch');
   overlay.classList.add('hidden');
-  boardPanel.classList.add('hidden');
+  journalPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
-  ledgerPanel.classList.add('hidden');
   treasuryPanel.classList.add('hidden');
-  shopPanel.classList.add('hidden');
   settingsPanel.classList.add('hidden');
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
-  vowPanel.classList.add('hidden');
   smithPanel.classList.add('hidden');
   if (was === 'smith') smithView?.close();
   onOpenChange(false);
@@ -1840,38 +1758,88 @@ function resumeGame() {
   shopActions.onResume();
 }
 
-// which panel is open ('board', 'map', …), or null
+// a tab of the Esc panel: Settings and Character are the settings panel's own;
+// Journal is the journal panel, on its first page (last night's question first, if one waits)
+function showEscTab(id) {
+  if (id === 'journal') return openPanel('journal', { page: sleepAsks() ? 'sleep' : 'deeds' });
+  if (open !== 'settings') openPanel('settings');
+  showSettingsTab(id);
+}
+
+// which panel is open ('journal', 'map', …), or null
 export function openPanelId() {
   return open;
 }
 
-export function openPanel(id) {
+// the journal's page shown ('deeds' | 'sleep' | 'vow'), or null when it is shut
+export function openJournalPage() {
+  return open === 'journal' ? journalPage : null;
+}
+
+// draw the journal's page: its tab chosen, its body, its hint
+function renderJournal() {
+  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) {
+    const on = b.dataset.journalPage === journalPage;
+    b.classList.toggle('chosen', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  const hint = journalPanel.querySelector('.panel-hint');
+  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc to return to the game · the candle keeps burning' : 'Esc to return to the game';
+  journalPanel.scrollTop = 0;
+  if (journalPage === 'sleep') renderSleep(journalBody);
+  else if (journalPage === 'vow') renderVow(journalBody);
+  else renderBoard();
+}
+
+// another page of the journal, while it is open
+export function showJournalPage(page) {
+  if (open !== 'journal' || (!PAGE_OF[page] && !JOURNAL_PAGES.some(([id]) => id === page))) return;
+  const to = PAGE_OF[page] ?? page;
+  if (to === journalPage) return;
+  resetPages();
+  journalPage = to;
+  sfx.page();
+  renderJournal();
+}
+
+export function openPanel(id, opts) {
+  // the journal's old names open it on their page
+  if (PAGE_OF[id]) {
+    opts = { ...opts, page: PAGE_OF[id] };
+    id = 'journal';
+  }
+  if (id === 'journal') {
+    const page = opts?.page && JOURNAL_PAGES.some(([p]) => p === opts.page) ? opts.page : 'deeds';
+    if (open === 'journal' && page !== journalPage) resetPages();
+    journalPage = page;
+  }
+  // one panel giving way to another: what the one going held is let go (as close() would)
+  if (open === 'journal' && id !== 'journal') resetPages();
+  if (open === 'settings' && id !== 'settings') resetSettings();
+  // from tab to tab of the Esc panel (the settings and the journal): no easing in, as one sheet
+  const tabSwitch = (open === 'settings' && id === 'journal') || (open === 'journal' && id === 'settings');
+  settingsPanel.classList.toggle('tab-switch', tabSwitch);
+  journalPanel.classList.toggle('tab-switch', tabSwitch);
   open = id;
   sfx.page();
   overlay.classList.remove('hidden');
-  boardPanel.classList.toggle('hidden', id !== 'board');
+  journalPanel.classList.toggle('hidden', id !== 'journal');
   tomePanel.classList.toggle('hidden', id !== 'tome');
-  ledgerPanel.classList.toggle('hidden', id !== 'ledger');
   treasuryPanel.classList.toggle('hidden', id !== 'treasury');
-  shopPanel.classList.toggle('hidden', id !== 'shop');
   settingsPanel.classList.toggle('hidden', id !== 'settings');
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
-  vowPanel.classList.toggle('hidden', id !== 'vow');
   smithPanel.classList.toggle('hidden', id !== 'smith');
-  if (id === 'board') renderBoard();
-  else if (id === 'ledger') renderLedger();
+  if (id === 'journal') renderJournal();
   else if (id === 'treasury') renderTreasury(treasuryBody);
-  else if (id === 'shop') renderShop();
   else if (id === 'settings') {
     settingsAt = performance.now();
-    renderSettings(settingsBody, resumeGame);
+    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'));
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
-  else if (id === 'vow') renderVow(vowBody);
   else if (id === 'smith') smithView?.open(); // (empty until Martia's chunk has handed in who draws it)
   else renderTome();
   onOpenChange(true);
@@ -1895,28 +1863,32 @@ export function initPanels(openChangeCallback, shopHooks) {
   onOpenChange = openChangeCallback;
   if (shopHooks) shopActions = { ...shopActions, ...shopHooks };
   overlay = document.getElementById('panel-overlay');
-  boardPanel = document.getElementById('quest-panel');
+  journalPanel = document.getElementById('journal-panel');
+  journalTabs = document.getElementById('journal-tabs');
+  journalTop = document.getElementById('journal-top');
   tomePanel = document.getElementById('tome-panel');
-  ledgerPanel = document.getElementById('ledger-panel');
   treasuryPanel = document.getElementById('treasury-panel');
-  shopPanel = document.getElementById('shop-panel');
   settingsPanel = document.getElementById('settings-panel');
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
-  vowPanel = document.getElementById('vow-panel');
   smithPanel = document.getElementById('smith-panel');
   smithBody = document.getElementById('smith-body');
-  boardBody = document.getElementById('quest-body');
+  journalBody = document.getElementById('journal-body');
   tomeBody = document.getElementById('tome-body');
-  ledgerBody = document.getElementById('ledger-body');
   treasuryBody = document.getElementById('treasury-body');
-  shopBody = document.getElementById('shop-body');
   settingsBody = document.getElementById('settings-body');
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
-  vowBody = document.getElementById('vow-body');
+  // the journal's three pages, a tab each (drawn once here; renderJournal marks the one shown)
+  journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
+  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
+  // over them, the Esc panel's row of tabs (Journal chosen), and the way back to the game
+  journalTop.innerHTML = escTabsHtml('journal');
+  journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
+  for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
+  journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
 
   // an Esc pressed with nothing in particular in focus — not in a box, nor in
   // one of the school's overlays (the notebook, the library, the slate), which

@@ -70,7 +70,7 @@ want(CEILING.contest === 10 && CEILING.race === 10, `the square's and the race's
 S.loadState();
 const scene = new THREE.Scene();
 let clockNow = new RealDate(2026, 5, 3, 13, 0, 30);
-const world = buildWorld(scene, 'clock', () => clockNow, () => clockNow, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => clockNow, () => clockNow, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const city = await world.martia.load();
 want(['smithy', 'restaurants', 'bar', 'square', 'racecourse', 'strip'].every((id) => id in city.sites), `the real city's sites are ${Object.keys(city.sites)}`);
 city.furnishAll?.();

@@ -3,7 +3,11 @@ import { CONFIG } from '../state/config.js';
 import { hash2, smoothstep } from '../scene/meshUtils.js';
 import { glowSprite } from '../scene/sprites.js';
 import { daylight } from '../scene/daylight.js';
-import { buildWoman, createWomanAnimator } from './figure.js';
+import { buildWoman, createWomanAnimator, FIGURE } from './figure.js';
+import { createChores } from './chores.js';
+
+// her body's measures, for a chore's hand places (householder.js's own)
+const WOMAN_D = { H: FIGURE.hip + FIGURE.spine + FIGURE.shoulderY, upper: FIGURE.upperArm, fore: FIGURE.forearm, tall: FIGURE.height };
 
 // A woman of the folk at home: a villager with a house of her own, a day of
 // her own, and a door that works. The woman of the flax garth (flaxwife.js)
@@ -23,6 +27,9 @@ import { buildWoman, createWomanAnimator } from './figure.js';
 //
 // Her house must mark c.mark('seat') where she sits and c.mark('light') where
 // her rushlight burns, and have a live front door (src/scene/cottage.js).
+// A seat marked { stands: true } is no seat: she STANDS there at her work
+// (`F.chore`, a chore of chores.js — the weaver's daughter spins at her door),
+// and everything that says "bench" below means that spot.
 
 // her door's leaf, radians open: shut · ajar, as she leaves it while she sits out · wide, to pass through
 const SHUT = 0;
@@ -71,14 +78,16 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
 
   // the spots she uses
   const SEAT = { x: seat.x, z: seat.z }; // the middle of her bench
+  const stands = !!seat.stands; // she stands at her work, there (no bench)
+  const choreName = F.chore ?? 'spin';
   // She is built before her spots are named: where she stands to sit down is hers to say (figure.js: her feet stay
   // there while her hips go back onto the seat). The seat's height is taken from the ground her feet are on.
   const rig = buildWoman(look);
   rig.group.name = id;
   const stood = from(SEAT, 0, 0.24);
-  const anim = createWomanAnimator(rig, { seatHeight: seat.y - terrainHeight(stood.x, stood.z) });
+  const anim = createWomanAnimator(rig, stands ? { chores: createChores(rig, WOMAN_D), seed: hash2(seat.x * 7, seat.z * 13) * 1e4 } : { seatHeight: seat.y - terrainHeight(stood.x, stood.z) });
   scene.add(rig.group);
-  const RISEN = from(SEAT, 0, anim.seatBack); // on her feet before the bench — and where she IS, seated on it
+  const RISEN = stands ? SEAT : from(SEAT, 0, anim.seatBack); // on her feet before the bench — and where she IS, seated on it
   const DOORSTEP = from(door, 0, 0.62); // before her door
   // Her way between the two goes out round the bench's end: straight along the wall, her skirt went through the
   // plank's front edge and the basket on it. (Two marks, well out: past her own knees' place, and past the distaff.)
@@ -120,7 +129,13 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
   let atBench = false; // on the bench or getting on or off it
   let leaf = SHUT; // her door, radians open
   let leafTo = SHUT;
-  const intent = { seat: 0, sew: false, work: false, gaze: null, speak: false, light: false }; // (no pace: she measures her own going)
+  const intent = { seat: 0, sew: false, work: false, gaze: null, speak: false, light: false, chore: null }; // (no pace: she measures her own going)
+  // at her work, or not: her needle (seated), or her chore (standing)
+  const setWork = (on) => {
+    if (stands) intent.chore = on ? choreName : null;
+    else intent.sew = on;
+  };
+  const working = () => (stands ? !!intent.chore : intent.sew);
   let speed = 0; // how fast she is going, units a second
   let pin = pinned;
   let engaged = false; // a talk is in hand: she attends to him, and keeps where she is
@@ -197,6 +212,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
   };
   const sit = () => (dt) => {
     atBench = true;
+    if (stands) return true; // (she stands to her work: there is nothing to sit on)
     intent.seat = 1;
     facing = turnToward(facing, seat.facing, 1 - Math.exp(-dt * 8)).facing;
     return anim.seat01 > 0.985;
@@ -215,7 +231,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
     pos.x = at.x;
     pos.z = at.z;
     facing = turned;
-    Object.assign(intent, { seat: 0, sew: false, work, light: daylight.night > 0.5 });
+    Object.assign(intent, { seat: 0, sew: false, chore: null, work: stands ? false : work, light: daylight.night > 0.5 });
     speed = 0;
     anim.reset(intent);
     rig.group.visible = true;
@@ -239,13 +255,13 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
       walk(RISEN),
       turn(seat.facing),
       sit(),
-      now(() => (intent.sew = true)),
+      now(() => setWork(true)),
     ];
   }
   // off the bench and in at her door, which she shuts behind her
   function goIn() {
     where = 'within';
-    plan = [now(() => (intent.sew = false)), wait(0.6), rise(), now(() => (leafTo = WIDE)), walk(ROUND[0]), walk(ROUND[1]), walk(DOORSTEP), walk(SILL), walk(WITHIN), now(vanish), swing(SHUT)];
+    plan = [now(() => setWork(false)), wait(0.6), rise(), now(() => (leafTo = WIDE)), walk(ROUND[0]), walk(ROUND[1]), walk(DOORSTEP), walk(SILL), walk(WITHIN), now(vanish), swing(SHUT)];
   }
   // to her doorway: someone has knocked (after she is abed it takes her longer)
   function answer() {
@@ -268,7 +284,8 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
       where = 'bench';
       atBench = true;
       appear(RISEN, seat.facing, true);
-      Object.assign(intent, { seat: 1, sew: true });
+      intent.seat = stands ? 0 : 1;
+      setWork(true);
       anim.reset(intent);
       leaf = leafTo = AJAR;
     } else {
@@ -350,7 +367,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
     intent.gaze = engaged || held || (sees && (glance > 0 || where === 'door')) ? eyes : null;
     // after dark she has a light by her: in the nip on her wall while she sits, in her hand on her feet
     const dark = smoothstep(daylight.night, 0.3, 0.75);
-    const seated = atBench && anim.seat01 > 0.5;
+    const seated = atBench && (stands ? plan.length === 0 : anim.seat01 > 0.5); // (at her place: her light is in the nip on the wall)
     intent.light = dark > 0.05 && !seated;
     if (rig.group.visible) anim.update(dt, intent);
     wallFlame.visible = rig.group.visible && seated && dark > 0.05;
@@ -440,7 +457,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
   api.engage = () => {
     engaged = true;
     anim.blink();
-    intent.sew = false;
+    setWork(false);
     doorIdle = 0;
   };
   // …and ends: back to her work, on her way — or, from her doorway, back within
@@ -451,7 +468,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
     quiet = 0.9; // the key that said goodbye is not also a new greeting
     goOn = plan.length > 0; // stopped on her way: she finishes it now, though he stands there yet
     checkIn = 4; // a breath before she thinks of the hour again
-    if (where === 'bench' && atBench) intent.sew = true;
+    if (where === 'bench' && atBench) setWork(true);
     else if (where === 'door' && plan.length === 0) withdraw();
   };
   api.speaking = (on) => {
@@ -466,7 +483,7 @@ export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepA
     if (atOnce) place(wanted());
   };
   // for the smoke suite
-  api.state = () => ({ lamp: lamp.intensity, where, stance: api.stance(), held, settled: plan.length === 0, steps: plan.length, shown: rig.group.visible, seat: anim.seat01, leaf, leafTo, solid, engaged, pin, sewing: intent.sew, stitch: anim.stitch(), x: pos.x, z: pos.z, y: rig.group.position.y, facing });
+  api.state = () => ({ lamp: lamp.intensity, where, stance: api.stance(), held, settled: plan.length === 0, steps: plan.length, shown: rig.group.visible, seat: anim.seat01, leaf, leafTo, solid, engaged, pin, sewing: working(), chore: intent.chore, stands, stitch: anim.stitch(), x: pos.x, z: pos.z, y: rig.group.position.y, facing });
   api.places = { SEAT, RISEN, ROUND, DOORSTEP, SILL, WITHIN, door, seat };
   api.rig = rig;
   api.lights = [lamp, wallFlame]; // what of her stands outside her rig (Martia's hide: main.js homeExtras)

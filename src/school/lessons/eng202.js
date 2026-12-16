@@ -3740,3 +3740,211 @@ export const ENG202 = [
     },
   },
 ];
+
+export const EXAM = [
+  {
+    ask: 'An email to your manager opens with two lines about the weekend. The ask, a signature on a form by Friday, sits in the fourth paragraph. What is the main problem?',
+    replies: [
+      'It is too warm and friendly for a work email.',
+      'The ask is buried; it belongs in the first line or two.',
+      'It should be sent as a formal memo instead.',
+      'The subject line should be longer to explain it all.',
+    ],
+    right: 1,
+    why: 'Busy readers skim. The subject line and the first two lines do most of the work, so the ask and its deadline go up front.',
+  },
+  {
+    ask: 'You need a budget approved, and you also want to ask about the holiday schedule. By the lessons, how do you send these?',
+    replies: [
+      'One email, with the budget first and the holidays at the end',
+      'One email, with both topics named in the subject line',
+      'Two emails, one topic each, each with its own clear subject',
+      'A memo that covers both, sent to the whole team',
+    ],
+    right: 2,
+    why: 'One email, one topic. Separate emails let each subject line say exactly what it is, and neither ask gets lost behind the other.',
+  },
+  {
+    ask: 'A memo recommends switching cleaning vendors. Which order follows BLUF, bottom line up front?',
+    replies: [
+      'Background first, then the details, then the recommendation',
+      'The details first, so the reader trusts the numbers',
+      'A question for the reader first, then the answer at the end',
+      'The recommendation and its main reason, then background and details',
+    ],
+    right: 3,
+    why: 'BLUF puts the conclusion or decision first. The reasons and details follow for the reader who wants them.',
+  },
+  {
+    ask: 'When does a writer draft the executive summary of a short report, and why?',
+    replies: [
+      'Last, because you can only sum up what is already written',
+      'First, because it plans out the rest of the report',
+      'Last, and it goes on the final page as a conclusion',
+      'Never; a manager writes it after reading the report',
+    ],
+    right: 0,
+    why: 'The executive summary is written last and read first: it sums up a finished report and sits at the top for the busy reader.',
+  },
+  {
+    ask: 'A proposal says, "The new lights are LED." Asked "so what?" from the reader\'s side, which revision does the most work?',
+    replies: [
+      'The new lights are modern, high-quality LED fixtures.',
+      'The new lights would cut the hall\'s power bill by about $90 a month.',
+      'LED lighting is a very popular choice these days.',
+      'We strongly believe LED is the best option for the hall.',
+    ],
+    right: 1,
+    why: 'Asking "so what?" turns a feature into a benefit the reader cares about, here money saved, with a number.',
+  },
+  {
+    ask: 'A new boiler costs $12,000 and would save $3,000 a year in fuel. What is its payback period?',
+    replies: ['3 years', '9 years', '4 years', '36 years'],
+    right: 2,
+    why: 'Payback = cost ÷ yearly savings. $12,000 ÷ $3,000 = 4 years.',
+  },
+  {
+    ask: 'Your reader will probably worry that the repair work will disturb tenants. How should your proposal handle that worry?',
+    replies: [
+      'Leave it out, so you do not plant the worry',
+      'Wait until the reader raises it, then reply',
+      'Mention it only in a separate follow-up email',
+      'Answer it in the proposal, before it is raised, with a fact',
+    ],
+    right: 3,
+    why: 'A good proposal answers the doubts before they are raised. A doubt left unanswered is often a reason to say no.',
+  },
+  {
+    ask: 'A résumé bullet reads, "Responsible for answering phones at the front desk." What would improve it most?',
+    replies: [
+      'Start with an action verb and add a result with a true number',
+      'Add adjectives such as "hard-working" and "dedicated"',
+      'Make it two sentences long so it stands out',
+      'Move it to the cover letter, where there is more room',
+    ],
+    right: 0,
+    why: 'A résumé is evidence. A strong bullet is an action verb, what you did, and the result, with a true number.',
+  },
+  {
+    ask: 'What does the lesson say a cover letter is built from?',
+    replies: [
+      'A list of every job you have held, newest first',
+      'A hook, one story that fits their needs, and the ask',
+      'A summary of the résumé, line by line',
+      'Your salary needs, your schedule and your references',
+    ],
+    right: 1,
+    why: 'A cover letter is not a second résumé: it hooks the reader, tells one story that matches what they need, and asks for the next step.',
+  },
+  {
+    ask: 'Which line in an apartment listing breaks the rule to describe the property, never the people?',
+    replies: [
+      'Sunny kitchen with a new gas stove',
+      'A ten-minute walk to the train station',
+      'Perfect for a young couple without kids',
+      'Laundry machines in the building basement',
+    ],
+    right: 2,
+    why: 'Housing ads must describe the home, not who should live there. Naming the "right" tenants by age or family is unfair and can be illegal.',
+  },
+  {
+    ask: 'How should a bad-news email handle the apology?',
+    replies: [
+      'Apologize once, briefly, and move to the new plan',
+      'Open with several lines of apology before the news',
+      'Apologize again in every paragraph to show you care',
+      'Never apologize, since it admits fault',
+    ],
+    right: 0,
+    why: 'Apologize once, briefly. A long apology makes the reader do the comforting, and the news and the new plan should lead.',
+  },
+  {
+    ask: 'You have sent a request and two follow-ups on the same thread, and still no reply. What does the lesson suggest next?',
+    replies: [
+      'Send a third email in all capital letters',
+      'Give up; no reply means the answer is no',
+      'Reply-all to everyone on the original thread',
+      'Change the channel: call, or stop by in person',
+    ],
+    right: 3,
+    why: 'After two follow-ups, change channel. A call or a quick visit often gets the answer that a third email will not.',
+  },
+  {
+    ask: 'A reply says only: "Thanks for asking. I can\'t join the committee this term." By the lesson, what is it missing?',
+    replies: [
+      'A longer thank-you at the start',
+      'An honest reason and an alternative',
+      'An apology in every sentence',
+      'A clearer, more direct no',
+    ],
+    right: 1,
+    why: 'A polite no has four parts: a thank-you, a plain no, an honest reason and an alternative. This one has only the first two.',
+  },
+  {
+    ask: 'An editor cuts a 400-word draft down to 300 words. By what percent was the draft cut?',
+    replies: ['33%', '75%', '100%', '25%'],
+    right: 3,
+    why: 'A cut is measured against the original: (before − after) ÷ before = (400 − 300) ÷ 400 = 25%.',
+  },
+  {
+    ask: 'Occupancy rose from 80% to 90%. Which statement is correct?',
+    replies: [
+      'It rose 10 percentage points, a 12.5% increase.',
+      'It rose 10%, which is the same as 10 points.',
+      'It rose 12.5 percentage points.',
+      'It rose 11 percentage points, a 10% increase.',
+    ],
+    right: 0,
+    why: 'Points are the plain difference: 90 − 80 = 10 points. Percent change is (new − old) ÷ old = 10 ÷ 80 = 12.5%.',
+  },
+  {
+    ask: 'You send a client an update. Your manager should see it but has nothing to do. Where does the manager\'s address go?',
+    replies: ['In the To line', 'In the Bcc line', 'In the Cc line', 'In a separate email later'],
+    right: 2,
+    why: 'To is for the people who must act; Cc is for those who only need the information. Bcc is for a list of outsiders.',
+  },
+  {
+    ask: 'What three things does every action item in meeting notes need?',
+    replies: [
+      'A topic, a discussion summary and a vote count',
+      'One owner, a task that starts with a verb, and a real date',
+      'The whole team as owner, a goal and "as soon as possible"',
+      'A quote from the meeting, a reason and a priority level',
+    ],
+    right: 1,
+    why: 'An action item has one owner, a verb-led task and a real date. "The team, ASAP" means no one, never.',
+  },
+  {
+    ask: 'Which line should NOT go into an incident report as written?',
+    replies: [
+      'At 7:40 the tenant in 2B reported water on the floor.',
+      'The leak was coming from the pipe under the sink.',
+      'Maria Chen placed buckets and called the plumber at 7:50.',
+      'The tenant was probably careless and caused the leak.',
+    ],
+    right: 3,
+    why: 'An incident report records facts: what you saw, heard or measured. A guess about blame is left out or clearly labeled.',
+  },
+  {
+    ask: 'For your one-page proposal, which ask could a named person actually say yes to?',
+    replies: [
+      'Ask the club adviser to approve $150 for posters by May 2',
+      'Ask the school to make student life better',
+      'Ask the city to fix every park in town',
+      'Ask "whoever is in charge" for more help',
+    ],
+    right: 0,
+    why: 'A good project proposal is small, specific and honest: one named reader, one ask, a number and a deadline.',
+  },
+  {
+    ask: 'After an interview, what thank-you note do the lessons recommend?',
+    replies: [
+      'A long letter that repeats your whole résumé',
+      'Nothing, if the interview seemed to go well',
+      'A note within a day, with one specific point from the talk',
+      'A short note sent a week or two later',
+    ],
+    right: 2,
+    why: 'Thank the interviewer within a day, and mention one specific point you discussed, so the note is clearly about them.',
+  },
+];

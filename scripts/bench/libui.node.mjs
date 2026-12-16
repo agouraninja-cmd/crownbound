@@ -10,11 +10,16 @@
 // so every class that has any is loaded here first; a book is then compiled,
 // and a study deck dealt, without waiting — and what the library itself waits
 // on (loadBook, loadStudyCards, the librarian's "read next") is tried as well.
+// (and the in-game homework's save — the practice sets and the practice tests, never the real test's
+// record — the notebook's Markdown of it, and school/ui.js's names: the modules with a stylesheet load
+// here with it as nothing, as vite would serve it)
+import { register } from 'node:module';
+register(`data:text/javascript,${encodeURIComponent("export async function load(url, context, next) { return url.endsWith('.css') ? { format: 'module', source: '', shortCircuit: true } : next(url, context); }")}`);
 const W = new URL('../../src', import.meta.url).href;
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 globalThis.location = { search: '', href: 'http://localhost/' };
-globalThis.window = { matchMedia: () => ({ matches: true }) };
+globalThis.window = { matchMedia: () => ({ matches: true }), addEventListener() {}, removeEventListener() {} };
 
 let fails = 0;
 const ok = (name, cond, extra = '') => {
@@ -337,6 +342,56 @@ for (const c of CLASSES.filter((x) => x.lessons)) {
   for (const line of (await L.readNext({ done: [], book: { major: null, minor: null, phd: null, track: null, resume: { lesson: `${c.id}-1` } } })).lines) if (line.length > MAX) farLines.push(line);
 }
 ok('every class as his first: every line fits', !farLines.length, farLines.slice(0, 3).join(' | '));
+
+// ---- the in-game homework: the save, the deck it shares, the notebook ----
+const H = await import(`${W}/school/homework.js`);
+ok('no homework on a blank school', Object.keys(S.homeworkAll()).length === 0 && S.homeworkWaiting().length === 0 && S.homeworkOf('cs101-3') === null);
+ok('assignHomework: given once', S.assignHomework('cs101-3') === true && S.assignHomework('cs101-3') === false && S.homeworkOf('cs101-3')?.set === S.homeworkOf('cs101-3').set);
+S.assignHomework('cs101-4');
+ok('the sets waiting, the oldest first', JSON.stringify(S.homeworkWaiting()) === JSON.stringify(['cs101-3', 'cs101-4']));
+const testsBefore = JSON.stringify(S.school().tests ?? null);
+const xpBefore = JSON.stringify(S.getState().stats);
+const coinsBefore = S.getState().coins;
+const historyBefore = S.getState().history.length;
+const r1 = S.recordHomework('cs101-3', { right: 3, of: 5, missed: ['c:cs101-3:x', 'w:loop'] });
+ok('recordHomework: done, best kept, the misses kept', r1.first && r1.best === 3 && S.homeworkOf('cs101-3').done && S.homeworkOf('cs101-3').missed.length === 2 && !S.homeworkWaiting().includes('cs101-3'));
+const r2 = S.recordHomework('cs101-3', { right: 2, of: 5, missed: [] });
+ok('…a worse try keeps the best, and counts the try', !r2.first && r2.best === 3 && S.homeworkOf('cs101-3').tries === 2);
+const pr = S.recordPractice('cs101', { right: 10, of: 12 });
+ok('recordPractice: the best and the share to pass, as the real test’s', pr.best === 10 && pr.tries === 1 && pr.pass === 9 && pr.passed === true && S.practiceOf('cs101').best === 10);
+S.recordPractice('cs101', { right: 4, of: 12 });
+ok('…a worse one keeps the best', S.practiceOf('cs101').best === 10 && S.practiceOf('cs101').tries === 2);
+ok('NEITHER TOUCHES THE REAL TEST’S RECORD', JSON.stringify(S.school().tests ?? null) === testsBefore && !S.school().tests?.cs101);
+ok('nothing is paid: no XP, no coins, no history line', JSON.stringify(S.getState().stats) === xpBefore && S.getState().coins === coinsBefore && S.getState().history.length === historyBefore);
+ok('dropHomework', S.dropHomework('cs101-4') && !S.homeworkOf('cs101-4') && !S.dropHomework('cs101-4'));
+ok('a set in the save is only how it went (no questions kept)', !JSON.stringify(JSON.parse(store.get('crownbound_save')).school.homework).includes('replies'));
+// a homework set's checks and words are the carrel's own cards: a miss can go back into that deck
+const in101 = lessonsOf('cs101');
+const set3 = H.homeworkSet('cs101-3', { lessons: in101, heard: in101.map((l) => l.id), exam: (await import(`${W}/school/lessons/index.js`)).examOf('cs101') });
+const deckIds = new Set(study.studyCards(in101.map((l) => l.id)).map((c) => c.id));
+const shared = set3.items.filter((it) => /^[cw]:/.test(it.id));
+ok(`a set's checks and words are the study deck's own cards (${shared.length} of ${set3.items.length})`, shared.length >= 1 && shared.every((it) => deckIds.has(it.id)));
+// the notebook's Markdown: the homework in the game and in real life
+const nb = await import(`${W}/school/notebook.js`);
+S.assignHomework('cs101-1');
+const md = nb.notebookMarkdown();
+ok('the Markdown: ## Homework, the practice sets in the game (waiting, done), the deeds in real life', /## Homework/.test(md) && /### In the game/.test(md) && /- CS 101 · .* — waiting since \d{4}-\d\d-\d\d/.test(md) && /- CS 101 · .* — done, best 3 of 5 \(2 times\)/.test(md) && /### In real life/.test(md) && /#### CS 101 · /.test(md));
+// school/ui.js: what main.js and the tutors load
+const ui = await import(`${W}/school/ui.js`);
+ok('school/ui.js exports the homework’s sheets and what they are made of', ['openHomework', 'openPractice', 'openDesk', 'homeworkSet', 'lessonItems', 'judgeItem', 'practicePool', 'drawPractice', 'weakLessons'].every((n) => typeof ui[n] === 'function'));
+// a map that came into the save as an array (a hand-edited or foreign save): JSON keeps no string keys of
+// an array, so the writers replace it, and what they write is still there after a reload
+{
+  const saved = JSON.parse(store.get('crownbound_save'));
+  saved.school.homework = [];
+  saved.school.practice = [];
+  saved.library = { ...(saved.library ?? {}), boards: [] };
+  store.set('crownbound_save', JSON.stringify(saved));
+  S.loadState();
+  const wrote = S.assignHomework('cs101-5') && !!S.recordPractice('cs101', { right: 6, of: 12 }) && S.keepBoard('study:0', { v: 1, items: [] });
+  S.loadState();
+  ok('the homework, the practice tests and the boards an array in the save: what is written is kept over a reload', wrote && !!S.homeworkOf('cs101-5') && S.practiceOf('cs101')?.best === 6 && !!S.boardOf('study:0'));
+}
 
 console.log(fails ? `\n${fails} FAILED` : '\nall good');
 process.exit(fails ? 1 : 0);

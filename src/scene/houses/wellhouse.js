@@ -210,8 +210,13 @@ function yoke(w) {
   g.add(mesh(box(0.03, 0.07, 0.05), IRON, { x: handle[0], y: handle[1] + 0.02, z: handle[2] }));
 }
 
+// where the well stands, in the house's own measures — and what it is to a man who can take water
+// into his body (the meric's Absorb: src/ascent/ascent.js reads `water`)
+const WELL_AT = [2.3, 2.62];
+
 export default {
   id: 'wellhouse',
+  water: { u: WELL_AT[0], v: WELL_AT[1], r: 0.7 },
   name: 'The stone house by the well',
   note: 'The stone house by the well — rough stone under mossy thatch; in front, the well’s bare rim, a rope, a bucket, and the mud of every pail ever filled.',
   build(c) {
@@ -232,7 +237,7 @@ export default {
     c.onWall('back', -1.3).add(mesh(hull(daubed.flatMap(([x, y]) => [[x, y, -0.02], [x, y, 0.02]])), tone(WASH.clay, 0.9)));
 
     // ---------- the well, toward the lane ----------
-    const at = [2.3, 2.62];
+    const at = WELL_AT;
     troddenGround(c, ...at);
     const w = well(c, ...at);
     bucketAndRope(w);

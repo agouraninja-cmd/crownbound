@@ -12,16 +12,19 @@ export const CONFIG = {
   // Martia's games share ONE purse: the coins of net winnings the city pays one man in a day (src/state/martiaState.js
   // purseWin). Past it a win pays a ribbon and a line, never coins. Every other number of the city is in src/martia/data/.
   martia: { purse: 30 },
-  saveVersion: 14, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day
+  saveVersion: 15, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day; v15 the fifth virtue, Mindfulness — and the ranks a level higher for it
 
   xpPerLevel: 100, // next level costs 100 × current level
 
+  // By the sum of his FIVE virtues' levels (each begins at 1: a newcomer's sum is 5). Each rank stands one
+  // level higher than it did with four virtues (4 · 12 · 25 · 45 · 70), so that the fifth virtue's first
+  // level raised nobody's rank and the road to each is as long as it was (The Five Virtues, 2026-12-14).
   ranks: [
-    { title: 'Peasant', totalLevels: 4 },
-    { title: 'Squire', totalLevels: 12 },
-    { title: 'Knight', totalLevels: 25 },
-    { title: 'Lord', totalLevels: 45 },
-    { title: 'King', totalLevels: 70 },
+    { title: 'Peasant', totalLevels: 5 },
+    { title: 'Squire', totalLevels: 13 },
+    { title: 'Knight', totalLevels: 26 },
+    { title: 'Lord', totalLevels: 46 },
+    { title: 'King', totalLevels: 71 },
   ],
 
   rewards: {
@@ -38,10 +41,10 @@ export const CONFIG = {
   },
 
   quests: {
-    dailyMax: 10, // deeds the board will take in one day; each pays the daily reward in full
-    calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
+    calendarDays: 7, // days the journal's calendar offers: today and the six after it
     quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
     maxMinutes: 480, // the longest one deed may be set for (8 hours)
+    dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
   },
 
   // The deed's hour (2026-12-03, the owner: "add a reminder when a deed's hour comes
@@ -81,31 +84,22 @@ export const CONFIG = {
   },
 
   // The cot marks a bedtime; the next game load judges it against the dawn.
+  // The journal's Sleep page (2026-12-12): he writes when he means to be in bed and
+  // up, and the game asks after the night whether he was. A tool — it pays nothing.
+  // (The cot's bedtime and the Well-Rested bonus, which paid Wisdom, are gone.)
   sleep: {
-    minHours: 7, // a real night's rest
-    maxHours: 13, // the bedtime must be from last night, not days ago
-    wakeByHour: 8, // back at the game by 08:00 local to count as rising with the dawn
-    wisXp: 10,
-    coins: 10,
-    staminaBonus: 80, // extra cap (and pool) for the rest of the day (doubled with the caps, 2026-12-03)
+    bed: '22:30', // what the plan's two boxes offer before he has written his own
+    wake: '06:30',
+    hours: 7, // a night's rest, as the herb-wife speaks of it
   },
 
-  // The Chapwoman's Cart. The sacred rule: coins buy comfort and swagger,
-  // never virtue — no XP, no streak repair, no stamina is ever for sale.
-  // She keeps her cart by the path every day from `opens` till `closes` (hours
-  // by the player's own clock). She walks her mule up the east road a little
-  // before `opens`, timed to be set up on the hour, and leads it on down the
-  // west road at `closes` (src/scene/cartday.js is her timetable).
+  // The goods he may own: weapons for the hand, comforts for the hovel, bread for
+  // the larder. The peddler who sold them by the path is gone (2026-12-12): they
+  // are to come from the source — fought for, earned, or bought where they are
+  // made — and nothing sells them yet. Owned ones still show (rack, hovel,
+  // chest); `price` is what she asked, kept for whatever comes next. The sacred
+  // rule still holds: coins buy comfort and swagger, never virtue.
   shop: {
-    opens: 8, // 8 AM
-    closes: 17, // 5 PM
-    pace: 1.2, // how fast she and the mule walk the road, units a second (he walks 4.2)
-    // Her stock turns over day by day (src/state/stock.js): bread every day,
-    // and of everything else a share, so that each ware comes round once in
-    // every `rotation` days. ?stock=all (and the test world's `stock all`)
-    // has her carry everything.
-    always: ['loaf'],
-    rotation: 3,
     items: [
       // wares for the hand (gear; damage/reach read by main.js)
       { id: 'cudgel', name: 'an oak cudgel', flavor: 'Twice the argument of a stick.',
@@ -142,7 +136,7 @@ export const CONFIG = {
   },
 
   // The chest by the cot keeps the larder; the hand holds one weapon and the peg rack by the door the rest;
-  // loaves bought from the chapwoman wait in its larder until eaten (a full
+  // loaves wait in its larder until eaten (a full
   // heal, wounded only). Still the sacred rule — bread mends HP, nothing more.
   chest: {
     larderCap: 6, // loaves the chest can keep at once
@@ -219,12 +213,38 @@ export const CONFIG = {
     timeoutMs: 45000,
   },
 
+  // The library's tutors (src/ai/tutor.js, The Tutors and the Quiet Rooms, 2026-12-13): the same model
+  // as the professors, through the game's server — so the server's rules (keyed by model and the most
+  // max_tokens any use of it asks) need no change — but at LOW effort: a tutor's turn is a short one.
+  // Unlike the professors, every answer is priced high before it is asked and never asked at `maxCents`
+  // or more, and at most `perDay` are asked a day on the device (counted outside the save, as the folk's
+  // are): one visitor's day on the server is shared by every AI use. `turns` exchanges of one sitting are
+  // sent back with each question (the server takes 40 messages at most). Keep `price` the teacher's.
+  tutor: {
+    model: 'claude-sonnet-5-5',
+    effort: 'low',
+    fallbacks: true,
+    price: { input: 2, output: 10 },
+    maxTokens: 3000,
+    maxCents: 5,
+    perDay: 40,
+    turns: 10,
+    timeoutMs: 45000,
+  },
+
   // A class's final test at Highstrand, taken seated at a desk: `questions` of
   // them drawn from the class’s EXAM (twenty written for each class — their shape
   // is at the top of src/school/lessons/index.js), `pass` of those right to
   // pass, and any number of tries.
+  // `homework`: the set of practice questions a lesson heard leaves in his notebook (src/school/homework.js:
+  // built from that lesson's own checks, problems, translations and words, and one from an earlier lesson —
+  // never from the final test's pool). `practice`: a tutor's practice test, drawn from the lessons heard,
+  // as many questions as the real one and the same share to pass — never recorded as the test.
+  // Neither pays anything (only a lesson's first hearing is logged as a deed).
   school: {
     test: { questions: 12, pass: 9 },
+    homework: { items: 5 },
+    practice: { questions: 12 },
   },
 
   // The roads of the kingdom (src/ui/journey.js): the places he can go now —
@@ -359,15 +379,6 @@ export const CONFIG = {
     plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
   },
 
-  dummy: {
-    // Athleticism XP per hit by hits-so-far-today: heavily diminishing, hard cap
-    xpForHit(hitsToday) {
-      if (hitsToday < 10) return 2;
-      if (hitsToday < 25) return 1;
-      return 0;
-    },
-  },
-
   rats: {
     count: 3,
     hp: 3,
@@ -379,31 +390,39 @@ export const CONFIG = {
     biteCooldown: 1.3,
     wanderRadius: 5,
   },
-  // The Four Paths (v5, The Ascension Arc): what belongs to no one art. The arts
-  // themselves — their costs, waits and blows — are src/state/paths.js.
+  // The paths (v5, The Ascension Arc; The Four Masters; five since The Five Virtues): what belongs to
+  // no one art. The arts themselves — their costs, waits and blows — are src/state/paths.js. He may learn
+  // the arts of every path, each from its own master; each strikes with its OWN path's virtue.
   paths: {
-    minRank: 'Squire', // the rank at which a path is chosen, once and for good
-    powerPerLevel: 0.05, // each level of the path's virtue past the first adds this to every art's power
-    // spells and devices have no weapon to grow with (a sword is bought): they grow with his rank instead
+    minRank: 'Squire', // the rank at which he chooses his mentor (one of CONFIG.masters, for the whole game)
+    powerPerLevel: 0.05, // each level of an art's own virtue past the first adds this to that art's power
+    // spells, devices and sorcery have no weapon to grow with (a sword is bought): they grow with his rank instead
     rankPower: { Peasant: 1, Squire: 1, Knight: 1.6, Lord: 2.2, King: 2.6 },
-    // a swordsman's blows are the weapon in his hand PLUS this, by his rank: a trained arm makes
-    // a stick dangerous, and good steel in it better still
+    // a sword art's blows — and a trained man's plain swing (he has a mentor) — are the weapon in his
+    // hand PLUS this, by his rank: a trained arm makes a stick dangerous, and good steel in it better still
     edge: { Peasant: 0, Squire: 1, Knight: 2, Lord: 3, King: 4 },
     // the share of every blow his outfit turns aside as a Squire, a Knight and a Lord (a King wears a Lord's).
-    // The swordsman's is the best: he has no magic to hide behind.
+    // He wears his TITLE's outfit (the path of his strongest virtue). The meric's is the best of all (the
+    // owner: "the highest defence and health out of any fighting style"): bark and living wood, grown to
+    // him. The swordsman's mail is next: the outfit of a man whose strength is in his arm, not in magic.
     armor: {
+      meric: [0.36, 0.52, 0.68],
       sword: [0.3, 0.45, 0.6],
       artificer: [0.2, 0.3, 0.4],
-      sorcerer: [0.12, 0.2, 0.28],
+      dragic: [0.12, 0.2, 0.28],
       wizard: [0.1, 0.18, 0.25],
     },
-    handsFrom: 'Knight', // from this rank a wizard may cast his lesser spells bare-handed…
-    handsPower: 0.7, // …at this share of their power (his spellcaster does better, and the great spells need it)
+    // …and his health, by his title, against a man's own (player.js maxHp, 20): the meric's alone is more
+    health: { meric: 1.5 },
+    // A wizard's spell thrown from a BARE HAND (his weapon in the other, or nothing at all): any spell, at
+    // any rank, at this share of its power — and ready again in this share of its wait ("less powerful and
+    // more frequent", the owner). Through the wand, the book or the staff it has its full strength (FOCI).
+    hands: { power: 0.7, cooldown: 0.6 },
     aimCone: 0.45, // rad either side of where the camera looks, within which an art turns itself on the nearest foe
     aimRange: 24, // …and no further off than this
     hang: 0.4, // an art done in the air: he falls at this share of his weight while he is at it
   },
-  // The Ascension (v5): one piece of work a rank, given by Sir Warin. Each is won by
+  // The Ascension (v5): one piece of work a rank, given by his mentor. Each is won by
   // arms, or — with Wisdom enough — by wits. They pay coin and a name, never virtue.
   //   at / side: where along the east road it lies (paces from the village, and off to one side)
   //   wits: the level of Wisdom at which the other way through is open
@@ -434,6 +453,22 @@ export const CONFIG = {
     militia: { hp: 40, speed: 4.6, prowl: 1.2, damage: 5, windup: 0.45, cooldown: 1.5, notice: 16 },
   },
 
+  // How strong a mind is, in XP, for the dragic's arts that weigh one against his own (state.js totalXp:
+  // every point of XP he has ever earned, all five virtues together). Dominion and the Body Switch take a
+  // creature with less than HALF his XP; the Aura Blast fells one with less than FOUR FIFTHS of it (each
+  // art's own `under`, src/state/paths.js). A villager's or a master's mind can be heard and spoken to,
+  // never taken (`folk`: what a neighbor's is counted at, for the reading of it).
+  minds: {
+    rat: 15,
+    wolf: 400,
+    alpha: 1500,
+    militia: 2500,
+    bandit: 5000,
+    boar: 6000,
+    chief: 20000,
+    folk: 2000,
+  },
+
   // The miller's night (src/scene/millerday.js): by the player's own clock he
   // walks his rounds from `up` and goes into his shed behind the granary to
   // sleep at `abed`, shutting the door after him.
@@ -442,13 +477,21 @@ export const CONFIG = {
     abed: 21,
   },
 
-  // The miller's strip: a wheat field worked one job per real day — till,
+  // The wheat field: Roger the farmer's, worked one job per real day — till,
   // sow, tend, reap — so the crop grows only across the days you turn up.
   // It pays the purse and never a virtue: no XP is earned in the field.
+  // Since The Farmer's Hand (2026-12-12) Roger takes him on, teaches him each
+  // job's rules (src/state/farming.js), and holds him to them: a rule broken
+  // once is put right and warned of; the same rule broken again, he is turned
+  // off the field for `firedDays`.
   farm: {
-    rows: 10, // ridges in the strip; a day's job is every one of them
-    wage: 4, // coins for a finished day of tilling, sowing or weeding
-    harvestPay: 20, // coins when the wheat is brought in
+    rows: 10, // ridges in the field; a day's job is every one of them
+    wage: 4, // coins for a finished day of tilling, sowing or weeding — and for a day the field was rightly left alone
+    harvestPay: 20, // coins when the wheat is brought in (on a day wage)
+    // …or he works for a SHARE of the crop instead of a wage (chosen before a crop's first furrow): nothing
+    // by the day, and at harvest `full`, less `perSlip` for every rule he broke on that crop (never under 0)
+    share: { full: 60, perSlip: 15 },
+    firedDays: 3, // days turned off the field before Roger will hear of taking him back
     strokeTime: 0.5, // seconds each blow of the hoe (cast of seed, cut of the sickle) takes
     workPace: 1.6, // how fast he works his way along a ridge, a step between blows (units a second; a ridge is ~18)
     workReach: 0.75, // how far ahead of him each blow lands
@@ -473,13 +516,19 @@ export const CONFIG = {
     looks: { height: 67, age: 25 }, // a save that never set them looks as he always did
   },
 
-  // Sir Warin (src/ascent/trainer.js, trainerTalk.js): the knight who keeps the training
-  // yard north-west of the green. He takes a Squire through the choosing of his path and
-  // teaches every art of it. He is "Sir <name>" wherever he is named.
-  knight: {
-    name: 'Warin',
-    reach: 2.7, // E at him from this far off
-    watch: 9, // he turns his head to a man this near
+  // The masters (The Four Masters, 2026-12-07; five since The Five Virtues, 2026-12-14): teachers in
+  // the Brackenwood, one for each kind of fighting. A Squire chooses ONE of them as his mentor, for
+  // the whole game; his mentor gives him the Ascension's work and crowns him. Since One Kind Each
+  // (2026-12-12) every master teaches ONLY his own kind — to any squire, his own or another's.
+  //   honor: the word before the name ("Sir Warin", "Dame Idonea")
+  //   path:  the kind of fighting the master teaches, and the only one (src/state/paths.js PATHS)
+  //   reach: E at the master from this far off · watch: the master turns to a man this near
+  masters: {
+    warin: { name: 'Warin', honor: 'Sir', path: 'sword', reach: 2.7, watch: 9 },
+    idonea: { name: 'Idonea', honor: 'Dame', path: 'wizard', reach: 2.7, watch: 9 },
+    gervase: { name: 'Gervase', honor: 'Master', path: 'artificer', reach: 2.7, watch: 9 },
+    basilia: { name: 'Basilia', honor: 'Lady', path: 'dragic', reach: 2.7, watch: 9 },
+    oswin: { name: 'Oswin', honor: 'Elder', path: 'meric', reach: 2.7, watch: 9 },
   },
 
   // The Vow (state.js, src/state/vow.js, src/ui/vow.js): a thing he has sworn
@@ -510,7 +559,7 @@ export const CONFIG = {
 
   // The folk: villagers with a name, a home, a day of their own and a memory
   // of him (the owner's word for them: "elite NPCs") — as against the
-  // villagers who only nod (the clerk, the miller, the keeper of the cart).
+  // villagers who only nod (the clerk, the miller).
   // Each lives in src/folk/.
   folk: {
     // The spinner of the flax garth, the house the hovel looks out on: the
@@ -539,30 +588,20 @@ export const CONFIG = {
       outByNight: 0.4,
       pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
     },
-    // The thatcher, by the field lane: up on his own roof from first light,
-    // new-laying the front slope a course a day, down his ladders for another
-    // yealm now and then. Gruff, and full of sayings about getting a job done
-    // a piece at a time. Of an evening he sits on his stool at the door
-    // pointing spars; at night he is within, and comes to a knock.
-    thatcher: {
+    // The farmer, at the farmhouse by the wheat field's gate (he was the
+    // thatcher until The Farmer's Hand, 2026-12-12): Roger. The field is his.
+    // By day he is about his yard and at the field's fence; of an evening on
+    // the bench by his door; at night within, and a knock brings him to the
+    // door. He takes a man on as his hand, teaches him how wheat is farmed and
+    // pays him (src/folk/farmer.js his body, farmerTalk.js his words,
+    // src/state/farming.js what he teaches). Gruff, and says a thing once.
+    farmer: {
       name: 'Roger',
-      hail: 5.5, // from up there he sees a stranger coming further off than she does
-      callFor: 9,
-      callGone: 8,
-      reach: 2.6, // how near him (or the foot of his ladder, while he is up it) E is offered
-      knock: 1.7,
-      notice: 7,
-      company: 6.5, // he does not go up, come down or go in while he is this near (not for the clock, anyway)
-      up: 7, // out of his door and up his ladder
-      down: 18, // down off the roof when the sun is: to his stool by the door
-      abed: 21, // in at his door
-      pace: 0.8, // his walk, units a second
-      climb: 0.5, // up or down a ladder, units a second (his hips' rise)
-      trip: [55, 95], // seconds of work on the roof between trips down for another yealm
-      // His front slope: `first` courses down as the house was built, `courses`
-      // in all (eight strakes of three — the house's own file counts them too),
-      // and `perDay` more each real day from the day a save first sees it.
-      roof: { first: 12, courses: 24, perDay: 1 },
+      reach: 2.6, // how near him E is offered
+      knock: 1.7, // how near the middle of his doorstep, to knock
+      up: 5.5, // out at his door, and to work
+      rest: 19, // the day's work put by: to the bench at his door
+      abed: 22, // in at his door
     },
     // The clerk's wife, of the wayside house: she keeps the household's purse
     // as he keeps the Exchequer's, and she will cut what came and went today
@@ -593,6 +632,65 @@ export const CONFIG = {
       outByNight: 0.35,
       pace: 0.7,
     },
+    // Two young women of the village, each at home with a parent who is never
+    // seen. Isabel, the weaver's daughter (src/scene/houses/weaver.js), stands at
+    // her door spinning for her father's loom; Beatrice, the chandler's daughter
+    // (houses/chandler.js), sits peeling rushes for his rushlights. Each is one
+    // of the folk (src/folk/maiden.js): a day by the clock, a door, words of her
+    // own. What else may come of knowing one is `bonds`, below — and is never
+    // told anywhere in the game.
+    weaver: {
+      name: 'Isabel',
+      father: 'Hamo', // the weaver, at his loom within (heard, never seen)
+      chore: 'spin', // what she does at her door, standing (chores.js)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6,
+      abed: 21.5,
+      dinner: [12, 12.67],
+      slot: 25,
+      outByDay: 0.7,
+      outByNight: 0.3,
+      pace: 0.74,
+    },
+    chandler: {
+      name: 'Beatrice',
+      father: 'Nicholas', // the chandler, dipping tallow within (never seen)
+      reach: 2.4,
+      knock: 1.7,
+      notice: 6,
+      company: 6.5,
+      up: 6.5,
+      abed: 21,
+      dinner: [12.25, 13],
+      slot: 20,
+      outByDay: 0.68,
+      outByNight: 0.35,
+      pace: 0.72,
+    },
+  },
+
+  // Bonds & Bloodline. Nothing here is told to the player, on any sheet: it is
+  // what a man finds out for himself by keeping company with one of the two
+  // young women above. Days are real local days. "Days kept" are days on which
+  // he did at least one daily deed — counted, never reset (no streak to lose).
+  // None of it pays anything: no XP, coin, streak or stamina.
+  bonds: {
+    fond: 3, // days he has talked with her before a kind word of his lands
+    walk: 3, // days kept since she grew fond, and…
+    walkVisits: 2, // …days he has come to her since, before she will walk out with him
+    walks: 3, // evenings walked out together before a question can be asked
+    kept: 7, // days kept since they first walked out, before she will say yes
+    banns: 3, // days from her yes to the wedding
+    expecting: 14, // days kept after the wedding before a child is on the way
+    born: 10, // days from then till it is born
+    toddles: 21, // days old: out of the cradle and on its feet
+    grown: 56, // days old: a child who follows him about out of doors
+    evening: 17, // from this hour his wife asks what tomorrow holds
+    tomorrowMax: 3, // deeds she will hold him to, a day
+    follow: 9, // the child keeps within this of him, out of doors near home
   },
 
   // The householders: the folk of the other twenty-one houses. Who each one
@@ -1321,6 +1419,19 @@ export const CONFIG = {
 export function campfireTier(streak) {
   return CONFIG.campfireTiers.find((t) => streak >= t.minStreak).name;
 }
+
+// The five masters in the order their paths are told (src/state/paths.js PATH_ORDER):
+// the swordsman, the wizard, the artificer, the dragic, the meric.
+export const MASTER_ORDER = ['warin', 'idonea', 'gervase', 'basilia', 'oswin'];
+// A master as he is named: "Sir Warin", "Dame Idonea", "Master Gervase", "Lady Basilia", "Elder Oswin".
+export const masterWho = (id) => {
+  const m = Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id] : null;
+  return m ? `${m.honor} ${m.name}` : '';
+};
+// The kind a master teaches (his path id), and the master who teaches a kind: each teaches his own and
+// no other (One Kind Each). null for anything that is not one of them.
+export const pathOfMaster = (id) => (Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id].path : null);
+export const masterOfPath = (pathId) => MASTER_ORDER.find((id) => CONFIG.masters[id].path === pathId) ?? null;
 
 export function rankForTotalLevels(total) {
   let current = CONFIG.ranks[0].title;

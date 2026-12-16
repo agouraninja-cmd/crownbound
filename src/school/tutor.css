@@ -1,0 +1,136 @@
+/* A tutor's sheet (src/school/tutorSheet.js): the library's sheet, wider, with the
+   tutor's own question panel beside the work (the classroom's #sc-ask hides under a sheet). */
+
+.tut-sheet.tut-book {
+  width: min(1180px, calc(100vw - 32px));
+  height: min(820px, calc(100vh - 40px));
+}
+.tut-head .lib-kicker { margin-bottom: 2px; }
+.tut-head h2 { font-size: 26px; }
+.tut-pick { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 2px 0 6px; font-size: 15px; color: var(--ink-faded); }
+.tut-pick label { display: inline-flex; align-items: center; gap: 6px; }
+.tut-pick label[hidden] { display: none; }
+.tut-pick select {
+  font: inherit;
+  font-size: 15px;
+  max-width: min(440px, 70vw);
+  padding: 3px 6px;
+  border: 2px solid var(--ink-faded);
+  border-radius: 3px;
+  background: #fbf3dc;
+  color: var(--ink);
+}
+.tut-pick select:focus { outline: 2px solid var(--sc-teal); }
+.tut-tabs { margin-bottom: 8px; }
+
+.tut-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+}
+.tut-pane { font-size: 17px; line-height: 1.5; padding: 2px 10px 8px 2px; }
+.tut-lesson-title { margin: 2px 0 8px; font-size: 22px; font-weight: normal; }
+.tut-h4 { margin: 16px 0 6px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-faded); font-weight: normal; }
+.tut-small { font-size: 14px; font-style: italic; color: var(--ink-faded); }
+.tut-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+
+.tut-part { margin: 12px 0; }
+.tut-boardpart .lib-board { margin-bottom: 4px; }
+.tut-part-foot { display: flex; justify-content: flex-end; margin-top: 4px; }
+.tut-again {
+  margin: 6px 0 2px;
+  padding: 8px 12px;
+  background: rgba(255, 250, 235, 0.75);
+  border-left: 3px solid var(--sc-gold);
+  border-radius: 2px;
+  font-size: 16px;
+  user-select: text;
+}
+.tut-again[hidden] { display: none; }
+.tut-again.thinking { font-style: italic; color: var(--ink-faded); }
+.tut-again p { margin: 4px 0; }
+.tut-pane .sc-cost, .tut-log .sc-cost { display: block; text-align: right; font-size: 12px; color: var(--ink-faded); font-style: normal; }
+.tut-notes { font-style: italic; color: var(--ink-faded); }
+
+.tut-quiz .lib-replies { margin-top: 4px; }
+.tut-quiz .lib-why + .sc-btn { margin-top: 8px; }
+
+.tut-record { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 6px 0 10px; }
+.tut-record dt { font-weight: bold; }
+.tut-record dd { margin: 0; }
+.tut-result { margin: 6px 0; padding: 6px 10px; background: rgba(47, 127, 122, 0.12); border-radius: 3px; }
+.tut-plan:empty { display: none; }
+.tut-plan {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: rgba(255, 250, 235, 0.75);
+  border-left: 3px solid var(--sc-teal);
+  border-radius: 2px;
+  user-select: text;
+}
+.tut-plan.thinking { font-style: italic; color: var(--ink-faded); }
+.tut-plan p { margin: 4px 0; }
+.tut-lessons { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tut-lessons td { padding: 3px 6px; border-bottom: 1px solid rgba(43, 32, 20, 0.12); vertical-align: top; }
+.tut-lessons td.n { width: 2em; text-align: right; color: var(--ink-faded); }
+.tut-lessons td.s { white-space: nowrap; color: var(--ink-faded); font-size: 14px; }
+.tut-lessons tr.heard td.s:first-of-type { color: var(--sc-teal-dark); }
+.tut-lessons tr.weak td { background: rgba(215, 168, 63, 0.12); }
+
+.tut-hw-list { list-style: none; padding: 0; margin: 4px 0; display: flex; flex-direction: column; gap: 6px; }
+.tut-hw-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 10px; background: rgba(255, 250, 235, 0.55); border: 1px solid var(--parchment-edge); border-left: 4px solid var(--sc-teal); border-radius: 3px; }
+.tut-hw-list.done .tut-hw-row { border-left-color: var(--parchment-edge); }
+.tut-real b { display: block; }
+.tut-steps { margin: 6px 0; padding-left: 22px; }
+.tut-steps:empty { display: none; }
+.tut-steps li { margin: 4px 0; }
+
+/* the question panel */
+.tut-ask {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 12px;
+  background: rgba(255, 250, 235, 0.35);
+  border: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+}
+.tut-ask h3 { margin: 0 0 4px; font-size: 19px; }
+.tut-ask-hint { margin: 0 0 6px; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+.tut-away { margin: 0 0 6px; padding: 4px 8px; font-size: 14px; background: rgba(215, 168, 63, 0.2); border-radius: 3px; }
+.tut-away[hidden] { display: none; }
+.tut-log { flex: 1; overflow-y: auto; min-height: 60px; user-select: text; }
+.tut-log .sc-q { margin: 10px 0 4px; font-style: italic; }
+.tut-log .sc-q::before { content: 'You: '; font-style: normal; font-variant: small-caps; color: var(--ink-faded); }
+.tut-log .sc-a { margin: 0 0 8px; padding: 8px 12px; background: rgba(255, 250, 235, 0.7); border-left: 3px solid var(--sc-teal); border-radius: 2px; font-size: 16px; line-height: 1.4; }
+.tut-log .sc-a p { margin: 4px 0; }
+.tut-log .sc-a .sc-who { display: block; font-variant: small-caps; color: var(--sc-teal-dark); font-size: 14px; }
+.tut-log .sc-a.thinking { font-style: italic; color: var(--ink-faded); }
+.tut-ask-row { display: flex; gap: 6px; margin-top: 6px; }
+.tut-ask-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 17px;
+  padding: 6px 10px;
+  border: 2px solid var(--ink-faded);
+  border-radius: 3px;
+  background: #fbf3dc;
+  color: var(--ink);
+  user-select: text;
+}
+.tut-ask-row input:focus { outline: 2px solid var(--sc-teal); }
+.tut-ask-foot { display: flex; justify-content: flex-start; margin-top: 6px; }
+
+@media (max-width: 980px) {
+  .tut-main { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@media (max-width: 760px) {
+  .tut-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 240px; }
+}
+
+/* put out of sight while a homework set or a practice test (homeworkSheet.js) is laid over it:
+   .sc-overlay's own display would otherwise outrank the hidden attribute */
+.tut-overlay[hidden] { display: none !important; }

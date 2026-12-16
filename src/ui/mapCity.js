@@ -8,7 +8,7 @@
 // disagree with the ground; every note's names and hours are READ from the districts' data (src/martia/data/*.js).
 // Pure: strings only, no DOM. Proofs: scripts/bench/map-martia.node.mjs and the smoke scenario map-city.
 import { CONFIG } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { hourWords } from '../state/dates.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { ROAD, MARTIA, toMap } from '../scene/realm.js';
 import { CITY, GATES, WALL, NORTH_ROAD, SITES, BLOCKS, TERRACES, STALLS, stallRect } from '../scene/martia/plan.js';
@@ -165,7 +165,7 @@ export function cityNotes() {
   };
   return {
     'city-southGate': `${N('southGate')} — the east road comes in here. Its guards keep the city’s one rule: no fighting in the streets.`,
-    'city-gateSquare': `${N('gateSquare')} — the city’s map board, a trough, and a second Quest Board, the same as the one at home.`,
+    'city-gateSquare': `${N('gateSquare')} — the city’s map board, a trough, and a deed board: E there opens your journal on its Deeds page.`,
     'city-strip': `${N('strip')} — the busiest street in the realm: ${count('food')} food and ${count('goods')} goods stalls, ${H(st.hours.open)} to ${H(st.hours.close)}; ${(st.baker ? 1 : 0) + st.hours.nightFood + st.hours.nightGoods} stay open all night.`,
     'city-smithy': `${N('smithy')} — ${sm.names.smith} works the forge ${H(sm.hours.abedTo)} to ${H(sm.hours.abedFrom)}, ${sm.names.apprentice} at night. Arms, armor, sharpening, mending, horse armor.`,
     'city-clockSquare': `${N('clockSquare')} — the top of ${the(N('strip'))}: the clock tower, which strikes the hour, and a fountain.`,

@@ -2,7 +2,7 @@
 // (src/player/playerMesh.js setWeaponMetal / weaponModel), the worn armor layer (src/player/armor.js setMetal) and
 // the horse's barding (src/scene/horse.js buildHorse({ barding }) / setBarding / bardingModel).
 //   node scripts/bench/looks.node.mjs                  every check; the no-gear figure, weapons and horses against
-//                                                      the fingerprints pinned below (taken at BASE cf152f3)
+//                                                      the fingerprints pinned below (taken at main 6bb20f8)
 //   node scripts/bench/looks.node.mjs --base <dir>     …against another checkout's, worked out live instead
 //   node scripts/bench/looks.node.mjs --print [<dir>]  print this tree's (or <dir>'s) no-gear fingerprints
 // Checks:
@@ -11,7 +11,7 @@
 //      for a horse her skin and her joints after a run at each gait. So does a figure, weapon or horse dressed in a
 //      metal and then undressed again (null).
 //   2. budgets: the layer ≤ 220 triangles in every fit and form, and no more meshes than the joints it sits on (one
-//      a joint at most, none on the head: never a helm; bracers only on the wizard's and the sorcerer's robes, and
+//      a joint at most, none on the head: never a helm; bracers only on the wizard's robes and the dragic's bare arms, and
 //      nothing else there); the barding ≤ 260 triangles, plate and mail, on the horse and alone (bardingModel).
 //   3. the horse in barding is still ONE skinned mesh and no other mesh more; her own vertices come first, byte for
 //      byte as they were; the barding's ride only her body, neck, crest and head, rigidly.
@@ -87,7 +87,7 @@ function hashTree(root, { onlyShown = false } = {}) {
 const OUTFIT_SETS = [
   {},
   { crowned: true },
-  ...['sword', 'wizard', 'artificer', 'sorcerer'].flatMap((path) => [0, 1, 2].map((tier) => ({ path, tier }))),
+  ...['sword', 'wizard', 'artificer', 'dragic', 'meric'].flatMap((path) => [0, 1, 2].map((tier) => ({ path, tier }))),
   { path: 'sword', tier: 2, crowned: true },
 ];
 const HORSES = [
@@ -129,12 +129,15 @@ export async function fingerprints(root, extra = {}) {
   return out;
 }
 
-// pinned at BASE cf152f3 (node scripts/bench/looks.node.mjs --print <a checkout of cf152f3>): when the figure, a
-// weapon or the horse is rightly changed, take them again
+// pinned at main 6bb20f8 for the merge (node scripts/bench/looks.node.mjs --print <a checkout of 6bb20f8>), but for
+// the swordsman's Lord's outfit (outfits[4] and the crowned one, [17]; and so dressedAll): his gold cross is two gold
+// bars across his breast in this branch (no religion anywhere: the owner, 2026-12-07). A checkout of 6bb20f8 with
+// those lines of armor.js changed prints these exactly. When the figure, a weapon or the horse is rightly
+// changed, take them again
 const PINNED_FINGERPRINTS = {
   figure: '1c41de69',
-  dressedAll: '31ba6ea7',
-  outfits: ['6c83ed6b',  '568f1a07',  '18fcc1e1',  '629182d3',  'f93eee5e',  '4e2cb661',  '904f0f54',  '5fa7f35b',  'f1f24374',  '9709d100',  '01092eb8',  '0e463daa',  '09836d36',  '174a06ce',  '3c0d4a48'],
+  dressedAll: 'cee0b1c6',
+  outfits: ['6c83ed6b',  '568f1a07',  '18fcc1e1',  '629182d3',  'f93eee5e',  '4e2cb661',  '904f0f54',  '5fa7f35b',  'f1f24374',  '9709d100',  '01092eb8',  '0e463daa',  '09836d36',  '174a06ce',  '461135dd',  '7ba070b6',  '7349a6a5',  '3c0d4a48'],
   weapons: ['2a1c7f36',  '13ec2547',  '97ae7d17',  'c4a418b9',  '39161075'],
   horses: ['08cb33eb',  '27e4cb2e',  'f17821ad',  '9e7c67db'],
 };
@@ -194,7 +197,7 @@ const IDS = MATERIALS.map((r) => r.id);
   const m = buildPlayerMesh();
   const armor = buildArmor(m);
   const forearms = new Set(m.arms.map((a) => a.fore));
-  for (const [path, tiers] of [[null, [0]], ['sword', [0, 1, 2]], ['artificer', [0, 1, 2]], ['wizard', [0, 1, 2]], ['sorcerer', [0, 1, 2]]]) {
+  for (const [path, tiers] of [[null, [0]], ['sword', [0, 1, 2]], ['artificer', [0, 1, 2]], ['meric', [0, 1, 2]], ['wizard', [0, 1, 2]], ['dragic', [0, 1, 2]]]) {
     for (const mat of ['bronze', 'chain', 'adamant']) {
       for (const tier of tiers) {
         armor.set({ path, tier });
@@ -204,7 +207,7 @@ const IDS = MATERIALS.map((r) => r.id);
         m.group.traverse((o) => o.name === 'armor-layer' && shownIn(o, m.group) && meshes.push(o));
         const perJoint = new Map();
         for (const o of meshes) perJoint.set(o.parent, (perJoint.get(o.parent) ?? 0) + 1);
-        const robe = path === 'wizard' || path === 'sorcerer';
+        const robe = path === 'wizard' || path === 'dragic'; // (bracers alone: armor.js LAYER_FITS)
         const onlyForearms = [...perJoint.keys()].every((j) => forearms.has(j));
         const anyForearm = [...perJoint.keys()].some((j) => forearms.has(j));
         let nan = false;
@@ -242,7 +245,7 @@ const IDS = MATERIALS.map((r) => r.id);
   const copies = new Set(own.values());
   const worn = new Set();
   let strays = 0;
-  for (const path of [null, 'sword', 'wizard', 'artificer', 'sorcerer']) {
+  for (const path of [null, 'sword', 'wizard', 'artificer', 'dragic', 'meric']) {
     for (const mat of ['bronze', 'chain']) {
       armor.set({ path, tier: 1 });
       armor.setMetal(mat);
@@ -253,7 +256,7 @@ const IDS = MATERIALS.map((r) => r.id);
       });
     }
   }
-  check(worn.size > 0 && strays === 0, `a preview's figure: its layer (${worn.size} meshes over 5 fits × 2 forms) wears the stage's own copies, none of the game's shared materials`, strays ? `${strays} stray` : '');
+  check(worn.size > 0 && strays === 0, `a preview's figure: its layer (${worn.size} meshes over 6 fits × 2 forms) wears the stage's own copies, none of the game's shared materials`, strays ? `${strays} stray` : '');
 }
 
 // 2, 3, 4. the barding's budget, her one skin, her own vertices first

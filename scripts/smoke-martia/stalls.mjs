@@ -16,7 +16,7 @@
 //                  24 open, no lantern drawn
 //   stalls-gate    a newcomer at the South Gate: Brann tells him the rule (“…no fighting…The Dented Helm keeps a ring for
 //                  that.”) once, and his day line after; the city map reads its seven lines to “That will do.”; the
-//                  second Quest Board opens the Quest Board panel, and Escape shuts it
+//                  deed board opens the journal on its Deeds page (R41), and Escape shuts it
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no call-out, no strike: rule 5). A talk is walked by
 // clicking the talk box's own buttons and line, never by timing; the place he stands is set and stepped by hand inside
@@ -304,15 +304,15 @@ async function gate(t) {
   want(map.heard.at(-1)?.replies.length === 1 && map.heard.at(-1).replies[0].text.includes(DATA.words.done), `the map's last line: ${say(map.heard.at(-1))}`);
   want(map.heard.every((h) => !/\{\w+\}/.test(h.line)), `a name left unfilled on the map: ${say(map.heard.map((h) => h.line))}`);
 
-  // the second Quest Board: the Quest Board panel itself
+  // the deed board (R41): E there opens the journal on its Deeds page (panels.js PAGE_OF board → deeds)
   const atBoard = await g(() => window.__st.standAt('city-board'));
-  want(atBoard.near === 'city-board', `at the Quest Board E would do ${atBoard.near}`);
+  want(atBoard.near === 'city-board', `at the deed board E would do ${atBoard.near}`);
   const offered = await t.prompt();
-  want(offered.includes(DATA.labels.quest), `the prompt at the Quest Board says “${offered}”`);
+  want(offered.includes(DATA.labels.quest), `the prompt at the deed board says “${offered}”`);
   await t.page.keyboard.press('KeyE');
-  want(await until(() => window.__game.openPanelId() === 'board', null, 5000), 'E at the Quest Board did not open the board panel');
+  want(await until(() => window.__game.openPanelId() === 'journal' && window.__game.openJournalPage() === 'deeds', null, 5000), 'E at the deed board did not open the journal on its Deeds page');
   await t.page.keyboard.press('Escape');
-  want(await until(() => window.__game.openPanelId() === null, null, 5000), 'Escape did not shut the board panel');
+  want(await until(() => window.__game.openPanelId() === null, null, 5000), 'Escape did not shut the journal');
   await g(() => window.__game.martia.setClock(null) ?? true);
 }
 

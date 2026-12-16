@@ -44,7 +44,7 @@ try {
     }).observe(document, { subtree: true, childList: true });
     localStorage.setItem('crownbound_ai', 'off');
   });
-  const URL = `http://localhost:${PORT}/?smoke=1&hour=13&intro=0&flaxwife=in&clerkwife=in&thatcher=in&village=in`;
+  const URL = `http://localhost:${PORT}/?smoke=1&hour=13&intro=0&flaxwife=in&clerkwife=in&farmer=in&village=in`;
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__game?.places, { timeout: 120000 });
   const g = (fn, arg) => page.evaluate(fn, arg);

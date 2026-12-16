@@ -5,6 +5,7 @@ scripts/smoke.png
 scripts/smoke-sleep.png
 scripts/smoke-market.png
 scripts/smoke-settings.png
+scripts/smoke-settings-board.png
 scripts/smoke-miller.png
 scripts/smoke-reckoning.png
 scripts/smoke-alive.png
@@ -63,9 +64,9 @@ scripts/smoke-neighbour-afoot.png
 scripts/smoke-cart.png
 scripts/smoke-clerk-road.png
 scripts/smoke-clerk-night.png
-scripts/smoke-thatcher-roof.png
-scripts/smoke-thatcher-talk.png
-scripts/smoke-thatcher-stool.png
+scripts/smoke-farmer-house.png
+scripts/smoke-farmer-talk.png
+scripts/smoke-farmer-bench.png
 scripts/smoke-clerkwife-bench.png
 scripts/smoke-clerkwife-talk.png
 scripts/smoke-clerkwife-door.png
@@ -96,6 +97,14 @@ scripts/smoke-paths-*.png
 scripts/smoke-character.png
 scripts/smoke-ascension-*.png
 scripts/smoke-coronation-*.png
+scripts/smoke-masters-*.png
 scripts/smoke-peaks-*.png
 scripts/smoke-week.png
 scripts/smoke-intro-self.png
+scripts/smoke-farmer-call.png
+scripts/smoke-farmer-warned.png
+scripts/smoke-bonds-*.png
+scripts/smoke-tutors-*.png
+
+# Python byte-code (a run of the guide script can leave it) — never committed
+__pycache__/

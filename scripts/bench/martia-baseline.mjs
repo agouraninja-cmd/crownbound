@@ -8,7 +8,8 @@
 // The dump is scripts/bench/martia-baseline.json, written first by the wiring commit (2026-12-07) from the tree of
 // the committed rename (923fd71) with Martia's wiring laid in it and dormant; rewritten by LAND (the city's land
 // laid in) and by the integration (2026-12-14: the alias marks.foregate.northRoad gone, the north-road spot at
-// gate.js's NORTH_ROAD, the city built). It holds, each with a hash:
+// gate.js's NORTH_ROAD, the city built); and re-baselined at the merge of main 6bb20f8 (2026-12-16), where all that
+// moved is main's work (its village and masterwoods, its drawn wood, its interactables). It holds, each with a hash:
 //   colliders.village    world.colliders up to the roadside's first — index, shape and numbers
 //   colliders.roadside   the east road's (roadside.js)
 //   colliders.foregate   the Foregate's (foregate.js)
@@ -50,7 +51,7 @@ const S = await import('../../src/state/state.js');
 S.loadState();
 const now = new Date();
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 
 // ---------- the dump of the present world ----------
 const r4 = (v) => (typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v);
@@ -88,7 +89,7 @@ const after = all.length - foreEnd; // what stands after the Foregate's: nothing
 function write() {
   const lines = ['{'];
   lines.push('  "what": "The baseline dump of the world before Martia was built: scripts/bench/martia-baseline.mjs --check compares the present world with it.",');
-  lines.push('  "from": "the BASE (cf152f3) with the foundation laid in: LAND\'s land (5 approach colliders after the old 111, 83 Foregate trees weeded for the walls, marks.foregate.gateRoad) and the integration (2026-12-14: the alias marks.foregate.northRoad gone, the one north-road spot at gate.js\'s NORTH_ROAD, the city built); the clock held at 2026-12-07 13:00",');
+  lines.push('  "from": "the BASE (cf152f3) with the foundation laid in: LAND\'s land (5 approach colliders after the old 111, 83 Foregate trees weeded for the walls, marks.foregate.gateRoad) and the integration (2026-12-14: the alias marks.foregate.northRoad gone, the one north-road spot at gate.js\'s NORTH_ROAD, the city built); re-baselined at the merge of main 6bb20f8 (2026-12-16), where all that moved is main\'s work: its village and its masterwoods\' 35 colliders now stand before the road (the road\'s and the Foregate\'s indexes moved by 61), its drawn wood leaves out its masters\' 170 throwaway trees, and its interactables (farmer, weaver, chandler, wife, child in; board, thatcher, shop out); the clock held at 2026-12-07 13:00",');
   lines.push(`  "counts": ${JSON.stringify({ ...counts, 'colliders.all': foreEnd })},`);
   lines.push(`  "hashes": ${JSON.stringify(hashes)},`);
   const names = Object.keys(LISTS);

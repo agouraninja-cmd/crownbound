@@ -37,7 +37,10 @@ const DINING = await import(U('src/martia/data/dining.js'));
 const CLUB = await import(U('src/martia/data/club.js'));
 const { DATA: SQUARE } = await import(U('src/martia/data/contest.js'));
 const RACE = await import(U('src/martia/data/race.js'));
-const { hourWords } = await import(U('src/scene/cartday.js'));
+const { hourWords } = await import(U('src/state/dates.js'));
+// (main's rules.js reads the save while it draws: How to Play's arts count the keys, state.js keysOf — so a save is loaded)
+const { loadState } = await import(U('src/state/state.js'));
+loadState();
 
 let checks = 0;
 let failed = 0;
@@ -88,7 +91,7 @@ has('its title', `The City of ${CONFIG.realm.city}`);
 has('knights and artificers', 'knights and artificers');
 has('the South Gate', the(N('southGate')));
 has('the North Gate and the road north', `${the(N('northGate'))} at the far end lets out the road north to Highstrand`);
-has('Gate Square’s map board and Quest Board', `${N('gateSquare')} has the city’s map board and a second Quest Board`);
+has('Gate Square’s map board and deed board (R41: E there opens the journal on its Deeds page)', `${N('gateSquare')} has the city’s map board and a deed board: press E at it and your journal opens on its Deeds page`);
 has('the Map’s city view (R39)', `Open the Map (M) inside ${CONFIG.realm.city} and it shows the city’s plan`);
 has('a place read by hover or tap', 'hover over a place, or tap it, to read what is there');
 has('the Martia button', `The ${CONFIG.realm.city} button beside the plan picks it from anywhere`);

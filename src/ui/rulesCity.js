@@ -17,7 +17,7 @@
 // The words rule holds here as in the city (plain modern American English, no religion, no real year or country):
 // scripts/bench/rules-city.node.mjs runs scripts/bench/martia-words.mjs checkLine over every sentence of it.
 import { CONFIG } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { hourWords } from '../state/dates.js';
 import { GRADES, SLOTS, MATERIALS, WON, WEAR, SHARPEN_PRICE, materialById, priceOf, reforgePrice, mendPrice, formOf } from '../state/gear.js';
 import { SITES } from '../scene/martia/plan.js';
 import { DATA as STRIP } from '../martia/data/stalls.js';
@@ -189,8 +189,8 @@ export function cityRulesHtml() {
       <p class="muted">At the east road’s end stands the walled city of ${city}, built of light gray stone, mainly for
       knights and artificers. The road comes in at ${the(N.southGate)}, with the horse dealer’s yard outside it, and
       ${the(N.northGate)} at the far end lets out the road north to Highstrand. Just inside the South Gate, ${N.gateSquare}
-      has the city’s map board and a second Quest Board: the very board you have at home, so a deed can be posted or
-      marked done here too. The streets are for walking: there is no fighting inside the walls (the one ring is under
+      has the city’s map board and a deed board: press E at it and your journal opens on its Deeds page, so a deed can
+      be set or marked done here too. The streets are for walking: there is no fighting inside the walls (the one ring is under
       ${the(N.bar)}, and the smith’s yard has a post to hit), and a horse goes no faster than a trot except on
       ${the(N.racecourse)}.</p>
       <p class="muted">Open the Map (M) inside ${city} and it shows the city’s plan; hover over a place, or tap it, to
@@ -216,8 +216,8 @@ export function cityRulesHtml() {
       ${M.sword} and a mace for a ${M.mace}; horse armor needs a horse of your own and is for show, since nothing can
       hurt her. The post in the yard behind is there to be hit: it pays nothing and dulls nothing.</p>
       <p class="muted"><b>The grades of arms and armor.</b> Every piece is made of a metal, and the metals come in
-      ${NUMBER[F.grades.length] ?? F.grades.length} grades. A blade’s figure is how hard it hits beside soft steel (the
-      peddler’s own); armor’s is the share of a blow it turns aside, on top of your outfit’s, never past ${M.cap} in
+      ${NUMBER[F.grades.length] ?? F.grades.length} grades. A blade’s figure is how hard it hits beside soft steel, the
+      plainest metal; armor’s is the share of a blow it turns aside, on top of your outfit’s, never past ${M.cap} in
       all. Scarce, coveted and legacy pieces are never sold anywhere: they are won by fighting, and later in the
       campaign.</p>
       <div data-rules-grades>${gradeRows}</div>

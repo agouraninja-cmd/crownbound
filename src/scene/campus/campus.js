@@ -10,16 +10,15 @@ import { buildCommons, THEATER_ORIGIN } from './commons.js';
 import { buildEnglishHall } from './enghall.js';
 import { buildVines, drape } from './vines.js';
 import { createScholar } from './scholars.js';
-import { createBoard } from '../../school/board.js';
-import { buildLibrary } from './library.js';
-import { campusLand, waterAt, buildGround, STAIRS, BOUND, STREAM, WATER_Y, FALLS_TOP, FORK, TRAIL } from './terrain.js';
+import { buildLibrary, holdsAt } from './library.js';
+import { campusLand, waterAt, buildGround, STAIRS, BOUND, STREAM, WATER_Y, FALLS_TOP, FORK, TRAIL, LIBRARY_ANNEX } from './terrain.js';
 import { deriveEdges, edgeColliders, buildEdges, buildStair, buildFootbridge, buildPlatform, viewFinder } from './walls.js';
 import { buildCrag, faceOpenings } from './crag.js';
 import { buildWater } from './water.js';
 import { buildView } from './view.js';
 import { buildJungle, plantOn } from './jungle.js';
 import { buildTrail } from './trail.js';
-import { signpost, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
+import { signpost, createSign, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
 import * as CAT from '../../school/catalogue.js';
 import {
   wall, battlements, roundTower, banner, lantern, flowerPot,
@@ -64,6 +63,8 @@ import {
 //     inFalls(x, y, z), places, library
 //   }
 //   horse: optional — () => { group, update(dt) } (horse.js), stood tethered inside the gate
+//   sound: optional — (name, vol) => …, the game's sounds by name (main.js: sfx[name]?.(vol)): the library's
+//          doors (the Quiet Rooms') creak open and shut by it
 
 const GATE_Y = -6;
 export const CAMPUS = {
@@ -147,7 +148,7 @@ function viewpoints() {
 
 // ---------- the campus ----------
 
-export function buildCampus({ clock, horse = null, theater = null } = {}) {
+export function buildCampus({ clock, horse = null, theater = null, sound = null } = {}) {
   const rng = makeRng(1250);
   const scene = new THREE.Scene();
   // the campus is laid out with north along −z (the crag and its falls to the north, the lake to
@@ -200,7 +201,8 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   vineStrands.push(...(english.vines ?? []));
 
   // ---------- the library, in the crag behind the falls ----------
-  const library = buildLibrary({ floors, rng, scene });
+  // (handed the campus's own live lists: the Quiet Rooms' doors keep their boxes in them as they open and shut)
+  const library = buildLibrary({ floors, rng, scene, colliders, boxes, sound });
   for (const l of library.lights ?? []) if (!l.parent) library.group.add(l);
   scene.add(library.group);
   colliders.push(...library.colliders);
@@ -218,13 +220,23 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   edgeColliders(deriveEdges(false), colliders, boxes);
   const { hedges } = buildEdges(deriveEdges(true), { g, rock, openings: faceOpenings, rng });
   for (const st of STAIRS) buildStair(g, rock, st, { floors, colliders, boxes, rng });
-  // the rock the camera may not pass into: the crag (round the top of the falls, which is open)
+  // the rock the camera may not pass into: the crag (round the top of the falls, which is open). A line from the eye
+  // is let off a box it starts inside, so the library's hall and its Quiet Rooms (the east annex) stand in ONE box
+  // (and in no other): a line from the wing back out through its open door into the hall is let off it, as one from
+  // the hall is, and no seam between two boxes crosses a room of the wing to stop the eye mid-room (each keeps its
+  // own rock's boxes, library.js). Over the wing's ceiling a box of its own, which a line from the hall is not let
+  // off: an eye pitched down from the hall through the open door would else come to rest in the rock over the
+  // passage and see through its single-sided ceiling (it starts under the rough ceiling's lowest, 3.91; the wing's
+  // rooms keep the eye under 3.5)
+  const QA = LIBRARY_ANNEX;
   boxes.push(
     { minX: -68, maxX: -46, minY: -8, maxY: 40, minZ: -100, maxZ: -42.3 },
-    { minX: -46, maxX: 4, minY: -8, maxY: 40, minZ: -100, maxZ: -48.3 },
+    { minX: -46, maxX: QA.x1, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -48.3 }, // (the hall's and the wing's)
+    { minX: -46, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: QA.z0 },
+    { minX: QA.x1, maxX: 14, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -49.3 },
+    { minX: QA.x0, maxX: QA.x1, minY: QA.ceil - 0.2, maxY: 40, minZ: QA.z0, maxZ: QA.z1 }, // (over the wing's ceiling)
     { minX: -46, maxX: FALLS_TOP.x0 - 0.3, minY: -8, maxY: 40, minZ: -48.3, maxZ: -44.3 },
     { minX: FALLS_TOP.x0 - 0.3, maxX: FALLS_TOP.x1 + 0.3, minY: 4.9, maxY: FALLS_TOP.y - 0.3, minZ: -48.3, maxZ: -44.3 },
-    { minX: -4, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: -49.3 },
   );
   const crag = buildCrag({ g, rock, floors, colliders, boxes, rng, signs });
   lights.push(...crag.lights);
@@ -290,7 +302,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     g.add(mesh(new THREE.BoxGeometry(3.4, 0.08, 0.08), 0x4a4440, { x: 0, y: Y + 3.6, z: G.z }));
     banner(g, { x: -2.6, z: G.z - 0.82, y: Y + 6.0, face: 'nz', h: 2.4 });
     banner(g, { x: 2.6, z: G.z - 0.82, y: Y + 6.0, face: 'nz', h: 2.4 });
-    const name = createBoard({ width: 3.4, height: 0.7, frame: 0xc9a14a });
+    const name = createSign({ width: 3.4, height: 0.7, frame: 0xc9a14a });
     name.group.position.set(0, Y + 5.1, G.z - 0.84);
     name.group.rotation.y = Math.PI;
     name.write({ title: 'Highstrand University' }, { atOnce: true });
@@ -312,7 +324,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   }
 
   // ---------- the plaza inside the gate: the campus map, a hitching rail, the counselor's place ----------
-  const campusMap = createBoard({ width: 2.8, height: 1.9, frame: 0x8a6a3a });
+  const campusMap = createSign({ width: 2.8, height: 1.9, frame: 0x8a6a3a, twoSided: true });
   {
     campusMap.group.position.set(-6.2, Y + 1.85, 49.5);
     campusMap.group.rotation.y = Math.PI / 2 + 0.5;
@@ -545,10 +557,16 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   const roomLight = new THREE.PointLight(0xffdcae, 0, 20, 1.0);
   roomLight.name = 'room-light';
   scene.add(roomLight);
-  const classroomList = Object.values(classrooms).filter((c) => c?.box);
+  // (and the library's Quiet Rooms — the passage, the two study rooms, the tutors' room — which are not classrooms)
+  const classroomList = [...Object.values(classrooms), ...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter((c) => c?.box);
   const lampOf = (c) => c.lamp ?? { x: (c.box.minX + c.box.maxX) / 2, y: c.box.minY + 3.0, z: (c.box.minZ + c.box.maxZ) / 2 };
   const classroomAt = (p) => classroomList.find((c) => p.x > c.box.minX && p.x < c.box.maxX && p.z > c.box.minZ && p.z < c.box.maxZ && p.y + 1 > c.box.minY && p.y + 1 < c.box.maxY) ?? null;
   let litRoom = null;
+  // between two rooms of the library's Quiet Rooms (a door or an archway apart, a few paces) the lamp glides to the
+  // room he has gone into, as he goes: set there at once, the light on the floor about him would jump
+  const wingRooms = new Set([...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter(Boolean));
+  const lampTo = new THREE.Vector3();
+  let gliding = false;
 
   // his horse, tethered at the rail while he is here (horse.js) — shown only once he owns one (setHorse)
   let steed = null;
@@ -620,6 +638,8 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     'observatory-stair': P(39, 0, -19, Math.PI),
     seminar: P(40.5, HALL.floor1, 29.4, 0),
   };
+  // the library's (library, and the Quiet Rooms': quiet, study-1, study-2, tutors) — a name the campus has keeps its own
+  for (const [k, p] of Object.entries(library.places ?? {})) places[k] ??= p;
   // the Commons' own (dock, blimp, gate:west, gate:east, glasshouse, hall:<id>, and the Great Theater's): a name the
   // campus already has keeps the campus's meaning, and the theater's is kept beside it as theater-<name> (its
   // inner `landing` is the theater's landing, not the grand stair's)
@@ -629,7 +649,7 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
   // ---------- what the game asks of a place ----------
   const sight = boxSight(boxes);
   const rooms = [...hall.rooms, ...(english.rooms ?? []), ...(library.rooms ?? []), ...crag.rooms, ...commonsRooms];
-  const roomAt = (x, y, z) => rooms.find((r) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ && y >= r.minY && y < r.maxY) ?? null;
+  const roomAt = (x, y, z) => rooms.find((r) => holdsAt(r, x, y, z)) ?? null;
 
   let t = 0;
   function update(dt, playerPos, camera) {
@@ -646,11 +666,18 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     const c = classroomAt(playerPos);
     if (c && c !== litRoom) {
       const l = lampOf(c);
-      roomLight.position.set(l.x, l.y, l.z);
+      lampTo.set(l.x, l.y, l.z);
+      gliding = wingRooms.has(c) && wingRooms.has(litRoom) && roomLight.intensity > 0.5;
+      if (!gliding) roomLight.position.copy(lampTo);
+    }
+    if (gliding) {
+      roomLight.position.lerp(lampTo, 1 - Math.exp(-dt * 4));
+      if (roomLight.position.distanceTo(lampTo) < 0.01) gliding = false;
     }
     if (c) litRoom = c;
     roomLight.intensity += ((c ? 14 : 0) - roomLight.intensity) * Math.min(1, dt * 6);
     // a sign's board is drawn only from near enough to read it
+    // (a sign's painted words only near — a canvas each; a signpost's board is baked with the scenery and stays)
     for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < 40;
   }
 

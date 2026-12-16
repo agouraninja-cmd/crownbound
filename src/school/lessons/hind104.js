@@ -2115,7 +2115,7 @@ export const LESSONS = [
       'In danger or injury, call help at once: 112 in India, 911 in the U.S. Close the shift with a short report.',
     ],
     words: [
-      { term: 'मंज़िल (manzil)', means: 'floor; storey', say: 'man-zil' },
+      { term: 'मंज़िल (manzil)', means: 'floor; story', say: 'man-zil' },
       { term: 'ग्राउंड फ़्लोर (grāuṇḍ flor)', means: 'ground floor', say: 'ground flor' },
       { term: 'लिफ़्ट (lifṭ)', means: 'lift; elevator', say: 'lift' },
       { term: 'सीढ़ियाँ (sīṛhiyāṅ)', means: 'stairs', say: 'see-rhi-yaa(n)' },

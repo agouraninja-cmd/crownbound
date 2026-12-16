@@ -19,7 +19,7 @@ import { todayStr } from './dates.js';
 //   · sharp a blade's edge, 0…1 (absent = 1): 1 bought or honed, falls 1/holds a landed blow (blowLanded)
 //   · cond  armor's repair, 0.5…1 (absent = 1): falls 0.02 a blow taken (blowTaken), floor 0.5
 //   · won   'boar' | 'bandits' | 'ladder' — a piece won, never sold and never re-forged (grantWon)
-// A metal form owned with NO row worn in its slot (the peddler's sword or mace) is soft steel at sharp 0: exactly
+// A metal form owned with NO row worn in its slot (his old sword or mace, CONFIG.shop's) is soft steel at sharp 0: exactly
 // today's blade. gearRows() lists it as a VIRTUAL row (id = the slot's name, `virtual: true`); the first smith
 // service on it (sharpen, re-forge) writes its real row.
 //
@@ -114,7 +114,7 @@ export function pieceExists(slot, mat) {
   return BLADES.includes(slot) ? m.edge != null : true;
 }
 
-// the form a blade slot is worked into: the peddler's own row of it (its damage, reach, rank gate)
+// the form a blade slot is worked into: CONFIG.shop's own row of it (its damage, reach, rank gate)
 export function formOf(slot) {
   return BLADES.includes(slot) ? CONFIG.shop.items.find((i) => i.id === slot && i.category === 'hand') ?? null : null;
 }
@@ -162,7 +162,7 @@ const sharpOf = (row) => (Number.isFinite(row?.sharp) ? clamp(row.sharp, 0, 1) :
 const condOf = (row) => (Number.isFinite(row?.cond) ? clamp(row.cond, WEAR.condFloor, 1) : 1);
 
 // { sword?, mace?, armor?, barding? }: the MATERIAL id worn in each slot; a slot with nothing worn left out (and a
-// form owned with no row — the peddler's — left out too: it is drawn as today's). {} for a save with no gear.
+// form owned with no row — his old blade — left out too: it is drawn as today's). {} for a save with no gear.
 export function wornGear(state) {
   const out = {};
   for (const slot of SLOTS) {
@@ -175,13 +175,18 @@ export function wornGear(state) {
 // does he own any piece of the smith's work (a real row)? The Character page adds its gear rows only then.
 export const hasGear = (state) => Array.isArray(state?.gear?.items) && state.gear.items.length > 0;
 
-// the metal form in his hand, 'sword' | 'mace', or null: wood, empty hands (on the rack), a form not owned, or a
-// wizard's spellcaster held in its place
-export function heldSlot(state) {
+// the metal form he wields, 'sword' | 'mace', or null: wood, empty hands (on the rack), or a form not owned
+function wieldedBlade(state) {
   const w = state?.chest?.wielded;
   if (!BLADES.includes(w) || !state.shop?.owned?.includes(w) || state.chest.hungUp) return null;
-  if (state.path?.id === 'wizard' && state.path.focus) return null;
   return w;
+}
+
+// the metal form in his hand, 'sword' | 'mace', or null: as wieldedBlade, and null too with a spellcaster held
+// in its place (training.focus: kept only for a man who knows a wizard's spell — state.js)
+export function heldSlot(state) {
+  if (state?.training?.focus) return null;
+  return wieldedBlade(state);
 }
 
 // ---------- the rules ----------
@@ -198,9 +203,9 @@ export function handDamage(state, form) {
   return base * m.edge * (1 + sharpOf(row) * (m.keen ?? 0));
 }
 
-// The share of a blow turned aside. `outfit` is the share his path's outfit turns at his rank (0 with no path).
+// The share of a blow turned aside. `outfit` is the share his title's outfit turns at his rank (0 with no mentor).
 // With no armor worn: `outfit` itself, the very number. Else min(0.75, 1 − (1 − outfit) × (1 − share × cond)).
-// Armor works with or without a path.
+// Armor works with or without a mentor.
 export function armorShareWith(state, outfit) {
   const row = wornRow(state, 'armor');
   const m = row ? materialById(row.mat) : null;
@@ -253,7 +258,7 @@ export function canBuy(state, slot, mat) {
 // refuses at E, with the reason) and state.js sharpen() asks the very same, so the two cannot differ.
 // → { ok: true, price } or { ok: false, why, … }: 'unknown' (no blade slot) · 'none' (no row worn there and the
 // form not owned) · 'keen' (sharp already, or a metal that keeps no edge to lose) · 'coins' (+ have, price).
-// The peddler's form with no row worn is soft steel at sharp 0: it may be honed (its row is then written).
+// His old blade (a form with no row worn) is soft steel at sharp 0: it may be honed (its row is then written).
 export function canSharpen(state, slot) {
   if (!BLADES.includes(slot)) return { ok: false, why: 'unknown' };
   const row = wornRow(state, slot);
@@ -282,7 +287,7 @@ export function canMend(state, slot) {
 }
 
 // Every piece he has, for the Character page and the smith's panel — his real rows, then, for a metal form he owns
-// with no row worn in its slot, its VIRTUAL row (the peddler's: soft steel at sharp 0; id = the slot's name).
+// with no row worn in its slot, its VIRTUAL row (his old blade: soft steel at sharp 0; id = the slot's name).
 // Each: { id, slot, mat, name, grade, worn, virtual, won (which | null), sharp (a blade's, else null), cond
 // (armor's, else null), damage (a blade's: the form's damage made of it, as handDamage gives it; else null),
 // plain (a blade's: the form's own damage, unworked), share (armor's: what it turns at its repair), reforge
@@ -412,7 +417,7 @@ export function giveGear(state, slot, mat) {
 
 // THE TEST WORLD's wear: the row worn in `slot` with the numbers given set on it — `sharp` held to 0…1 (a blade's),
 // `cond` to 0.5…1 (armor's); a number the slot has not is let be. → that row, or null when nothing is worn there
-// (a form with no row — the peddler's — counts as nothing). Never saves.
+// (a form with no row — his old blade — counts as nothing). Never saves.
 export function setWear(state, slot, { sharp, cond } = {}) {
   const row = wornRow(state, slot);
   if (!row) return null;
@@ -462,6 +467,10 @@ export function vetGear(s) {
 // rat, a foe, a duelist) — CORE-fight calls it once a swing or art, and never for a focus, a turret, a trap, a
 // zone or a burn — so every call wears the blade IN HIS HAND: its sharp falls 1/holds (to 0; a metal that keeps no
 // edge, a form with no row — sharp 0 already — or empty hands: nothing). The target is not looked at.
+// With a spellcaster in hand (training.focus) the call comes only from a swordsman's cut, which borrows his
+// weapon for the cut (arts.js cast: showFor('weapon')), so it wears that wielded blade though heldSlot() is null:
+// a spell through the spellcaster never calls (arts.js land: !blow.focus), and neither does F, which casts a
+// Spark with one in hand (arts.attack), nor the plain swing made with one in hand (arts.swing: a focus blow).
 // blowTaken(): a blow of the Ascension's foes or of the ring has landed on him: his armor's cond falls 0.02, to 0.5.
 // Each changes the LIVE save at once; the save is written and 'gear' told (so main.js applyPurchases and ascent.js
 // dress() read the blade and the armor again — R3, R12) at most once in WEAR.writeEvery ms: at once when the last
@@ -518,7 +527,7 @@ function waitFor(ms) {
 
 export function blowLanded(target) {
   const s = wear.getState();
-  const slot = heldSlot(s);
+  const slot = wieldedBlade(s);
   const row = slot ? wornRow(s, slot) : null;
   const m = row ? materialById(row.mat) : null;
   if (!m?.holds) return;

@@ -32,7 +32,7 @@ globalThis.addEventListener = () => {};
 const { CONFIG } = await import(`${W}/state/config.js`);
 const { toWorld, toMap, cityGap, northGap } = await import(`${W}/scene/realm.js`);
 const { SITES, CITY } = await import(`${W}/scene/martia/plan.js`);
-const { hourWords } = await import(`${W}/scene/cartday.js`);
+const { hourWords } = await import(`${W}/state/dates.js`);
 const { checkLine, lettersOf } = await import(new URL('./martia-words.mjs', import.meta.url).href);
 const stalls = (await import(`${W}/martia/data/stalls.js`)).DATA;
 const smith = (await import(`${W}/martia/data/smith.js`)).DATA;
@@ -261,7 +261,7 @@ for (const id of dining.ORDER) {
   const h = dining.HOUSES[id];
   has(`city-${id}`, h.name, ...(h.manner === 'lively' ? ['lively', H(dining.NUMBERS.hours.open), H(dining.NUMBERS.hours.close)] : ['quick', 'any hour']));
 }
-has('city-gateSquare', 'map board', 'Quest Board');
+has('city-gateSquare', 'map board', 'deed board', 'Deeds page');
 has('city-strip', 'busiest street in the realm');
 has('city-clockSquare', 'clock tower', 'fountain');
 has('city-northGate', 'Highstrand');

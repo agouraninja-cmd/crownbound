@@ -329,7 +329,7 @@ const store = kit.store;
 S.loadState();
 const scene = new THREE.Scene();
 const nowWorld = new Date();
-const world = buildWorld(scene, 'clock', () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const city = await world.martia.load();
 const site = city.sites.racecourse;
 want(!!site, 'the real city has no site racecourse');

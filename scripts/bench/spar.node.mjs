@@ -1,6 +1,9 @@
 // THE RING'S HOOK, and the rest of CORE-fight's Martia work, proved in plain node (a dev tool, not the game):
 //   node scripts/bench/spar.node.mjs
 // Owner: CORE-fight (2026-12-07; the master design §3 "The duel's hook", §5, §6; RULINGS R5, R10, R16–R19, R24–R28).
+// Re-taught for the merge of origin/main (R1, 2026-12-16; PLAN §3 A–C, §4; RULINGS R41): v5's one path is a
+// training now (a mentor, a title, the arts learned), buildWorld takes no 'clock', bump.js keeps main's rule (asked
+// with no floor, every collider counts), and every art of the five paths meets the ring.
 // The whole world is built for real, the Martia fixture loaded into it, and src/ascent/ascent.js stood up as
 // main.js stands it up — with two COUNTING functions handed in as `game.wear` (gear.js's own two are ES exports:
 // they cannot be spied on) — then stepped by hand. What it proves:
@@ -12,6 +15,12 @@
 //     zones never touch it; its own blow calls onBlow() and blowTaken(), never a hurt; its bar is never drawn;
 //   · the ring's refusal (R24): with spar.refusal given, a turret, a trap, a zone and the Fire Pot (R31) are refused
 //     as 'ring' with that very line said, nothing spent, no cooldown begun; other arts are cast; once it is gone all are;
+//   · every art of the five paths (paths.js) cast at a spar foe: none throws, none touches it more than once a cast
+//     (one token), none wears the blade more than once, none hurts, frightens, holds, burns, charms or takes it; with
+//     spar.refusal given, the engines and the six that leave the bout or hold it (Shadow Step, Flight, Shape Shift,
+//     Body Switch, Dominion, False Selves: RULINGS R41) are refused as 'ring', nothing spent, and no other art is;
+//     foes.wear refuses it; a sword art cast with a spellcaster in hand wears the blade once; the city's peace
+//     (player.peaceful) ends the hush, false selves, a shape and a flight;
 //   · f.guard(seconds) (untouchable, not striking, backing off) and f.feint() (a windup broken off);
 //   · THE DUEL'S BALANCE (the district join, R37), on the hook with the ring's own scoring (first to three, both
 //     untouchable 1.2 s after a touch while it steps back to guard): at every rung a scripted MASHER (in at arm's
@@ -28,17 +37,20 @@
 //     rung 5 at least one bout in three at 200–250 ms; never off the floor; the table printed;
 //   · band 'duel' is no business of arc.js (nothing said, nothing finished, nothing counted);
 //   · `chance` (R25): the same chance plays the same bout step for step with no Math.random at all; two differ;
-//     a foe given none draws Math.random exactly as the BASE commit's foes.js did (its seed only picks the body);
+//     a foe given none draws Math.random exactly as main's foes.js does (MAIN_REV; its seed only picks the body);
 //   · a string `look` builds a duelist of its own (DUEL_LOOKS), and the village's militia (looks 0…5), the
 //     bandits, their chief and the beasts are built exactly as the BASE commit's foeMesh.js built them;
 //   · no fight in the streets (R17): a hostile foe led toward the South Gate turns for home 6 from the city's
 //     rect (a roused one too); a spar foe inside stands; an ally follows him in; with no cityGap nothing turns;
 //     the three pieces of work stand far beyond the line's reach (they are proved whole by ascent.node.mjs);
-//   · heights (R10): a lintel is not solid to bump.js solidAt, firstRect / rectOnLine or pushOut; a collider
-//     with no heights is; the baseline's 973 colliders and the world's answer every asker as at the BASE; a
-//     spar foe walks out of the fixture's room under its doorway's lintel;
+//   · heights (R10, under main's rule since the merge: PLAN §3 B): a lintel is not solid to bump.js solidAt,
+//     firstRect / rectOnLine or pushOut asked from the ground (floor 0 given), and is solid to one asked with no
+//     floor (every collider counts then); a collider with no heights is solid at every height; the baseline's
+//     colliders and the world's answer every asker as main's bump.js does; a spar foe (foes.js gives its bump
+//     asks its own floor) walks out of the fixture's room under its doorway's lintel;
 //   · ascent.addTarget (R19): a post struck by the plain swing with the hand's damage and by an art, no wear,
-//     then taken away; ascent.homeObjects() (R26) and the bars (R28): the three ids, new foes under the root,
+//     then taken away; ascent.homeObjects() (R26) and the bars (R28): each master's place and body and the foes,
+//     new foes under the root,
 //     a spar foe not; no bar while the root is hidden by `visible` or by world.js homeHandle;
 //   · wear (R5, R16): blowLanded({ kind }) once a swing or weapon art on a hostile target (rat, foe, spar), never
 //     for a focus, a turret, a trap, a zone, a burn or the dummy / a post; blowTaken() for a foe's bite that
@@ -47,7 +59,8 @@
 //   · (added by the independent check) f.guard makes any foe of the men untouchable, not a spar foe alone; a
 //     hostile foe whose own ground lies within the city's line stands at its ease there (it notices no one);
 //     a spar foe of a beast's kind rushes him for a touch, never a hurt.
-// The BASE comparisons read the BASE commit's foes.js, foeMesh.js and bump.js out of git (`git show`, read only)
+// The BASE comparisons read main's foes.js and bump.js (MAIN_REV: origin/main as the merge took it in) and the
+// Martia builders' BASE commit's foeMesh.js (BASE_REV: main never touched it) out of git (`git show`, read only)
 // from this checkout, or from the checkout named in SPAR_GIT (a private snapshot has no history of its own);
 // with neither they are skipped and the closing line says how many were.
 // Prints one `all good: …` line; exits 1 on any fault.
@@ -62,7 +75,7 @@ const { terrainHeight } = await import('../../src/scene/terrain.js');
 const { LAYOUT } = await import('../../src/scene/layout.js');
 const { REALM_BOUND, ROAD, toWorld, toMap } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
-const { CONFIG } = await import('../../src/state/config.js');
+const { CONFIG, MASTER_ORDER, masterOfPath } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const GEAR = await import('../../src/state/gear.js');
 const { createPlayer } = await import('../../src/player/player.js');
@@ -90,28 +103,29 @@ const note = (text) => VERBOSE && console.log(`  ${text}`);
 let balanceNote = ''; // (the duel's balance, R37: told on the last line)
 
 // ---------- the BASE commit's own modules (read out of git, their imports pointed at this tree's) ----------
-const BASE_REV = 'cf152f3'; // the commit the Martia builders started from
+const BASE_REV = 'cf152f3'; // the commit the Martia builders started from (its foeMesh.js: main never touched it)
+const MAIN_REV = '6bb20f8'; // origin/main as the merge of 2026-12-16 took it in (its foes.js and bump.js: no Martia)
 let skipped = 0;
-function baseSource(rel) {
+function baseSource(rel, rev = BASE_REV) {
   for (const repo of [process.env.SPAR_GIT, ROOT].filter(Boolean)) {
     try {
-      return execFileSync('git', ['-C', repo, 'show', `${BASE_REV}:${rel}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      return execFileSync('git', ['-C', repo, 'show', `${rev}:${rel}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     } catch {
       // (not a checkout, or one without that commit: the next, or none)
     }
   }
   return null;
 }
-async function baseModule(rel) {
-  const src = baseSource(rel);
+async function baseModule(rel, rev) {
+  const src = baseSource(rel, rev);
   if (src === null) return null;
   const dir = new URL(`../../${rel.slice(0, rel.lastIndexOf('/') + 1)}`, import.meta.url);
   const text = src.replace(/(\bfrom\s*|\bimport\s*\(?\s*)'([^']+)'/g, (m, pre, spec) => `${pre}'${spec.startsWith('.') ? new URL(spec, dir).href : import.meta.resolve(spec)}'`);
   return import(`data:text/javascript;base64,${Buffer.from(text).toString('base64')}`);
 }
-const BASE_BUMP = await baseModule('src/combat/bump.js');
-const BASE_FOES = await baseModule('src/combat/foes.js');
-const BASE_MESH = await baseModule('src/combat/foeMesh.js');
+const BASE_BUMP = await baseModule('src/combat/bump.js', MAIN_REV);
+const BASE_FOES = await baseModule('src/combat/foes.js', MAIN_REV);
+const BASE_MESH = await baseModule('src/combat/foeMesh.js', BASE_REV);
 
 // ---------- wear, counted (handed in as `wear`: R24) ----------
 const worn = { landed: [], taken: 0, takenArgs: [] };
@@ -160,7 +174,7 @@ st.rank = 'King'; // (a wizard's bare hands, for the focus twin below)
 S.commit('stats');
 const now = new Date(2026, 11, 7, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const oldWorld = [...world.colliders]; // (the old world's, before the city's fixture is loaded)
 
 // ===== HEIGHTS: bump.js (RULINGS R10) =====
@@ -170,24 +184,31 @@ const oldWorld = [...world.colliders]; // (the old world's, before the city's fi
   const round = { x: 0, z: 0, r: 0.6 };
   for (const [name, c] of [['an upright rect', box], ['a turned rect', turned], ['a circle', round]]) {
     const lintel = { ...c, y0: 2.2, y1: 6 };
-    want(!BUMP.solidAt([lintel], 0, 0) && !BUMP.solidAt([lintel], 0, 0, 0.3), `a lintel shaped as ${name} is solid to solidAt at the ground`);
-    want(BUMP.solidAt([lintel], 0, 0, 0, 2.2), `a lintel shaped as ${name} is not solid to a body at its own height (solidAt reads no y)`);
-    want(BUMP.solidAt([c], 0, 0) && BUMP.solidAt([c], 0, 0, 0, 2.2), `${name} with no heights is not solid at every height`);
+    want(!BUMP.solidAt([lintel], 0, 0, 0, 0) && !BUMP.solidAt([lintel], 0, 0, 0.3, 0), `a lintel shaped as ${name} is solid to solidAt asked from the ground`);
+    want(BUMP.solidAt([lintel], 0, 0) && BUMP.solidAt([lintel], 0, 0, 0.3), `a lintel shaped as ${name} is not solid to solidAt asked with no floor (every collider counts then: main's rule)`);
+    want(BUMP.solidAt([lintel], 0, 0, 0, 2.2), `a lintel shaped as ${name} is not solid to a body at its own height`);
+    want(BUMP.solidAt([c], 0, 0) && BUMP.solidAt([c], 0, 0, 0, 0) && BUMP.solidAt([c], 0, 0, 0, 2.2), `${name} with no heights is not solid at every height`);
     if (c.r === undefined) {
-      want(BUMP.rectOnLine([lintel], 0, -3, 0, 3) === -1 && BUMP.firstRect([lintel], 0, -3, 0, 3) === null, `a lintel shaped as ${name} stops a line at the ground (rectOnLine / firstRect)`);
-      want(BUMP.rectOnLine([c], 0, -3, 0, 3) > 0 && BUMP.firstRect([c], 0, -3, 0, 3)?.c === c, `${name} with no heights does not stop a line across it`);
+      want(BUMP.rectOnLine([lintel], 0, -3, 0, 3, 0) === -1 && BUMP.firstRect([lintel], 0, -3, 0, 3, 0) === null, `a lintel shaped as ${name} stops a line asked from the ground (rectOnLine / firstRect)`);
+      want(BUMP.rectOnLine([lintel], 0, -3, 0, 3) > 0 && BUMP.firstRect([lintel], 0, -3, 0, 3)?.c === lintel, `a lintel shaped as ${name} does not stop a line asked with no floor`);
+      want(BUMP.rectOnLine([c], 0, -3, 0, 3) > 0 && BUMP.rectOnLine([c], 0, -3, 0, 3, 0) > 0 && BUMP.firstRect([c], 0, -3, 0, 3)?.c === c, `${name} with no heights does not stop a line across it`);
       want(BUMP.rectOnLine([lintel], 0, -3, 0, 3, 2.2) > 0, `a lintel shaped as ${name} does not stop a line at its own height`);
     }
     const p = { x: 0.1, z: 0.05 };
-    want(!BUMP.pushOut([lintel], p, 0.3) && p.x === 0.1 && p.z === 0.05, `pushOut put a body out from under a lintel shaped as ${name}`);
+    want(!BUMP.pushOut([lintel], p, 0.3, 0) && p.x === 0.1 && p.z === 0.05, `pushOut put a body on the ground out from under a lintel shaped as ${name}`);
+    const p2 = { x: 0.1, z: 0.05 };
+    want(BUMP.pushOut([lintel], p2, 0.3) && !BUMP.solidAt([lintel], p2.x, p2.z, 0.29), `pushOut asked with no floor did not put a body out of a lintel shaped as ${name}`);
     const q = { x: 0.1, z: 0.05 };
     want(BUMP.pushOut([c], q, 0.3) && !BUMP.solidAt([c], q.x, q.z, 0.29), `pushOut did not put a body out of ${name} with no heights`);
   }
-  // the old world: no collider has heights, and every asker answers as at the BASE
+  // the old world (before the city's fixture): every asker answers as main's bump.js does. (Until the merge this
+  // also pinned the baseline's 973 colliders, the world's 8 more and no heights on any; the merged world is main's
+  // and martia-baseline.json is re-baselined on it, so the counts are martia-baseline.node.mjs's to keep, and a
+  // collider with heights of main's own is no fault here: main's rule is the rule.)
   const baseline = JSON.parse(readFileSync(new URL('./martia-baseline.json', import.meta.url), 'utf8'));
-  const old = ['colliders.village', 'colliders.roadside', 'colliders.foregate'].flatMap((k) => baseline[k]).map(({ i, shape, ...c }) => c);
-  want(old.length === 973 && old.every((c) => c.y0 === undefined && c.y1 === undefined), `the baseline holds ${old.length} colliders, or one with heights`); // (973: LAND's land laid in, 5 approach colliders more and 4 Foregate trees weeded — LAND's report)
-  want(oldWorld.length === old.length + 8 && oldWorld.every((c) => c.y0 === undefined && c.y1 === undefined), `the world before the city holds ${oldWorld.length} colliders, or one with heights`); // the baseline's and gate.js's wall ring (6 runs, 2 gate bars: CITY_BUILT; CITY-assemble, R2)
+  const old = ['colliders.village', 'colliders.roadside', 'colliders.foregate'].flatMap((k) => baseline[k] ?? []).map(({ i, shape, ...c }) => c);
+  want(old.length > 500 && oldWorld.length > 500, `the baseline holds ${old.length} colliders, the world before the city ${oldWorld.length}: hardly a world`);
+  note(`the baseline: ${old.length} colliders (${old.filter((c) => c.y0 !== undefined).length} with heights); the world before the city: ${oldWorld.length} (${oldWorld.filter((c) => c.y0 !== undefined).length} with heights)`);
   if (!BASE_BUMP) skipped += 1;
   else {
     for (const [label, list] of [['the baseline', old], ['the world', oldWorld]]) {
@@ -219,7 +240,7 @@ const oldWorld = [...world.colliders]; // (the old world's, before the city's fi
         }
       }
       note(`${label}: ${asked} answers of bump.js asked of both`);
-      want(differ === 0 && asked > 10000, `${label}'s colliders: ${differ} of ${asked} answers of bump.js differ from the BASE's`);
+      want(differ === 0 && asked > 10000, `${label}'s colliders: ${differ} of ${asked} answers of bump.js differ from main's`);
     }
   }
 }
@@ -591,7 +612,7 @@ for (const [i, stats] of RUNGS.entries()) {
   note(`a bout with chance: ${A.blows} blows, ${A.hits} touches (${A.open} open); with another chance ${C.blows} / ${C.hits}`);
   want(A.blows > 3 && A.hits > 10 && A.open > 0, `the bout was hardly one (${A.blows} blows, ${A.hits} touches, ${A.open} open)`);
 }
-// --- no chance: Math.random drawn exactly as the BASE commit's foes.js drew it ---
+// --- no chance: Math.random drawn exactly as main's foes.js draws it (MAIN_REV) ---
 if (!BASE_FOES) skipped += 1;
 else {
   const WAY = [[0, 0, 0], [10, 14, 0], [20, -12, 8], [30, 0, -14], [40, 0, -14]]; // (t, x, z): he walks out to them all
@@ -643,8 +664,8 @@ else {
   };
   const now_ = melee(FOES.createFoes);
   const then = melee(BASE_FOES.createFoes);
-  want(now_.drawn === then.drawn && now_.trace === then.trace, `a fight with no chance drew Math.random ${now_.drawn} times, step by step not as the BASE did (${then.drawn})`);
-  note(`a fight with no chance: Math.random drawn ${now_.drawn} times now, ${then.drawn} at the BASE; states at the end ${[...now_.states]}`);
+  want(now_.drawn === then.drawn && now_.trace === then.trace, `a fight with no chance drew Math.random ${now_.drawn} times, step by step not as main's foes.js did (${then.drawn})`);
+  note(`a fight with no chance: Math.random drawn ${now_.drawn} times now, ${then.drawn} by main's foes.js; states at the end ${[...now_.states]}`);
   want(now_.drawn > 40, `the fight drew Math.random only ${now_.drawn} times: it was hardly one`);
 }
 
@@ -720,9 +741,18 @@ const look = (x, z) => {
   player.faceYaw(yaw);
   camYaw = yaw - Math.PI;
 };
+// his training as the masters keep it since the merge (v5's one path is gone: PLAN §3 C): the master of the path
+// asked as his mentor, its title, the arts given learned, six empty keys; none for null. A spellcaster in his hand
+// (extra.focus) needs a spell learned (state.js focusInHand): the Firebolt is learned with it when none is given.
 const setPath = (id, learned = {}, extra = {}) => {
-  st.path = id ? { id, chosenAt: 'x', learned, ...extra } : null;
-  S.commit('path');
+  if (!id) delete st.training;
+  else {
+    const known = Object.fromEntries(Object.keys(learned).map((a) => [a, '2026-12-07']));
+    if (extra.focus && !Object.keys(known).some((a) => P.artById(a)?.path === 'wizard')) known.firebolt = '2026-12-07';
+    st.training = { mentor: masterOfPath(id), since: '2026-12-07', title: id, learned: known, keys: [null, null, null, null, null, null] };
+    if (extra.focus) st.training.focus = extra.focus;
+  }
+  S.commit('training');
 };
 const settle = () => {
   for (let n = 0; player.mode !== 'normal' && n < 300; n++) step(1 / 30);
@@ -741,7 +771,7 @@ function clearSpot(want_, r) {
   return want_;
 }
 const O = clearSpot(ascent.places().boar, 4); // open ground on the east road, far from the dummy, the yard and the rats
-want([...rats.targets, ...ascent.trainer.targets, LAYOUT.dummy].every((t) => Math.hypot(t.x - O.x, t.z - O.z) > 20), 'the open ground the bench fights on is near the rats, the yard or the dummy');
+want([...rats.targets, ...ascent.masters.targets, LAYOUT.dummy].every((t) => Math.hypot(t.x - O.x, t.z - O.z) > 20), 'the open ground the bench fights on is near the rats, the yard or the dummy');
 
 // --- a bout of 200 exchanged blows, on open ground and in the fixture's room: no HP moves on either side ---
 function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' } = {}) {
@@ -804,8 +834,8 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   want(!!dw?.lintel && dw.lintel.y0 === 2.2, 'the fixture’s doorway has no lintel');
   if (dw) {
     const mid = toWorld(D.mx, D.mz);
-    want(!BUMP.solidAt([dw.lintel], mid.x, mid.z, 0.3), 'the doorway’s lintel is solid to a foe on the ground');
-    if (BASE_BUMP) want(BASE_BUMP.solidAt([dw.lintel], mid.x, mid.z, 0.3), 'the BASE’s bump.js already passed under the lintel (the bench’s own control)');
+    want(!BUMP.solidAt([dw.lintel], mid.x, mid.z, 0.3, 0), 'the doorway’s lintel is solid to a foe on the ground (its floor given)');
+    want(BUMP.solidAt([dw.lintel], mid.x, mid.z, 0.3), 'the doorway’s lintel is not solid to an asker that gives no floor (main’s rule; and the bench’s own control: it stands over the doorway)');
     setPath(null);
     const him = toWorld(D.mx - 3, D.mz);
     put(him.x, him.z);
@@ -925,13 +955,14 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
 // --- what the city hides (R26), and the bars (R28) ---
 {
   const H = ascent.homeObjects();
-  want(JSON.stringify(H.map((h) => h.id)) === '["warin-yard","warin","foes"]', `homeObjects() names ${H.map((h) => h.id)}`);
+  const ids = [...MASTER_ORDER.flatMap((id) => [`${id}-place`, id]), 'foes'];
+  want(JSON.stringify(H.map((h) => h.id)) === JSON.stringify(ids), `homeObjects() names ${H.map((h) => h.id)}`);
   const inScene = (o) => {
     for (let p = o; p; p = p.parent) if (p === scene) return true;
     return false;
   };
   want(H.every((h) => h.object?.isObject3D && inScene(h.object)), 'a home object is no Object3D in the scene');
-  want(H[2].object === foes.root, 'the foes’ home object is not foes.root');
+  want(H.at(-1).object === foes.root, 'the foes’ home object is not foes.root');
   put(O.x, O.z);
   const w = foes.spawn('wolf', O.x + 7, O.z, { home: { x: O.x + 7, z: O.z, r: 2 }, band: 'bars', seed: 3 });
   const s = foes.spawn('militia', O.x + 7, O.z + 1.5, { band: 'duel', spar: mkRing(), look: 'duel-1', chance: 1 });
@@ -1031,7 +1062,7 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   const casts = [
     ['wizard', 'firebolt', 4, 4],
     ['wizard', 'chain', 4, 1.5],
-    ['sorcerer', 'flames', 2, 4],
+    ['wizard', 'flames', 2, 4],
     ['artificer', 'firepot', 5, 6],
     ['artificer', 'caltrops', 3.2, 4],
     ['artificer', 'snare', 0.9, 2],
@@ -1136,9 +1167,9 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
     ['sword', 'storm', {}, 1.6],
     ['wizard', 'chain', { focus: 'wand' }, 1],
     ['wizard', 'spark', { focus: 'wand' }, 1],
-    ['sorcerer', 'push', {}, 1],
-    ['sorcerer', 'flames', {}, 2.5],
-    ['sorcerer', 'shout', {}, 1],
+    ['wizard', 'push', {}, 1], // (from his bare hand: the sorcerer's in v5, the wizard's since The Five Virtues)
+    ['wizard', 'flames', {}, 2.5],
+    ['wizard', 'shout', {}, 1],
     ['artificer', 'firepot', {}, 2],
   ];
   for (const [path, id, extra, secs] of casts) {
@@ -1220,6 +1251,113 @@ function bout200(where, duelAt, himAt, { stats = RUNGS[1], look: dl = 'duel-2' }
   }
   arts.reset();
   player.invulnerable = false;
+}
+
+// --- every art of the five paths at a spar foe (the merge of origin/main, 2026-12-16: The Five Virtues' arts meet
+//     the ring; PLAN §3 A, RULINGS R41 ruling 2) ---
+{
+  const RINGLESS = new Set(['port', 'fly', 'shift', 'swap', 'thrall', 'decoy']); // (the pieces that leave or hold the bout)
+  const LINE = 'Hands and steel in the ring. No engines, no snares.';
+  const learnedFor = (art) => [art.path, { [art.id]: 'x' }, art.path === 'wizard' ? { focus: 'wand' } : {}];
+  const fresh = () => {
+    arts.reset();
+    arts.readyAll();
+    settle();
+    put(O.x, O.z);
+    player.invulnerable = true;
+  };
+  const duelist = (ring, d) => foes.spawn('militia', O.x + d, O.z, { band: 'duel', home: { x: O.x + d, z: O.z, r: 2 }, stats: RUNGS[0], look: 'duel-2', spar: ring, chance: 12 });
+  // with no refusal: each cast at most one touch and one wear; nothing done to it
+  const rows = [];
+  for (const art of P.ARTS) {
+    setPath(...learnedFor(art));
+    fresh();
+    const ring = mkRing();
+    const f = duelist(ring, art.does.some((p) => p.burst?.zone !== undefined || p.kind === 'trap') ? 4 : 1.4);
+    look(f.x, f.z);
+    const n0 = worn.landed.length;
+    let threw = null;
+    try {
+      const cast = arts.cast(art);
+      step(3);
+      if (art.cast.again && cast) arts.cast(art); // (its own key ends what lasts: a held element let out, a shape put off)
+      step(1.5);
+    } catch (e) {
+      threw = e;
+    }
+    const landed = landedSince(n0);
+    want(!threw, `${art.id} threw at a spar foe: ${threw?.message}`);
+    want(ring.hits.length <= 1 && ring.hits.every((h) => h.art === art), `${art.id} touched the spar foe ${ring.hits.length} times in one cast (or named another art)`);
+    want(landed.length <= 1 && landed.every((a) => a[0]?.kind === 'spar'), `${art.id} wore the blade ${landed.length} times in one cast`);
+    want(f.hp === f.max && f.fear === 0 && f.root === 0 && f.burnT === 0 && !(f.charm > 0) && !(f.sleep > 0) && !f.worn && !f.held, `${art.id} hurt, frightened, held, burned, charmed, slept or took the spar foe`);
+    rows.push(`${art.id} ${ring.hits.length}`);
+    foes.remove(f);
+  }
+  note(`every art at a spar foe (its touches): ${rows.join(', ')}`);
+  // with a refusal: the engines and the six refused as 'ring' (nothing spent, no cooldown), no other art
+  const ringed = [];
+  for (const art of P.ARTS) {
+    setPath(...learnedFor(art));
+    fresh();
+    const f = duelist(mkRing(LINE), 4);
+    look(f.x, f.z);
+    const why = arts.refusal(art);
+    const engine = art.does.some((p) => ['turret', 'trap', 'zone'].includes(p.kind) || p.burst?.zone !== undefined);
+    const leaves = art.does.some((p) => RINGLESS.has(p.kind));
+    want((why === 'ring') === (engine || leaves), `${art.id} with the ring's refusal given is refused as '${why}' (an engine: ${engine}; leaves or holds the bout: ${leaves})`);
+    if (why === 'ring') {
+      ringed.push(art.id);
+      const spent0 = spent;
+      const cast = arts.cast(art);
+      const s = arts.state();
+      want(cast === false && spent === spent0 && !(art.id in s.cooling) && s.queue === 0, `${art.id} in the ring: cast ${cast}, ${spent - spent0} spent, cooling ${JSON.stringify(s.cooling)}`);
+    }
+    if (art === P.ARTS[0]) want(foes.wear(f) === false, 'foes.wear took the ring’s duelist (RULINGS R41)');
+    foes.remove(f);
+  }
+  for (const id of ['shadowstep', 'flight', 'shapeshift', 'bodyswitch', 'dominate', 'doubles']) want(ringed.includes(id), `${id} is not refused in the ring (RULINGS R41)`);
+  note(`refused as 'ring' with a refusal given: ${ringed.join(' ')}`);
+  // a sword art cast with a spellcaster in his hand: the blade is worn once (only a spell goes through it)
+  setPath('sword', { whirl: 'x', firebolt: 'x' }, { focus: 'wand' });
+  want(S.focusInHand() === 'wand', `the wand is not in his hand (${S.focusInHand()})`);
+  fresh();
+  const w = foes.spawn('wolf', O.x + 1.3, O.z, { home: { x: O.x + 1.3, z: O.z, r: 2 }, band: 'wear', seed: 3 });
+  w.root = 1e9;
+  w.hp = w.max = 1e6;
+  look(w.x, w.z);
+  const n = worn.landed.length;
+  want(arts.cast(P.artById('whirl')), 'Whirlwind was not cast with the wand in hand');
+  step(1.6);
+  want(w.hp < w.max && JSON.stringify(landedSince(n).map((a) => a[0]?.kind)) === '["foe"]', `Whirlwind with the wand in hand wore the blade ${landedSince(n).length} times (it should once)`);
+  foes.remove(w);
+  // the city's peace ends what lasts on him: the hush, false selves, a shape, a flight (arts.js stepLasting)
+  setPath('dragic', { hush: 'x', doubles: 'x', shapeshift: 'x', flight: 'x' });
+  for (const [id, on, beast] of [
+    ['hush', () => !!player.hushed, false],
+    ['doubles', () => arts.state().doubles > 0, false],
+    ['shapeshift', () => !!player.shaped, true],
+    ['flight', () => !!player.aloft, false],
+  ]) {
+    fresh();
+    const b = beast ? foes.spawn('wolf', O.x + 5, O.z, { home: { x: O.x + 5, z: O.z, r: 1 }, band: 'peace', seed: 3 }) : null;
+    if (b) {
+      b.root = 1e9;
+      b.hp = b.max = 1e6;
+      look(b.x, b.z);
+    }
+    const cast = arts.cast(P.artById(id));
+    step(1.2);
+    const was = on();
+    player.peaceful = true;
+    step(0.5);
+    const after = on();
+    player.peaceful = false;
+    want(cast && was && !after, `${id}: cast ${cast}, on ${was}, still on in the city's peace ${after}`);
+    if (b) foes.remove(b);
+  }
+  arts.reset();
+  player.invulnerable = false;
+  setPath(null);
 }
 
 // --- the words of a refusal: the place he stands in names it ---

@@ -2,7 +2,7 @@
 // and animator (src/player/) dressed by src/player/armor.js, stood on bare
 // ground under the game's own sky, put in one pose and photographed from
 // several sides.
-//   armor.html?path=sword&tier=1     the outfit (sword · wizard · artificer · sorcerer; none: the plain peasant) and
+//   armor.html?path=sword&tier=1     the outfit (sword · wizard · artificer · dragic · meric; none: the plain peasant) and
 //                                    its tier (0 Squire · 1 Knight · 2 Lord)
 //   &crowned=1                       the crown on (the outfit's own headgear off)
 //   &hand=staff                      what is in his hands: wand · staff · book · crossbow
@@ -157,6 +157,7 @@ try {
     p.bound = { x: 0, z: 0, r: 30 };
     p.trySpend = () => true;
     const m = p.mesh;
+    if (q.has('height') || q.has('age')) p.setLooks({ height: parseFloat(q.get('height') ?? '67'), age: parseFloat(q.get('age') ?? '25') }); // (his height and age: height=84 age=80)
     if (q.has('weapon')) p.setWeaponTier(parseInt(q.get('weapon'), 10));
     if (q.get('peace') === '1') p.peaceful = true;
 

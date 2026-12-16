@@ -213,7 +213,7 @@ const MARKS = ['street', 'barIn', 'bar', 'stairHead', 'up', 'down', 'ringHim', '
 S.loadState();
 const scene = new THREE.Scene();
 const nowWorld = new Date();
-const world = buildWorld(scene, 'clock', () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const city = await world.martia.load();
 const site = city.sites.bar;
 want(!!site, 'the real city has no site bar');
@@ -530,8 +530,9 @@ const textsSince = (n) => saidSince(n).map((s) => s.text);
 const setRank = (title, levels = null) => {
   st.rank = title;
   const total = levels ?? CONFIG.ranks.find((r) => r.title === title).totalLevels;
-  const each = Math.floor(total / 4);
-  ['ath', 'int', 'wis', 'inf'].forEach((k, i) => (st.stats[k].level = each + (i < total - each * 4 ? 1 : 0)));
+  // (spread over the five virtues since The Five Virtues: Mindfulness counts toward a rank like any other)
+  const each = Math.floor(total / 5);
+  ['ath', 'int', 'wis', 'inf', 'mnd'].forEach((k, i) => (st.stats[k].level = each + (i < total - each * 5 ? 1 : 0)));
 };
 // the save, field by field: the paths that changed between two copies
 const copy = () => JSON.parse(JSON.stringify(S.getState()));
@@ -588,8 +589,8 @@ setRank('Knight');
 // ================================================================ THE GATE, by every rank
 {
   const cases = [
-    { rank: 'Peasant', levels: 8, line: BAR.doorman.short.replace('{n}', '17') },
-    { rank: 'Squire', levels: 24, line: BAR.doorman.shortOne },
+    { rank: 'Peasant', levels: 8, line: BAR.doorman.short.replace('{n}', '18') }, // (a Knight is 26 levels since The Five Virtues)
+    { rank: 'Squire', levels: 25, line: BAR.doorman.shortOne },
     { rank: 'Squire', levels: 30, line: BAR.doorman.unsworn },
   ];
   for (const c of cases) {
@@ -873,11 +874,14 @@ async function untilOn(max = 3) {
   await run(max, () => (club.state().bout?.phase === 'on' ? false : undefined));
   return club.state().bout?.phase === 'on';
 }
-const setPath = (id, learned = {}, extra = {}) => {
-  st.path = id ? { id, chosenAt: 'x', learned, ...extra } : null;
-  S.commit('path');
+// his training as the bench sets it (state.js `training` since the Five Paths: v5's one `path` is gone): under the
+// master whose own path is `title`, these arts learned (none on a key: the bench hands arts.cast the art)
+const setTraining = (title, learned = {}) => {
+  if (title) st.training = { mentor: Object.keys(CONFIG.masters).find((m) => CONFIG.masters[m].path === title), since: 'x', title, learned, keys: [null, null, null, null, null, null] };
+  else delete st.training;
+  S.commit('training');
 };
-const pathWas = st.path ? JSON.parse(JSON.stringify(st.path)) : null;
+const trainingWas = st.training ? JSON.parse(JSON.stringify(st.training)) : null;
 const evs = (L) => L.events.map((e) => e[1]).filter((e) => !e.endsWith('-safe'));
 let figuresWorst = 0;
 
@@ -899,7 +903,7 @@ let figuresWorst = 0;
   want(spotOf('challenge').off === true && seen.captions.includes(BOUT.begin), 'the challenge is still offered in a bout, or the bout was not begun aloud');
   // no engine in the ring: refused with the ring's line, nothing set down; a shout scores nothing
   player.ghost = true; // (his blows only are tried here: no blow of its lands on a ghost)
-  setPath('artificer', { caltrops: 'x', snare: 'x', springald: 'x', firepot: 'x' });
+  setTraining('artificer', { caltrops: 'x', snare: 'x', springald: 'x', firepot: 'x' });
   arts.reset();
   arts.readyAll();
   const t0 = seen.toasts.length;
@@ -913,7 +917,7 @@ let figuresWorst = 0;
     want(cast === false && as.traps + as.turrets + as.zones === 0 && !(id in as.cooling), `${id} in the ring: cast ${cast}, something set down or cooling`);
   }
   want(seen.toasts.slice(t0).includes(BOUT.refusal), `the ring's line was not said (${js(seen.toasts.slice(t0))})`);
-  setPath('sorcerer', { shout: 'x' });
+  setTraining('wizard', { shout: 'x' }); // (the Commanding Shout is a wizard's since the Five Paths: v5's sorcerer cast it)
   arts.reset();
   arts.readyAll();
   await run(1.3); // (out of its guard, if it was in one)
@@ -923,8 +927,8 @@ let figuresWorst = 0;
   want(arts.cast(PATHS.artById('shout')) === true, 'the shout was not cast in the ring');
   await run(1.5);
   want(club.state().bout && club.state().bout.me === 0, `a shout scored (${js(club.state().bout)})`);
-  setPath(pathWas?.id ?? null, pathWas?.learned ?? {});
-  if (pathWas) st.path = pathWas;
+  setTraining(null);
+  if (trainingWas) st.training = trainingWas;
   arts.reset();
   player.ghost = false;
   club.abort('bench');
@@ -1459,7 +1463,8 @@ want(figuresWorst <= NUMBERS.figures.vault, `at worst ${figuresWorst} figures we
 }
 
 // ================================================================ THE END
-st.path = pathWas;
+if (trainingWas) st.training = trainingWas;
+else delete st.training;
 if (offPicked) faults.push(`the fake picked ${offPicked} replies that were off (a test asked for one)`);
 for (const f of faults) console.log(`FAULT ${f}`);
 const secs = ((performance.now() - T0) / 1000).toFixed(1);

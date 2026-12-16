@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, folkMet, noticedToday, markNoticed, logMoney, monthTally, loggedToday, vowCoinUnbanked, putVowCoinBy } from '../state/state.js';
+import { getState, heroName, meetFolk, folkMet, noticedToday, markNoticed, logMoney, monthTally, loggedToday, vowCoinUnbanked, putVowCoinBy } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 import { chat, canChat } from './chat.js';
 
@@ -56,11 +56,10 @@ function notchesToday() {
 const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 // Her first words to a stranger, by how he has found her: 'bench' (she looks up
-// from her peas), 'afoot' (met on her way) or 'door' (come to his knock). A man
-// Mabel has named is no stranger to the green's talk.
+// from her peas), 'afoot' (met on her way) or 'door' (come to his knock). She
+// does not say his name: he tells her it (only Mabel ever asks a name).
 export const firstWords = (at, hour = 12) => {
-  const known = heroName();
-  const who = known ? `You’ll be ${known}, from the hovel. Mabel has told me about you.` : 'You’ll be the one who has taken the hovel by the fire.';
+  const who = 'You’ll be the one who has taken the hovel by the fire.';
   const lead = at === 'door' ? (dark(hour) ? 'At this hour? — Oh. ' : 'Yes? — Oh. ') : '';
   return {
     who: STRANGER,
@@ -69,29 +68,30 @@ export const firstWords = (at, hour = 12) => {
   };
 };
 
-// The first meeting: who she is, and what she offers. If he has no name yet
-// (Mabel has not had it from him), she asks it, as Mabel would.
+// The first meeting: who she is, and what she offers. She never asks his name
+// (the owner, 2026-11-30: Mabel is the only one in the village who asks it). If
+// he has one — given to Mabel, or written in the Tome — he tells it her himself;
+// if not, she goes on without it.
 export async function introduce(t, { at, now }) {
   const her = F.name;
+  const known = heroName();
   const first = firstWords(at, now.hour);
   await t.say(first.who, first.text, { aside: first.aside, replies: ['I am. Good day to you.'] });
-  if (!heroName()) {
-    const given = await t.say(her, `I’m ${her}, ${F.husband}’s wife — he keeps the Exchequer by the path. And what do they call you?`, {
-      ask: { lead: 'My name is', max: CONFIG.hero.nameMax, value: heroName(), clean: cleanName, button: 'Say it', empty: 'She waits for your name.' },
-    });
-    setHeroName(given);
-    meetFolk(ID, `Met ${her}, the clerk’s wife`);
-    await t.say(her, `Good to meet you, ${heroName()}. ${F.husband} keeps the big ledger: the months, the goals, the month-end accounts.`);
-  } else {
-    meetFolk(ID, `Met ${her}, the clerk’s wife`);
-    await t.say(her, `I’m ${her}, ${F.husband}’s wife — he keeps the Exchequer by the path. The big ledger, the months, the goals.`);
+  await t.say(her, `I’m ${her}, ${F.husband}’s wife — he keeps the Exchequer by the path.`, {
+    replies: [known ? `Good to meet you, ${her}. My name is ${known}.` : `Good to meet you, ${her}.`],
+  });
+  meetFolk(ID, `Met ${her}, the clerk’s wife`);
+  if (known) {
+    const mabel = CONFIG.folk.flaxwife.name;
+    await t.say(her, folkMet('flaxwife') ? `${known} — ${mabel}’s new neighbor! She has spoken well of you.` : `Good to meet you, ${known}.`);
   }
+  await t.say(her, `${F.husband} keeps the big ledger: the months, the goals, the month-end accounts.`);
   await t.say(her, 'I keep the little one: what comes into this house and what goes out of it, day by day. Here — this tally stick.', {
     aside: 'She lifts the notched stick at her belt.',
     replies: ['Why every day?'],
   });
   await t.say(her, 'Because nobody remembers a Tuesday by the month’s end. A penny written the day it goes is a penny you can find again.');
-  await t.say(her, `Come by in the evening, ${heroName()}, and tell me what came and went. I’ll mark it down for ${F.husband}’s book.`, {
+  await t.say(her, `Come by in the evening${known ? `, ${known}` : ''}, and tell me what came and went. I’ll mark it down for ${F.husband}’s book.`, {
     replies: [`I will. Thank you, ${her}.`],
   });
   return visit(t, { at, now, line: 'Anything to tell me today, while you’re here? Or another time — I’m not going anywhere.' });

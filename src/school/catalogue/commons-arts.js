@@ -22,7 +22,7 @@ export const HALLS = {
     name: 'the Atheneum', short: 'the Atheneum', subject: 'History, Philosophy & Religious Studies',
     also: 'the Hall of the Humanities',
     tab: 'History, Philosophy & Religious Studies',
-    look: 'A small round-fronted hall of tan sandstone on the high knob, two storeys under a copper dome, with tall windows and a stair curling up inside.',
+    look: 'A small round-fronted hall of tan sandstone on the high knob, two stories under a copper dome, with tall windows and a stair curling up inside.',
   },
   theater: {
     name: 'the Great Theater', short: 'the Great Theater', subject: 'Art, Theater & Music',

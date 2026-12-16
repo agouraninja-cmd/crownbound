@@ -1,4 +1,4 @@
-import { pathX, NORTH } from './layout.js';
+import { pathX, NORTH, LAYOUT } from './layout.js';
 import { roadX, CITY, GATES, NORTH_ROAD, cityGapMap } from './martiaLand.js';
 
 // The land between (2026-12-03, the owner: "Expand the area you are able to
@@ -20,13 +20,18 @@ import { roadX, CITY, GATES, NORTH_ROAD, cityGapMap } from './martiaLand.js';
 //                       and after it the stretch across the Foregate's yard to the South Gate's sill, map (0, −24)
 //   LEGACY_ROAD         the old road alone, as it was before the city (same shape as ROAD)
 //   roadGap(x, z)       how far a spot is from the road's middle (the whole road)
-//   walkGap(x, z)       how far a spot is outside the walkable land (< 0 inside it)
+//   walkGap(x, z)       how far a spot is outside the walkable land (< 0 inside it) — it never learns the
+//                       masters' places (masterGap / underGap say those; the bound, regionAt and the drawn
+//                       land ask them alongside it)
+//   masterGap(x, z)     how far a spot is outside the masters' places in the wood and their paths
+//   underGap(x, z)      ...and outside their underground pieces (the workshop's room and stair)
 //   cityGap(x, z)       how far a spot is from the CITY line (martiaLand.js cityGapMap, of a world spot): < 0 inside
 //   northGap(x, z)      how far a spot is outside the short way out of the North Gate (NORTH_WAY)
 //   REALM_BOUND         the walkable land as player.js's `bound`: { clamp(p) } — the village's clearing,
-//                       a broad way along the road, the Foregate's round, the city within its walls, and the
-//                       way out of the North Gate to the road north (NORTH_ROAD)
-//   regionAt(x, z)      'village' | 'road' | 'martia': which part of the world a spot is in
+//                       a broad way along the road, the Foregate's round, the city within its walls, the
+//                       way out of the North Gate to the road north (NORTH_ROAD), and the masters' places
+//                       and paths
+//   regionAt(x, z)      'village' | 'road' | 'martia' | 'wood': which part of the world a spot is in
 //   cityClears(x, z)    true where nothing that grows may stand: within WEED_CITY (8) of the CITY line, or on the
 //                       carriageway of the road's new stretch (extensionGap(x, z) < CARRIAGEWAY)
 //   legacyRoadGap(x, z) / legacyWalkGap(x, z)
@@ -35,9 +40,10 @@ import { roadX, CITY, GATES, NORTH_ROAD, cityGapMap } from './martiaLand.js';
 //                       loop that draws chance and throws tries back by these (roadside.js, scatter.js,
 //                       foregate.js's trees) reads them, so its stream draws what it always drew; what the city
 //                       covers is weeded AFTER the draw. Nothing else should read them but another stream of
-//                       chance that must keep its draws (cartday.js walks LEGACY_ROAD for the same reason).
+//                       chance that must keep its draws (masterwoods.js's draws ask legacyWalkGap too).
 //   also: nearestOnRoad(x, z) → { d, x, z, along } · VILLAGE_R 78 · ROAD_HALF 20 · NORTH_WAY · WEED_CITY 8 ·
-//         CARRIAGEWAY 2.5 · extensionGap(x, z) (from the new stretch's middle alone) · mapToWorldFacing(f)
+//         CARRIAGEWAY 2.5 · extensionGap(x, z) (from the new stretch's middle alone) · mapToWorldFacing(f) ·
+//         MASTERS_REACH (every master's piece and path lies within it of the village's middle)
 // The city's rect is walkable land whether or not the city is built (martia/gate.js CITY_BUILT: this file
 // cannot ask it — gate.js reads this one): until it is, nothing stands on the paving; once it is, the wall's
 // ring of colliders is what holds a man to the gates.
@@ -317,7 +323,12 @@ export function extensionGap(x, z) {
 export const cityClears = (x, z) => cityGap(x, z) < WEED_CITY || extensionGap(x, z) < CARRIAGEWAY;
 
 // The OLD walkable land, frozen: the clearing, the old road's way and the Foregate's round — the very sum
-// walkGap was before the city (2026-12-07). For the streams of chance that were drawn by it (see the head).
+// walkGap was before the city (2026-12-07). This is the DRAWS' gap: the walkable land as it was when the wood,
+// the roadside and the Foregate were planted round it. scatter.js, roadside.js, foregate.js, masterwoods.js
+// and the Map's East Road picture all ask it in the middle of drawing their random numbers, so a change to
+// what it answers anywhere they ask re-rolls them (a wider gap moves 1,268 of the wood's 1,280 trees). Leave
+// it exactly as it is: the city is walkable by walkGap (below), and the masters' places by masterGap/underGap
+// (further below), which the bound, regionAt and the drawn land ask alongside it.
 export function legacyWalkGap(x, z) {
   return Math.min(Math.hypot(x, z) - VILLAGE_R, legacyRoadGap(x, z) - ROAD_HALF, Math.hypot(x - MARTIA.x, z - MARTIA.z) - MARTIA.r);
 }
@@ -328,17 +339,79 @@ export function walkGap(x, z) {
   return Math.min(Math.hypot(x, z) - VILLAGE_R, roadGap(x, z) - ROAD_HALF, Math.hypot(x - MARTIA.x, z - MARTIA.z) - MARTIA.r, cityGap(x, z), northGap(x, z));
 }
 
+// ---------- the masters' places ----------
+// LAYOUT.masters (layout.js): each master's place is a few rects and a path in
+// from the clearing's rim. Kept here as plain numbers, so the gaps are a few
+// sums a call (the land asks them for every facet of the ground).
+const PIECES = []; // { x, z, cos, sin, hx, hz, under }
+const LANES = []; // { ax, az, dx, dz, len2, half }
+for (const m of Object.values(LAYOUT.masters)) {
+  for (const p of m.pieces) PIECES.push({ x: p.x, z: p.z, cos: Math.cos(p.yaw), sin: Math.sin(p.yaw), hx: p.hx, hz: p.hz, under: !!p.under });
+  for (let i = 0; i < m.path.length - 1; i++) {
+    const [ax, az] = m.path[i];
+    const [bx, bz] = m.path[i + 1];
+    LANES.push({ ax, az, dx: bx - ax, dz: bz - az, len2: (bx - ax) ** 2 + (bz - az) ** 2, half: m.half });
+  }
+}
+
+// every master's piece and path lies within this of the village's middle (the
+// land asks the gaps only inside it — and 40 more, the hollow's reach)
+export const MASTERS_REACH = Math.max(
+  ...PIECES.map((p) => Math.hypot(p.x, p.z) + Math.hypot(p.hx, p.hz)),
+  ...LANES.map((l) => Math.max(Math.hypot(l.ax, l.az), Math.hypot(l.ax + l.dx, l.az + l.dz)) + l.half)
+);
+
+// a rect's own frame (as layout.js worldToHouse): u along its x, v along its z
+function rectGap(p, x, z) {
+  const dx = x - p.x;
+  const dz = z - p.z;
+  const u = Math.abs(dx * p.cos - dz * p.sin) - p.hx;
+  const v = Math.abs(dx * p.sin + dz * p.cos) - p.hz;
+  return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0);
+}
+function laneGap(l, x, z) {
+  const t = Math.min(1, Math.max(0, ((x - l.ax) * l.dx + (z - l.az) * l.dz) / l.len2));
+  return Math.hypot(x - l.ax - t * l.dx, z - l.az - t * l.dz) - l.half;
+}
+
+// How far a spot lies outside the masters' places (their glades, clearings and
+// grounds) and the paths to them — < 0 inside. Their underground pieces are
+// not counted: the land over them is not walked on (underGap).
+export function masterGap(x, z) {
+  let best = Infinity;
+  for (const p of PIECES) if (!p.under) best = Math.min(best, rectGap(p, x, z));
+  for (const l of LANES) best = Math.min(best, laneGap(l, x, z));
+  return best;
+}
+
+// How far a spot lies outside the masters' underground pieces (the workshop's
+// room and its stair) — < 0 inside, in plan.
+export function underGap(x, z) {
+  let best = Infinity;
+  for (const p of PIECES) if (p.under) best = Math.min(best, rectGap(p, x, z));
+  return best;
+}
+
 export function regionAt(x, z) {
   if (Math.hypot(x - MARTIA.x, z - MARTIA.z) < MARTIA.r + 14) return 'martia';
   if (Math.hypot(x, z) < VILLAGE_R + 4) return 'village';
   if (cityGap(x, z) < 14 || northGap(x, z) < 8) return 'martia'; // the city, its walls' foot, and the way out of its North Gate
+  if (Math.min(masterGap(x, z), underGap(x, z)) < 4) return 'wood'; // at a master's place, or on the way there
   return 'road';
 }
 
 // Put a man found outside the walkable land back on its edge: the nearest
 // point of the clearing's rim, the road's verge, the Foregate's round, the
-// CITY line or the North Gate's way. Returns null while he is inside, else where
-// he goes and the way out ({ x, z, nx, nz }), which player.js takes the speed out of.
+// CITY line, the North Gate's way, or the edge of a master's place or path
+// (underground pieces too: a man may stand wherever any of them says he may —
+// the workshop's ring of colliders keeps him off the ground over its room).
+// Returns null while he is inside, else where he goes and the way out
+// ({ x, z, nx, nz }), which player.js takes the speed out of. The nearest edge
+// of all is always an edge of the whole: were it inside another piece, that
+// piece's own edge would be nearer. The city and the masters' places never
+// meet (the city's ground lies 247 and more from any master's piece, and the
+// pieces lie within MASTERS_REACH of the village's middle), so the city's
+// branch below never has a master's piece to weigh against.
 const mapWayToWorld = (mx, mz) => ({ x: mx * MC + mz * MS, z: -mx * MS + mz * MC }); // a way (not a place) on the map, in the world
 function clamp(p) {
   const x = p.x;
@@ -355,6 +428,15 @@ function clamp(p) {
     { gap: dm - MARTIA.r, cx: MARTIA.x, cz: MARTIA.z, d: dm, R: MARTIA.r },
     { gap: r.d - ROAD_HALF, cx: r.x, cz: r.z, d: r.d, R: ROAD_HALF },
   ];
+  // a path: like the road, the nearest point of its middle line and its half-width
+  for (const l of LANES) {
+    const t = Math.min(1, Math.max(0, ((x - l.ax) * l.dx + (z - l.az) * l.dz) / l.len2));
+    const cx = l.ax + t * l.dx;
+    const cz = l.az + t * l.dz;
+    const d = Math.hypot(x - cx, z - cz);
+    if (d <= l.half) return null;
+    options.push({ gap: d - l.half, cx, cz, d, R: l.half });
+  }
   let o = options[0];
   for (const k of options) if (k.gap < o.gap) o = k;
   // the city: the nearest point of its line (from outside), and straight out from it
@@ -376,9 +458,26 @@ function clamp(p) {
     const at = toWorld(qx + ((m.x - qx) / d) * R, qz + ((m.z - qz) / d) * R);
     return { x: at.x, z: at.z, nx: n.x, nz: n.z };
   }
-  const nx = (x - o.cx) / (o.d || 1);
-  const nz = (z - o.cz) / (o.d || 1);
-  return { x: o.cx + nx * o.R, z: o.cz + nz * o.R, nx, nz };
+  let nx = (x - o.cx) / (o.d || 1);
+  let nz = (z - o.cz) / (o.d || 1);
+  let best = { gap: o.gap, x: o.cx + nx * o.R, z: o.cz + nz * o.R, nx, nz };
+  // a piece: the nearest point of its rect, and the way out from there
+  for (const q of PIECES) {
+    const dx = x - q.x;
+    const dz = z - q.z;
+    const u = dx * q.cos - dz * q.sin;
+    const v = dx * q.sin + dz * q.cos;
+    const cu = Math.max(-q.hx, Math.min(q.hx, u));
+    const cv = Math.max(-q.hz, Math.min(q.hz, v));
+    if (cu === u && cv === v) return null; // inside it
+    const gap = Math.hypot(u - cu, v - cv);
+    if (gap < best.gap) {
+      const ex = q.x + cu * q.cos + cv * q.sin;
+      const ez = q.z - cu * q.sin + cv * q.cos;
+      best = { gap, x: ex, z: ez, nx: (x - ex) / gap, nz: (z - ez) / gap };
+    }
+  }
+  return { x: best.x, z: best.z, nx: best.nx, nz: best.nz };
 }
 
 export const REALM_BOUND = { clamp };

@@ -221,7 +221,7 @@ const store = kit.store;
 S.loadState();
 const scene = new THREE.Scene();
 const nowWorld = new Date();
-const world = buildWorld(scene, 'clock', () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => nowWorld, () => nowWorld, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const city = await world.martia.load();
 const site = city.sites.strip;
 want(!!site, 'the real city has no site strip');
@@ -560,7 +560,7 @@ async function press(id, choose = []) {
     r = await press(id, [1]);
     want(r.said.length === 1, `${id}: “That will do.” did not end the list`);
   }
-  // the Quest Board: the village's own panel, and nothing else
+  // the deed board: the journal, on its Deeds page (panels.js PAGE_OF; R41), and nothing else
   {
     seen.opened.length = 0;
     const r = await press('city-board');
@@ -574,7 +574,7 @@ async function press(id, choose = []) {
   }
   // no line of the strip carries his name or a deed (none is built on facts()): said so, and checked
   want(!lines.some((l) => /\{name\}|\{deed\}/.test(l.text)), 'a line carries an unfilled name or deed');
-  say(`talks: ${lines.length} lines walked (16 food stalls bought hurt, near full, hale and short; the loaf bought, capped, short; 8 goods; 4 guards by day and night and the rule; 2 map boards; the Quest Board)`);
+  say(`talks: ${lines.length} lines walked (16 food stalls bought hurt, near full, hale and short; the loaf bought, capped, short; 8 goods; 4 guards by day and night and the rule; 2 map boards; the deed board)`);
 }
 
 // ================================================================ BY THE CLOCK: a week

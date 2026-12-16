@@ -11,12 +11,12 @@ import { DATA } from '../../../martia/data/stalls.js';
 // EVERY kit write is made here, in buildStrip, before it returns (the city copies a kit's stores once):
 //   colliders  one solid rect a Strip stall (its whole pitch, plan.STALLS: the holder stands inside it, behind his
 //              counter), and in the squares only inside plan.SITES.<square>.keep: the two sentry boxes, the city map
-//              board, the Quest Board, the trough, the hitching rail and its barrels and crate (Gate Square); the
+//              board, the deed board, the trough, the hitching rail and its barrels and crate (Gate Square); the
 //              clock tower, the fountain's basin, four benches and the second map board (Clock Square); a small
 //              sentry box each side of the North Gate (plan.SITES.northAvenue.keep). One sight box: the tower.
 //   spots      district 'stalls' — stall0…stall23 (a food stall 'buy', a goods stall 'talk'); guard-south-w,
 //              guard-south-e, guard-north-w, guard-north-e ('talk'); city-map and city-map-clock (the city map
-//              boards, 'board'); city-board (the second Quest Board, 'board': it opens the village's own panel,
+//              boards, 'board'); city-board (the deed board, 'board': it opens the journal on its Deeds page,
 //              RULINGS R1 — never the id `board`); bench-s, bench-e, bench-w, bench-n ('sit', each with its seat:
 //              the spot's point is the seat's clear stand point, the seat's top is SEAT_H 0.46).
 //   places     (MAP numbers given; the kit stores them in the WORLD, carrying the other fields across)
@@ -594,7 +594,7 @@ export function buildStrip(kit, plan) {
       // a striped panel by the opening, the city's colors
       for (let i = 0; i < 3; i++) face(s, P, hu + 0.005, 0.5 + i * 0.4, 0.9 + i * 0.4, -hv + 0.1, -hv + 0.45, i % 2 ? PALETTE.charges[0] : PALETTE.fields[1]);
     }
-    // the city map board (facing south) and the Quest Board
+    // the city map board (facing south) and the deed board
     {
       const P = frame(mapBoard.mx, mapBoard.mz, SOUTH);
       writeBoardFrame(s, P);

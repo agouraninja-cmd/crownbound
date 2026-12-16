@@ -76,7 +76,7 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   own (runTalk.through) with a priced reply he cannot pay for set `off`: price > getState().coins.
 //                   A reply is a string, or { text, price?, off? } — talk.js draws the price and greys what is off)
 //     hour()        → 0..24 as the sky shows it
-//     clock()       → a Date: the cart's clock (it runs on under &hour=), or the one setClock pinned
+//     clock()       → a Date: the world's clock (main.js worldClock: it runs on under &hour=), or the one setClock pinned
 //     hail(who, text, at) → was it let through. THE ONE limiter of every call-out: at most one in 6 s city-wide,
 //                   never while a talk is open, never when quiet. (The tag over the head is CORE's to draw.)
 //     later(seconds, fn) → cancel(). fn is called once, after that many seconds of martia.update(dt)
@@ -91,8 +91,8 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   him); mounted: as ride.placeAt. → whether he was set there. (Hold the keys with a fade over it.)
 //     ride          { mounted() → bool, placeAt(mark), hold(bool), paceCap(n | null), onCourse(bool) }
 //     openPanel(id) → opened. EXACTLY three ids go on to the game's own opener (the lead's ruling R1): 'smith'
-//                   (the smithy's own panel), 'board' (the Quest Board — the very panel the village's board
-//                   opens) and 'map' (the Map). Any other id, or a game with no opener: false, and nothing opens.
+//                   (the smithy's own panel), 'board' (the deed board: the journal on its Deeds page, as the
+//                   village's board opens it) and 'map' (the Map). Any other id, or a game with no opener: false, and nothing opens.
 //                   True once the game has been asked — unless its opener itself answers false (main.js's
 //                   answers nothing today, so: true). The SPOTS that open the last two are STRIP's `city-board`
 //                   and `city-map` — never `board`: main.js keys the village's waymark on that id.

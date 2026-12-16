@@ -76,7 +76,7 @@ const S = await import('../../src/state/state.js');
 S.loadState();
 const now = new Date();
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 want(GATE.CITY_BUILT === true, 'gate.js CITY_BUILT is not on');
 const tLoad = performance.now();
 const city = await world.martia.load();

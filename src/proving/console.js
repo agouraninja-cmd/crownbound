@@ -78,6 +78,7 @@ function help() {
   const lines = [];
   let group = null;
   for (const c of COMMANDS) {
+    if (c.hidden) continue; // (a command the list does not show: Bonds & Bloodline's, told nowhere in the game)
     if (c.group !== group) {
       group = c.group;
       lines.push({ text: group, head: true });
@@ -97,7 +98,12 @@ function runOne(words, depth) {
   const name = words[0].toLowerCase();
   const args = words.slice(1);
   if (name === 'help') return help();
-  if (name === 'forget') return [forget((args[0] ?? '').toLowerCase())];
+  if (name === 'forget') {
+    const who = (args[0] ?? '').toLowerCase();
+    // (“forget idonea”: a master who should not know him is that master's own “idonea forget” — the owner's own commands first)
+    if (!Object.hasOwn(ownCommands(), who) && builtIn(who)?.forgets) return runOne([who, 'forget'], depth);
+    return [forget(who)];
+  }
 
   const command = builtIn(name);
   if (command) {

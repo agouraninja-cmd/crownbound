@@ -11,6 +11,7 @@ import { rightAnswer, rightTranslation, heardClose, editDistance } from '../../s
 import { drawTest, passMarkFor, finishedClass, classProgress } from '../../src/school/progress.js';
 import { lessonIds } from '../../src/school/lessonLoader.js';
 import { CONFIG } from '../../src/state/config.js';
+import { judgeItem, drawPractice, practicePool, homeworkSet } from '../../src/school/homework.js';
 
 let failed = 0;
 let passed = 0;
@@ -146,6 +147,32 @@ const ok = (cond, what) => {
   ok(classProgress({ done: all, tests: { [id]: { passed: 'x', best: 8, of: 8, tries: 1 } } }, id).word === 'finished ✓', 'the word: finished');
   ok(classProgress({ done: some, tests: { [id]: { passed: 'x', best: 8, of: 8, tries: 1 } } }, id).word === `1 of ${ids.length} · test passed`, 'the word: test passed, lessons to go');
   ok(classProgress({}, 'nope999').word === 'lessons still being written', 'the word: no lessons yet');
+}
+
+// ---------- the in-game homework judged by the same judges; a practice test drawn as the real one ----------
+// (the whole corpus is scripts/bench/homework.node.mjs's: here, that the homework's judge IS the classroom's)
+{
+  const solve = { answer: 7, accept: ['siete'], unit: 'dollars' };
+  const it = { kind: 'solve', solve, unit: 'dollars' };
+  for (const typed of ['7', '$7', '7 dollars', 'Siete', '7.01', '8', '', 'seven']) ok(judgeItem(it, typed).ok === rightAnswer(typed, solve), `a homework problem is judged as the classroom judges it ("${typed}")`);
+  const tr = { accept: ['¿Cómo te llamas?', 'Cómo se llama usted'] };
+  const ti = { kind: 'translate', translate: tr, solution: tr.accept[0] };
+  for (const typed of ['como te llamas', 'como te llama', '', 'COMO SE LLAMA USTED.']) ok(judgeItem(ti, typed).ok === rightTranslation(typed, tr), `a homework translation is judged as the classroom judges it ("${typed}")`);
+  const P = CONFIG.school?.practice ?? { questions: 12 };
+  ok(P.questions === CONFIG.school.test.questions, `a practice test is as long as the real one (${P.questions})`);
+  const pool = Array.from({ length: 20 }, (_, i) => ({ ask: `Q${i}`, replies: [`a${i}`, `b${i}`, `c${i}`], right: i % 3, why: `w${i}`, from: `x101-${(i % 4) + 1}`, id: `c:x101-${(i % 4) + 1}:${i}`, source: 'check' }));
+  let seed = 11;
+  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 50; k++) {
+    const d = drawPractice(pool, { rng });
+    ok(d.of === P.questions && d.pass === passMarkFor(P.questions), 'a practice test: twelve, nine to pass');
+    ok(d.items.every((q) => q.replies[q.right] === pool[q.from].replies[pool[q.from].right] && q.lesson === pool[q.from].from && q.id === pool[q.from].id), 'its right reply followed, its lesson and id kept');
+  }
+  const lessons = [{ id: 'x101-1', steps: [{ check: { ask: 'Kept back?', replies: ['y', 'n'], right: 0, why: 'w' } }, { check: { ask: 'Taught', replies: ['y', 'n'], right: 0, why: 'w' } }], words: [] }];
+  const exam = [{ ask: 'Kept back?', replies: ['a', 'b', 'c', 'd'], right: 0, why: '' }, { ask: 'Unseen', replies: ['a', 'b', 'c', 'd'], right: 0, why: '' }];
+  ok(practicePool('x101', { lessons, heard: ['x101-1'], exam }).map((q) => q.ask).join() === 'Taught', 'a question the final test asks is never practiced');
+  ok(practicePool('x101', { lessons, heard: ['x101-1'], exam: [{ ask: 'Taught' }, { ask: 'Kept back?' }] }).length === 2, '…where the test is only the lessons’ own checks, nothing is kept back');
+  ok(homeworkSet('x101-1', { lessons, heard: ['x101-1'], exam }).items.every((q) => q.ask !== 'Kept back?'), 'nor in a homework set');
 }
 
 console.log(failed ? `${failed} FAILED, ${passed} passed` : `classroom judges and reckonings: all good (${passed} checks)`);

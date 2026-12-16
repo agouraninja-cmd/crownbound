@@ -2253,7 +2253,7 @@ export const LESSONS = [
       },
       { say: 'Do not trust a machine translator for your words. It gives a rough meaning, but can get particles and politeness wrong. The dictionary is your check.' },
       { say: 'Set a date for each sitting: plan, draft, check, show. A project without dates fades. Write the four dates on your calendar now.' },
-      { say: 'Expect to feel stuck at the draft. That is normal. If a sentence is too hard, make the idea smaller, as you do with a deed on the Quest Board.' },
+      { say: 'Expect to feel stuck at the draft. That is normal. If a sentence is too hard, make the idea smaller, as you do with a deed in your journal.' },
       { say: 'Let us practice at the demonstration table. Professor Hwangbo has plan lines on cards, and you will match each to the pattern that carries it.' },
       ph('무슨 일 있었어요?', 'museun il isseosseoyo', 'moo-seun eel iss-uh-ssuh-yoh', 'What happened?'),
       ph('작년 여름에 친구랑 갔어요', 'jangnyeon yeoreume chingurang gasseoyo', 'jahng-nyuhn yuh-reu-meh chin-goo-rahng gah-ssuh-yoh', 'Last summer I went with a friend'),

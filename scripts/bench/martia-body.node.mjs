@@ -28,8 +28,9 @@
 //     will not let an off one be picked, and draws a talk of strings BYTE FOR BYTE as the old talk.js (--base);
 //   · THE CAMERA: a TURNED room keeps the eye in its own frame; an open zone keeps none; at home, before the city
 //     stands, main.js's own room and guard functions (read out of main.js) give the very eye the hovel's box did;
-//   · HIDE: every entry of world.home, the rats, the two housewives' lamps and flames (main.js's own homeExtras,
-//     from housewife.js's `lights`) and a stood-in ascent.homeObjects() hidden by layers while the city holds him,
+//   · HIDE: every entry of world.home, the rats, the four housewives' lamps and flames (main.js's own homeExtras,
+//     from housewife.js's `lights`), the wife's things (wife.js groups()) and a stood-in ascent.homeObjects()
+//     hidden by layers while the city holds him,
 //     a thing added under a hidden handle hidden the next step (a grandchild within half a second: R31), his
 //     horse kept while near, all shown again as he leaves;
 //     with no homeObjects at all, nothing breaks;
@@ -63,6 +64,7 @@ const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { toWorld, toMap, mapToWorldFacing, MARTIA, ROAD, REALM_BOUND, nearestOnRoad } = await import('../../src/scene/realm.js');
 const { terrainHeight } = await import('../../src/scene/terrain.js');
+const { createInsides } = await import('../../src/scene/insides.js');
 const { createPlayer } = await import('../../src/player/player.js');
 const { RIG } = await import('../../src/player/playerMesh.js');
 const { reaches, BODY_HEIGHT } = await import('../../src/scene/floors.js');
@@ -90,7 +92,7 @@ const RD = CONFIG.travel.ride;
 S.loadState();
 const now = new Date(2026, 11, 7, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const W = (mx, mz) => toWorld(mx, mz);
 const F = (fm) => mapToWorldFacing(fm);
 const NORTH_MAP = Math.PI; // a facing on the map: into the city from the South Gate (-z)
@@ -219,8 +221,10 @@ const grab = (re, what) => {
   want(!!m, `main.js has no ${what}`);
   return m?.[0] ?? '';
 };
-const homeRoom = new Function('world', `${grab(/function homeRoom\(x, y, z\) \{[\s\S]*?\n\}/, 'homeRoom')}; return homeRoom;`)(world);
-const homeSight = new Function('world', `${grab(/const homeSight = \(x, y, z, dx, dy, dz, length\) => \{[\s\S]*?\n\};/, 'homeSight')}; return homeSight;`)(world);
+// (main.js's own, with the masters' insides as main.js makes them before any is built: the land and nothing else)
+const insides = createInsides(terrainHeight);
+const homeRoom = new Function('world', 'insides', `${grab(/const villageRooms = \(x, y, z\) => \{[\s\S]*?\n\};/, 'villageRooms')}; return villageRooms;`)(world, insides);
+const homeSight = new Function('world', 'insides', `${grab(/const homeSight = \(x, y, z, dx, dy, dz, length\) => \{[\s\S]*?\n\};/, 'homeSight')}; return homeSight;`)(world, insides);
 const oldSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.foregate.sight(x, y, z, dx, dy, dz, length)); // (main.js before)
 const canvas = document.createElement('canvas');
 const makeEye = () => {
@@ -232,6 +236,7 @@ const makeEye = () => {
   const after = makeEye();
   before.eye.setInterior(world.hovelInterior);
   before.eye.setGuard(oldSight);
+  after.eye.setGround(insides.groundAt); // (as main.js wires the village's eye)
   after.eye.setInterior(homeRoom);
   after.eye.setGuard(homeSight);
   const H = world.hovelInterior;
@@ -753,7 +758,11 @@ function standAt(mx, mz) {
   const homeOf = () => world.home;
   const extras = homeExtras();
   const lights = extras.filter((x) => /^(house-lamp|wall-flame)-/.test(x.id));
-  want(lights.length === 4 && lights.filter((x) => x.object.isPointLight).length === 2, `main.js’s homeExtras found ${lights.length} of the two housewives’ lamps and flames (4)`);
+  want(lights.length === 8 && lights.filter((x) => x.object.isPointLight).length === 4, `main.js’s homeExtras found ${lights.length} of the four housewives’ lamps and flames (8)`);
+  // …and his wife's things (her figure and the child's are built lazily: asked afresh on every call, wife.js groups())
+  const hers = extras.filter((x) => x.id === 'wife').map((x) => x.object);
+  want(hers.length >= 1 && hers.length === (world.wife.groups?.().length ?? -1), `main.js’s homeExtras gave ${hers.length} of the wife’s groups (wife.js groups(): ${world.wife.groups?.().length})`);
+  want(extras.filter((x) => x.id === 'child').length === (world.child.groups?.().length ?? -1), 'main.js’s homeExtras did not give the child’s groups');
   const onLayer0 = (o) => {
     let all = true;
     o.traverse((c) => {
@@ -773,7 +782,7 @@ function standAt(mx, mz) {
   horse.z = W(0, -12).z;
   standAt(0, -28);
   const flame = lights.find((x) => !x.object.isPointLight).object;
-  want(homeOf().every((h) => h.shown() === false) && offLayer0(ratsGroup) && offLayer0(yard) && offLayer0(foesRoot) && offLayer0(flame), `in the city, home is still drawn: ${homeOf().filter((h) => h.shown()).map((h) => h.id).join(', ')}${onLayer0(ratsGroup) ? ' rats' : ''}${onLayer0(yard) ? ' warin-yard' : ''}`);
+  want(homeOf().every((h) => h.shown() === false) && offLayer0(ratsGroup) && offLayer0(yard) && offLayer0(foesRoot) && offLayer0(flame) && hers.every(offLayer0), `in the city, home is still drawn: ${homeOf().filter((h) => h.shown()).map((h) => h.id).join(', ')}${onLayer0(ratsGroup) ? ' rats' : ''}${onLayer0(yard) ? ' warin-yard' : ''}`);
   want(onLayer0(horse.group), 'his horse, standing by the gate, was hidden');
   // something added under a hidden handle is hidden the next step
   const late = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1));
@@ -797,7 +806,7 @@ function standAt(mx, mz) {
   want(offLayer0(horse.group), 'his horse, left at home, was not hidden with it');
   // out: all of it again, as it was
   standAt(0, -10);
-  want(homeOf().every((h) => h.shown() === true) && onLayer0(ratsGroup) && onLayer0(yard) && onLayer0(foesRoot) && onLayer0(horse.group) && onLayer0(flame), 'out of the city, home was not drawn again');
+  want(homeOf().every((h) => h.shown() === true) && onLayer0(ratsGroup) && onLayer0(yard) && onLayer0(foesRoot) && onLayer0(horse.group) && onLayer0(flame) && hers.every(onLayer0), 'out of the city, home was not drawn again');
   // a lamp itself is a light: never taken off (no light comes or goes)
   want(lights.filter((x) => x.object.isPointLight).every((x) => x.object.layers.mask === 1), 'a housewife’s lamp (a light) was taken off its layer');
   // none from the Ascension (homeObjects gone, or broken): nothing breaks, the rest still hidden
@@ -889,7 +898,7 @@ function standAt(mx, mz) {
 // =====================================================================================================
 {
   const e = makeEye();
-  e.eye.setInterior(homeRoom); // (main.js's own: the hovel, else the city's room — now that it stands)
+  e.eye.setInterior(homeRoom); // (main.js's own villageRooms: the hovel, else a master's room, else the city's — now that it stands)
   const room = city.rooms.find((r) => r.id === R.id);
   const mid = W((R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2);
   const target = new THREE.Vector3(mid.x, 0, mid.z);
@@ -1091,8 +1100,11 @@ let commandNote = '';
   has('if (isPanelOpen() || deedLock) return false;', 'the door’s openPanel is not refused under a panel or a deed’s sheet');
   has('} else if (PANEL_IDS.includes(a.id)) {', 'E’s last branch opens any id');
   const ids = /const PANEL_IDS = \[([^\]]*)\]/.exec(mainSrc)?.[1].match(/'(\w+)'/g)?.map((s) => s.slice(1, -1)) ?? [];
-  const panels = [...source('src/ui/panels.js').matchAll(/classList\.toggle\('hidden', id !== '(\w+)'\)/g)].map((m) => m[1]);
-  want(ids.length > 5 && JSON.stringify([...ids].sort()) === JSON.stringify([...new Set(panels)].sort()), `main.js’s PANEL_IDS (${ids}) are not panels.js openPanel’s (${panels})`);
+  const panelsSrc = source('src/ui/panels.js');
+  // (openPanel's own panels, and the ids it opens as a page of the journal: PAGE_OF — 'board', 'ledger', 'vow')
+  const pages = [.../const PAGE_OF = \{([^}]*)\}/.exec(panelsSrc)?.[1].matchAll(/(\w+):/g) ?? []].map((m) => m[1]);
+  const panels = [...[...panelsSrc.matchAll(/classList\.toggle\('hidden', id !== '(\w+)'\)/g)].map((m) => m[1]), ...pages];
+  want(ids.length > 5 && pages.length > 0 && JSON.stringify([...ids].sort()) === JSON.stringify([...new Set(panels)].sort()), `main.js’s PANEL_IDS (${ids}) are not panels.js openPanel’s (${panels})`);
   has('const northRoadMark = () => (CITY_BUILT ? world.martia.marks.northRoad : world.foregate.marks.gateRoad);', 'the R6 road'); // (the alias and its ?? dropped at the integration: R6)
   want((mainSrc.match(/northRoadMark\(\)/g) ?? []).length >= 2 && !/world\.foregate\.marks\.northRoad;/.test(mainSrc), 'the edge’s road and the journey’s arrival do not both read the R6 road');
   has('createRats(ratsGroup)', 'the rats are not in a group of their own');
@@ -1121,7 +1133,7 @@ let commandNote = '';
   }
   want(told.join('|') === 'The gate is opening…|The gate is opening…|The gate is opening…', `the shut gate's word came ${told.length} times (three: up to the South Gate, again after going 8 off, at the North Gate)`);
   want((mainSrc.match(/peaceLine\(\)/g) ?? []).length >= 2 && mainSrc.includes("place === 'campus' ? PEACE_LINE : MARTIA_PEACE_LINE"), 'the refusals for peace do not say the city’s line at home');
-  has('orbitCam.setInterior(homeRoom);', 'the eye at home is not given homeRoom');
+  has('orbitCam.setInterior(villageRooms);', 'the eye at home is not given villageRooms');
   const edge = /'Other men’s fields and closes\. The road north to Highstrand leaves by the city’s North Gate; the road south goes home\.'/.exec(mainSrc);
   want(!!edge, 'edgeWords lacks the city’s North Gate line');
   said.push('The gate is opening…', 'Other men’s fields and closes. The road north to Highstrand leaves by the city’s North Gate; the road south goes home.');

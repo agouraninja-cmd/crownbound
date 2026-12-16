@@ -5,7 +5,8 @@
 //    the map is opened, so it can never disagree with the ground: the path,
 //    the lanes, every building and every neighbour's house, the real trees,
 //    the miller's strip as it stands today,
-//    the bounds of the walkable world, and the player as a red arrow;
+//    the bounds of the walkable world, the five masters' places in the wood
+//    about it, and the player as a red arrow;
 //    or, by its fifth button, the plan of the CITY of Martia within its walls
 //    (2026-12-15, the MAP builder of the Martia build): src/ui/mapCity.js, drawn
 //    from the city's own plan (src/scene/martia/plan.js), every named place to
@@ -13,15 +14,16 @@
 //    the first time the city's view is shown, so none of it loads with the game.
 //    Opened within the walls (or on the short way out of the North Gate), the Map
 //    opens on the city; out at the Foregate or on the road, on the East Road.
-// The realm is a picture only — the walkable world is the village, the road and the city.
+// The realm is a picture only — the walkable world is the village and the masters' places in the wood about it,
+// the road and the city.
 // Names live in CONFIG.realm and plan.SITES; everything else here is fixed art.
 // Proofs: scripts/bench/map-martia.node.mjs (node) and the smoke scenario map-city (scripts/smoke-martia/map.mjs).
 import { CONFIG } from '../state/config.js';
-import { hourWords } from '../scene/cartday.js';
+import { hourWords } from '../state/dates.js';
 import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
-import { ROAD, MARTIA, legacyWalkGap, cityClears, cityGap, northGap, toWorld } from '../scene/realm.js';
+import { ROAD, MARTIA, legacyWalkGap, cityClears, cityGap, northGap, toWorld, masterGap, regionAt } from '../scene/realm.js';
 import { CITY, SITES } from '../scene/martia/plan.js';
 import { peaksSvg, peakNote, peakFull } from './peaksmap.js';
 import { CAMPUSES } from '../school/catalogue.js';
@@ -163,7 +165,7 @@ function realmPlaces() {
   const R = CONFIG.realm;
   return [
     { id: 'home', name: R.village, kind: 'village', x: 330, y: 442, lx: 0, ly: 22, home: true,
-      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip.` },
+      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, a field of wheat.` },
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'martia', name: R.city, kind: 'walled', x: 470, y: 402, lx: 0, ly: 19,
@@ -445,11 +447,14 @@ export const PLAN = 400; // the plan's frame, in its own units
 const VIEWS = {
   green: { cx: 1, cz: 3, r: 16, title: 'The Green' }, // the village's heart
   village: { cx: 0, cz: 3, r: 50, title: 'The Village' }, // every roof, the lanes and the strip
-  bounds: { cx: 0, cz: 0, r: 100, title: 'The Bounds' }, // the whole clearing and the wood's edge
+  bounds: { cx: 0, cz: 0, r: 150, title: 'The Bounds' }, // the whole clearing, and the wood about it with the five masters' places
   road: { cx: 70, cz: 152, r: 182, title: 'The East Road' }, // out along the road to Martia (the one world since 2026-12-03)
   city: { title: CONFIG.realm.city }, // the city within its walls: its own plan, drawCity (below), not drawPlan
 };
 const WORLD_RADIUS = 78; // the village's clearing (realm.js VILLAGE_R): beyond it only the east road goes on
+
+const MS = CONFIG.masters;
+const honored = (m) => `${m.honor} ${m.name}`; // "Sir Warin"
 
 let planView = null; // chosen per session; first open picks by where the player stands
 let planViewChosen = false; // ...until he picks one himself, it follows him out along the road
@@ -459,17 +464,20 @@ function siteNotes() {
   const houses = Object.fromEntries(LAYOUT.houses.map((h) => [`house-${h.id}`, HOUSES[h.id].note]));
   return {
     ...houses,
-    hovel: 'Your hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and your own.',
+    hovel: 'Your hovel — cot, hearth, chest and weapon rack. The smallest roof in the village, and your own.',
     campfire: 'The campfire — it burns as long as your streak does.',
-    board: 'The Quest Board — where deeds are posted and claimed.',
     tome: 'The Tome — your deeds, your virtues and the pattern of your days.',
     exchequer: 'The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
     shed: `The miller’s shed — he sleeps there from ${hourWords(CONFIG.miller.abed)} to ${hourWords(CONFIG.miller.up)}, with the door shut.`,
-    dummy: 'The training dummy — honest sweat for a little Athleticism.',
-    yard: `The training yard — Sir ${CONFIG.knight.name} keeps it. A ${CONFIG.paths.minRank} chooses a path here, and learns its arts.`,
-    cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
-    field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
+    dummy: 'The training dummy — straw to practice a swing on. It pays nothing.',
+    // the five masters' places in the wood (Master Gervase's only ever a clearing: what is there is his secret)
+    yard: `The training yard — ${honored(MS.warin)}’s, in the wood south of the village. He takes squires.`,
+    'stone-house': `${honored(MS.idonea)}’s stone house — two stories of dark stone in the wood west of the village.`,
+    hall: `${honored(MS.basilia)}’s hall and its walled court, in the wood south-west of the village.`,
+    glade: 'A clearing in the wood south-east of the village. A gruff old man works there.',
+    grove: `${honored(MS.oswin)}’s grove — his hut, a spring and a fire in the wood north-west of the village, where he takes squires.`,
+    field: `The wheat field — ${CONFIG.folk.farmer.name} the farmer’s: ${CONFIG.farm.rows} ridges, one job a day. He teaches his hand, and pays in coin.`,
     bounds: `The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to ${CONFIG.realm.city}; walk off the north edge for the long road to Highstrand.`,
     you: 'You — and the way you are facing.',
     road: `The east road — out of the clearing, through the Brackenwood and over open country to ${CONFIG.realm.city}. Walk it, or ride it.`,
@@ -515,8 +523,9 @@ function drawPlan(view, info) {
     out.push(`<rect width="${PLAN}" height="${PLAN}" fill="${WOOD}" opacity="0.12" data-place="bounds"/>`);
     const rng = makeRng(2026);
     const wood = [];
-    // (drawn as it was before the city, by the old walkable land; a tree the city clears is drawn and counted,
-    // then left out, so the stream of chance ends where it always did: CLAUDE.md, never re-roll a stream)
+    // (drawn as it was before the city, by the old walkable land; a tree the city clears, or one on a master's
+    // ground, is drawn and counted, then left out, so the stream of chance ends where it always did: CLAUDE.md,
+    // never re-roll a stream)
     let drawn = 0;
     for (let i = 0; i < 900 && drawn < 330; i++) {
       const x = VIEWS.road.cx + (rng() * 2 - 1) * VIEWS.road.r * 1.4;
@@ -526,7 +535,7 @@ function drawPlan(view, info) {
       if (px < -8 || py < -8 || px > PLAN + 8 || py > PLAN + 8) continue;
       const t = { px, py, s: 2.2 + rng() * 1.1, pointed: rng() < 0.55 };
       drawn += 1;
-      if (!cityClears(x, z)) wood.push(t);
+      if (!cityClears(x, z) && masterGap(x, z) > 3) wood.push(t); // (the city's ground and a master's are open: left out after the draws, so no other mark moves)
     }
     wood.sort((a, b) => a.py - b.py);
     out.push(`<g opacity="0.7">${wood.map((t) => tree(t.px, t.py, t.s, t.pointed)).join('')}</g>`);
@@ -536,17 +545,19 @@ function drawPlan(view, info) {
   if (view === 'bounds') {
     const R = WORLD_RADIUS * k;
     out.push(`<path d="M0,0H${PLAN}V${PLAN}H0ZM${PLAN / 2 - R},${PLAN / 2}a${R},${R} 0 1,0 ${2 * R},0a${R},${R} 0 1,0 ${-2 * R},0Z" fill-rule="evenodd" fill="${WOOD}" opacity="0.16" data-place="bounds"/>`);
+    // (out to the sheet's corners since the masters' places were drawn on it, 2026-12-07)
     const rng = makeRng(78);
     const wood = [];
-    for (let i = 0; i < 260; i++) {
+    for (let i = 0; i < 600; i++) {
       const a = rng() * Math.PI * 2;
-      const d = WORLD_RADIUS + 3 + rng() * 70;
+      const d = WORLD_RADIUS + 3 + rng() * 136;
       const x = Math.cos(a) * d;
       const z = Math.sin(a) * d;
       if (Math.abs(x - pathX(z)) < 7) continue; // the road's corridor
       const [px, py] = P(x, z);
       if (px < -8 || py < -8 || px > PLAN + 8 || py > PLAN + 8) continue;
-      wood.push({ px, py, s: 2.2 + rng() * 1.2, pointed: rng() < 0.55 });
+      const t = { px, py, s: 2.2 + rng() * 1.2, pointed: rng() < 0.55 };
+      if (masterGap(x, z) > 3) wood.push(t); // a master's ground is open
     }
     wood.sort((a, b) => a.py - b.py);
     out.push(`<g opacity="0.75">${wood.map((t) => tree(t.px, t.py, t.s, t.pointed)).join('')}</g>`);
@@ -618,7 +629,6 @@ function drawPlan(view, info) {
     site('granary', `<path d="${rect(L.granary.x, L.granary.z, 1.7, 1.3, L.granary.rotY)}" class="m-roof"/>`),
     site('shed', `<path d="${rect(L.millerShed.x, L.millerShed.z, L.millerShed.halfX, L.millerShed.halfZ, L.millerShed.rotY)}" class="m-roof"/>`),
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
-    site('board', `<path d="${rect(L.questBoard.x, L.questBoard.z, 0.9, 0.18, L.questBoard.rotY)}" fill="#7a5a34" stroke="${INK}" stroke-width="0.8"/>`),
     site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),
     site('campfire', dot(L.campfire.x, L.campfire.z, Math.max(0.6 * k, 2.4), '#d9822b')),
     site('dummy', (() => {
@@ -627,19 +637,50 @@ function drawPlan(view, info) {
       return `<path d="M${f1(px - s)},${f1(py - s)}l${f1(2 * s)},${f1(2 * s)}M${f1(px + s)},${f1(py - s)}l${f1(-2 * s)},${f1(2 * s)}" stroke="${INK}" stroke-width="1.6"/>`;
     })()),
   ];
-  // Sir Warin's training yard: its rails (open on its −x side, toward the green), the pells as three dots, his pavilion a small roof
+  // The masters' places in the wood (four, 2026-12-07; Elder Oswin's the fifth, 2026-12-14): each one's open ground and its path in from the
+  // clearing's rim, and what is built there as its roof. Master Gervase's is a clearing and no more.
+  const MP = L.masters;
+  const ground = (m) => m.pieces.filter((q) => !q.under).map((q) => `<path d="${rect(q.x, q.z, q.hx, q.hz, q.yaw)}" fill="#e3cf9c" stroke="${FADED}" stroke-width="0.6" stroke-dasharray="2 1.5"/>`).join('');
+  const way = (m, faint = false) => `<path d="M${m.path.map(([x, z]) => pt(x, z)).join('L')}" fill="none" stroke="#8a6a3e" stroke-width="${f1(Math.max(0.7 * m.half * k, 1.4))}" opacity="${faint ? 0.28 : 0.42}" stroke-linecap="round" stroke-linejoin="round"${faint ? ' stroke-dasharray="2 2.5"' : ''}/>`;
+  // a turned point: (u, v) in a rect's own frame, onto the map
+  const turned = (x, z, rotY, u, v) => [x + u * Math.cos(rotY) + v * Math.sin(rotY), z - u * Math.sin(rotY) + v * Math.cos(rotY)];
+  // Sir Warin's: the glade, and in it his training yard — its rails (open on its own −x side, down the glade toward the
+  // path), the pells as three dots
   marks.push(
     site('yard', (() => {
-      const D = L.drill;
-      const c = [P(D.x - D.halfX, D.z - D.halfZ), P(D.x + D.halfX, D.z - D.halfZ), P(D.x + D.halfX, D.z + D.halfZ), P(D.x - D.halfX, D.z + D.halfZ)];
+      const Y = MP.warin.yard;
+      const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => P(...turned(Y.x, Y.z, Y.turn, u * Y.halfX, v * Y.halfZ)));
       const line = c.map(([x, y]) => `${f1(x)},${f1(y)}`).join('L');
-      const pells = [-3, 0, 3].map((dz) => dot(D.x + D.halfX - 2.2, D.z + dz, Math.max(0.22 * k, 1.1), '#7a5a34')).join('');
-      return `<path d="M${line}Z" fill="#c9b07a" fill-opacity="0.55" stroke="none"/><path d="M${line}" fill="none" stroke="${INK}" stroke-width="${close ? 1.3 : 0.9}"/>${pells}`;
+      const pells = [-3, 0, 3].map((dv) => dot(...turned(Y.x, Y.z, Y.turn, Y.halfX - 2.2, dv), Math.max(0.22 * k, 1.1), '#7a5a34')).join('');
+      return `${way(MP.warin)}${ground(MP.warin)}<path d="M${line}Z" fill="#c9b07a" fill-opacity="0.55" stroke="none"/><path d="M${line}" fill="none" stroke="${INK}" stroke-width="${close ? 1.3 : 0.9}"/>${pells}`;
     })())
   );
+  // Dame Idonea's: her clearing, her stone house roofed in dark slates
+  {
+    const H = MP.idonea.house;
+    marks.push(site('stone-house', `${way(MP.idonea)}${ground(MP.idonea)}<path d="${poly([[H.minX, H.minZ], [H.maxX, H.minZ], [H.maxX, H.maxZ], [H.minX, H.maxZ]])}" class="m-roof" style="fill:#8f8a7e"/>`));
+  }
+  // Lady Basilia's: her ground, the walls of her court (the gate a gap in the wall toward the path) and her hall's roof
+  {
+    const C = MP.basilia.court;
+    const W = C.wall / 2; // the wall's middle line
+    const gx = (C.minX + C.maxX) / 2;
+    const walls = [[gx + 1.2, C.maxZ + W], [C.maxX + W, C.maxZ + W], [C.maxX + W, C.minZ - W], [C.minX - W, C.minZ - W], [C.minX - W, C.maxZ + W], [gx - 1.2, C.maxZ + W]];
+    const Hl = MP.basilia.hall;
+    marks.push(site('hall', `${way(MP.basilia)}${ground(MP.basilia)}<path d="${poly([[C.minX, C.minZ], [C.maxX, C.minZ], [C.maxX, C.maxZ], [C.minX, C.maxZ]])}" fill="#d8c79c" stroke="none"/><path d="M${walls.map(([x, z]) => pt(x, z)).join('L')}" fill="none" stroke="${INK}" stroke-width="${f1(Math.max(C.wall * k, 1))}"/><path d="${poly([[Hl.minX, Hl.minZ], [Hl.maxX, Hl.minZ], [Hl.maxX, Hl.maxZ], [Hl.minX, Hl.maxZ]])}" class="m-roof"/>`));
+  }
+  // Master Gervase's: a clearing, and a narrow way to it
+  marks.push(site('glade', `${way(MP.gervase, true)}${ground({ pieces: [MP.gervase.glade] })}`));
+  // Elder Oswin's: his grove — the round roof of his hut, and his spring
+  {
+    const G = MP.oswin.grove;
+    const hut = turned(G.x, G.z, G.turn, MP.oswin.hut.u, MP.oswin.hut.v);
+    const spring = turned(G.x, G.z, G.turn, MP.oswin.spring.u, MP.oswin.spring.v);
+    const [hx, hy] = P(...hut);
+    marks.push(site('grove', `${way(MP.oswin)}${ground(MP.oswin)}<circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(Math.max(MP.oswin.hut.r * k, 2))}" class="m-roof"/>${dot(...spring, Math.max(MP.oswin.spring.r * k, 1.4), '#6fa3b3')}`));
+  }
   // the neighbours' houses, each turned as it stands
   for (const h of L.houses) marks.push(site(`house-${h.id}`, `<path d="${rect(h.x, h.z, h.length / 2, h.width / 2, h.rotY)}" class="m-roof"/>`));
-  if (info.market) marks.push(site('cart', `<path d="${rect(L.cart.x, L.cart.z, 1.1, 0.7, L.cart.rotY)}" fill="#a0703c" stroke="${INK}" stroke-width="0.8"/>`));
   out.push(marks.join(''));
 
   // names
@@ -652,12 +693,10 @@ function drawPlan(view, info) {
     out.push(
       label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 34) +
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
-      label('board', L.questBoard.x, L.questBoard.z, 'Quest Board', -6, -12) +
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
-      label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22) +
-      label('cart', L.cart.x, L.cart.z, info.market ? 'Peddler' : 'peddler’s spot', 10, info.market ? -14 : -4, info.market ? 'm-name m-small' : 'm-name m-small m-faint')
+      label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22)
     );
   } else if (view === 'road') {
     // Brackenley's clearing, and the city at the road's end: today its Foregate, with the yard and the road north
@@ -687,11 +726,19 @@ function drawPlan(view, info) {
       out.push(`<text x="${f1(home[0])}" y="${f1(home[1] + 60)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
       out.push(`<text class="m-name m-small m-faint" data-place="bounds"><textPath href="#m-bounds-arc" startOffset="50%">the edge of the clearing</textPath></text>`);
       out.push(`<circle cx="${PLAN / 2}" cy="${PLAN / 2}" r="${f1(WORLD_RADIUS * k)}" fill="none" stroke="${WAX}" stroke-width="1" stroke-dasharray="6 4" data-place="bounds"/>`);
+      // the masters' places, each named beside it (Master Gervase's clearing goes unnamed)
+      const faint = 'm-name m-small m-faint';
+      out.push(
+        label('yard', MP.warin.x, MP.warin.z, `${honored(MS.warin)}’s yard`, 75, 6, faint) +
+        label('stone-house', MP.idonea.x, MP.idonea.z, `${honored(MS.idonea)}’s house`, 4, 34, faint) +
+        label('hall', MP.basilia.x, MP.basilia.z, `${honored(MS.basilia)}’s hall`, 0, 40, faint) +
+        label('grove', MP.oswin.x, MP.oswin.z, `${honored(MS.oswin)}’s grove`, 0, 30, faint)
+      );
     } else {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
       out.push(label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
     }
-    out.push(label('field', fc.x, fc.z, 'the miller’s strip', 0, 4 + fw * k + 10));
+    out.push(label('field', fc.x, fc.z, 'the wheat field', 0, 4 + fw * k + 10));
     // where the road leaves: east toward Martia, west toward the Marches
     const far = wide ? 92 : 46;
     const east = P(pathX(far), far);
@@ -780,14 +827,15 @@ function roadsHtml(travel) {
   return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p>${travel.note ? `<p class="map-road-hint">${travel.note}</p>` : ''}</div>`;
 }
 
-function notesById() {
+// every place's note on the plan and the realm, by its id (exported for the benches, which read them in plain node)
+export function notesById() {
   const notes = { ...siteNotes() };
   for (const p of realmPlaces()) notes[p.id] = p.note;
   for (const [id, n] of Object.entries(REGION_NOTES)) notes[id] = n.replace('{K}', CONFIG.realm.kingdom).replace('{L}', CONFIG.realm.lake);
   return notes;
 }
 
-// info: { x, z, facing, trees, rocks, market, looks, travel: { at, peak, horse, horseName, destinations, note, go } } — from main.js
+// info: { x, z, facing, trees, rocks, looks, travel: { at, peak, horse, horseName, destinations, note, go } } — from main.js
 let painted = 0; // the drawings of the panel, counted: a plan fetched late redraws only the latest
 export function renderMap(body, info) {
   if (!realmCache) realmCache = drawRealm();
@@ -799,7 +847,8 @@ export function renderMap(body, info) {
     // is not kept once he has left the city)
     const within = (v) => Math.hypot(info.x - v.cx, info.z - v.cz) < v.r * 0.9;
     if (at === 'martia') planView = cityGap(info.x, info.z) < 0 || northGap(info.x, info.z) < 0 ? 'city' : 'road';
-    else if (!planView || planView === 'city') planView = within(VIEWS.green) ? 'green' : within(VIEWS.village) ? 'village' : within(VIEWS.bounds) ? 'bounds' : 'road';
+    // (at a master's place or on the way there, the plan that holds them all)
+    else if (!planView || planView === 'city') planView = within(VIEWS.green) ? 'green' : within(VIEWS.village) ? 'village' : within(VIEWS.bounds) || regionAt(info.x, info.z) === 'wood' ? 'bounds' : 'road';
   }
 
   // (at the university there is no plan of home to show: where he is, and the roads, instead)

@@ -26,7 +26,7 @@ export const HALLS = {
   trainers: { name: 'the Training Hall', short: 'the Training Hall', subject: 'Athletic Training, Sports Medicine & Coaching',
     look: 'A low sandstone hall with a red-cross banner over its door, a taping-room porch, and an upper balcony that looks down onto the tennis courts.' },
   clubhouse: { name: 'the Clubhouse', short: 'the Clubhouse', subject: 'Sport Management, Media, Analytics & Esports',
-    look: 'A broad two-storey clubhouse beside the stadium, with a glassed-in press box on its upper floor and team banners hanging from the balcony.' },
+    look: 'A broad two-story clubhouse beside the stadium, with a glassed-in press box on its upper floor and team banners hanging from the balcony.' },
 };
 
 export const ROOMS = {

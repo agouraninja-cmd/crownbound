@@ -1,30 +1,35 @@
 import * as THREE from 'three';
 import { LAYOUT } from './layout.js';
-import { buildTerrain, terrainHeight } from './terrain.js';
+import { buildTerrain, terrainHeight, landHeight } from './terrain.js';
 import { createSky } from './sky.js';
 import { daylight } from './daylight.js';
 import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
-import { createCart } from './cart.js';
+import { buildHovel, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
 import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
-import { createThatcher } from '../folk/thatcher.js';
+import { createFarmer } from '../folk/farmer.js';
 import { createClerkwife } from '../folk/clerkwife.js';
+import { createWeaverMaid, createChandlerMaid } from '../folk/maiden.js';
+import { createWife, createChild } from '../folk/wife.js';
 import { createHouseholder } from '../folk/householder.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { createMillerNight } from './millerday.js';
 import { turnedRect } from './cottage.js';
 import { buildForegate } from './foregate.js';
 import { buildRoadside } from './roadside.js';
+import { buildMasterwoods } from './masterwoods.js';
 import { MARTIA } from './realm.js';
 import { buildGate } from './martia/gate.js';
+import { shadeContact, shadeGround } from './occlusion.js';
+import { classicLighting } from '../state/prefs.js';
+import { createHalos } from './halos.js';
 
 export { terrainHeight };
 
@@ -56,17 +61,18 @@ const WINDOW_BY_DAY = new THREE.Color(0x4a2c16);
 const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
-// market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
-// cartClock: () => Date — the moment her day is read from
+// worldClock: () => Date — the moment the clerk's day is read from (it runs on under ?hour=)
 // folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
 //         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
-//         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
+//         farmer: 'in' | 'out' | null — the farmer kept indoors or out at his work whatever the hour (?farmer=);
 //         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
 //         village: 'in' | 'out' | null — the householders of the other houses all kept indoors, or out (?village=);
-//         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
-export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
+//         weaver, chandler: 'in' | 'out' | null — the two young women kept indoors or out (?weaver= / ?chandler=);
+//         today: { [house id]: … } how a house that changes from day to day stands today (none does since the thatcher's roof) }
+export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
-  scene.add(buildTerrain());
+  const terrain = buildTerrain();
+  scene.add(terrain);
 
   const scatter = buildScatter();
   scene.add(...scatter.meshes);
@@ -75,10 +81,12 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   const colliders = [...scatter.colliders];
 
+  const standing = []; // what is set down on the land and stays there: its foot darkened as it meets the ground (occlusion.js, below)
   function placeAt(group, { x, z, rotY = 0 }, colliderR) {
     group.position.set(x, terrainHeight(x, z), z);
     group.rotation.y = rotY;
     scene.add(group);
+    standing.push(group);
     if (colliderR) colliders.push({ x, z, r: colliderR });
     return group;
   }
@@ -88,7 +96,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   // the neighbours' houses: 24 of them, round the green and down the lanes
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
-  // the flax garth and the thatcher's, whose doors work (village.live holds their leaves).
+  // the flax garth and the farmhouse, whose doors work (village.live holds their leaves).
   const village = buildVillage(terrainHeight, folk.today);
   scene.add(village.group, village.live);
   colliders.push(...village.colliders);
@@ -96,14 +104,19 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the window keeps the hour: from within it shows the sky's own colour, from
   // without the hearth shows through it once the light goes — in the hovel and
   // in every neighbour's doorway and window
+  // …and after dark the hovel's own hearth glows through it, as the neighbours' do (halos.js)
+  const H0 = LAYOUT.hovel;
+  const hovelHalo = createHalos([{ x: H0.x + 1.71 + 0.3, y: terrainHeight(H0.x, H0.z) + 1.35, z: H0.z + 0.74 }], { size: 1.3 });
+  scene.add(hovelHalo.points);
   sky.onLook = (look) => {
     hovel.windowLight.material.color.copy(look.horizon);
     hovel.windowGlow.material.color.lerpColors(WINDOW_BY_DAY, WINDOW_BY_NIGHT, daylight.night);
+    hovelHalo.paint((i, out) => out.copy(WINDOW_BY_NIGHT).multiplyScalar(0.45 * daylight.night * daylight.night));
     village.setNight(daylight.night);
   };
   sky.refresh();
 
-  // home upgrades bought from the chapwoman: meshes pre-built, shown when owned
+  // home upgrades he owns: meshes pre-built, shown when owned
   const homeUpgrades = hovel.upgrades;
   function applyHomeUpgrades(ownedIds) {
     for (const [id, obj] of Object.entries(homeUpgrades)) {
@@ -111,7 +124,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     }
   }
 
-  const questBoard = placeAt(buildQuestBoard(), LAYOUT.questBoard, 0.8);
   const tome = placeAt(buildTome(), LAYOUT.tome, 0.55);
   const granary = placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
@@ -133,6 +145,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the sack and fork stay planted at his post.
   const mill = buildMiller();
   placeAt(mill.group, LAYOUT.miller); // the stroll drives position from here on
+  standing.pop(); // (he walks his rounds: not a thing standing on the land)
   placeAt(mill.props, LAYOUT.miller);
   const millerCollider = { x: LAYOUT.miller.x, z: LAYOUT.miller.z, r: 0.4 };
   colliders.push(millerCollider);
@@ -203,17 +216,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const field = buildField();
   scene.add(field.group);
   colliders.push(...field.colliders);
-
-  // the chapwoman's cart: by the path every day from opening to closing, up
-  // the east road before it and down the west road after (cart.js). Her
-  // colliders and the shop's E follow where she is; ?market=0 keeps her away
-  // altogether. (Her wheel ruts stay painted on her pitch at every hour.)
-  let cart = null;
-  if (market !== 'never') {
-    cart = createCart({ terrainHeight, clock: cartClock, always: market === 'always' });
-    scene.add(cart.group);
-    colliders.push(...cart.colliders);
-  }
 
   // hovel collision: axis-aligned wall/furniture rects (the hovel is unrotated)
   const H = HOVEL;
@@ -320,15 +322,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   };
 
   // what never moves, of all that stops a man: the householders' ways about their yards are found round these
-  // (taken now, before anyone who walks has joined the list — the miller, the cart and the plough left out)
-  const moving = [millerCollider, ...(cart?.colliders ?? []), ...field.plough.colliders];
+  // (taken now, before anyone who walks has joined the list — the miller and the plough left out)
+  const moving = [millerCollider, ...field.plough.colliders];
   const statics = colliders.filter((c) => !moving.includes(c));
 
   // The clerk: behind his counter by day, home in the wayside house by night
   // (clerk.js) — he walks between the two by the clock, and is abed soon
   // after he is home (his windows go dark). He breathes, watches, nods and
   // fidgets at the counter as before (alive.js drives that); clerk.js carries
-  // him about. His day is read from the cart's clock: it runs on under ?hour=.
+  // him about. His day is read from the world's clock: it runs on under ?hour=.
   const ex = exch.clerk;
   let clerkGlow = 1; // what the clerk's own hours say of the wayside house's windows (dark once he is abed)
   const clerk = createClerk({
@@ -336,9 +338,9 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     booth: LAYOUT.exchequer,
     door: village.doors.wayside,
     colliders,
-    avoid: [millerCollider, ...(cart?.colliders ?? [])], // they move: his road is planned round what does not
+    avoid: [millerCollider], // he moves: his road is planned round what does not
     terrainHeight,
-    clock: cartClock,
+    clock: worldClock,
     glow: (k) => { clerkGlow = k; }, // the house goes dark only once his wife is asleep too (update(), below)
   });
   const exchequer = makeAlive({
@@ -359,7 +361,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   exchequer.clerk = clerk;
 
   const interactables = [
-    { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls
@@ -390,7 +391,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // The strip's prompt hangs on whichever ridge the player is nearest: main.js
   // moves this spot and words its label every step (aimFieldSpot). The radius
   // is how far off that ridge's crest he may stand.
-  field.spot = { id: 'field', label: 'the miller’s strip', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
+  field.spot = { id: 'field', label: 'the wheat field', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
   interactables.push(field.spot);
   interactables.push(field.plough.spot); // the plough's handles: it moves the spot as it is wheeled about
 
@@ -402,18 +403,33 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // …and the clerk's wife, Agnes, at the wayside house (src/folk/clerkwife.js): the same, at her own bench and door
   const clerkwife = createClerkwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.clerkwife ?? null, stranger: () => !!folk.stranger?.('clerkwife') });
   interactables.push(clerkwife.spot);
-  // The thatcher, up his roof by day, on his stool of an evening, within at
-  // night (src/folk/thatcher.js); his prompt hangs at his ladder's foot while
-  // he is up it.
-  const thatcher = createThatcher({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.thatcher ?? null });
-  interactables.push(thatcher.spot);
+  // Roger the farmer, about his yard and at the wheat field's fence by day, on the bench by his door of an
+  // evening, within at night — where a knock brings him to the door (src/folk/farmer.js: a householder's body).
+  const farmer = createFarmer({ scene, village, terrainHeight, colliders, statics, clock: skyClock ?? (() => new Date()), pinned: folk.farmer ?? null });
+  interactables.push(farmer.spot);
+  // …and the two young women (src/folk/maiden.js): the weaver's daughter at her door, spinning; the chandler's
+  // daughter on her bench, peeling rushes. Once one of them is his wife (Bonds & Bloodline) she lives at the hovel
+  // instead (src/folk/wife.js), and main.js keeps the body at her father's door within for good.
+  const weaver = createWeaverMaid({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.weaver ?? null, stranger: () => !!folk.stranger?.('weaver') });
+  const chandler = createChandlerMaid({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.chandler ?? null, stranger: () => !!folk.stranger?.('chandler') });
+  interactables.push(weaver.spot, chandler.spot);
+  const wife = createWife({ scene, terrainHeight, colliders, clock: skyClock ?? (() => new Date()) });
+  const child = createChild({ scene, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), wife });
+  interactables.push(wife.spot, child.spot);
 
   // …and the householders: one to each of the other houses, at their work about the yard by day, at their ease
   // by the door of an evening, within at night (src/folk/householder.js; who they are: households.js)
   const householders = HOUSEHOLDS.map((spec) => createHouseholder({ spec, scene, village, terrainHeight, colliders, statics, clock: skyClock ?? (() => new Date()), pinned: folk.village ?? null }));
   for (const h of householders) interactables.push(h.spot);
 
-  if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
+  // The masters' woods (2026-12-07): the near wood about each master's place in the
+  // Brackenwood and along its path, and the marker at each path's mouth
+  // (masterwoods.js) — from streams of their own; their colliders join after
+  // `statics` too. (Built before the east road since the merge of 2026-12-16, so
+  // that the city's front — gate.js's ring and bars — and then the city stay the
+  // tail of the list, as martia-contract.node.mjs holds: the bars come away last.)
+  const masterwoods = buildMasterwoods({ scene, wood: scatter.wood, trees: scatter.trees });
+  colliders.push(...masterwoods.colliders);
 
   // The east road, walkable all the way to Martia (since 2026-12-03): the
   // roadside (its woods, fences, a signpost and a waystone — roadside.js)
@@ -435,6 +451,16 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // (RULINGS R6, after the Foregate's spots); the sky's clock goes on to the city, for its crowd's hour (R8).
   const martia = buildGate({ scene, colliders, interactables, clock: skyClock });
 
+  // The dark that gathers where things meet the ground (occlusion.js), painted once into the colours of what
+  // stands on the land — houses, the hovel and its furniture, the booths, trunks, stones, fences — and of the land
+  // by them: a wall's foot, the ground under a tree's crown. Only colours change. What moves about the world
+  // (the miller, the folk) is left alone, and so is the field's crop (drawn afresh as it grows).
+  if (!classicLighting()) shadeContact([village.group, ...standing, scatter.meshes[0], roadside.group, foregate.root, masterwoods.group], landHeight); // (the land as drawn: past the walkable land the far trees stand on its hills)
+  const crown = { oak: 2.1, pine: 1.45, birch: 1.2 }; // a tree's leaves reach this far out (× its size)
+  const crowns = [...scatter.trees.filter((t) => Math.hypot(t.x, t.z) < 90), ...roadside.trees, ...masterwoods.trees] // (the backdrop's far trees stand on no land that is shaded)
+    .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
+  if (!classicLighting()) shadeGround(terrain, [...statics, ...roadside.colliders, ...foregate.colliders, ...masterwoods.colliders, ...crowns]);
+
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
     smokeAt: { x: hx + H.smoke.x, y: terrainHeight(hx, hz) + H.smoke.y, z: hz + H.smoke.z },
@@ -444,19 +470,20 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   scene.add(ambient.group);
 
   // HOME: all that is hidden while the city holds him (master design §4 "Hide": the village's groups, flora,
-  // scatter's near mesh, the structures, the field, the cart, the campfire, ambient, every villager; the land, the
-  // backdrop forest, the roadside and the Foregate stay; everything here is stepped as ever). Published as
-  // world.home; the hide rule that applies it is CORE's (main.js). Checked against §4 by CITY-assemble
-  // (2026-12-07): every group of that list that world.js holds is here. (Not within reach from here, for whoever
-  // writes the hide rule to add with homeHandle: the two housewives' lamps and wall flames, the rats, his horse,
-  // Sir Warin's yard, the foes.)
+  // scatter's near mesh, the structures, the field, the campfire, ambient, every villager; the land, the
+  // backdrop forest, the roadside and the Foregate stay; everything here is stepped as ever) — and, since main's
+  // village came in (2026-12-16), the farmer, the two young women, the masters' woods and the hovel's window
+  // halo. Published as world.home; the hide rule that applies it is CORE's (main.js). Checked against §4 by
+  // CITY-assemble (2026-12-07): every group of that list that world.js holds is here. (Not here, for main.js
+  // homeExtras: the four housewives' lamps and wall flames (flaxwife, clerkwife, weaver, chandler); the wife's
+  // and the child's figures, built lazily —
+  // asked each time through their groups(); the rats, his horse, the masters' places (ascent/mentors.js), the foes.)
   const home = [
     homeHandle('village', village.group),
     homeHandle('village-live', village.live),
     homeHandle('flora', flora),
     homeHandle('scatter-near', scatter.meshes[0]),
     homeHandle('hovel', hovel.group),
-    homeHandle('quest-board', questBoard),
     homeHandle('tome', tome),
     homeHandle('granary', granary),
     homeHandle('dummy', dummy.group),
@@ -467,12 +494,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     homeHandle('miller-props', mill.props),
     homeHandle('miller-shed', shed.group),
     homeHandle('field', field.group),
-    ...(cart ? [homeHandle('cart', cart.group)] : []),
     homeHandle('ambient', ambient.group),
     homeHandle('flaxwife', flaxwife.rig.group),
     homeHandle('clerkwife', clerkwife.rig.group),
-    homeHandle('thatcher', thatcher.rig.group),
+    homeHandle('farmer', farmer.rig.group),
+    homeHandle('weaver', weaver.rig.group),
+    homeHandle('chandler', chandler.rig.group),
     ...householders.map((h) => homeHandle(h.spec.id, h.rig.group)),
+    homeHandle('masterwoods', masterwoods.group),
+    homeHandle('hovel-halo', hovelHalo.points), // (Points, not a light: hidden as any mesh is)
   ];
 
   // Scenery that keeps moving whether or not a panel is open (main.js calls
@@ -533,5 +563,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks, forest: scatter.forest }; // (forest: the wood beyond, for the baseline dump alone)
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, foregate, roadside, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update, martia, home };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, miller, flaxwife, clerkwife, weaver, chandler, wife, child, farmer, householders, field, village, foregate, roadside, masterwoods, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update, martia, home };
 }

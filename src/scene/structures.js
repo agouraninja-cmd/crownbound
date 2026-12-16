@@ -4,7 +4,7 @@ import { glowSprite } from './sprites.js';
 import { weaponModel } from '../player/playerMesh.js';
 import {
   WOOD_DARK, WOOD, WOOD_PALE, THATCH, THATCH_DARK, STONE, STONE_DARK, STRAW, PARCHMENT, PAGE, LEATHER, DAUB, IRON, INK, ROPE,
-  box, cyl, thatchRoof, gableGeometry, boards, footing, scribble, sack, villagerHead, villagerArm, villagerRobe,
+  box, cyl, thatchRoof, gableGeometry, boards, footing, sack, villagerHead, villagerArm, villagerRobe,
 } from './kit.js';
 
 // Every builder here assembles its prop from plain mesh() pieces and ends by
@@ -203,7 +203,7 @@ export function buildHovel() {
   add(box(0.035, 0.52, 0.035), WOOD_PALE, { x: 0.33, y: 0.62, z: -1.76, rz: -0.55 });
   add(box(0.15, 0.1, 0.03), IRON, { x: 0.2, y: 0.47, z: -1.76, rz: -0.55 });
 
-  // ---- exterior shop upgrades, hidden until bought at the chapwoman's cart ----
+  // ---- exterior home upgrades, hidden until owned ----
 
   // 'window': a real glass pane with a cross mullion over the dark opening
   const glassWindow = new THREE.Group();
@@ -564,44 +564,6 @@ function furnish(g, rng) {
   g.add(songbird);
 
   return { upgrades: { rug, trophy, bolster, cloth, songbird }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
-}
-
-export function buildQuestBoard() {
-  const g = new THREE.Group();
-  const rng = makeRng(303);
-  const add = (geo, color, opts) => g.add(mesh(geo, color, opts));
-
-  // two posts, each steadied by a pair of struts
-  for (const px of [-0.95, 0.95]) {
-    add(cyl(0.07, 0.09, 2.4, 6), WOOD_DARK, { x: px, y: 1.1, rz: px > 0 ? 0.02 : 0 });
-    for (const s of [-1, 1]) add(box(0.05, 0.75, 0.05), tone(WOOD_DARK, 1.1), { x: px, y: 0.3, z: s * 0.2, rx: s * -0.5 });
-  }
-  // the board itself: five weathered planks
-  for (let i = 0; i < 5; i++) {
-    add(box(2.1 - rng() * 0.04, 0.222, 0.08), tone(WOOD, 0.86 + rng() * 0.26), { y: 0.99 + i * 0.23 });
-  }
-  add(box(2.3, 0.1, 0.16), WOOD_DARK, { y: 2.12 });
-  add(box(2.16, 0.07, 0.11), WOOD_DARK, { y: 0.85 });
-  // a little shingled cap against the rain
-  for (const s of [-1, 1]) add(box(2.5, 0.05, 0.36), tone(THATCH_DARK, s > 0 ? 1 : 0.9), { y: 2.27, z: s * 0.14, rx: s * 0.5 });
-  add(box(2.54, 0.06, 0.07), WOOD_DARK, { y: 2.36 });
-
-  // pinned parchments, each with a few lines of somebody's trouble
-  const notes = [
-    { x: -0.58, y: 1.6, s: 0.42, r: 0.06 },
-    { x: 0.08, y: 1.42, s: 0.5, r: -0.04 },
-    { x: 0.68, y: 1.62, s: 0.36, r: 0.1 },
-    { x: -0.62, y: 1.1, s: 0.3, r: -0.08 },
-    { x: 0.66, y: 1.13, s: 0.34, r: 0.05 },
-  ];
-  for (const n of notes) {
-    add(box(n.s, n.s * 1.25, 0.02), tone(PARCHMENT, 0.94 + rng() * 0.1), { x: n.x, y: n.y, z: 0.055, rz: n.r, shadow: false });
-    scribble(g, { x: n.x, y: n.y + n.s * 0.36, z: 0.07, width: n.s * 0.66, rows: 4, gap: n.s * 0.2 });
-    add(box(0.03, 0.03, 0.03), IRON, { x: n.x, y: n.y + n.s * 0.56, z: 0.075, shadow: false }); // the nail
-  }
-  add(cyl(0.035, 0.035, 0.03, 6), 0x8a2418, { x: 0.2, y: 1.2, z: 0.08, rx: Math.PI / 2, shadow: false }); // a wax seal
-
-  return bake(g);
 }
 
 export function buildTome() {

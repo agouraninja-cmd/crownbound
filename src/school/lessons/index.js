@@ -12,8 +12,10 @@
 // (The first 26 classes — CS, SE and ENG — were written before this. Each of
 // their files exports its lessons under its own name, CS101, ENG203 …: first
 // the five or six they were written with, at the longer measure of their day
-// (their first unit), then three units of four at the new measure — and no
-// EXAM: their final test is drawn from their lessons' own quick questions.)
+// (their first unit), then three units of four at the new measure — and, since
+// 2026-12-14, an EXAM of twenty like every class's, none of whose questions a
+// quick check of their lessons asks: homework, practice tests and a tutor's quiz
+// are dealt from those checks, and the test must be questions they never show.)
 //
 // NO FILE IN THIS FOLDER IS IMPORTED BY NAME — not here, not anywhere in src/.
 // There are hundreds of classes, and all their words at once would be most of
@@ -46,7 +48,7 @@
 //     words: [{ term, means }, …],   the new words, for the notebook's glossary
 //                                    (a language class: its vocabulary, each with `say` — THE LANGUAGE STEPS)
 //     homework: {
-//       deed: '…',                   ≤ 80 letters: goes on the Quest Board as a deed (Wisdom)
+//       deed: '…',                   ≤ 80 letters: goes into the journal as a deed (Wisdom)
 //       how: '…',                    what to do in real life, step by step, on his own computer or on paper
 //       link: 'https://…',           optional: a real free page that helps
 //     },

@@ -1834,7 +1834,7 @@ export const LESSONS = [
       { term: 'адрес', means: 'address', say: 'AH-drees' },
       { term: 'улица', means: 'street', say: 'OO-lee-tsah' },
       { term: 'квартира', means: 'flat, apartment', say: 'kvahr-TEE-rah' },
-      { term: 'этаж', means: 'floor, storey', say: 'eh-TAHSH' },
+      { term: 'этаж', means: 'floor, story', say: 'eh-TAHSH' },
       { term: 'паспорт', means: 'passport', say: 'PAHS-pahrt' },
       { term: 'животные', means: 'animals, pets', say: 'zhih-VOHT-nih-yeh' },
       { term: 'сдаётся', means: 'is for rent', say: 'sdah-YOT-sya' },

@@ -126,7 +126,7 @@ export const scenarios = {
     t.want(m2.worst.by <= 3, `no two names lie on one another at 390 wide: ${say(m2.worst)}`);
     await t.page.click('.m-site[data-place="city-gateSquare"]');
     const gate = await t.g(() => document.getElementById('map-caption').textContent);
-    t.want(gate.startsWith('Gate Square — ') && /Quest Board/.test(gate), `a click on Gate Square reads its note: ${say(gate)}`);
+    t.want(gate.startsWith('Gate Square — ') && /deed board/.test(gate), `a click on Gate Square reads its note: ${say(gate)}`);
     await t.page.screenshot({ path: `${SHOTS}/map-city-390.png` });
     const side2 = await t.page.$('#map-body .map-side');
     if (side2) await side2.screenshot({ path: `${SHOTS}/map-city-390-plan.png` });

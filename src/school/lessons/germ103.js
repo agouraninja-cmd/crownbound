@@ -2191,7 +2191,7 @@ export const LESSONS = [
     words: [
       { term: 'der Empfang', means: 'reception', say: 'dair em-PFAHNG' },
       { term: 'das Erdgeschoss', means: 'ground floor', say: 'dahs AIRT-guh-shos' },
-      { term: 'der Stock', means: 'floor, storey', say: 'dair SHTOK' },
+      { term: 'der Stock', means: 'floor, story', say: 'dair SHTOK' },
       { term: 'der Aufzug', means: 'lift, elevator', say: 'dair OWF-tsook' },
       { term: 'die Treppe', means: 'stairs', say: 'dee TREP-puh' },
       { term: 'das Büro', means: 'office', say: 'dahs bew-ROH' },

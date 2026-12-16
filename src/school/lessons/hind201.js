@@ -2048,7 +2048,7 @@ export const LESSONS = [
           why: 'It is small, true, yours, and harmless to anyone else. The second is not honest, and the third shares what is not yours to share.',
         },
       },
-      { say: 'Last, the time. Four sittings of twenty to thirty minutes. Put them on your calendar now, and the Quest Board will keep them for you.' },
+      { say: 'Last, the time. Four sittings of twenty to thirty minutes. Put them on your calendar now, and your journal will keep them for you.' },
       {
         lab: {
           title: 'Choose a story with Sarla Aunty',

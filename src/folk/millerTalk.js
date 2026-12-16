@@ -1,8 +1,8 @@
 import { CONFIG } from '../state/config.js';
 import { heroName, folkMet } from '../state/state.js';
 
-// What the miller says the first time he is come near: who he is, and the two
-// ways he pays — a bounty on the granary's rats, a wage for work on his strip —
+// What the miller says the first time he is come near: who he is, the one
+// way he pays (a bounty on the granary's rats), whose wheat it is he grinds (Roger the farmer's: field work is Roger's to give),
 // and that his coin is only coin (the sacred rule, told by the man who pays).
 // A script for the speech box (ui/talk.js); main.js stages it (`meetMiller`).
 // It was a card of its own until 2026-12-01 (the owner: "have the miller
@@ -16,6 +16,7 @@ import { heroName, folkMet } from '../state/state.js';
 // the box calls him the miller.
 
 const WHO = 'The miller';
+const FARMER = CONFIG.folk.farmer.name; // whose wheat he grinds
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const count = (n) => WORDS[n] ?? String(n);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -45,15 +46,16 @@ export async function introduce(t) {
   if (r === 0) await t.say(WHO, `All around the granary — ${count(rats)} of them, bold as brass. They’re back every morning, so the offer never runs out.`);
   else await t.say(WHO, 'Good. Watch their teeth — they bite. And they’re back every morning, so the offer never runs out.');
 
-  // the strip
-  const s = await t.say(WHO, 'I also have a strip of wheat, out along the cart track to the north-east, and too few hands for it.', {
-    replies: ['What would I do there?', 'What does it pay?'],
+  // the wheat field: not his — Roger the farmer's, whose wheat he grinds
+  const s = await t.say(WHO, `The wheat itself is ${FARMER} the farmer’s: the fenced field out along the cart track to the north-east. I only grind it.`, {
+    replies: ['Is there work on it?', 'What does he pay?'],
   });
   if (s === 0) {
-    await t.say(WHO, 'One job a day, each in its turn — till, sow, weed, reap. The plough is by the gate, if your back is up to it.');
-    await t.say(WHO, `${F.wage} coins for the day’s work, and ${F.harvestPay} when the harvest is in.`);
+    await t.say(WHO, `Ask ${FARMER}. He wants a hand, and he’ll teach one: one job a day, each in its turn — till, sow, weed, reap.`);
+    await t.say(WHO, `${F.wage} coins for a day’s work, they say, and ${F.harvestPay} when the harvest is in.`);
+    await t.say(WHO, 'He’s a hard master, mind. He’ll mend your mistake once and tell you why. Make it twice and you’re off his field.');
   } else {
-    await t.say(WHO, `${F.wage} coins for the day’s work, ${F.harvestPay} when the harvest is in. One job a day, each in its turn — till, sow, weed, reap.`);
+    await t.say(WHO, `${F.wage} coins for a day’s work, they say, and ${F.harvestPay} when the harvest is in. Ask him. He teaches a hand before he trusts one.`);
   }
 
   // and what coin is not
@@ -65,4 +67,4 @@ export async function introduce(t) {
 }
 
 // told after he has had his say, however it ended (the card's old footer)
-export const after = () => 'Press E beside the miller on any day for the tally of tails. The Map (M) shows the way to his strip.';
+export const after = () => 'Press E beside the miller on any day for the tally of tails. The Map (M) shows the way to the wheat field.';

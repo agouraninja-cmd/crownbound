@@ -97,7 +97,7 @@ import { relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // (the sky held at one in the afternoon, the village's folk indoors, no opening: smoke.mjs's own DAY)
-const DAY = '&hour=13&flaxwife=in&clerkwife=in&thatcher=in&village=in&intro=0';
+const DAY = '&hour=13&flaxwife=in&clerkwife=in&farmer=in&village=in&intro=0';
 
 // ---------- the scenarios: every *.mjs of scripts/smoke-martia/ ----------
 

@@ -591,6 +591,7 @@ button:disabled {
 }
 .cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; }
 .cal-dayname { font-size: 16px; font-variant: small-caps; letter-spacing: 1px; }
+.cal-dayleft { font-size: 13px; color: var(--wax); }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--ink-faded); }
 .cal-legend span::before {
   content: '';
@@ -689,6 +690,7 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 .cal-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
 @media (max-width: 760px) { .cal-week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cal-wk-col { display: flex; flex-direction: column; gap: 3px; min-height: 140px; padding: 4px; border: 1px solid rgba(43, 32, 20, 0.3); border-radius: 3px; background: rgba(255, 250, 235, 0.35); }
+.cal-wk-list { display: flex; flex-direction: column; gap: 3px; max-height: 280px; overflow-y: auto; min-height: 0; }
 .cal-wk-col.today { border-color: var(--gold); background: rgba(201, 162, 39, 0.12); }
 .cal-wk-head { font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; border-bottom: 1px solid rgba(43, 32, 20, 0.25); padding-bottom: 2px; margin-bottom: 2px; }
 .cal-wk-date { display: block; font-weight: normal; font-size: 11px; color: var(--ink-faded); letter-spacing: 0; }
@@ -738,15 +740,18 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 }
 /* (after .cal-deed's own default: at equal weight the later rule wins) */
 /* the owner's colours: Athleticism red, Intelligence blue, Wisdom yellow, Influence purple —
-   an illuminator's vermilion, ultramarine, orpiment and murex. --vt is the ink that reads on each. */
+   an illuminator's vermilion, ultramarine, orpiment and murex — and, for the fifth virtue,
+   Mindfulness, a verdigris green (the owner named none for it). --vt is the ink that reads on each. */
 .v-ath { --vc: #b8382a; --vt: #fbf1d8; }
 .v-int { --vc: #2f5597; --vt: #f1f4fb; }
 .v-wis { --vc: #e0b021; --vt: #2b2014; }
 .v-inf { --vc: #6b3a8c; --vt: #f7eefc; }
+.v-mnd { --vc: #3f7d4e; --vt: #f1f8ee; }
 .v2-ath { --vc2: #b8382a; }
 .v2-int { --vc2: #2f5597; }
 .v2-wis { --vc2: #e0b021; }
 .v2-inf { --vc2: #6b3a8c; }
+.v2-mnd { --vc2: #3f7d4e; }
 button.cal-deed:hover { background: var(--vc); filter: brightness(1.07); }
 .cal-deed.v-none { border-style: dashed; border-right-width: 1px; background: rgba(255, 250, 235, 0.7); }
 .cal-deed.open { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -856,10 +861,13 @@ button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: b
   padding: 6px 8px;
   border: 1px dashed var(--gold);
   border-radius: 3px;
+  max-height: 200px;
+  overflow-y: auto;
 }
 
 /* left undone: yesterday's deeds waiting to be carried, made smaller or let go */
 .undone-block { border-left: 3px solid var(--gold); }
+.undone-list { max-height: 320px; overflow-y: auto; }
 .undone-from { font-size: 13px; font-style: normal; color: var(--ink-faded); margin-left: 6px; }
 .undone-nudge { margin: 0 0 6px; font-size: 14px; color: var(--wax); }
 .undone-why { margin: 2px 0 8px; }
@@ -1004,13 +1012,11 @@ a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
 .deed-tag.tag-gold { color: #8a6d1c; }
 .deed-tag.tag-grim { color: #7a2e1f; }
 
-/* the chapwoman's price buttons sit at the end of a deed row */
+/* buttons (Take up, Eat a loaf…) sit at the end of a deed row */
 .deed button { flex-shrink: 0; padding: 3px 12px; font-size: 14px; align-self: center; }
 
-/* the chapwoman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
+/* the rack's weapons and the chest's larder, each with its picture (ink and wash, drawn in wares.js) */
 .deed.ware { align-items: center; padding: 5px 0; flex-wrap: wrap; }
-.stock-later { margin: 4px 0 0; padding-left: 18px; }
-.stock-later li { margin: 2px 0; }
 .deed.ware .deed-tag { align-self: center; }
 .ware-pic,
 .deed .ware-pic {
@@ -1078,8 +1084,7 @@ button.ware-pic:active { transform: translateY(1px); }
   letter-spacing: 1px;
   color: var(--ink-faded);
 }
-/* a ware above thy rank is shown, but faded, like a thing behind the chapwoman's counter;
-   an empty larder fades its loaf the same way */
+/* an empty larder fades its loaf */
 .deed.ware.locked .ware-pic { opacity: 0.55; filter: grayscale(0.6) sepia(0.25); }
 
 /* ---------- the Weekly Chronicle (the Chronicler's journal) ---------- */
@@ -2240,6 +2245,7 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 @media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
 
 /* ---------- the settings (Esc) ---------- */
+.board-back { margin: 2px 0 0; }
 .set-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .set-top p { margin: 0; }
 .set-folds { margin: 18px 0; }
@@ -2254,8 +2260,10 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 .set-rules { border-left: 2px solid var(--parchment-edge); padding-left: 12px; margin-left: 2px; }
 .set-rules .sheet-section h2 { font-size: 16px; }
 /* the settings fill the whole screen (2026-12-02, the owner: "make the settings full screen");
-   the writing stays in a readable column down the middle */
-#settings-panel {
+   the writing stays in a readable column down the middle. The journal is the settings' third tab
+   (2026-12-12), drawn in their place: the same sheet */
+#settings-panel,
+#journal-panel {
   width: 100vw;
   height: 100vh;
   max-height: none;
@@ -2389,3 +2397,54 @@ body.deed-locked #proving-console { z-index: 26; }
   animation: jn-in 0.8s ease-out;
 }
 #peaks-crossing.out { opacity: 0; transition: opacity 0.5s ease; }
+
+/* ---------- the journal (2026-12-12): Deeds · Sleep · The Vow, one panel ---------- */
+/* its three pages, a row of smaller tabs under the Esc panel's own */
+#journal-panel .journal-tabs { margin-top: 2px; border-bottom-width: 1px; }
+#journal-panel .journal-tabs button { font-size: 15px; padding: 3px 14px 4px; border-width: 1px; margin-bottom: -1px; }
+#journal-panel .journal-tabs button.chosen { border-bottom: 1px solid var(--parchment); }
+/* "Return to the game" at the end of the journal's row of tabs: a quiet word, not a raised button */
+#journal-top .set-tabs-end { box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+/* from tab to tab of the Esc panel (the settings and the journal): one sheet, not a panel easing in */
+.panel.tab-switch { animation: none; }
+/* the Sleep page (src/ui/journal.js) */
+.jr-ask { border: 2px solid var(--gold); border-radius: 8px; padding: 10px 14px 12px; background: rgba(201, 162, 39, 0.12); }
+.jr-q { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 17px; }
+.jr-yn { display: inline-flex; gap: 6px; }
+.jr-yn button { min-width: 64px; }
+.jr-yn button.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.3); font-weight: bold; }
+.jr-when { margin: 0 0 6px 14px; gap: 8px; font-size: 15px; }
+.jr-when input, .jr-times input { font: inherit; padding: 2px 6px; }
+.jr-plan { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; font-size: 18px; margin: 6px 0 8px; }
+.jr-times { gap: 18px; flex-wrap: wrap; margin: 8px 0; }
+.jr-times label { display: inline-flex; align-items: center; gap: 8px; }
+/* ---------- Bonds & Bloodline: the evening walk's dark, and the wedding told over black (src/ui/wedding.js) ---------- */
+.bond-sheet {
+  position: fixed;
+  inset: 0;
+  background: #0c0805;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bond-sheet.show { opacity: 1; }
+#bond-wedding.show { pointer-events: auto; }
+#bond-veil { background: rgba(12, 8, 5, 0.9); align-items: flex-start; padding-top: 18vh; }
+.bond-lines { max-width: 760px; padding: 0 24px; text-align: center; }
+.bond-lines p {
+  margin: 0.55em 0;
+  font-size: clamp(20px, 2.6vw, 30px);
+  font-style: italic;
+  color: #f6ecd2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+.bond-lines p.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bond-lines p { transition: opacity 0.4s ease; transform: none; }
+}

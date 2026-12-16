@@ -49,7 +49,7 @@ const S = await import('../../src/state/state.js');
 S.loadState();
 const now = new Date(2026, 5, 3, 13, 0, 30);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const city = await world.martia.load();
 const st = city.stats();
 const { SITES, SIGNS } = PLAN;

@@ -66,10 +66,14 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   let eyeUp = 1.4;
 
   // one move the eye makes by itself (glideTo): round to a new yaw and pitch
-  let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds }
+  // (and, when it is given one, out or in to a new distance on the same curve)
+  let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds, dist0?, dist1? }
 
   let interior = null; // { minX, maxX, minZ, maxZ, ceilY } (or turned: { x, z, halfX, halfZ, cos, sin, ceilY }) — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
   let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
+  let roomWas = null; // ...and the one he came from, while the eye eases from its box into this one's
+  let roomTo = 1; // how far that ease has gone, 0..1
+  const ROOM_EASE = 0.35; // seconds, from one room's box to the next's
   let ground = terrainHeight; // (x, z, fromY) the floor the eye may not sink below (setGround)
   let water = null; // (x, z) → the water's surface there, or null: the eye is kept above it (setWater)
   const WATER_GAP = 0.3; // ...by this much, so the view is never from under the surface
@@ -78,13 +82,17 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
 
   // A neighbour's house between the eye and the man would hide him behind a
   // wall of thatch, so the orbit is shortened to stop the eye at the wall
-  // (setGuard: how far a line from his head is clear). It draws in at once
-  // and lets out again slowly, so passing a house's corner does not pump it.
+  // (setGuard: how far a line from his head is clear). It draws in fast (at
+  // 20 a second: most of the way in a tenth of a second) and lets out again
+  // slowly, so passing a house's corner does not pump it.
   // With his back to a wall there is no room behind him at all: the eye then
   // comes right up behind his head sooner than pass through into the house,
   // and main.js leaves him undrawn while it is that close (crowded()).
   let guard = null; // (x, y, z, dx, dy, dz, length) => the clear length of that line
   let guarded = Infinity; // how long the orbit is allowed to be while a house is in the way, eased (Infinity: nothing is)
+  let lookAhead = 0; // 0..1: how far a narrow room's box has the eye risen and looking past him (update)
+  const aheadTarget = new THREE.Vector3();
+  const AHEAD = 2.6;
   let crowded = false; // the eye is so near his head that he would fill the view
   const GUARD_GAP = 0.3; // the eye stops this far short of the wall
   const GUARD_MIN = 0.9; // ...and no nearer his head than this, unless the wall itself is nearer
@@ -245,19 +253,35 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // gentle showcase orbit until the player first takes the reins
     if (!taken) yaw += dt * 0.12;
     steerByKeys(dt);
+    let carried = false; // the zoom is the glide's this step (glideTo with a distance)
     if (glide) {
       glide.t += dt;
       const k = Math.min(1, glide.t / glide.seconds);
       const e = k * k * (3 - 2 * k);
       yaw = glide.yaw0 + glide.turn * e;
       pitch = glide.pitch0 + glide.tilt * e;
+      // the distance rides the same curve — but only while nothing else has set the zoom
+      // since (the wheel, the zoom keys, zoomTo): then that is eased to, as ever
+      if (glide.dist1 !== undefined && dist === glide.dist1) {
+        smoothDist = glide.dist0 + (glide.dist1 - glide.dist0) * e;
+        carried = true;
+      }
       if (k >= 1) glide = null;
     }
 
     let here = null; // the room he stands in, if any
     if (typeof interior === 'function') here = interior(target.x, target.y, target.z);
     else if (interior && target.x > interior.minX && target.x < interior.maxX && target.z > interior.minZ && target.z < interior.maxZ) here = interior;
+    // From one room straight into the next (a stair's storeys, a passage in lengths): the eye eases from the box
+    // of the room he left to the box of this one, never jumps (a box changed at once moved it 3 m in a frame).
+    // Not when he is set down somewhere else (snap): the eye goes with him at once.
+    if (here && room && here !== room && indoor01 > 0.001 && pivotSnapped) {
+      roomWas = room;
+      roomTo = 0;
+    }
     if (here) room = here;
+    roomTo = Math.min(1, roomTo + dt / ROOM_EASE);
+    const easing = roomWas && roomTo < 1 ? roomTo * roomTo * (3 - 2 * roomTo) : 1; // 1: in this room's box alone
     indoor01 += ((here ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
 
     if (!pivotSnapped) {
@@ -266,9 +290,12 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     } else {
       pivot.lerp(target, 1 - Math.exp(-dt * 9));
     }
-    smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
+    if (!carried) smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
 
-    let d = smoothDist + (Math.min(smoothDist, room?.dist ?? INDOOR_DIST) - smoothDist) * indoor01;
+    // the orbit a room allows (eased from the last room's, as its box is)
+    const allows = (r) => r?.dist ?? INDOOR_DIST;
+    const roomDist = easing < 1 ? allows(roomWas) + (allows(room) - allows(roomWas)) * easing : allows(room);
+    let d = smoothDist + (Math.min(smoothDist, roomDist) - smoothDist) * indoor01;
     const cp = Math.cos(pitch);
     const ox = Math.sin(yaw) * cp; // the way from his head to the eye
     const oy = Math.sin(pitch);
@@ -294,27 +321,60 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     if (indoor01 > 0.001 && room) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
-      const capped = Math.min(desired.y, room.ceilY);
-      let cx;
-      let cz;
-      if (room.cos !== undefined) {
-        // a TURNED room { x, z, halfX, halfZ, cos, sin } (Martia's — citykit.js roomAt): clamped in its own frame
-        // (u = dx·cos − dz·sin, w = dx·sin + dz·cos), then set back into the world's
-        const dx = desired.x - room.x;
-        const dz = desired.z - room.z;
-        const hu = Math.max(0, room.halfX - 0.25);
-        const hw = Math.max(0, room.halfZ - 0.25);
-        const u = Math.min(Math.max(dx * room.cos - dz * room.sin, -hu), hu);
-        const w = Math.min(Math.max(dx * room.sin + dz * room.cos, -hw), hw);
-        cx = room.x + u * room.cos + w * room.sin;
-        cz = room.z - u * room.sin + w * room.cos;
-      } else {
-        cx = Math.min(Math.max(desired.x, room.minX + 0.25), room.maxX - 0.25);
-        cz = Math.min(Math.max(desired.z, room.minZ + 0.25), room.maxZ - 0.25);
+      // a room's box: an upright one { minX, maxX, minZ, maxZ, ceilY } (insides.js), or a TURNED one
+      // { x, z, halfX, halfZ, cos, sin, ceilY } (Martia's — citykit.js roomAt): clamped in its own frame
+      // (u = dx·cos − dz·sin, w = dx·sin + dz·cos), then set back into the world's
+      const boxed = (r) => {
+        const y = Math.min(desired.y, r.ceilY);
+        if (r.cos !== undefined) {
+          const dx = desired.x - r.x;
+          const dz = desired.z - r.z;
+          const hu = Math.max(0, r.halfX - 0.25);
+          const hw = Math.max(0, r.halfZ - 0.25);
+          const u = Math.min(Math.max(dx * r.cos - dz * r.sin, -hu), hu);
+          const w = Math.min(Math.max(dx * r.sin + dz * r.cos, -hw), hw);
+          return [r.x + u * r.cos + w * r.sin, y, r.z - u * r.sin + w * r.cos];
+        }
+        return [
+          Math.min(Math.max(desired.x, r.minX + 0.25), r.maxX - 0.25),
+          y,
+          Math.min(Math.max(desired.z, r.minZ + 0.25), r.maxZ - 0.25),
+        ];
+      };
+      let [cx, capped, cz] = boxed(room);
+      if (easing < 1) {
+        // ...on its way from the room he left: where that room's box would hold it, eased into where this one's does
+        const [wx, wy, wz] = boxed(roomWas);
+        cx = wx + (cx - wx) * easing;
+        capped = wy + (capped - wy) * easing;
+        cz = wz + (cz - wz) * easing;
       }
       desired.y += (capped - desired.y) * indoor01;
       desired.x += (cx - desired.x) * indoor01;
       desired.z += (cz - desired.z) * indoor01;
+    }
+
+    // A narrow room that boxes the eye in close behind him (a room marked `rise`: the Quiet Rooms' passage and
+    // the tutors' room) would leave it hard against the back of his head, his head hiding what is before him.
+    // There the eye rises toward the ceiling by as much as the box took from it, and looks on past him into
+    // the room, so he is seen from over his head and what he walks toward stays in view.
+    lookAhead = 0;
+    if (indoor01 > 0.001 && room) {
+      const rises = (r) => (r?.rise ? 1 : 0);
+      const w = (easing < 1 ? rises(roomWas) + (rises(room) - rises(roomWas)) * easing : rises(room)) * indoor01;
+      if (w > 0.001) {
+        const hx = desired.x - pivot.x;
+        const hz = desired.z - pivot.z;
+        const h = Math.hypot(hx, hz);
+        const meant = Math.max(0.01, d * cp);
+        const squeeze = Math.min(1, Math.max(0, 1 - h / meant)) * w;
+        if (squeeze > 0.001) {
+          const headY = pivot.y + eyeUp;
+          const top = Math.min(room.ceilY - 0.2, headY + Math.sqrt(Math.max(0, d * d - h * h)) * 0.8);
+          if (top > desired.y) desired.y += (top - desired.y) * squeeze;
+          lookAhead = squeeze;
+        }
+      }
     }
 
     camera.position.copy(desired);
@@ -330,6 +390,13 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // orbit's middle, not down at the small of his back, which so close would be the ground
     const near = 1 - Math.min(1, Math.max(0, (d - 0.5) / 0.7));
     lookTarget.set(pivot.x, pivot.y + gazeNow + (eyeUp - gazeNow) * near, pivot.z);
+    if (lookAhead > 0.001) {
+      // ...on past him, the way he faces from the eye: a few paces into the room, at a standing man's head
+      const fx = -ox / Math.max(0.01, cp);
+      const fz = -oz / Math.max(0.01, cp);
+      aheadTarget.set(pivot.x + fx * AHEAD, pivot.y + eyeUp - 0.15, pivot.z + fz * AHEAD);
+      lookTarget.lerp(aheadTarget, lookAhead);
+    }
     camera.lookAt(lookTarget);
   }
 
@@ -348,12 +415,15 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     setInterior(zone) {
       interior = zone;
       room = typeof zone === 'function' ? null : zone;
+      roomWas = null;
+      roomTo = 1;
       indoor01 = 0; // (a new place: whatever room the eye was easing out of is not in it)
     },
     // set down somewhere else at once (a journey's end): the pivot jumps to him next frame instead of easing across
     snap() {
       pivotSnapped = false;
       guarded = Infinity;
+      roomTo = 1; // (and no ease from a room left behind)
     },
     // the ground the eye keeps above: (x, z, fromY) → height (floors.js groundAt; the land by default)
     setGround(fn) {
@@ -382,10 +452,20 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // way about — the opening's camera move, made while the mouse and the
     // keys are not yet his, and the turn to watch him at a ridge. The mouse
     // or a look key calls it off.
-    glideTo(newYaw, newPitch, seconds) {
+    // With `newDist` the eye also comes out (or in) to that distance on the
+    // glide's own curve, arriving with the turn. (A zoomTo beside a glide
+    // eases the distance in a third of a second: the eye flies far out first
+    // and only then comes round — a ceremony's long shot swung 7.6 out before
+    // it turned.) Without it, the zoom is left as it was, as ever.
+    glideTo(newYaw, newPitch, seconds, newDist) {
       const turn = Math.atan2(Math.sin(newYaw - yaw), Math.cos(newYaw - yaw));
       const tilt = Math.min(PITCH_MAX, Math.max(PITCH_MIN, newPitch)) - pitch;
       glide = { yaw0: yaw, pitch0: pitch, turn, tilt, t: 0, seconds };
+      if (newDist !== undefined) {
+        glide.dist0 = smoothDist; // from where the eye is now, not where the wheel was going
+        glide.dist1 = Math.min(DIST_MAX, Math.max(DIST_MIN, newDist));
+        dist = glide.dist1; // ...and kept there after, as a zoomTo would
+      }
       taken = true;
     },
     // Draw the eye in or back to a distance, as the wheel would (it eases

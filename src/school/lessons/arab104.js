@@ -1803,7 +1803,7 @@ export const LESSONS = [
       { term: 'اِسْتِقْبَال (istiqbāl)', means: 'reception', say: 'is-tiq-BAAL' },
       { term: 'إِفْطَار (ifṭār)', means: 'breakfast', say: 'if-TAAR' },
       { term: 'مِصْعَد (miṣʿad)', means: 'elevator, lift', say: 'MIS-ʿad' },
-      { term: 'طَابِق (ṭābiq)', means: 'floor, storey', say: 'TAA-biq' },
+      { term: 'طَابِق (ṭābiq)', means: 'floor, story', say: 'TAA-biq' },
       { term: 'الْأَرْضِي (al-arḍī)', means: 'of the ground', say: 'al-ar-DEE' },
       { term: 'تَسْجِيل (tasjīl)', means: 'registering', say: 'tas-JEEL' },
       { term: 'الْخُرُوج (al-khurūj)', means: 'exiting', say: 'al-khu-ROOJ' },

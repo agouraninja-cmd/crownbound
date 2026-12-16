@@ -78,7 +78,7 @@ async function hearing(run) {
 S.loadState();
 const now = new Date(2026, 11, 7, 13, 0, 0);
 const scene = new THREE.Scene();
-const world = buildWorld(scene, 'clock', () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in' });
+const world = buildWorld(scene, () => now, () => now, { village: 'in', flaxwife: 'in', clerkwife: 'in', farmer: 'in' });
 const martia = world.martia;
 
 // ---------- dormant: nothing of Martia is in the world until it is loaded ----------

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
+import { REAL_HERO } from './heroLook.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
 // he is; this file decides how that looks, and is the only thing that turns
@@ -34,6 +35,33 @@ const smooth = (x, a, b) => {
   return t * t * (3 - 2 * t);
 };
 const ease = (now, target, rate, dt) => now + (target - now) * (1 - Math.exp(-rate * dt));
+const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a stair's tread is felt for besides the heel
+
+// The realistic hero's gait (heroLook.js — a test). The figure built in code has short legs for his speeds and
+// scurries — quick steps, knees always folded, little bounce — which reads as a toy's run on a man of real
+// proportions. A real man's legs are half his height, so his own gait is a person's: about 2.9 steps a second at
+// a jog (the game's walk, 4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
+// sinking onto each planted leg and floating between, the heel kicked up behind and the knee driven forward,
+// a small lean, and the arms carried bent near square, swinging from the shoulder. Every number of it is
+// here; the classic figure's are untouched below (the `body` smoke scenario holds them).
+const REAL_GAIT = REAL_HERO ? {
+  rate: (speed) => 1.75 + 0.27 * speed, // steps a second (both feet: a stride is two)
+  runFrom: 1.9, runAt: 3.3, // a walk becomes a run (flight between the steps) between these speeds
+  duty: [0.62, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
+  lead: [0.5, 0.3], // how much of a planted foot's travel lands ahead of the hip
+  sink: [0, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
+  bob: [0.012, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
+  lift: [0.09, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
+  toeOff: [0.5, 0.9], heelStrike: [0.3, 0.06], // a walker lands on his heel, a runner on the middle of his foot
+  width: [0.1, 0.045], // a runner's feet fall nearly in one line
+  lean: 0.05, sprintLean: 0.08, chest: 0.03, // the body's small forward lean, from the ankles; the chest's own
+  hipYaw: [0.07, 0.11], chestYaw: 1.35, // the hips turn with the stride, the shoulders against them
+  arm: [0.36, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
+  bend: [0.22, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
+  landingPace: 0.3, // the swinging foot drawn back toward the ground's pace as it lands: a little (no long reach ahead)
+} : null;
+// how much of the ground's pace the swinging foot has taken up as it lands (the figure built in code: 0.8)
+const LANDING_PACE = REAL_GAIT ? REAL_GAIT.landingPace : 0.8;
 
 // A damped spring chasing a target, advanced by its exact solution — steady
 // at any step length (the loop simulates in slices of up to 50ms). zeta 1
@@ -328,6 +356,8 @@ export function createPlayerAnimator(m) {
     swing0: 0, spread0: 0, elbow0: 0, swing1: 0, spread1: 0, elbow1: 0, grip: 0, twist: 0,
   };
   const ground = [foot(), foot()]; // where the ankles belong on the ground (x aside, y up, z ahead of the root)
+  const treadUp = [0, 0]; // each foot set up onto the tread of a stair under it, above the slope he walks (eased)
+  const treadFlat = [0, 0]; // ...and its sole laid flat on that tread, not to the slope (eased 0..1)
   const body = [foot(), foot()]; // where they belong off it (from each hip joint, in the pelvis's frame)
   const air = { pose: { ...AFLOAT.pose }, feet: [foot(), foot()] }; // scratch: the leap, blended
   const blow = { ...WINDUP }; // scratch: the swing, blended
@@ -422,7 +452,7 @@ export function createPlayerAnimator(m) {
       const peel = Math.max(step.pitch, 0);
       step.along =
         (2 * w3 - 3 * w2 + 1) * from + (w3 - 2 * w2 + w) * pace * 0.5 +
-        (3 * w2 - 2 * w3) * to + (w3 - w2) * pace * 0.8 +
+        (3 * w2 - 2 * w3) * to + (w3 - w2) * pace * LANDING_PACE +
         RIG.ball * (1 - Math.cos(peel));
       step.up = lift * Math.sin(Math.PI * Math.pow(w, 0.75)) + RIG.ball * Math.sin(peel);
     }
@@ -659,12 +689,14 @@ export function createPlayerAnimator(m) {
     if (pl.hoist) ledge = pl.hoist.hands;
 
     // ---- the stride ----
+    const pace = pl.paceScale; // the proving ground's pace (1 = normal), so a faster walk still walks
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
-    const run = smooth(speed, 1.8, 4.4) * g; // 0 walking … 1 running, both feet off the ground between steps
-    const sprint = smooth(speedW, P.walkSpeed * 1.05, P.walkSpeed * P.sprintMult); // the sprint key's, not his legs'
-    const cycle = 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
-    const duty = 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
-    const lead = lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
+    const R = REAL_GAIT;
+    const run = R ? smooth(speed, R.runFrom * pace, R.runAt * pace) * g : smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
+    const sprint = smooth(speedW, P.walkSpeed * pace * 1.05, P.walkSpeed * pace * P.sprintMult); // the sprint key's, not his legs'
+    const cycle = R ? 2 / R.rate(speed) : 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
+    let duty = R ? lerp(R.duty[0], R.duty[1], run) - R.sprintDuty * sprint : 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
+    const lead = R ? lerp(R.lead[0], R.lead[1], run) : lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
     const stepWas = Math.floor(phase * 2); // foot 0 lands as the phase comes round, foot 1 at the half
     phase = (phase + dt / cycle) % 1;
     // a foot has just come down: tell whoever is listening how hard (0 a creep … 1 a sprint) —
@@ -681,20 +713,23 @@ export function createPlayerAnimator(m) {
     }
 
     const ahead = Math.max(dirF, 0); // toes only roll when the stride goes forward
-    const toeOff = g * ahead * lerp(0.5, 0.85, run);
-    const heelStrike = g * ahead * lerp(0.3, 0.08, run);
-    const lift = g * (lerp(0.07, 0.2, run) + 0.05 * sprint - 0.02 * crouch + 0.1 * wWade); // wading, the knees come high out of the water
-    const width = lerp(0.125, 0.075, run) + 0.03 * crouch; // a runner's feet fall nearly in one line
+    const toeOff = g * ahead * (R ? lerp(R.toeOff[0], R.toeOff[1], run) : lerp(0.5, 0.85, run));
+    const heelStrike = g * ahead * (R ? lerp(R.heelStrike[0], R.heelStrike[1], run) : lerp(0.3, 0.08, run));
+    const lift = g * ((R ? lerp(R.lift[0], R.lift[1], run) + R.sprintLift * sprint : lerp(0.07, 0.2, run) + 0.05 * sprint) - 0.02 * crouch + 0.1 * wWade); // wading, the knees come high out of the water
+    const width = (R ? lerp(R.width[0], R.width[1], run) : lerp(0.125, 0.075, run)) + 0.03 * crouch; // a runner's feet fall nearly in one line
 
     const slopeDrop = Math.min(0.1, Math.abs(slopeF) * 0.22 + Math.abs(slopeS) * 0.15); // knees soften on a hill
-    const stance = 0.2 * crouch + 0.03 * g + slopeDrop + 0.13 * load; // the pelvis below standing height
+    const stance = 0.2 * crouch + 0.03 * g + slopeDrop + 0.13 * load + (R ? lerp(R.sink[0], R.sink[1], run) + R.sprintSink * sprint : 0); // the pelvis below standing height
     // how far a planted foot travels under the body: the ground covered while
     // it is down, held to what the leg can reach from this height — ahead with
     // the sole flat, behind with the heel peeled up
     const hipUp = HIP_HEIGHT - stance - RIG.ankle;
     const reachAhead = Math.sqrt(Math.max(0.0004, REACH2 - hipUp * hipUp));
     const reachBehind = Math.sqrt(Math.max(0.0004, REACH2 - (hipUp - RIG.ball * Math.sin(toeOff)) ** 2));
-    const travel = Math.min(speed * duty * cycle, reachAhead / lead, reachBehind / (1 - lead));
+    const reachTravel = Math.min(reachAhead / lead, reachBehind / (1 - lead));
+    // a real man's foot is down only as long as his leg can reach under him: a shorter stance, never a skate
+    if (R && speed * duty * cycle > reachTravel) duty = Math.max(R.minDuty, reachTravel / (speed * cycle));
+    const travel = Math.min(speed * duty * cycle, reachTravel);
 
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1;
@@ -715,15 +750,15 @@ export function createPlayerAnimator(m) {
     const breath = Math.sin(clock * 1.7);
     const shiftIdle = Math.sin(clock * 0.47) * 0.014 * idle; // weight wandering from foot to foot
 
-    pose.drop = stance - g * beat * lerp(0.016, -0.016, run) - breath * 0.003 * idle;
-    pose.pitch = 0.1 * run + 0.09 * sprint * g + 0.12 * crouch + 0.1 * load +
+    pose.drop = stance - g * beat * (R ? lerp(R.bob[0], R.bob[1], run) : lerp(0.016, -0.016, run)) - breath * 0.003 * idle;
+    pose.pitch = (R ? R.lean * run + R.sprintLean * sprint * g : 0.1 * run + 0.09 * sprint * g) + 0.12 * crouch + 0.1 * load +
       clamp(slopeF, -0.4, 0.4) * 0.3 + leanF.x;
     pose.bank = leanS.x;
     pose.shift = -g * sway * lerp(0.02, 0.008, run) + shiftIdle;
-    pose.hipYaw = g * dirF * lerp(0.07, 0.14, run) * Math.cos(TAU * phase); // the striding hip leads
+    pose.hipYaw = g * dirF * (R ? lerp(R.hipYaw[0], R.hipYaw[1], run) : lerp(0.07, 0.14, run)) * Math.cos(TAU * phase); // the striding hip leads
     pose.hipRoll = -g * sway * 0.045 + shiftIdle * 1.2; // the swinging side hangs
-    pose.chestPitch = 0.05 * run + 0.3 * crouch + 0.2 * load + breath * 0.014 * idle;
-    pose.chestYaw = -1.6 * pose.hipYaw; // shoulders turn against the hips
+    pose.chestPitch = (R ? R.chest : 0.05) * run + 0.3 * crouch + 0.2 * load + breath * 0.014 * idle;
+    pose.chestYaw = -(R ? R.chestYaw : 1.6) * pose.hipYaw; // shoulders turn against the hips
     pose.chestRoll = -0.8 * pose.hipRoll + pose.bank * 0.3;
     // the head stays level over a leaning body and looks into a turn; at rest it wanders
     pose.headPitch = -0.7 * (pose.pitch + pose.chestPitch) + 0.1 * crouch;
@@ -737,8 +772,8 @@ export function createPlayerAnimator(m) {
     // arms swing against the legs, a touch early (the springs delay them),
     // and fold at the elbow as the pace rises
     const pump = Math.cos(TAU * (phase + 0.07)); // +1 as foot 0 reaches forward
-    const reachArm = g * lerp(0.4, 0.85, run);
-    const bend = lerp(0.2, 1.3, run) + 0.45 * crouch;
+    const reachArm = R ? g * (lerp(R.arm[0], R.arm[1], run) + R.sprintArm * sprint) : g * lerp(0.4, 0.85, run);
+    const bend = (R ? lerp(R.bend[0], R.bend[1], run) + R.sprintBend * sprint : lerp(0.2, 1.3, run)) + 0.45 * crouch;
     pose.swing0 = reachArm * pump - 0.1 * run - 0.2 * crouch + breath * 0.02 * idle;
     pose.elbow0 = -Math.max(0.08, bend - 0.25 * g * pump);
     pose.spread0 = -(0.08 + 0.08 * run + 0.05 * crouch + breath * 0.008 * idle);
@@ -1045,6 +1080,43 @@ export function createPlayerAnimator(m) {
     const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5, wKnock, wArt));
     for (const k of SPRUNG) pose[k] = chase(sprung[k], pose[k], stiff, 0.75, dt);
 
+    // ---- a stair's treads (the owner, 2026-12-12: "make it so you walk on the stairs and not in them") ----
+    // what he walks is the stair's smooth slope (floors.js); its steps are drawn standing above it by up to a
+    // rise. Each foot is set on the tread it is over — the higher of the treads under its heel and its toe, so
+    // a toe never runs into a nose — with its sole flat, and the hips come up with the lower foot. Nothing of
+    // where he IS changes: only where his feet are drawn. Off a stair (the village: stepAt null) it is all nought.
+    {
+      const yaw = m.group.rotation.y;
+      const ys = Math.sin(yaw);
+      const yc = Math.cos(yaw);
+      const onStairs = pl.stepAt && !pl.airborne && pl.mode !== 'swim' && pl.mode !== 'roll' && lie < 0.5;
+      for (let i = 0; i < 2; i++) {
+        let up = 0;
+        let flat = 0;
+        if (onStairs) {
+          const f = ground[i];
+          const from = pl.pos.y + 0.25;
+          let top = -Infinity;
+          let base = null;
+          for (const ahead of [0, TOE_REACH]) {
+            const wx = pl.pos.x + sc * (f.x * yc + (f.z + ahead) * ys);
+            const wz = pl.pos.z + sc * (-f.x * ys + (f.z + ahead) * yc);
+            const t = pl.stepAt(wx, wz, from);
+            const slope = pl.groundAt(wx, wz, from);
+            if (ahead === 0) base = slope;
+            if (t !== null) {
+              top = Math.max(top, slope + t);
+              flat = 1;
+            }
+          }
+          if (flat) up = clamp((top - base) / sc, 0, 0.6);
+        }
+        treadUp[i] = ease(treadUp[i], up, 28, dt);
+        treadFlat[i] = ease(treadFlat[i], flat, 10, dt);
+      }
+      pose.drop -= Math.min(treadUp[0], treadUp[1]);
+    }
+
     // ---- lay the pose on the rig ----
     const standY = RIG.waist - pose.drop + bounce.x + rise.x;
     const leanX = pose.pitch * (1 - lie) - (Math.PI / 2) * lie; // lying back onto the pillow
@@ -1075,13 +1147,13 @@ export function createPlayerAnimator(m) {
     for (let i = 0; i < 2; i++) {
       const g0 = ground[i];
       const b0 = body[i];
-      v3.set(g0.x, g0.y, g0.z).applyMatrix4(toPelvis);
+      v3.set(g0.x, g0.y + treadUp[i], g0.z).applyMatrix4(toPelvis);
       solveLeg(
         m.legs[i],
         lerp(v3.x - (i ? RIG.hipX : -RIG.hipX), b0.x, bodyFeet),
         lerp(v3.y, b0.y, bodyFeet),
         lerp(v3.z, b0.z, bodyFeet),
-        lerp(g0.pitch - leanX, b0.pitch, bodyFeet)
+        lerp(g0.pitch + Math.atan(slopeF) * treadFlat[i] - leanX, b0.pitch, bodyFeet)
       );
     }
   }

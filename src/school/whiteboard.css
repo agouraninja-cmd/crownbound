@@ -1,0 +1,269 @@
+/* The whiteboard (whiteboard.js): a study room's board, written on full screen.
+   The writing desk's parchment frame (writer.css) round a white board in an
+   aluminium frame on a plaster wall. Every rule is under .wbd-root (never
+   .wb-root: that is the library computer's), which also has to out-rank the
+   game's own bare `button` / `textarea` / `select` styles in src/ui/ui.css.
+   z-index 60, as the slate and the writing desk: the notebook (.sc-overlay, 70)
+   opens over it. */
+
+.wbd-root {
+  --wbd-font: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'Chalkboard SE', 'IM Fell English', cursive;
+  --wbd-wall: #d9cfbd;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  padding: 12px;
+  box-sizing: border-box;
+  color: var(--ink);
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(30, 22, 12, 0.74), rgba(8, 6, 3, 0.94));
+  backdrop-filter: blur(3px);
+  animation: wbd-fade 0.18s ease-out;
+}
+.wbd-root *,
+.wbd-root *::before,
+.wbd-root *::after { box-sizing: border-box; }
+.wbd-root [hidden] { display: none !important; }
+.wbd-root:focus { outline: none; }
+.wbd-root.closing { opacity: 0; transition: opacity 0.13s ease-in; pointer-events: none; }
+.wbd-root svg { width: 18px; height: 18px; flex: none; display: block; }
+@keyframes wbd-fade { from { opacity: 0; } }
+@keyframes wbd-rise { from { opacity: 0; transform: translateY(6px); } }
+
+.wbd-frame {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(255, 248, 220, 0.55), transparent 50%),
+    linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), inset 0 0 70px rgba(140, 105, 50, 0.22);
+  overflow: hidden;
+  animation: wbd-rise 0.22s ease-out;
+}
+
+/* ---------- the bar across the top ---------- */
+
+.wbd-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  border-bottom: 2px solid var(--ink);
+  background: linear-gradient(rgba(255, 250, 235, 0.35), rgba(184, 154, 99, 0.25));
+}
+.wbd-title { display: flex; align-items: center; gap: 9px; flex: 1 1 200px; min-width: 0; }
+.wbd-sigil { color: var(--sc-teal-dark); display: flex; }
+.wbd-sigil svg { width: 26px; height: 26px; }
+.wbd-title h1 { margin: 0; min-width: 0; display: flex; flex-direction: column; font-weight: normal; line-height: 1.15; }
+.wbd-kicker { font-size: 13px; letter-spacing: 1.4px; font-variant: small-caps; color: var(--sc-teal-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbd-name { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbd-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.wbd-group { display: flex; align-items: center; gap: 4px; }
+
+/* ---------- buttons ---------- */
+
+.wbd-root .wbd-btn,
+.wbd-root .wbd-swatch,
+.wbd-root .wbd-size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 15px;
+  font-variant: normal;
+  letter-spacing: 0.2px;
+  line-height: 1.2;
+  padding: 6px 11px;
+  color: var(--ink);
+  background: linear-gradient(#efe1bb, var(--parchment-dark));
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 2px 0 rgba(43, 32, 20, 0.35);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wbd-root .wbd-btn:hover,
+.wbd-root .wbd-swatch:hover,
+.wbd-root .wbd-size:hover { background: linear-gradient(#f6ebcc, #e3cf9e); }
+.wbd-root .wbd-btn:active,
+.wbd-root .wbd-swatch:active,
+.wbd-root .wbd-size:active { transform: translateY(1px); box-shadow: none; }
+.wbd-root .wbd-btn:focus-visible,
+.wbd-root .wbd-swatch:focus-visible,
+.wbd-root .wbd-size:focus-visible { outline: 3px solid var(--sc-teal); outline-offset: 2px; }
+.wbd-root .wbd-btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.wbd-root .wbd-btn.wbd-quiet { background: rgba(255, 250, 235, 0.35); border-color: var(--ink-faded); box-shadow: none; }
+.wbd-root .wbd-btn.wbd-quiet:hover { background: rgba(255, 250, 235, 0.75); }
+.wbd-root .wbd-btn.wbd-icon { padding: 6px 8px; }
+.wbd-root .wbd-btn.wbd-icon .wbd-lbl { display: none; }
+.wbd-root .wbd-btn.wbd-primary,
+.wbd-root .wbd-btn[aria-pressed='true'] { background: linear-gradient(#3b918b, var(--sc-teal)); color: #f6efdc; border-color: var(--sc-teal-dark); }
+.wbd-root .wbd-btn.wbd-primary:hover,
+.wbd-root .wbd-btn[aria-pressed='true']:hover { background: linear-gradient(#45a19a, #34877f); }
+.wbd-root .wbd-btn.wbd-danger { background: linear-gradient(#b4513a, #8f3a27); color: #fff3ec; border-color: #4e1b10; }
+
+/* a color: a well of ink in a ring */
+.wbd-root .wbd-swatch { width: 34px; height: 34px; padding: 0; border-radius: 50%; }
+.wbd-swatch i { width: 18px; height: 18px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25); }
+.wbd-root .wbd-swatch[aria-pressed='true'] { border-color: var(--sc-teal-dark); box-shadow: 0 0 0 3px rgba(47, 127, 122, 0.45); }
+.wbd-swatches.off { opacity: 0.5; }
+/* a size: a dot as wide as the line */
+.wbd-root .wbd-size { width: 34px; height: 34px; padding: 0; }
+.wbd-size i { width: var(--d); height: var(--d); border-radius: 50%; background: var(--ink); }
+.wbd-root .wbd-size[aria-pressed='true'] { background: linear-gradient(#3b918b, var(--sc-teal)); border-color: var(--sc-teal-dark); }
+.wbd-root .wbd-size[aria-pressed='true'] i { background: #f6efdc; }
+
+/* ---------- the stage: the board on its wall ---------- */
+
+.wbd-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 26px 30px 34px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 235, 0.45), transparent 60%),
+    linear-gradient(var(--wbd-wall), #c9bda7);
+  box-shadow: inset 0 6px 18px rgba(60, 45, 20, 0.25);
+}
+.wbd-board {
+  position: relative;
+  width: 640px;
+  height: 320px;
+  background: #fbfbf9;
+  border-radius: 3px;
+  /* the aluminium frame and the board's shadow on the wall (no room taken: the stage's padding has it) */
+  box-shadow:
+    0 0 0 3px #8e969d,
+    0 0 0 9px #c8cdd2,
+    0 0 0 11px #6c747b,
+    0 16px 30px 11px rgba(40, 28, 12, 0.35);
+  touch-action: none;
+}
+/* the marker tray along its foot */
+.wbd-board::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -20px;
+  height: 9px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(#c8cdd2, #8e969d);
+  box-shadow: 0 3px 5px rgba(40, 28, 12, 0.3);
+  pointer-events: none;
+}
+.wbd-root canvas.wbd-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.wbd-board[data-using='text'] canvas.wbd-canvas { cursor: text; }
+.wbd-board[data-using='eraser'] canvas.wbd-canvas { cursor: none; }
+.wbd-ring {
+  position: absolute;
+  border: 2px solid rgba(35, 35, 35, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* the words being typed: a box laid over the board, in the board's own hand, as large as they will be */
+.wbd-root textarea.wbd-type {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  outline: 2px dashed rgba(31, 95, 191, 0.55);
+  outline-offset: 5px;
+  background: rgba(255, 255, 255, 0.4);
+  box-shadow: none;
+  font-family: var(--wbd-font);
+  line-height: 1.2; /* = boardmodel.js LINE (set again inline, from LINE itself) */
+  white-space: pre;
+  overflow: hidden;
+  resize: none;
+  min-width: 1ch;
+  user-select: text;
+  -webkit-user-select: text;
+  caret-color: currentColor;
+}
+.wbd-root textarea.wbd-type:focus { outline: 2px dashed rgba(31, 95, 191, 0.85); }
+
+/* ---------- the line at the foot ---------- */
+
+.wbd-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 6px 16px 8px;
+  border-top: 1px solid var(--parchment-edge);
+}
+.wbd-said { flex: 1; min-width: 0; font-size: 15px; font-style: italic; color: var(--ink-faded); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbd-said[data-tone='full'] { font-style: normal; color: #8a2418; }
+
+/* ---------- its own small dialog ---------- */
+
+.wbd-veil { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 14, 8, 0.45); animation: wbd-fade 0.15s ease-out; z-index: 2; }
+.wbd-dialog {
+  width: min(480px, calc(100vw - 48px));
+  padding: 18px 22px 16px;
+  background: linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 60%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.55);
+  animation: wbd-rise 0.2s ease-out;
+}
+.wbd-dialog h2 { margin: 0 0 6px; font-size: 23px; font-weight: normal; }
+.wbd-dialog p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.4; }
+.wbd-dialog .wbd-note { font-size: 15px; font-style: italic; color: var(--ink-faded); }
+.wbd-field { display: flex; flex-direction: column; gap: 4px; margin: 0 0 10px; font-size: 14px; letter-spacing: 1px; font-variant: small-caps; color: var(--sc-teal-dark); }
+.wbd-root .wbd-field select {
+  font: inherit;
+  font-size: 16px;
+  font-variant: normal;
+  letter-spacing: 0;
+  color: var(--ink);
+  padding: 6px 8px;
+  background: rgba(255, 250, 235, 0.75);
+  border: 1px solid var(--ink-faded);
+  border-radius: 2px;
+}
+.wbd-root .wbd-field select:focus-visible { outline: 3px solid var(--sc-teal); outline-offset: 1px; }
+.wbd-dlg-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/* ---------- narrower screens ---------- */
+
+@media (max-width: 1180px) {
+  .wbd-root .wbd-tool .wbd-lbl,
+  .wbd-root .wbd-btn.wbd-icon-sm .wbd-lbl { display: none; }
+  .wbd-root .wbd-tool { padding: 6px 8px; }
+}
+@media (max-width: 760px) {
+  .wbd-root { padding: 6px; }
+  .wbd-stage { padding: 18px 18px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wbd-root, .wbd-frame, .wbd-veil, .wbd-dialog { animation: none; }
+  .wbd-root.closing { transition: none; }
+}

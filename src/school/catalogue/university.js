@@ -230,7 +230,7 @@ export const DOCTORAL = {
 // Finding work (the owner, 2026-12-03: "have the counselor … help you find an
 // internship or job"): what any counselor says to a student who asks, as it is
 // done in the United States today. `steps` are said in order; `deeds` are
-// things he can put on his own Quest Board (each a real thing to do this
+// things he can put in his own journal (each a real thing to do this
 // week); `links` are the real places to look — free, and worth knowing by name.
 // What a field's jobs are called is each major's `careers`; the long roads to
 // a licensed profession (a doctor, a lawyer, a CPA …) are the peaks' PATHS.

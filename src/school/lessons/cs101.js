@@ -1940,7 +1940,7 @@ export const CS101 = [
           ],
         },
       },
-      { say: 'Little and often beats long and rare. Twenty minutes a day keeps it all fresh. Log it on your Quest Board — a streak is a powerful thing.' },
+      { say: 'Little and often beats long and rare. Twenty minutes a day keeps it all fresh. Log it in your journal — a streak is a powerful thing.' },
       { say: 'Build things you actually want. A rent tracker. A goal tracker. A tool for your own business. Wanting the result carries you through the hard parts.' },
       { say: 'When you are stuck, read the error first. Then search, or ask. Asking good questions is a skill, not a weakness.' },
       { say: 'AI makes a wonderful tutor. Ask it to explain code line by line. But type the code yourself — your fingers learn as much as your head does.' },
@@ -1983,7 +1983,7 @@ export const CS101 = [
         "3. Rebuild today's analyzer with your comps. Write the plan as comments first, then fill it in one piece at a time, running node comp-analyzer.js after each.",
         "4. Add one feature of your own: the highest and lowest price per SF, or a Bargain / Market / Premium label on each comp.",
         '5. Bonus — run it in a web page: make index.html in the same folder containing <script src="comp-analyzer.js"></script>, open it in your browser, and look in the console.',
-        '6. Plan your next week: 20 minutes of code a day, each one logged on your Quest Board.',
+        '6. Plan your next week: 20 minutes of code a day, each one logged in your journal.',
       ),
       link: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide',
     },
@@ -4860,5 +4860,130 @@ export const CS101 = [
       ),
       link: 'https://docs.github.com/en/get-started',
     },
+  },
+];
+
+// The final test: twenty questions of its own, never the lessons' quick checks.
+// The first ten are on the first unit (lessons 1–6), the last ten on the rest.
+export const EXAM = [
+  {
+    ask: 'What does console.log(3 + "3") print?',
+    replies: ['6', '33', '3 + 3', 'An error'],
+    right: 1,
+    why: 'One side is a string, so + joins the two as text: the number 3 and the text "3" make "33".',
+  },
+  {
+    ask: 'A line in your program reads // console.log("Hi"). What happens when the program runs?',
+    replies: ['It prints Hi', 'It prints // Hi', 'Nothing: the computer skips that line', 'It stops with an error'],
+    right: 2,
+    why: 'Two slashes start a comment. The computer skips everything after them on that line, so nothing is printed.',
+  },
+  {
+    ask: 'You write const rate = 5; and later rate = 6;. What happens when that later line runs?',
+    replies: ['A TypeError: a const cannot be given a new value', 'rate quietly becomes 6', 'rate stays 5 and nothing is said', 'It prints 6'],
+    right: 0,
+    why: 'A const is set once. Assigning to it again stops the program with a TypeError. Use let for a value that will change.',
+  },
+  {
+    ask: 'What does console.log((2 + 3) * 4) print?',
+    replies: ['14', '24', '9', '20'],
+    right: 3,
+    why: 'Parentheses come first: 2 + 3 is 5, and 5 * 4 is 20. Without them, 3 * 4 would go first and give 14.',
+  },
+  {
+    ask: 'With const city = "Oakley", what does console.log(\'Hi, ${city}\') print, written with plain single quotes?',
+    replies: ['Hi, Oakley', 'Hi, ${city}', 'Hi, city', 'An error'],
+    right: 1,
+    why: 'Only a template literal, written with backticks, fills in ${…}. In plain quotes it is ordinary text and prints as it is.',
+  },
+  {
+    ask: 'A program has if (age > 18) { … } else if (age > 65) { … } else { … }. Which block runs for an age of 70?',
+    replies: ['The age > 65 block', 'The else block', 'The age > 18 block', 'No block runs'],
+    right: 2,
+    why: 'The chain is checked from the top, and the first true condition wins. 70 > 18 is true, so the later blocks are skipped.',
+  },
+  {
+    ask: 'With const days = ["Mon", "Tue", "Wed"], which expression gives "Wed"?',
+    replies: ['days[2]', 'days[3]', 'days.length', 'days[-1]'],
+    right: 0,
+    why: 'Indexes start at 0, so the third item is days[2]. days[3] is past the end and gives undefined.',
+  },
+  {
+    ask: 'let n = 1; while (n < 4) { n = n + 1; } What is n after the loop?',
+    replies: ['1', '3', '5', '4'],
+    right: 3,
+    why: 'n goes 1, 2, 3, 4. When n is 4, n < 4 is false and the loop stops, so n is left at 4.',
+  },
+  {
+    ask: 'function double(x) { console.log(x * 2); } const y = double(4); What is stored in y?',
+    replies: ['8', 'undefined', '4', 'The text "8"'],
+    right: 1,
+    why: 'The function prints 8 but never returns anything, and a function with no return gives back undefined.',
+  },
+  {
+    ask: 'const home = { beds: 3, baths: 2 }; What does console.log(home.beds + home.baths) print?',
+    replies: ['32', 'undefined', '5', 'NaN'],
+    right: 2,
+    why: 'The dot reads each named value: 3 and 2. They are numbers, not text, so + adds them to 5.',
+  },
+  {
+    ask: 'What does [3, 6, 9].map((n) => n / 3) give back?',
+    replies: ['[1, 2, 3]', '[3, 6, 9]', '18', '[9]'],
+    right: 0,
+    why: 'map turns every item into something new and keeps the length: 3, 6 and 9 each divided by 3 give [1, 2, 3].',
+  },
+  {
+    ask: 'What does [5, 12, 8].find((n) => n > 20) give back?',
+    replies: ['[]', '20', 'null', 'undefined'],
+    right: 3,
+    why: 'find returns the first item that passes, and when none does it returns undefined. That is why you check before using it.',
+  },
+  {
+    ask: 'const totals = {}; totals["rent"] = totals["rent"] + 50; What is totals.rent now?',
+    replies: ['50', '0', 'NaN', 'undefined'],
+    right: 2,
+    why: 'A missing key reads as undefined, and undefined + 50 is NaN. Writing (totals["rent"] || 0) + 50 would start it from 0.',
+  },
+  {
+    ask: 'const name = "  Ana "; name.trim(); console.log(name.length); What is printed?',
+    replies: ['3', '6', '5', 'An error'],
+    right: 1,
+    why: 'Strings never change in place. trim() made a new string, but it was not saved, so name is still "  Ana ", six letters long.',
+  },
+  {
+    ask: 'What does "red,green,blue".split(",").length give?',
+    replies: ['1', '2', '14', '3'],
+    right: 3,
+    why: 'split(",") cuts the text at each comma into a list: ["red", "green", "blue"]. That list has 3 items.',
+  },
+  {
+    ask: 'A bill comes to 0.1 * 3 dollars, and you write Math.round(0.1 * 3 * 100) / 100. What do you get?',
+    replies: ['0.3', '0.30000000000000004', '30', '0.31'],
+    right: 0,
+    why: '0.1 * 3 is slightly off in binary, but multiplying by 100, rounding and dividing by 100 brings it back to cents: 0.3.',
+  },
+  {
+    ask: 'Which of these is text that JSON.parse will accept?',
+    replies: ["{'qty': 2}", '{qty: 2}', '{"qty": 2}', '{"qty": 2} // two'],
+    right: 2,
+    why: 'JSON wants double quotes around keys and text, and allows no comments or trailing commas. Only {"qty": 2} follows every rule.',
+  },
+  {
+    ask: 'A rule says orders of $50 or more get 5% off. The code says if (subtotal > 50). Which order shows the bug?',
+    replies: ['$20.00', '$50.00', '$75.00', '$120.00'],
+    right: 1,
+    why: 'At exactly $50 the rule gives a discount, but 50 > 50 is false, so the code gives none. The fix is >=. The others behave the same either way.',
+  },
+  {
+    ask: 'In Node, what does readFileSync("log.csv", "utf8") give back?',
+    replies: ['A list of the lines', 'An object of columns', 'The number of lines', 'The whole file as one string of text'],
+    right: 3,
+    why: 'It reads the file and hands back all of it as text. Splitting that text into lines and columns is your next step.',
+  },
+  {
+    ask: 'Code inside a try block throws an error. What happens next?',
+    replies: ['The catch block runs, and then the program goes on', 'The program ends at once', 'The try block runs again', 'The error is skipped with no notice'],
+    right: 0,
+    why: 'When code in try throws, the catch block runs instead, and the program keeps going after it. That is how bad input is kept from crashing it.',
   },
 ];

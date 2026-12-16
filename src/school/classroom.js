@@ -15,8 +15,10 @@ import { SCHOOL, classRoaming } from './session.js';
 import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
 import {
   school, lessonDone, finishLesson, resumeAt, keepPlace, savedCode, keepCode, tallyCheck,
-  keepQuestion, metProfessor, meetProfessor, heroName, postDaily, calendarDays,
+  keepQuestion, metProfessor, meetProfessor, heroName, postDaily, calendarDays, deedsOn, dayRoom, dayFullWords,
+  assignHomework, homeworkOf,
 } from '../state/state.js';
+import { lessonEndLine } from './homework.js';
 
 // The classroom: a lesson taught, start to finish. He sits at a desk (main.js
 // seats him and turns the eye to the front); the professor greets him, asks
@@ -31,8 +33,9 @@ import {
 // his writing desk (writer.js, opened through the same openSlate, where the
 // professor reads his draft: teacher.js reviewWriting) — and pauses for his
 // questions. At the end:
-// what to remember, the homework — onto the Quest Board if he likes — and,
-// the first time through, the lesson itself logged as a deed of Wisdom.
+// what to remember, the homework — into his journal if he likes —, a set of
+// practice questions on it left in his notebook (homework.js), and, the first
+// time through, the lesson itself logged as a deed of Wisdom.
 //
 // He may ask at any moment: Q opens the question box, and holding V asks
 // aloud (voice.js). N opens the notebook, B shows or hides the board card.
@@ -564,19 +567,24 @@ async function finish(say, lesson, c, n) {
   // (code is done on his own computer; everything else — an essay, a lab at the sink, a word in Spanish, a talk with
   // a banker — is done in real life, out in the world)
   const where = /^CS\b/.test(c.code) ? 'on your own computer' : /english/i.test(teacherOf(live.room).subject ?? '') ? 'outside the game' : 'in real life';
-  const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
+  const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it in my journal for tomorrow', 'Put it in my journal for today', 'Not now'] });
   if (hr < 2) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
     const q = postDaily(hw.deed, { date, virtues: ['wis'] });
-    await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : 'Your board is full that day — write it in yourself when there’s room.');
+    await say(q ? `It’s in your journal for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it in real life, then mark it done.` : dayFullWords(dayRoom(deedsOn(date)).left, { today: hr !== 0, name: 'Tomorrow' }));
   }
+  // the in-game homework: a set of practice questions on this lesson, given once (homework.js deals it
+  // afresh each time it is done) and waiting in his notebook — one line, nothing to choose. It pays
+  // nothing, and it never marks the lesson heard: the first hearing is still marked below, after the offer.
+  const given = assignHomework(lesson.id);
+  await say(lessonEndLine(given ? 'new' : homeworkOf(lesson.id)?.done ? 'done' : 'waiting'));
   if (first) {
-    const lr = await say('You studied today. Shall I sign your Quest Board for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
+    const lr = await say('You studied today. Shall I sign your journal for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
     finishLesson(lesson.id);
     if (lr === 0) {
       const done = live.logDeed(`Studied ${c.code}: ${lesson.title}`);
-      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your board is full today — well done.');
+      await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your journal would not take it just now.');
     }
   }
   const all = lessonsOf(c.id);

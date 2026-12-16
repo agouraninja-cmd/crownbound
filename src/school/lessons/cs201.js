@@ -3628,3 +3628,128 @@ const line =
     },
   },
 ];
+
+// The final test: twenty questions of its own, never the lessons’ quick checks.
+// The first ten are on the first unit (lessons 1–5), the last ten on the rest.
+export const EXAM = [
+  {
+    ask: 'const a = [1, 2, 3]; const last = a.pop(); What are last and a now?',
+    replies: ['last is 1, a is [2, 3]', 'last is 3, a is [1, 2]', 'last is 3, a is [1, 2, 3]', 'last is [3], a is [1, 2]'],
+    right: 1,
+    why: 'pop takes the last item off the end of the array itself and hands it back: 3 comes out, and [1, 2] is left.',
+  },
+  {
+    ask: 'const list = [10, 20, 30]; list.splice(1, 1); What is list now?',
+    replies: ['[10, 20, 30]', '[20]', '[10, 30]', '[10, 20]'],
+    right: 2,
+    why: 'splice cuts the array itself: starting at index 1, it removes one item, the 20. slice would have copied and left list alone.',
+  },
+  {
+    ask: 'What does [2, 3, 4].reduce((sum, n) => sum + n, 0) give?',
+    replies: ['9', '[2, 3, 4]', '24', '0'],
+    right: 0,
+    why: 'reduce boils the list down to one value: it starts at 0 and adds each item in turn, 0 + 2 + 3 + 4, which is 9.',
+  },
+  {
+    ask: 'What does Object.keys({ city: "Oakley", price: 900 }) give back?',
+    replies: ['["Oakley", 900]', '[["city", "Oakley"], ["price", 900]]', '2', '["city", "price"]'],
+    right: 3,
+    why: 'Object.keys gives the names. Object.values would give ["Oakley", 900], and Object.entries the [key, value] pairs.',
+  },
+  {
+    ask: 'homes is an array of objects, each with a price. What does homes.map((h) => h.price) give?',
+    replies: ['The most expensive home', 'A list of the prices, one for each home', 'The total of all the prices', 'The homes with a price, the rest dropped'],
+    right: 1,
+    why: 'map turns each record into something new, here its price, and keeps one item per home. Summing would want reduce.',
+  },
+  {
+    ask: 'What is new Set([1, 1, 2, 3, 3]).size?',
+    replies: ['5', '2', '3', '1'],
+    right: 2,
+    why: 'A Set keeps each value only once, so the repeats fall away: it holds 1, 2 and 3, and its size is 3.',
+  },
+  {
+    ask: 'const m = new Map(); m.set("a", 1); m.set("a", 5); What are m.size and m.get("a")?',
+    replies: ['m.size is 1, and m.get("a") is 5', 'm.size is 2, and m.get("a") is 1', 'm.size is 2, and m.get("a") is 5', 'm.size is 1, and m.get("a") is 1'],
+    right: 0,
+    why: 'A Map holds one value per key. Setting "a" again replaces its value, so there is still one entry, and it now holds 5.',
+  },
+  {
+    ask: 'A queue is made from an array. You push "A", then "B", then "C", then call shift(). What comes out?',
+    replies: ['"C"', '"B"', 'undefined', '"A"'],
+    right: 3,
+    why: 'A queue is first in, first out: push joins at the back and shift serves from the front, so the first to join, "A", comes out.',
+  },
+  {
+    ask: 'A stack: push 1, push 2, push 3, pop, push 4, pop. What did the last pop hand back?',
+    replies: ['3', '4', '2', '1'],
+    right: 1,
+    why: 'A stack is last in, first out. The first pop takes 3; then 4 goes on top, so the last pop takes 4.',
+  },
+  {
+    ask: 'You track which units have already been inspected: each unit once, checked quickly many times a day. Which structure fits?',
+    replies: ['An array, searched with includes', 'A queue', 'A Set of unit ids', 'A stack'],
+    right: 2,
+    why: 'A Set keeps values unique and set.has(id) stays fast however many there are. An array’s includes slows down as it grows.',
+  },
+  {
+    ask: 'A row has units: 0, a real count of zero. What does row.units ?? 1 give?',
+    replies: ['0', '1', 'undefined', 'null'],
+    right: 0,
+    why: '?? only replaces null and undefined, so a real 0 is kept. row.units || 1 would wrongly turn it into 1.',
+  },
+  {
+    ask: 'A record has no owner field at all. What does row.owner?.name give?',
+    replies: ['It crashes with a TypeError', '""', 'null', 'undefined'],
+    right: 3,
+    why: '?. stops at the missing owner and gives undefined instead of crashing. row.owner.name would throw a TypeError.',
+  },
+  {
+    ask: 'Two areas both total 5 in your ranking. Why add a tie-breaker, such as sorting tied names A to Z?',
+    replies: ['To make the code run faster', 'To change the totals', 'So the order never depends on how the input happened to be sorted', 'Because sort refuses to work with ties'],
+    right: 2,
+    why: 'Without a rule, tied items keep whatever order the input had, so the same data can rank differently. A tie-breaker fixes it.',
+  },
+  {
+    ask: 'totals is a Map of area → total. What does [...totals.entries()] give you?',
+    replies: ['A sorted Map', 'An array of [key, value] pairs, ready to sort', 'Just the totals', 'A new, empty Map'],
+    right: 1,
+    why: 'A Map cannot sort, so you spread its entries into an array of [key, value] pairs, sort that, and slice the top few.',
+  },
+  {
+    ask: 'all = ["x", "y", "z"] and paid = new Set(["y"]). What does all.filter((e) => paid.has(e)) give?',
+    replies: ['["x", "z"]', '["x", "y", "z"]', '[]', '["y"]'],
+    right: 3,
+    why: 'filter keeps the items that pass, and only "y" is in the Set. That is the overlap; !paid.has(e) would give the others.',
+  },
+  {
+    ask: 'One list has "Ana@Mail.com " and another has "ana@mail.com". Your Set says they are different people. What is the fix?',
+    replies: ['Trim and lower-case every email with one function before it goes in', 'Use an array instead of a Set', 'Put the whole person objects in the Set', 'Sort both lists first'],
+    right: 0,
+    why: 'A Set compares values exactly, so stray spaces and capitals make two emails. Normalize them the same way first.',
+  },
+  {
+    ask: 'In an undo and redo editor, why must a brand-new edit clear the redo stack?',
+    replies: ['To save memory', 'Because undo stops working otherwise', 'The old redo steps no longer follow from what is now on screen', 'So the edit can be undone twice'],
+    right: 2,
+    why: 'Redo replays what undo removed. Once a new edit takes a different path, those removed steps belong to a history that is gone.',
+  },
+  {
+    ask: 'What happens when you call JSON.parse("{\'rent\': 900}"), with single quotes around the key?',
+    replies: ['It gives back { rent: 900 }', 'It throws a SyntaxError: JSON wants double quotes', 'It gives back the text unchanged', 'It gives back an empty object'],
+    right: 1,
+    why: 'JSON allows only double quotes, so the parse fails and throws. Wrap JSON.parse in try and catch so bad text has a plan B.',
+  },
+  {
+    ask: 'You wrap a slow report in console.time("report") and console.timeEnd("report"). What do you get?',
+    replies: ['A faster report', 'The time of day the report ran', 'A list of every slow line', 'How long the code between the two calls took'],
+    right: 3,
+    why: 'console.time starts a timer and timeEnd prints how long passed. Measure before and after a change, then report the numbers.',
+  },
+  {
+    ask: 'After const sorted = rents.sort((a, b) => a - b); what is true of rents?',
+    replies: ['rents is sorted too: both names point at the same array', 'rents is unchanged; sorted is a copy', 'rents is emptied', 'rents is sorted from high to low'],
+    right: 0,
+    why: 'sort changes the array in place and returns that same array. Copy first, [...rents].sort(…), to keep the original as it was.',
+  },
+];

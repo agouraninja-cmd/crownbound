@@ -362,7 +362,7 @@ export const DATA = {
 
   // ---------------------------------------------------------------- the rest of the words
   labels: {
-    quest: 'read the Quest Board',
+    quest: 'open your journal at the deed board',
     bench: 'sit on the bench',
   },
   words: {

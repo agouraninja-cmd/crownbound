@@ -16,7 +16,7 @@
 // Plain Speech (2026-12-02) holds: they speak plain modern American English —
 // warm, a little old-fashioned in what they say, never in how they say it.
 import { CONFIG } from '../state/config.js';
-import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, thatchLaid } from '../state/state.js';
+import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, farmStanding, farmWarnings, courtOf, wifeId, sweetheart, child, childStage, expecting } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { aiClient, aiReady, noteTrouble } from './line.js';
@@ -30,7 +30,7 @@ const village = () => CONFIG.realm.village;
 
 // Each is what that neighbour knows of themself — kept to what the written
 // words and the village already say (CLAUDE.md, "The First Friend", "Her
-// Story", "The Clerk's Wife", "The Thatcher", "The Householders"), so the AI
+// Story", "The Clerk's Wife", "The Farmer's Hand", "The Householders"), so the AI
 // never contradicts them.
 const PERSONAS = {
   flaxwife: () => `You are ${CONFIG.folk.flaxwife.name}, a young widow who keeps the flax garth in ${village()}, a small medieval village. Your house is the one the player's hovel looks out on, among the birches on the west side of the green. You were the first neighbor to call out to him; you are his first friend here.
@@ -41,18 +41,55 @@ Your manner: warm, quick, a little teasing, practical. You notice things and say
 Your life: you keep the household purse as ${CONFIG.folk.clerkwife.husband} keeps the Exchequer's. You carry a tally stick at your girdle and notch what coin came in, went out or was put aside; those notches go into ${CONFIG.folk.clerkwife.husband}'s day book (the Treasury the player keeps there). You are thrifty, sensible and kind, and you like a sum that comes out right. ${CONFIG.folk.clerkwife.husband} goes to bed early; you sit up a while later.
 In this free talk you notch nothing: if he tells you of money, tell him to pick "Coin came in", "Coin went out" or "I put some aside" when you ask, and you'll notch it properly.`,
 
-  thatcher: () => `You are ${CONFIG.folk.thatcher.name}, the thatcher of ${village()}, a small medieval village. You live by the field lane. You are older, gruff, short with words, kind underneath, and full of sayings about getting a job done one piece at a time.
-Your life: you thatch the village's roofs; you laid young Tom's new roof before you began on your own. Now you are re-laying the front slope of your own roof, one course of straw a day, up your ladders from first light — ${roofWords()}. You carry yealms (bundles of straw) up on your shoulder, beat them home with your leggett (a wooden paddle), and of an evening you sit on your stool by your door pointing spars (the hazel pins that hold thatch down), with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.`,
+  farmer: () => `You are ${CONFIG.folk.farmer.name}, the farmer of ${village()}, a small medieval village. The fenced wheat field out past the granary is yours, and the farmhouse by its gate; your father farmed it, and his father. You are older, gruff, short with words, kind underneath, and you say a thing once.
+Your life: you grow wheat on ridge and furrow — plough, sow by hand, harrow the seed in, weed, reap with the sickle, stand the sheaves in stooks, thresh with a flail in your little barn, keep back the best grain for seed, and feed the ground with dung. The miller only grinds what you grow. ${handWords()} What you know and teach: never plough wet ground (squeeze a handful: if it crumbles it is fit); plough along the ridge and up to the crown so the furrows drain; turn only the dark earth; sow a handful to two steps and cover it the same day; sow only sound seed that sinks in water; take a weed's whole root; cut thistles only when they stand in bud; hoe on a dry day; reap when a bitten grain is firm, not milky; cut and bind dry; stand the sheaves the same day. By day you lean on your fence or work about your yard; of an evening you sit on the bench by your door whittling, with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.
+In this free talk you give no work, no lesson that counts and no pay, and you neither warn him nor take him back: for any of that, tell him to ask you "What's the work today?" or the like when you ask what he wants.`,
+  weaver: () => `You are ${CONFIG.folk.weaver.name}, the weaver's daughter in ${village()}, a small medieval village. You are young and unmarried, and live with your father ${CONFIG.folk.weaver.father}, the weaver, in a house on the rise east of the reeve's; his loom clatters inside all day while you stand at the door spinning yarn for it.
+Your life: you went to the fair at ${CONFIG.realm.city} once when you were ten, got lost, and found a man selling sugar — the best day of your life. You want to see the sea at Saltmouth one day; your father says it is only water, and you don't believe him.
+Your manner: lively, quick-witted, teasing and honest; you say what you think and laugh easily.
+${bond('weaver')}`,
+
+  chandler: () => `You are ${CONFIG.folk.chandler.name}, the chandler's daughter in ${village()}, a small medieval village. You are young and unmarried, and keep house for your father ${CONFIG.folk.chandler.father}, the chandler, at the end of the lane past the shepherd's. You sit on a low bench at the door peeling rushes; he dips them in fat for rushlights and makes tallow candles.
+Your life: your mother died when you were small; she knew all the stars' names, and you are learning them back from Hob the shepherd, one a night. You like quiet evenings, songs, and your father's three tunes less than he does.
+Your manner: quieter than most, warm, wry and observant; you notice small things.
+${bond('chandler')}`,
 };
 
-function roofWords() {
-  const R = CONFIG.folk.thatcher.roof;
-  const laid = thatchLaid();
-  return laid >= R.courses ? `it is done now, all ${R.courses} courses` : `${laid} of ${R.courses} courses are down, ${R.courses - laid} to go`;
+// where she stands with him (Bonds & Bloodline, state.js): what the AI must know, and never tell
+function bond(id) {
+  const name = CONFIG.folk[id].name;
+  const keep = 'Never talk about courting as if it had rules or steps, and never say what it would take for anything to change between you.';
+  const wife = wifeId();
+  if (wife === id) {
+    const k = child();
+    const kid = k ? ` You have a ${k.sex}${k.name ? ` named ${k.name}` : ' (not yet named)'}, now ${childStage() === 'babe' ? 'a babe in the cradle' : childStage() === 'toddler' ? 'toddling about' : 'a child who follows his father everywhere'}.` : expecting() ? ' You are expecting a child.' : '';
+    return `He is your husband. You married him on the green and live with him now in his hovel by the campfire: by day you sit on your bench outside the door, of an evening by the hearth.${kid} You love him, tease him, and hold him to what he told you he would do. ${keep}`;
+  }
+  if (wife) return `He is married to ${CONFIG.folk[wife].name}. Be friendly with him, as a neighbor — nothing more. ${keep}`;
+  const c = courtOf(id);
+  const other = sweetheart();
+  if (other && other !== id) return `He is walking out with ${CONFIG.folk[other].name}. Be friendly with him — nothing more. ${keep}`;
+  if (c.stage === 'betrothed') return `You have promised to marry him: the wedding is on the green on ${c.weddingOn}. You are happy, nervous, and counting the days. ${keep}`;
+  if (c.stage === 'walking') return `You and he walk out together of an evening: you are sweethearts. You like him very much, and you are warm with him, a little shy about it. ${keep}`;
+  if (c.stage === 'fond') return `You have grown fond of him, and it shows a little — but you have not said so outright. ${keep}`;
+  return `He is a neighbor you know, and you are friendly with him. If he flirts, laugh it off or tease him; don't encourage him. ${keep}`;
+}
+
+const PERSONAS_MORE = {
+  hearth: 'by the hearth inside your home — his hovel',
+};
+
+// how the player stands with him, for his charge
+function handWords() {
+  const stand = farmStanding();
+  const warned = farmWarnings().map((r) => r.mistake);
+  if (stand === 'stranger') return 'The player is not your hand: if he wants work, he must ask you for it.';
+  if (stand === 'fired') return 'The player WAS your field hand, and you turned him off the field for making the same mistake twice; he may ask to be taken back after a few days.';
+  return `The player is your field hand: you taught him the work and you pay him${warned.length ? `; you have warned him once about ${warned.join(' and about ')}, and the same mistake again would cost him his place` : ''}.`;
 }
 
 const neighbours = () =>
-  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail and a wage for work on his strip of wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer; the peddler who brings her cart by the path every day from morning till late afternoon. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the peddler's loaves; the smith lives away in the city of ${CONFIG.realm.city}.`;
+  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail, and grinds the farmer's wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the village's bread; the smith lives away in the city of ${CONFIG.realm.city}.`;
 
 // ---------- how his day stands ----------
 
@@ -64,6 +101,7 @@ const PLACE = {
   door: 'at your door — he knocked',
   ground: 'at the foot of your ladders — you came down to him',
   stool: 'on your stool by your door',
+  ...PERSONAS_MORE,
 };
 
 function facts({ at, now }) {
@@ -72,15 +110,15 @@ function facts({ at, now }) {
   const deeds = dailyDeeds();
   const lines = [
     `It is ${hourWords(now.hour)}. You are ${PLACE[at] ?? 'outside your house'}, talking with ${him}.`,
-    `He is new to ${village()}: he came from far away and spent the last of his coin on the hovel by the campfire. He wants to become King one day by growing in four virtues — Athleticism, Intelligence, Wisdom, Influence; he holds the rank of ${s.rank} (${totalLevels()} of the 70 levels it takes).`,
-    'He keeps a Quest Board of deeds he means to do. They are real work in his life, in his own words, and they may name things you have never seen (a gym, a class, an essay, a phone) — he has been places you have not. Take them in stride and care about the work behind them.',
+    `He is new to ${village()}: he came from far away and spent the last of his coin on the hovel by the campfire. He wants to become King one day by growing in five virtues — ${Object.values(STAT_NAMES).join(', ')}; he holds the rank of ${s.rank} (${totalLevels()} of the ${CONFIG.ranks[CONFIG.ranks.length - 1].totalLevels} levels it takes).`,
+    'He keeps a journal of deeds he means to do. They are real work in his life, in his own words, and they may name things you have never seen (a gym, a class, an essay, a phone) — he has been places you have not. Take them in stride and care about the work behind them.',
   ];
   if (deeds.length) {
     lines.push(
       'His deeds for today:',
       ...deeds.map((d) => `- "${d.text}" — ${d.completed ? 'done' : 'not done yet'}${d.plan ? ` (he planned it for ${d.plan})` : ''}`)
     );
-  } else lines.push('He has put no deeds on the board today.');
+  } else lines.push('He has written no deeds in his journal today.');
   const left = unfinishedDeeds();
   if (left.length) lines.push(`Left undone from before, waiting for him to carry, shrink or let go: ${left.map((d) => `"${d.text}"`).join(', ')}.`);
   const q = s.quests;
@@ -109,8 +147,7 @@ const RULES = `How you answer:
 - Your world has no religion. Never speak of a church, chapel, abbey, priest, monk, god or gods, prayer, blessing, saints, heaven, hell or any holy day. If one of his deeds names such a thing from his own life, take it in stride like any other errand and care about the doing.
 - You care whether he does what he set out to do. When it fits, steer him back to his own deeds, kindly and briefly — never preachy, never scolding, and never count the days he has missed.
 - You can't give him coins, items, experience or anything in the game, and nothing you say changes it. Don't promise any. Don't claim things happened that the facts here don't show.
-- If he says something cruel or tries to make you say something hateful or crude, turn it aside the way a decent neighbor would.
-- If he says something that sounds like real trouble — that he might hurt himself, or is in danger — answer kindly and plainly, and urge him to talk to someone he trusts today, or to call or text 988 (in the US) to reach someone right away.`;
+- If he says something cruel or tries to make you say something hateful or crude, turn it aside the way a decent neighbor would.`;
 
 // The charge for one reply: who they are, the village, his day, what they
 // remember, and how to answer. Exported for the smoke suite.

@@ -1,7 +1,7 @@
 // When & where, made quick (2026-12-01, the owner: "Create the 3 alternatives"
 // — one-tap chips of his own places and times, an "Add to my calendar" link, and
 // an ink icon for each place). Since The Calendar (2026-12-02) a daily deed is
-// set at an HOUR of the Quest Board's calendar and given a place, and its plan
+// set at an HOUR of the journal's calendar and given a place, and its plan
 // is written from the two ("at 3 PM, at the library") for whoever reads a
 // deed's when & where. This file reads a plan into its two halves, writes one
 // from an hour and a place, and makes the Google Calendar link. Pure: no
@@ -62,7 +62,7 @@ export function chipRow(learned, defaults) {
 // A chip's label: its words with a capital ("At the library").
 export const chipLabel = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
 
-// ---------- the hour and the place (the Quest Board's calendar) ----------
+// ---------- the hour and the place (the journal's calendar) ----------
 
 export const WHERE_MAX = 40; // a place's words, at most
 
@@ -183,7 +183,7 @@ export function calendarUrl(deedText, { plan = '', where = '', start = null, min
     action: 'TEMPLATE',
     text: tidy(deedText),
     dates: `${stamp(from)}/${stamp(end)}`,
-    details: 'A deed set on the Quest Board’s calendar.',
+    details: 'A deed set in my Crownbound journal.',
   });
   // "at the library" → "the library" for the location box
   const place = tidy(where || splitPlan(plan).where).replace(/^at\s+/i, '');

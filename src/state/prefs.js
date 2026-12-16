@@ -32,3 +32,25 @@ export function setMouseFeel(id) {
   feel = next;
   localStorage.setItem(FEEL_STORAGE, id);
 }
+
+// The lighting: 'rich' (The Lighting Pass — the colour grade, the sun in the haze, the baked shade where things
+// meet the ground, the window glows) or 'classic' (the look before it, a little lighter on the machine). Read once
+// at load — the grade is laid into the shaders and the shade painted into the world as they are built — so a
+// change takes hold on the next load (settings.js reloads the page).
+const LIGHTING_STORAGE = 'crownbound_lighting';
+export const LIGHTINGS = ['rich', 'classic'];
+const lighting = LIGHTINGS.includes(localStorage.getItem(LIGHTING_STORAGE)) ? localStorage.getItem(LIGHTING_STORAGE) : 'rich';
+
+export function lightingId() {
+  return lighting;
+}
+
+export function classicLighting() {
+  return lighting === 'classic';
+}
+
+// kept for the next load; the running game is not changed
+export function setLighting(id) {
+  if (!LIGHTINGS.includes(id)) return;
+  localStorage.setItem(LIGHTING_STORAGE, id);
+}

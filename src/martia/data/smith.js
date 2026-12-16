@@ -113,7 +113,7 @@ export const DATA = {
     neverSold: 'never sold',
     // your gear
     gearNone: 'You own nothing of the smith’s work yet. Buy a piece, and it will be kept here.',
-    peddler: 'The peddler’s blade: plain soft steel, never sharpened.',
+    peddler: 'Your old blade: plain soft steel, never sharpened.',
     sharpLine: 'Edge {sharp}.',
     condLine: 'Repair {cond}.',
     damageLine: '{damage} damage.',

@@ -1,6 +1,6 @@
 // The device's own notifications, for a deed's reminder (2026-12-03, the owner:
 // "Also a phone/PC notification"). A page may only ASK for them from a click
-// (the Quest Board's "Remind me on this device", or the lock screen's), and
+// (the journal's "Remind me on this device", or the lock screen's), and
 // they come only while the game is open in a tab — a closed game can send
 // nothing. The game's own reminder (a toast and a chime) never needs them.
 

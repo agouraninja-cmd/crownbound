@@ -1,6 +1,6 @@
 // MARTIA'S SMOKE SCENARIOS — the settled contracts, seen in the running game (the lead's file):
-//   panels       ctx.openPanel raises exactly three panels — 'board' (the Quest Board), 'map' and 'smith' — and
-//                refuses every other id (a district opens nothing else).
+//   panels       ctx.openPanel raises exactly three panels — 'board' (the deed board: the journal, on its Deeds page),
+//                'map' and 'smith' — and refuses every other id (a district opens nothing else).
 //   gear-reason  the reason 'gear' — and only that reason — re-runs main.js's applyPurchases() and ascent.js's
 //                dress(), which cache the hand's damage and the armor's share on the player.
 // Both run on the bench's fixture (?martia=fixture), so they need no city. See the head of scripts/smoke-martia.mjs
@@ -15,14 +15,16 @@ export const scenarios = {
     await t.seed(t.save({ rank: 'Knight', coins: 400 }));
     await t.load('martia=fixture');
     if (!(await alive(t))) return;
+    // what each id raises: 'board' is the journal, on its Deeds page (panels.js PAGE_OF; R41)
+    const RAISES = { board: { open: 'journal', page: 'deeds' }, map: { open: 'map', page: null }, smith: { open: 'smith', page: null } };
     for (const id of ['board', 'map', 'smith']) {
       const got = await t.g((id) => {
         const G = window.__game;
         G.player.setEnabled(true);
         const answer = G.martia.ctx.openPanel(id);
-        return { answer, open: G.openPanelId() };
+        return { answer, open: G.openPanelId(), page: G.openJournalPage() };
       }, id);
-      t.want(got.answer === true && got.open === id, `ctx.openPanel('${id}') did not raise the panel: ${JSON.stringify(got)}`);
+      t.want(got.answer === true && got.open === RAISES[id].open && got.page === RAISES[id].page, `ctx.openPanel('${id}') did not raise the panel: ${JSON.stringify(got)}`);
       await t.page.keyboard.press('Escape');
       t.want(await t.until(() => window.__game.openPanelId() === null, null, 8000), `Esc did not shut the ${id} panel`);
       await t.wait(400);

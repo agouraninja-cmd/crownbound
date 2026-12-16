@@ -14,10 +14,10 @@
 //               'stamina', 'quests', 'farm', 'shop', 'chest', 'streak') so it
 //               is stored and the HUD and the world follow.
 //   game        main.js's handle on the running game: player, world, rouse(),
-//               moveTo(x, z), applyPurchases(), abed(), stranger().
+//               moveTo(x, z, y?), applyPurchases(), abed(), stranger().
 // Prefer the game's own functions (addXp, completeDaily, drainStamina …) to
 // editing by hand where one exists — then the command tests the real rule.
-import { CONFIG, rankForTotalLevels } from '../state/config.js';
+import { CONFIG, rankForTotalLevels, MASTER_ORDER, masterWho } from '../state/config.js';
 import { LAYOUT } from '../scene/layout.js';
 import { ROAD } from '../scene/realm.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr } from '../state/dates.js';
@@ -25,19 +25,27 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
-  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, thatchLaid, setThatchLaid,
+  dayRoom, dayFullWords,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, heroLooks, setHeroLooks, folkMet, farmStanding, hireFarmHand, farmLessonDue, teachFarmRule, farmCall, answerFarmCall, farmFired, farmTaught, farmWarnings, farmTerms, farmShare,
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
-  setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks,
+  sleepPlan, setSleepPlan, sleepAsks,
+  setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
+  metProfessor, homeworkAll, homeworkWaiting, assignHomework, recordHomework, boardOf, clearBoard,
+  BRIDES, courtOf, setBondStage, setFamilyStage, family, child, childStage,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
+import { hmLabel, nightToAsk } from '../state/sleep.js';
 import { heightWords } from '../player/playerMesh.js';
 import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
+import { RULES } from '../state/farming.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { CLASSES, classById, lessonCount, majorById, minorOf, pathById, PATHS } from '../school/catalogue.js';
 import { passMarkFor } from '../school/progress.js';
 import { CAMPUSES } from '../school/catalogue.js';
+import { TUTORS } from '../school/tutors.js';
+import { spentToday } from '../ai/tutorLedger.js';
 import { ascentCommands } from './ascentCommands.js';
 
 // a peak by its id or its name, whole or in part ("tech", "coppercrown", "commons", "highstrand commons") → its id, or null
@@ -124,6 +132,33 @@ function wholeNumber(word, what, min, max) {
   return n;
 }
 
+// The proving ground's pace, as a percentage of a man's walk (100 = CONFIG.player).
+// Past this the stride only skates, so a higher number is held here.
+const PACE_MAX = 400;
+
+// one decimal, without turning a small pace into 0
+function onePlace(n) {
+  if (!(n > 0)) return '0';
+  const r = Math.round(n * 10) / 10;
+  if (r >= 0.1) return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  return String(Number(n.toPrecision(2)));
+}
+
+// "150", "150%", "150 %" → 150. Anything else, or zero or less, is refused.
+function pacePercent(words) {
+  const raw = words.join('').trim().replace(/^%/, '').replace(/%$/, '');
+  if (!/^\d+(\.\d+)?$/.test(raw) || !(Number(raw) > 0)) {
+    fail('A pace is a percentage of normal, and it has to be above zero. 100 is an ordinary walk, 50 is half speed, 150 is half again as fast — a “%” may follow the number.');
+  }
+  return Number(raw);
+}
+
+function paceLine(pct) {
+  const walk = CONFIG.player.walkSpeed * pct / 100;
+  const sprint = walk * CONFIG.player.sprintMult;
+  return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
+}
+
 // "7", "7:30", "19:45", "7pm", "7:30pm" → { h, m }, or null if it is no time
 function clockTime(word) {
   const t = /^(\d{1,2})(?::(\d{2}))?(am|pm)?$/i.exec(word ?? '');
@@ -176,7 +211,7 @@ function completeQuest(kind, args) {
   const keys = args.length ? args.map(virtueKey) : ['ath'];
   if (kind === 'daily') {
     if (!dailyDeeds().some((d) => !d.completed) && !postDaily('A test deed')) {
-      fail(`All ${CONFIG.quests.dailyMax} of today’s deeds are done. “reset daily” clears the board.`);
+      fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
     }
   } else {
     const quest = getState().quests[kind];
@@ -210,6 +245,14 @@ function resetQuests(kinds) {
 // other words "tp" takes for a place: either spelling of neighbor, and the city by the names it had
 // (Hollin Cross, "the town", until 2026-12-07 — the owner's own stored commands may still say them)
 const TP_ALSO = { neighbour: 'neighbor', hollin: 'martia', town: 'martia', city: 'martia', foregate: 'martia' };
+// where `tp` set him down, as the reply says it: before a master, at his workbench, or at the place named
+function tpWhere(place, said) {
+  const bench = /^(\w+)-bench$/.exec(place)?.[1];
+  if (MASTER_ORDER.includes(place)) return `before ${masterWho(place)}`;
+  if (bench && MASTER_ORDER.includes(bench)) return `at ${masterWho(bench)}’s workbench`;
+  return `at the ${said}`;
+}
+
 // where `tp` sets him down: a clear spot in front of each thing
 function places(world) {
   const door = world.door;
@@ -219,16 +262,14 @@ function places(world) {
     home: { x: door.x + 1.3, z: door.z }, // the doorstep
     bed: world.wakeSpot, // indoors, beside the cot
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
-    board: { x: 4, z: -0.5 },
     tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
-    cart: { x: 1.3, z: 9.1 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
-    field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
+    field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the wheat field
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
-    thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: out of his reach
+    farmer: world.farmer.doorFront(4.5), // out before the farmhouse, by the wheat field's gate: out of his reach
     wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
     // …and before the door of any of the other houses, by the house's name (reeve, potter, dairy, …)
@@ -238,6 +279,8 @@ function places(world) {
     martia: world.foregate.marks.spawn, // the Foregate's street, south of the yard ("tp hollin" and "tp town" still come here: TP_ALSO)
     dealer: { x: world.foregate.dealer.x + Math.sin(world.foregate.dealer.facing) * 1.9, z: world.foregate.dealer.z + Math.cos(world.foregate.dealer.facing) * 1.9 }, // before the horse dealer, at his gate
     signpost: world.foregate.marks.gateRoad, // the Foregate's signpost, before the city's South Gate (its old name was northRoad: RULINGS R6)
+    weaver: world.weaver.doorFront(4.5),
+    chandler: world.chandler.doorFront(4.5),
   };
 }
 
@@ -276,6 +319,47 @@ function forgetFolk(id) {
 }
 
 export const COMMANDS = [
+  // Bonds & Bloodline (v4): left out of `help` and every list — the game tells no one it can be done.
+  {
+    name: 'bond',
+    also: ['court'],
+    hidden: true,
+    group: 'The village',
+    usage: 'bond | bond weaver|chandler stranger|friend|fond|walking|betrothed|wed',
+    about: 'How things stand with the weaver’s and the chandler’s daughters; or set one of them to a stage, ready for the next step at once. Reloads.',
+    run([who, stage]) {
+      if (!who) {
+        const f = family();
+        const kid = child();
+        const lines = BRIDES.map((id) => {
+          const c = courtOf(id);
+          return `${CONFIG.folk[id].name}: ${folkMet(id) ? c.stage : 'stranger'} — ${c.visits} days talked${c.walks ? `, ${c.walks} walks` : ''}${c.weddingOn ? `, wedding ${c.weddingOn}` : ''}`;
+        });
+        if (f) lines.push(`Married to ${CONFIG.folk[f.wife].name} on ${f.wedOn}${f.expectingOn ? `; a child told of ${f.expectingOn}` : ''}${kid ? `; a ${kid.sex}${kid.name ? ` named ${kid.name}` : ''}, ${childStage()}` : ''}.`);
+        return lines.join(' · ');
+      }
+      if (!BRIDES.includes(who)) fail('bond weaver … or bond chandler …');
+      const stages = ['stranger', 'friend', 'fond', 'walking', 'betrothed', 'wed'];
+      if (!stages.includes(stage)) fail(`bond ${who} ${stages.join(' | ')}`);
+      setBondStage(who, stage);
+      reloadWith(`${CONFIG.folk[who].name}: ${stage}.`, location.href);
+      return 'A moment…';
+    },
+  },
+  {
+    name: 'family',
+    hidden: true,
+    group: 'The village',
+    usage: 'family expecting | born | <days old>',
+    about: 'Once married: the child told of today, born today, or so many days old. Reloads.',
+    run([word]) {
+      if (!family()) fail('Not married. bond weaver wed (or chandler) first.');
+      const step = word === 'expecting' || word === 'born' ? word : Number(word);
+      if (!setFamilyStage(step)) fail('family expecting, family born, or family <days old> (once born).');
+      reloadWith(`The family: ${word}.`, location.href);
+      return 'A moment…';
+    },
+  },
   // ----- body -----
   {
     name: 'stamina',
@@ -330,13 +414,33 @@ export const COMMANDS = [
       return `Health is ${n} of ${p.maxHp}.`;
     },
   },
+  {
+    name: 'speed',
+    group: 'Body',
+    usage: 'speed [<percent>]',
+    about: `How fast he walks and sprints, as a percentage of normal — 100 an ordinary pace, 150 half again, 50 half speed. A sprint stays that much faster than the walk. “speed” alone says where it stands; a “%” may follow the number. Above ${PACE_MAX} is held at ${PACE_MAX}. Stamina still drains by the second. It lasts this sitting only and is not written into the save.`,
+    // Stamina is still walkDrain / sprintDrain a second, not a cost a step,
+    // so a faster walk covers more ground on the same pool. Nothing here is
+    // committed: paceScale lives on the player, and a reload builds him at 1.
+    run(args, game) {
+      if (!args.length) return paceLine(game.player.paceScale * 100);
+      let pct = pacePercent(args);
+      let held = false;
+      if (pct > PACE_MAX) {
+        pct = PACE_MAX;
+        held = true;
+      }
+      game.player.paceScale = pct / 100;
+      return paceLine(pct) + (held ? ` ${PACE_MAX}% is as fast as this allows.` : '');
+    },
+  },
 
   // ----- virtues and rank -----
   {
     name: 'rank',
     group: 'Virtues and rank',
     usage: `rank ${CONFIG.ranks.map((r) => r.title.toLowerCase()).join(' | ')}`,
-    about: 'Set the four virtues’ levels so they add up to that rank. King sets off the Coronation.',
+    about: 'Set the five virtues’ levels so they add up to that rank. King sets off the Coronation.',
     run([word]) {
       const title = (word ?? '').toLowerCase();
       const rank = CONFIG.ranks.find((r) => r.title.toLowerCase() === title);
@@ -356,7 +460,7 @@ export const COMMANDS = [
     name: 'level',
     group: 'Virtues and rank',
     usage: 'level <virtue> <number>',
-    about: 'Set one virtue’s level (ath, int, wis, inf). The rank follows.',
+    about: `Set one virtue’s level (${Object.keys(STAT_NAMES).join(', ')}). The rank follows.`,
     run([virtue, word]) {
       const key = virtueKey(virtue);
       const level = wholeNumber(word, 'A level', 1, 99);
@@ -433,7 +537,7 @@ export const COMMANDS = [
     about: 'Complete the monthly campaign.',
     run: (args) => completeQuest('monthly', args),
   },
-  // (the lock is a quest's: listed by help under Quests, with the board's own three)
+  // (the lock is a quest's: listed by help under Quests, with the journal's own three)
   {
     name: 'lock',
     group: 'Quests',
@@ -457,7 +561,7 @@ export const COMMANDS = [
       const now = new Date();
       const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
       const q = postDaily(text, { at, mins, virtues: ['ath'] });
-      if (!q) fail('Today’s board is full.');
+      if (!q) fail(dayFullWords(dayRoom(dailyDeeds()).left, { today: true }));
       L.mode('auto');
       L.check();
       return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;
@@ -528,67 +632,43 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia (the Foregate’s street, outside ${CONFIG.realm.city}’s South Gate), dealer (the horse dealer), signpost (before the South Gate), yard (Sir Warin’s), warin, bench (his workbench), wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}. Inside ${CONFIG.realm.city}’s walls use the city’s own words: martia go gate, north or a place (smithy, bar, square, racecourse…; martia list names them all), strip go gate, clock, north or a stall, smith go (the forge), dine at 1 to 4 (a free chair), club bar or club in (the club below), contest go (before the stage) and race go (in the saddle at the start line).`,
-    run([word], game) {
+    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia (the Foregate’s street, outside ${CONFIG.realm.city}’s South Gate), dealer (the horse dealer), signpost (before the South Gate); ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}. Inside ${CONFIG.realm.city}’s walls use the city’s own words: martia go gate, north or a place (smithy, bar, square, racecourse…; martia list names them all), strip go gate, clock, north or a stall, smith go (the forge), dine at 1 to 4 (a free chair), club bar or club in (the club below), contest go (before the stage) and race go (in the saddle at the start line).`,
+    run(words, game) {
       if (game.place?.() === 'campus') fail(`“tp” goes about Brackenley, the east road and ${CONFIG.realm.city}. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.`);
-      const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: yard, warin, bench, wolves, boar, bandits)
+      const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
       const steed = game.steed?.();
       if (steed) all.horse = { x: steed.x + Math.cos(steed.facing) * 1.2, z: steed.z - Math.sin(steed.facing) * 1.2 }; // at her near side
-      const place = (word ?? '').toLowerCase();
+      // one word or two: “warin bench” is the place called warin-bench
+      const said = words.join(' ').toLowerCase();
+      const place = words.join('-').toLowerCase();
       const spot = all[TP_ALSO[place] ?? place]; // (either spelling; and the city by the names it had)
-      if (!spot) fail(`Where? ${Object.keys(all).join(', ')}.`);
+      // (Master Gervase's stone and what is under it are named only to a man he has shown the way in)
+      const unsaid = stoneShown() ? [] : ['stone', 'workshop'];
+      if (!spot) fail(`Where? ${Object.keys(all).filter((k) => !unsaid.includes(k)).map((k) => k.replace('-', ' ')).join(', ')}.`);
       if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
-      game.moveTo(spot.x, spot.z);
-      return `He stands at the ${word.toLowerCase()}.`;
-    },
-  },
-  {
-    name: 'market',
-    group: 'The village',
-    usage: 'market on | off | auto',
-    about: 'Keep the peddler’s cart by the path at every hour, keep her away, or let her keep her own hours (auto). Reloads. To watch her come or go: time 7:58 or time 16:59.',
-    run([word]) {
-      if (!['on', 'off', 'auto'].includes(word)) fail('market on, market off, or market auto.');
-      const url = new URL(location.href);
-      if (word === 'auto') url.searchParams.delete('market');
-      else url.searchParams.set('market', word === 'on' ? '1' : '0');
-      reloadWith({ on: 'The peddler stays by the path at every hour.', off: 'The peddler is sent on her way.', auto: 'The peddler keeps her own hours again.' }[word], url.toString());
-      return 'Sending word to the peddler…';
-    },
-  },
-  {
-    name: 'stock',
-    group: 'The village',
-    usage: 'stock all | auto',
-    about: 'Have the peddler carry every ware today (all), or only her day’s share (auto). Reloads.',
-    run([word]) {
-      if (!['all', 'auto'].includes(word)) fail('stock all, or stock auto.');
-      const url = new URL(location.href);
-      if (word === 'auto') url.searchParams.delete('stock');
-      else url.searchParams.set('stock', 'all');
-      reloadWith({ all: 'The peddler has brought every ware she owns.', auto: 'The peddler carries her day’s share again.' }[word], url.toString());
-      return 'Sending word to the peddler…';
+      game.moveTo(spot.x, spot.z, spot.y); // (y: the floor he is set down on, where the place has floors)
+      return `He stands ${tpWhere(place, said)}.`;
     },
   },
   {
     name: 'give',
     group: 'The village',
     usage: `give <ware> | all`,
-    about: `Own one of the peddler’s wares without paying: ${itemIds().join(', ')}.`,
+    about: `Own one of the wares (weapons, home goods, a loaf) without a source in the game: ${itemIds().join(', ')}.`,
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
       ids.forEach(giveItem);
       commit('shop', 'chest');
       game.applyPurchases();
-      return word === 'all' ? 'Every ware on the cart is yours.' : `You have ${item(word).name}.`;
+      return word === 'all' ? 'Every ware is yours.' : `You have ${item(word).name}.`;
     },
   },
   {
     name: 'take',
     group: 'The village',
     usage: 'take <ware> | all',
-    about: 'Take a ware back, so it can be bought again.',
+    about: 'Take a ware away again.',
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
@@ -596,32 +676,95 @@ export const COMMANDS = [
       if (word === 'all') getState().chest.loaves = 0;
       commit('shop', 'chest');
       game.applyPurchases();
-      return word === 'all' ? 'The wares are back on the cart.' : `${item(word).name} is back on the cart.`;
+      return word === 'all' ? 'You own none of the wares now.' : `${item(word).name} is gone.`;
     },
   },
   {
     name: 'farm',
     group: 'The village',
-    usage: `farm ${FARM_JOBS.join(' | ')} | grow | finish`,
-    about: 'Set the next job on the miller’s strip; “grow” lets a night pass on it; “finish” works every ridge left today.',
-    run([word]) {
+    usage: `farm ${FARM_JOBS.join(' | ')} | grow | finish | hire | teach [rule | all] | call [1–3] | warn <rule> | fire [rule] | back | fresh`,
+    about:
+      'The wheat field. A job’s name sets the next job; “grow” lets a night pass on it; “finish” works every ridge left today. ' +
+      'As Roger’s hand: “farm” says how you stand; “hire” takes you on; “teach” gives the lesson owed (or a rule by name, or all); ' +
+      '“call” shows today’s call, and “call 2” answers it; “warn” and “fire” set a warning or turn you off; “back” serves the days and takes you back; “fresh” makes you a stranger to the field again.',
+    run([word, arg]) {
       const s = getState();
+      const f = s.farm;
+      const rule = (id) => RULES.find((r) => r.id === id) ?? fail(`No such rule. They are: ${RULES.map((r) => r.id).join(', ')}.`);
+      if (!word) {
+        const stand = farmStanding();
+        const fired = farmFired();
+        const call = farmCall();
+        return [
+          stand === 'stranger' ? 'You are not Roger’s hand.' : stand === 'fired' ? `Turned off the field for ${fired.rule?.mistake} (${fired.daysLeft} days left).` : `Roger’s hand since ${f.hired}; ${f.crops ?? 0} harvests in; on ${farmTerms() === 'share' ? `a share (${farmShare()}c as it stands)` : 'the day wage'}.`,
+          `The field wants: ${farmJob() ?? `nothing more today (next: ${FARM_JOBS[f.stage]})`}.`,
+          `Taught: ${farmTaught().map((r) => r.id).join(', ') || 'nothing'}. Warned: ${farmWarnings().map((r) => r.id).join(', ') || 'nothing'}.`,
+          farmLessonDue() ? `A lesson is owed: ${farmLessonDue().id}.` : call ? `Today’s call: ${call.rule.id}/${call.kase.id} — ${call.kase.options.map((o, i) => `${i + 1}) ${o.say}${o.ok ? ' ✓' : ''}`).join('  ')}` : 'No call is owed.',
+        ].join(' ');
+      }
       if (word === 'grow') {
-        s.farm.workedOn = null;
+        f.workedOn = null;
         commit('farm');
-        return `A night passes on the strip. Next job: ${farmJob()}.`;
+        return `A night passes on the field. Next job: ${farmJob() ?? FARM_JOBS[f.stage]}.`;
       }
       if (word === 'finish') {
-        if (!farmJob()) fail('Today’s job is done. “farm grow” lets the night pass on the strip.');
+        if (!farmJob()) fail('Today’s job is done. “farm grow” lets the night pass on the field.');
         let paid = null;
         for (let row = 0; row < CONFIG.farm.rows; row++) paid = workFarmRow(row) ?? paid;
-        return `The strip is worked: ${paid.job} done, +${paid.coins} coins.`;
+        return `The field is worked: ${paid.job} done, +${paid.coins} coins.`;
+      }
+      if (word === 'hire') {
+        if (!hireFarmHand()) fail('You are his hand already.');
+        return 'Roger takes you on as his field hand.';
+      }
+      if (word === 'teach') {
+        if (farmStanding() !== 'hand') fail('Only his hand is taught. (“farm hire”.)');
+        const which = arg === 'all' ? RULES : arg ? [rule(arg)] : farmLessonDue() ? [farmLessonDue()] : fail('No lesson is owed today. (“farm teach all”, or a rule by name.)');
+        const taught = which.filter((r) => teachFarmRule(r.id));
+        return taught.length ? `Taught: ${taught.map((r) => r.name).join('; ')}.` : 'You know that already.';
+      }
+      if (word === 'call') {
+        const call = farmCall();
+        if (!call) fail(farmStanding() !== 'hand' ? 'Only his hand makes the call. (“farm hire”.)' : farmLessonDue() ? 'A lesson is owed first. (“farm teach”.)' : 'No call is owed: it is made, the job is under way, or the field wants nothing today.');
+        if (!arg) return `${call.rule.name} — ${call.kase.signs.join(' ')} ${call.kase.options.map((o, i) => `${i + 1}) ${o.say}`).join('  ')}`;
+        const out = answerFarmCall(Number(arg) - 1);
+        if (!out) fail(`Answer 1 to ${call.kase.options.length}.`);
+        return `${{ right: 'Right.', meh: 'Wrong, but no harm done.', warned: `Wrong: warned about ${out.rule.mistake}.`, fired: `Wrong again: turned off the field for ${out.rule.mistake}.` }[out.result]}${out.rest ? ' The field is left today.' : ''}${out.coins ? ` +${out.coins} coins.` : ''}`;
+      }
+      if (word === 'warn') {
+        if (farmStanding() === 'stranger') fail('Only his hand is warned. (“farm hire”.)');
+        const r = rule(arg);
+        f.warned = { ...f.warned, [r.id]: todayStr() };
+        commit('farm');
+        return `Roger has warned you once about ${r.mistake}.`;
+      }
+      if (word === 'fire') {
+        if (farmStanding() === 'stranger') fail('Only his hand can be turned off. (“farm hire”.)');
+        const r = arg ? rule(arg) : (farmWarnings()[0] ?? RULES[0]);
+        f.warned = { ...f.warned, [r.id]: f.warned?.[r.id] ?? todayStr() };
+        f.fired = { on: todayStr(), rule: r.id };
+        commit('farm');
+        return `Roger has turned you off his field for ${r.mistake}. (“farm back” serves the days.)`;
+      }
+      if (word === 'back') {
+        if (!f.fired) fail('You are not turned off.');
+        const d = new Date();
+        d.setDate(d.getDate() - CONFIG.farm.firedDays);
+        f.fired.on = todayStr(d);
+        commit('farm');
+        return 'The days are served: ask Roger to take you back.';
+      }
+      if (word === 'fresh') {
+        for (const key of ['hired', 'taught', 'warned', 'fired', 'call', 'rested', 'crops', 'slips', 'terms']) delete f[key];
+        commit('farm');
+        return 'You are a stranger to the field again: no hand of Roger’s, taught nothing, warned of nothing.';
       }
       const stage = FARM_JOBS.indexOf(word);
-      if (stage < 0) fail(`farm ${FARM_JOBS.join(', ')}, grow or finish.`);
-      s.farm = { stage, done: [], workedOn: null, part: {} };
+      if (stage < 0) fail(`farm ${FARM_JOBS.join(', ')}, grow, finish, hire, teach, call, warn, fire, back or fresh.`);
+      for (const key of ['call', 'rested']) delete f[key];
+      Object.assign(f, { stage, done: [], workedOn: null, part: {} });
       commit('farm');
-      return `The strip’s next job: ${word}.`;
+      return `The field’s next job: ${word}.`;
     },
   },
 
@@ -651,46 +794,27 @@ export const COMMANDS = [
     },
   },
   {
-    name: 'thatcher',
+    name: 'farmer',
     also: ['roger'],
     group: 'The village',
-    usage: 'thatcher roof | stool | in | free | fetch | forget',
-    about: `The thatcher (${CONFIG.folk.thatcher.name}): kept up on his roof, on his stool, or inside — or back on his own hours; sent down for a yealm (a bundle of straw); or made a stranger again.`,
+    usage: 'farmer out | rest | in | free | forget',
+    about: `The farmer (${CONFIG.folk.farmer.name}): kept out at his work, on the bench by his door, or inside — or back on his own hours; or made a stranger again. (How you stand as his hand: “farm”.)`,
     run([word], game) {
-      const him = game.world.thatcher;
-      if (word === 'roof' || word === 'stool' || word === 'in') {
-        if (word === 'roof' && him.done) fail('His roof is done: there is nothing up there for him. (“roof new” starts it again.)');
-        him.pin(word);
-        return { roof: 'He climbs his ladders, and stays at his work.', stool: 'He sits on his stool whittling spars (the pegs that pin thatch), and stays there.', in: 'He goes inside and shuts his door, and stays there.' }[word];
+      const him = game.world.farmer;
+      if (word === 'out' || word === 'rest' || word === 'in') {
+        him.pin(word === 'in' ? 'in' : 'out', { at: word === 'rest' ? 'rest' : word === 'out' ? 0 : null });
+        return { out: 'He goes to the fence of his wheat field, and stays there.', rest: 'He sits on the bench by his door, whittling, and stays there.', in: 'He goes inside and shuts his door, and stays there.' }[word];
       }
       if (word === 'free') {
         him.pin(null);
         return 'He keeps his own hours again.';
       }
-      if (word === 'fetch') {
-        if (!him.fetch()) fail('He isn’t up on the roof working.');
-        return 'He climbs down for another yealm (a bundle of straw).';
-      }
       if (word === 'forget') {
-        if (!folkMet('thatcher')) fail('He doesn’t know you yet.');
-        forgetFolk('thatcher');
-        return 'He no longer knows you.';
+        if (!folkMet('farmer')) fail('He doesn’t know you yet.');
+        forgetFolk('farmer');
+        return 'He no longer knows you. (As his hand you stand as you did: “farm fresh” undoes that.)';
       }
-      fail('thatcher roof, thatcher stool, thatcher in, thatcher free, thatcher fetch, or thatcher forget.');
-    },
-  },
-  {
-    name: 'roof',
-    group: 'The village',
-    usage: 'roof <courses> | done | new',
-    about: `How far along the thatcher's roof is, in courses (rows of straw): ${CONFIG.folk.thatcher.roof.first} at the start, ${CONFIG.folk.thatcher.roof.courses} when it is done. The game reloads to build it.`,
-    run([word]) {
-      const R = CONFIG.folk.thatcher.roof;
-      if (!word) return `${thatchLaid()} of ${R.courses} courses are laid.`;
-      const n = word === 'done' ? R.courses : word === 'new' ? R.first : Number(word);
-      if (!Number.isInteger(n) || n < R.first || n > R.courses) fail(`roof ${R.first}…${R.courses}, done or new.`);
-      setThatchLaid(n);
-      reloadWith(n >= R.courses ? 'The thatcher’s roof is done.' : `${n} of ${R.courses} courses of the thatcher’s roof are laid.`);
+      fail('farmer out, farmer rest, farmer in, farmer free, or farmer forget.');
     },
   },
   {
@@ -797,6 +921,49 @@ export const COMMANDS = [
         return 'The vow is dropped — removed from the test save.';
       }
       fail('vow, vow swear <words>, vow kept <days>, vow slip, vow burn, or vow forget.');
+    },
+  },
+  {
+    name: 'sleep',
+    also: ['bedtime'],
+    group: 'The village',
+    usage: 'sleep | sleep plan <bed> <wake> | sleep ask | sleep forget',
+    about: 'The journal’s sleep plan: show how it stands; write one (24-hour times, as “sleep plan 22:30 6:30” — dated three days back, so last night is asked at once); ask about last night again (its answer forgotten, the journal opened on it); or remove the plan and the nights written from it.',
+    run([word, ...rest], game) {
+      const s = getState();
+      const backdate = () => {
+        s.sleep.plan.set = new Date(Date.now() - 3 * 86400e3).toISOString();
+      };
+      if (word === 'plan') {
+        if (!setSleepPlan(rest[0], rest[1])) fail('Two times, bed then wake, 24-hour: sleep plan 22:30 6:30');
+        backdate();
+        commit('sleep');
+        const p = sleepPlan();
+        return `Sleep plan: in bed by ${hmLabel(p.bed)}, up by ${hmLabel(p.wake)}. ${sleepAsks() ? 'Last night is waiting to be asked about.' : ''}`;
+      }
+      const plan = sleepPlan();
+      if (word === 'ask') {
+        if (!plan) fail('No sleep plan is written. Type “sleep plan 22:30 6:30” first.');
+        const night = nightToAsk(plan);
+        s.sleep.log = s.sleep.log.filter((n) => n.night !== night);
+        if (s.sleep.asked && s.sleep.asked >= night) delete s.sleep.asked;
+        backdate();
+        commit('sleep');
+        game.askSleep?.();
+        return `The night of ${night} is asked about again.`;
+      }
+      if (word === 'forget') {
+        delete s.sleep.plan;
+        delete s.sleep.asked;
+        s.sleep.log = s.sleep.log.filter((n) => !n.night);
+        commit('sleep');
+        return 'The sleep plan is removed, and every night written from it.';
+      }
+      if (word) fail('sleep, sleep plan <bed> <wake>, sleep ask, or sleep forget.');
+      if (!plan) return 'No sleep plan is written. Type “sleep plan 22:30 6:30”.';
+      const nights = s.sleep.log.filter((n) => n.night).length;
+      const q = sleepAsks();
+      return `In bed by ${hmLabel(plan.bed)}, up by ${hmLabel(plan.wake)} · ${nights} night${nights === 1 ? '' : 's'} written${q ? ` · the night of ${q.night} waits to be asked about` : ''}.`;
     },
   },
   {
@@ -1049,9 +1216,78 @@ export const COMMANDS = [
       fail('school, school forget, school pass/test <class>, school lab, school major|minor|phd|path …');
     },
   },
+  // the Quiet Rooms of the Library under the Falls (The Tutors and the Quiet Rooms): its tutors, the in-game
+  // homework, the study rooms' whiteboards. None of it pays anything, here or in the game.
+  {
+    name: 'tutor',
+    group: 'The roads & Highstrand',
+    usage: 'tutor | tutor forget',
+    about: 'The three tutors of the Quiet Rooms (the library’s east wing, on the Commons): which he has met, and what they have answered on this device today; or forget the meetings, so each tutor says who they are again.',
+    run([word]) {
+      const s = getState();
+      if (word === 'forget') {
+        const met = s.school?.met ?? {};
+        const gone = Object.keys(met).filter((k) => k.startsWith('tutor:'));
+        for (const k of gone) delete met[k];
+        commit('school');
+        return gone.length ? `The tutors have forgotten him (${gone.length}): each will say who they are again.` : 'He had met none of the tutors.';
+      }
+      if (word) fail('tutor, or tutor forget.');
+      const spent = spentToday();
+      const who = TUTORS.map((t) => `${t.name} (${t.field.split(',')[0]}…) ${metProfessor(`tutor:${t.id}`) ? 'met' : 'not met'}`).join('; ');
+      return `${who}. Answers on this device today: ${spent.replies} of ${CONFIG.tutor.perDay}, ${spent.cents.toFixed(2)}¢. “at tutors” sets him down in their room.`;
+    },
+  },
+  {
+    name: 'homework',
+    group: 'The roads & Highstrand',
+    usage: 'homework | homework set <lesson> | homework done <lesson> | homework clear',
+    about: `The in-game homework: the sets of practice questions waiting and done (a lesson heard to the end gives one, ${CONFIG.school.homework.items} questions); give a lesson's set by hand (homework set cs101-2), mark it done with every question right (homework done cs101-2 — through the game's own record), or clear them all. Nothing of it pays.`,
+    run([word, lesson]) {
+      const s = getState();
+      const all = homeworkAll();
+      if (!word) {
+        const waiting = homeworkWaiting();
+        const done = Object.entries(all).filter(([, h]) => h.done).map(([id, h]) => `${id} ${h.best}/${h.of}`);
+        return `Waiting: ${waiting.length ? waiting.join(', ') : 'none'}. Done: ${done.length ? done.join(', ') : 'none'}.`;
+      }
+      if (word === 'clear') {
+        const n = Object.keys(all).length;
+        if (s.school) delete s.school.homework;
+        commit('school');
+        return n ? `Every set of homework (${n}) is cleared.` : 'He had no homework.';
+      }
+      const id = (lesson ?? '').trim().toLowerCase();
+      const m = /^([a-z]+\d+)-(\d+)$/.exec(id);
+      if (!m || !classById(m[1]) || Number(m[2]) < 1 || Number(m[2]) > lessonCount(m[1])) fail(`homework ${word} <lesson>: a lesson's id, as cs101-2 (a class of the catalogue, then the lesson's number).`);
+      if (word === 'set') return assignHomework(id) ? `The set on ${id} is waiting in his notebook (Homework).` : `The set on ${id} was given already.`;
+      if (word === 'done') {
+        const of = CONFIG.school.homework.items;
+        const r = recordHomework(id, { right: of, of, missed: [] });
+        return `The set on ${id} is done: ${r.best} of ${r.of}.`;
+      }
+      fail('homework, homework set <lesson>, homework done <lesson>, or homework clear.');
+    },
+  },
+  {
+    name: 'board',
+    group: 'The roads & Highstrand',
+    usage: 'board clear [1|2]',
+    about: 'Wipe a study room’s whiteboard in the Quiet Rooms (1: Study Room I, 2: Study Room II; both if neither is named) — the save, and the board on the wall.',
+    run([word, which], game) {
+      if (word !== 'clear') fail('board clear, board clear 1, or board clear 2.');
+      if (which !== undefined && which !== '1' && which !== '2') fail('Study Room 1 or 2 (board clear 1).');
+      const ids = which ? [`study:${Number(which) - 1}`] : ['study:0', 'study:1'];
+      const had = ids.filter((id) => boardOf(id));
+      for (const id of ids) clearBoard(id);
+      game.boards?.(); // (the boards on the wall, where the Commons is built and he is on it)
+      const named = ids.map((id) => `Study Room ${id.endsWith('0') ? 'I' : 'II'}`).join(' and ');
+      return had.length ? `${named}: wiped clean.` : `${named}: already clean.`;
+    },
+  },
 
   // ----- starting over -----
-  // ----- the Four Paths and the Ascension (v5): src/proving/ascentCommands.js -----
+  // ----- the Five Paths and the Ascension (v5; five since The Five Virtues): src/proving/ascentCommands.js -----
   ...ascentCommands({ fail }),
 
   {
@@ -1070,23 +1306,25 @@ export const COMMANDS = [
         case 'weekly':
         case 'monthly':
           resetQuests([word]);
-          return word === 'daily' ? 'Today’s deeds are taken down — the board is empty.' : `The ${word} slot is empty again.`;
+          return word === 'daily' ? 'Today’s deeds are taken down — the day in the journal is empty.' : `The ${word} slot is empty again.`;
         case 'quests':
           resetQuests(['daily', 'weekly', 'monthly']);
           return 'The daily, weekly and monthly slots are empty again.';
         case 'dummy':
+          if (!s.counters || typeof s.counters !== 'object') s.counters = { date: todayStr(), dummyHits: 0, ratsKilled: 0 };
           s.counters.dummyHits = 0;
           commit();
-          return 'The training dummy’s XP for today starts over.';
+          return 'Today’s blows on the training dummy are forgotten.';
         case 'rats':
           s.counters.ratsKilled = 0;
           commit();
           reloadWith('The rats are back in the granary.');
           return 'The rats return…';
         case 'farm':
-          s.farm = { stage: 0, done: [], workedOn: null, part: {} };
+          for (const key of ['call', 'rested']) delete s.farm[key];
+          Object.assign(s.farm, { stage: 0, done: [], workedOn: null, part: {} });
           commit('farm');
-          return 'The strip lies in stubble, waiting to be tilled.';
+          return 'The field lies in stubble, waiting to be tilled.';
         case 'miller':
           if (s.met) delete s.met.miller; // (only the miller: Sir Warin's first meeting is `warin forget`)
           commit();
