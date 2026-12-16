@@ -155,7 +155,7 @@ const peakLabel = (c) => new RegExp(`^${esc(C.CAMPUSES[c].name)}( \\(here\\))? �
     for (const c of [all.find((k) => k.campus === campus && C.ROOMS[k.room]), all.find((k) => k.campus !== campus && C.ROOMS[k.room])]) {
       fresh({ met: ['counselor', `advisor:${campus}`] });
       const r = await talk(campus, ['Where do I find', 'A particular class', { typed: c.code }], `${campus} class ${c.code}`);
-      const ok1 = r.point?.point === 'hall' && r.point.hall === hallOf(c.id) && r.point.campus === c.campus && has(r.said, new RegExp(esc(c.code))) && (c.campus === campus || has(r.said, /blimp/));
+      const ok1 = r.point?.point === 'hall' && r.point.hall === hallOf(c.id) && r.point.campus === c.campus && has(r.said, new RegExp(esc(c.code))) && (c.campus === campus || has(r.said, /console/));
       if (!ok1) wrong.push(`${campus}/${c.code}`);
     }
   }
@@ -177,7 +177,7 @@ const peakLabel = (c) => new RegExp(`^${esc(C.CAMPUSES[c].name)}( \\(here\\))? �
   ok('Maren the first time: the congratulation, the Grimfells, her name', has(said, /Welcome to Highstrand University, Bartholomew Ashgrove!/) && has(said, /Grimfells/) && has(said, /Congratulations/) && has(said, /I’m Maren/) && S.metProfessor('counselor'));
   ok('…the three ways in', said.some((s) => s.replies?.join('|') === 'I already have a major in mind|Help me pick one|Enroll me in general education'));
   ok('general education: enrolled, ENG 101 then ENG 102, pointed at the Scriptorium', book?.track === 'gened' && !book.major && has(said, /Start with ENG 101/) && has(said, /Then ENG 102/) && point?.point === 'hall' && point.hall === 'en' && point.campus === 'commons', JSON.stringify(point));
-  ok('…and told of the ten peaks and the six things', has(said, /ten campuses on ten peaks/) && has(said, /internship or a job/));
+  ok('…and told of the ten colleges and the six things', has(said, /ten colleges on one mountain/) && has(said, /internship or a job/));
 }
 // every major in the university, through "a major in mind" at the Commons
 {
@@ -340,7 +340,7 @@ for (const campus of C.RING) {
     S.setMajor(m.id);
     const r = await talk(campus, ['Where do I find', 'My next class'], `${campus} where next`);
     const first = C.degreeOf(m.id)[0];
-    ok(`${tag}: "my next class" — ${C.classById(first).code}, its hall pointed`, r.point?.hall === hallOf(first) && r.point.campus === C.campusOfClass(first) && has(r.said, new RegExp(esc(C.classById(first).code))) && (C.campusOfClass(first) === campus || has(r.said, /blimp/)));
+    ok(`${tag}: "my next class" — ${C.classById(first).code}, its hall pointed`, r.point?.hall === hallOf(first) && r.point.campus === C.campusOfClass(first) && has(r.said, new RegExp(esc(C.classById(first).code))) && (C.campusOfClass(first) === campus || has(r.said, /console/)));
     const wrong = [];
     for (const h of C.hallsOfCampus(campus)) {
       const w = await talk(campus, ['Where do I find', /^A hall here/, new RegExp(`^${esc(C.HALLS[h].name)}( —|$)`, 'i')], `${campus} hall ${h}`);
@@ -350,9 +350,9 @@ for (const campus of C.RING) {
     const far = [];
     for (const p of C.RING.filter((c) => c !== campus)) {
       const w = await talk(campus, ['Where do I find', 'Another campus', peakLabel(p)], `${campus} to ${p}`);
-      if (!(w.point?.point === 'peak' && w.point.campus === p && has(w.said, /blimp/) && has(w.said, /bridge/))) far.push(p);
+      if (!(w.point?.point === 'peak' && w.point.campus === p && has(w.said, /console/) && has(w.said, /gardens|Great Lawn/))) far.push(p);
     }
-    ok(`${tag}: the way to each of the other nine peaks, by bridge and by blimp`, !far.length, far.join(','));
+    ok(`${tag}: the way to each of the other nine colleges, by console`, !far.length, far.join(','));
   }
 }
 

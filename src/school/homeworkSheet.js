@@ -32,7 +32,7 @@ import { todayStr } from '../state/dates.js';
 //       lessons to go over. recordPractice — NEVER the real test's record. null: left before the end.
 //       (missed: the ids of the questions missed; weak: homework.js weakLessons, the lessons most missed —
 //       for a tutor to make a plan from)
-//   openDesk({ where }) → Promise<void>      where: 'carrel' | 'study' (a study room's table)
+//   openDesk({ where }) → Promise<void>      where: 'carrel' | 'study' (a study room's table) | 'home' (student housing)
 //       a chooser: the homework waiting · practice any lesson heard · study cards (openStudy) · the notebook
 //   helper = { name, hint(item, given) → Promise<{ text } | { text: null, written }>, explain?(item) → Promise<…> }
 //       a tutor's: given, each question offers "Ask <name> for a hint" (and a practice test's misses
@@ -719,9 +719,9 @@ export async function openDesk({ where = 'carrel' } = {}) {
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
-         <div class="lib-kicker">${where === 'study' ? 'A study room' : 'A study carrel'}</div>
+         <div class="lib-kicker">${where === 'home' ? 'Your room' : where === 'study' ? 'A study room' : 'A study carrel'}</div>
          <h2>What shall we work on?</h2>
-         <p class="sc-sub">${where === 'study' ? 'Your own quiet room, and the board on the wall yours to write on.' : 'A quiet desk in the library.'}</p>
+         <p class="sc-sub">${where === 'home' ? 'Study at home overlooking the gardens.' : where === 'study' ? 'Your own quiet room, and the board on the wall yours to write on.' : 'A quiet desk in the library.'}</p>
        </header>
        <div class="sc-body hw-desk" data-body></div>
        <div class="sc-foot"><span class="sc-left">Esc to leave</span><button class="sc-btn primary" data-act="close">Close</button></div>`,

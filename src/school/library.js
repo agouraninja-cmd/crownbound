@@ -303,10 +303,10 @@ export async function openShelf(shelfId, { lesson = null } = {}) {
   });
 }
 
-// ---------- a peak's bookcase: its classes' books, hall by hall ----------
+// ---------- a college's bookcase: its classes' books, hall by hall ----------
 
-// The bookcase in a peak's hall (spot shelf 'campus:<id>'): every class taught
-// on that peak, by hall and room, a book each. A book is fetched only when it
+// The bookcase in the archive or a college (spot shelf 'campus:<id>'): every class taught
+// at that college, by hall and room, a book each. A book is fetched only when it
 // is taken down (loadBook); closed, the bookcase is shown again where he was.
 // A shelf in the Commons' library is one hall's (spot shelf 'hall:<id>'): the same
 // sheet, with only that hall's books on it.
@@ -364,7 +364,7 @@ function campusShelfSheet(campus, last, hall = null) {
          <p class="sc-sub">${count} book${count === 1 ? '' : 's'}, one a class taught ${H ? 'in that hall' : 'here'}, made from the class’s own lessons. Take one down to read it.</p>
        </header>
        <div class="sc-body lib-page">${campusShelfHtml(campus, school(), hall) || '<p class="lib-hint">No classes are taught here yet.</p>'}</div>
-       <div class="sc-foot"><span class="sc-left">${H ? 'The other halls have shelves of their own in this library.' : 'Books for classes on another peak stand in that peak’s bookcase.'}</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
+       <div class="sc-foot"><span class="sc-left">${H ? 'The other halls have shelves of their own in this library.' : 'The Lantern Archive has bookcases for all ten colleges.'}</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
       { cls: 'lib-further', label: H ? `The shelves of ${H.name ?? hall}` : `The bookcase of ${C.name}` }
     );
     let cleanup = null;

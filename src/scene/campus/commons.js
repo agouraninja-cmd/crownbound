@@ -1,50 +1,22 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mesh, makeRng } from '../meshUtils.js';
-import { raiseHall, makeFrame } from '../peaks/hallkit.js';
+import { raiseHall } from '../peaks/hallkit.js';
 import { createPerson } from '../peaks/people.js';
 import { paletteFor } from '../peaks/palettes.js';
-import { buildBlimp, buildDock, buildBridge } from '../peaks/skyways.js';
+import { buildTerraces } from './terraces.js';
 import * as PR from '../peaks/props.js';
 import * as CAT from '../../school/catalogue.js';
 import { signpost, hallLines } from './signs.js';
 import { drape } from './vines.js';
 import { campusLand } from './terrain.js';
 
-// Highstrand Commons: what the Gen Ed & Liberal Arts campus adds to the old
-// summit (campus.js builds the summit itself — the land, the lawn, the two old
-// halls, the library, the falls — and calls this once).
-//
-//   the west terrace (y −3)    the Agora (the social sciences), its back to the Scriptorium's
-//                              platform; the Herald House (communication and journalism) at its
-//                              west end, its front to the east
-//   the theater's terrace (−6) one level with the gate's plaza: the Great Theater (theater.js,
-//                              built by its own module when it is there)
-//   the south-east terrace (−3) the Hall of Natural Sciences (the Alembic) with its glasshouse
-//                              against its south end, and the sky dock jutting south off the
-//                              terrace's edge, the blimp moored at it
-//   the knob (y 8)             the Atheneum (history, philosophy, religious studies) under its
-//                              dome, at the top of the viaduct
-//   the two bridges            west off the Scriptorium's west terrace (y 3) to the farming peak,
-//                              east off the Hall's platform (y 0) to the languages peak
-//
-// Every hall is raised with the peak kit (peaks/hallkit.js raiseHall) in the
-// Commons' own sandstone, and every lab room furnished for its kind (LABS).
-//
-//   buildCommons({ scene, floors, colliders, boxes, spots, signs, rooms, g, vines, plant, theater, clock }) → {
-//     halls        { [hallId]: { door, name } }     classrooms, teachers   (by room id)
-//     people       the rooms' own people (their faces: { x, y, z, update })
-//     person(opts) one more person, stepped with the rest (campus.js stands the math professors so)
-//     dock, bridges, arrivals, places, bound rects (rects)
-//     update(dt, playerPos)   dispose()   stats
-//   }
-
+// Highstrand's original stone core and the colleges in the gardens on either side.
+// The scene shares one set of camera rooms, colliders, teachers and class spots.
 const SEED = 6100; // this file's own stream of chance (campus.js keeps its own)
 const PEOPLE_SEEN = 45;
 const PEOPLE_INDOORS = 16;
 const PEOPLE_NEAR = 22;
-const RING = CAT.RING ?? ['commons', 'languages', 'law', 'business', 'construction', 'engineering', 'tech', 'health', 'sports', 'farming'];
-
 const COPPER_GREEN = 0x5e9a84;
 const COPPER_GREEN_DARK = 0x467a66;
 
@@ -58,18 +30,13 @@ export const COMMONS_HALLS = {
 
 // the Great Theater's lot (theater.js's frame: x 0..30, z 0..20 from here, its front at x 30)
 export const THEATER_ORIGIN = { x: -45, z: 42, y: -6 };
-// the dock's place on the south-east terrace's south edge, and the bridges' heads
-export const DOCK_AT = { x: 40, z: 60, y: -3 };
-export const BRIDGE_AT = { west: { x: -60, z: 9, y: 3 }, east: { x: 60, z: -1, y: 0 } };
-
 export function buildCommons({ scene, floors, colliders, boxes, spots, signs, rooms, g, vines, plant = null, theater = null, clock = null }) {
   const rng = makeRng(SEED);
-  const pal = paletteFor('commons');
+  const pal = paletteFor('commons', { wall: 0xb3774f, wallLight: 0xe5ac73, wallDark: 0x633b2b, pavingDark: 0x956040 });
   const classrooms = {};
   const teachers = {};
   const people = []; // { person, face, x, y, z, hall, notice, told, gaze, speak, staff }
   const places = {};
-  const arrivals = {};
   const halls = {};
   const built = {};
   const rects = []; // the walkable ground beyond the summit's round (the decks): campus.js's bound
@@ -101,7 +68,7 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
   for (const [id, { at, style }] of Object.entries(COMMONS_HALLS)) {
     if (!CAT.HALLS?.[id]) continue; // (a hall the catalogue has not got: nothing raised)
     const def = hallDef(id);
-    const H = raiseHall(P, def, at, { signLines: safeLines(id), ...style });
+    const H = raiseHall(P, def, at, { timber: true, signLines: safeLines(id), ...style });
     scene.add(H.root, H.live);
     built[id] = H;
     halls[id] = { door: H.door, name: def.name };
@@ -149,76 +116,21 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
     halls.theater = { door: show.door ?? { x: THEATER_ORIGIN.x + 31.5, y: THEATER_ORIGIN.y, z: THEATER_ORIGIN.z + 10 }, name: CAT.HALLS?.theater?.name ?? 'the Great Theater' };
   }
 
-  // ---------- the sky dock and its blimp ----------
-  let dock = null;
-  let blimp = null;
-  {
-    const { x, z, y: Y } = DOCK_AT;
-    const F = makeFrame(x, z, 's');
-    const D = buildDock({ colors: pal.cloth, rng, name: 'Highstrand Commons' });
-    D.group.position.set(x, Y, z);
-    D.group.rotation.y = F.turn;
-    g.add(D.group);
-    const r = F.rect(-D.stage.w / 2, D.stage.w / 2, 0, D.stage.d);
-    floors.slab({ ...r, y: Y });
-    rects.push(r);
-    railsOf(D.rails, F, Y);
-    if (D.mast) colliders.push({ ...F.pt(D.mast.x, D.mast.z), r: D.mast.r ?? 0.4, y0: Y - 0.3, y1: Y + 12 });
-    blimp = buildBlimp({ colors: pal.cloth, id: 'commons', name: 'Highstrand Commons' });
-    const bp = F.pt(D.blimpAt.x, D.blimpAt.z);
-    blimp.group.position.set(bp.x, Y + (D.blimpAt.y ?? 0), bp.z);
-    blimp.group.rotation.y = (D.blimpAt.ry ?? 0) + F.turn;
-    scene.add(blimp.group);
-    const at = F.pt(D.board.x, D.board.z);
-    spots.push({ id: 'blimp', kind: 'blimp', label: 'the blimp', x: at.x, z: at.z, y: Y, radius: 2.2 });
-    const mb = D.mapBoard;
-    const mapAt = mb.stand ? F.pt(mb.stand.x, mb.stand.z) : F.pt(mb.x + Math.sin(mb.facing ?? 0), mb.z + Math.cos(mb.facing ?? 0));
-    const mp = F.pt(mb.x, mb.z);
-    const board = peakMap(mb.w, mb.h);
-    const turn = F.facing(mb.facing ?? 0);
-    board.position.set(mp.x + Math.sin(turn) * 0.015, Y + mb.y, mp.z + Math.cos(turn) * 0.015);
-    board.rotation.y = turn;
-    const holder = new THREE.Group();
-    holder.name = 'peak-map-board';
-    holder.add(board);
-    signs.push({ group: holder });
-    spots.push({ id: 'peak-map', label: 'the map of the peaks', x: mapAt.x, z: mapAt.z, y: Y, radius: 1.8 });
-    const fare = D.fare ?? { x: D.board.x + 2.4, z: D.board.z, facing: Math.PI };
-    const fp = F.pt(fare.x, fare.z);
-    signpost(g, signs, fare.posts === false ? [] : colliders, { x: fp.x, y: Y + (fare.y ?? 0), z: fp.z, ry: F.facing(fare.facing ?? Math.PI), title: 'The Blimp', lines: ['10 coins a ride', 'to any peak of Highstrand'], width: fare.width ?? 2.2, posts: fare.posts !== false });
-    const a = F.pt(0, D.stage.d * 0.42);
-    arrivals.dock = { x: a.x, y: Y, z: a.z, facing: F.facing(Math.PI) };
-    dock = { x: at.x, y: Y, z: at.z };
-    places.dock = { ...arrivals.dock };
-    places.blimp = { x: at.x, y: Y, z: at.z, facing: F.facing(D.board.facing ?? 0) };
-    // the way to it, from the terrace
-    signpost(g, signs, colliders, { x: x - 7.6, y: Y, z: z - 1.4, ry: 0, title: 'The Sky Dock', lines: ['The blimp to every peak', '10 coins a ride'], width: 2.3 });
-  }
-
-  // ---------- the bridges ----------
-  const bridges = [];
-  for (const side of ['west', 'east']) {
-    const { x: X, z, y: Y } = BRIDGE_AT[side];
-    const to = RING[(RING.indexOf('commons') + (side === 'west' ? RING.length - 1 : 1)) % RING.length];
-    const F = makeFrame(X, z, side === 'west' ? 'w' : 'e');
-    const B = buildBridge({ colors: pal.cloth, style: 'stone', length: 56, width: 3.4, rng });
-    B.group.position.set(X, Y, z);
-    B.group.rotation.y = F.turn;
-    g.add(B.group);
-    const r = F.rect(-B.deck.w / 2, B.deck.w / 2, -0.6, B.gate.z + 2);
-    floors.slab({ ...r, y: Y });
-    rects.push(r);
-    railsOf(B.rails, F, Y);
-    // the deck's far end: no walking off it past the gate
-    colliders.push({ ...F.rect(-B.deck.w / 2, B.deck.w / 2, B.gate.z + 2, B.gate.z + 2.4), y0: Y - 1, y1: Y + 3 });
-    const gate = F.pt(0, B.gate.z);
-    bridges.push({ to, side, gate: { x: gate.x, y: Y, z: gate.z }, radius: 2.4 });
-    const a = F.pt(0, B.gate.z - 5);
-    arrivals[`bridge:${to}`] = { x: a.x, y: Y, z: a.z, facing: F.facing(Math.PI) };
-    places[`gate:${side}`] = { ...arrivals[`bridge:${to}`] };
-    const there = CAT.CAMPUSES?.[to];
-    const sp = F.pt(-(B.deck.w / 2 + 1.7), -1.3);
-    signpost(g, signs, colliders, { x: sp.x, y: Y, z: sp.z, ry: F.facing(Math.PI), title: `To ${there?.name ?? to}`, lines: [there?.plain ?? 'the next peak', 'a walk of about a hundred paces'], width: 2.6 });
+  P.animate = fn => animators.push(fn);
+  P.live = (object, { x, y, z }) => {
+    object.position.set(x, y, z);
+    scene.add(object);
+    return object;
+  };
+  const terraces = buildTerraces({ P, scene, built, halls, classrooms, teachers, places, rects, plant,
+    hallDef, ivy: h => ivyOn(h, vines, rng) });
+  for (const c of Object.values(classrooms)) {
+    c.seats?.forEach((seat, i) => {
+      if (!people.some(e => Math.hypot(e.x - seat.x, e.z - seat.z) < .6 && Math.abs(e.y - c.y) < 1.2)) return;
+      seat.taken = true;
+      const k = spots.findIndex(q => q.kind === 'desk' && q.room === c.id && q.seat === i);
+      if (k >= 0) spots.splice(k, 1);
+    });
   }
 
   // ---------- the glasshouse: iron and glass on a sandstone sill, full of living plants ----------
@@ -311,14 +223,6 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
     places.glasshouse = { x: cx, y, z: z1 - 1.2, facing: Math.PI };
   }
 
-  // a skyway's rails (segments in its own frame) as thin colliders
-  function railsOf(list, F, Y) {
-    for (const r of list ?? []) {
-      const c = F.rect(Math.min(r.x0, r.x1) - 0.14, Math.max(r.x0, r.x1) + 0.14, Math.min(r.z0, r.z1) - 0.14, Math.max(r.z0, r.z1) + 0.14);
-      colliders.push({ ...c, y0: Y + (r.y0 ?? -0.3), y1: Y + Math.max(r.y1 ?? 1.7, 1.7) });
-    }
-  }
-
   // ---------- stepping ----------
   const head = { x: 0, y: 0, z: 0 };
   let t = 0;
@@ -342,7 +246,6 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
       const attends = d < e.notice && Math.abs(e.y - playerPos.y) < 2;
       e.person.update(dt, { gaze: told ? e.gaze : attends ? head : null, speak: told ? e.speak : false, far: d > PEOPLE_NEAR });
     }
-    blimp?.update(dt, t);
     for (const fn of animators) fn(dt, t, playerPos);
   }
 
@@ -363,9 +266,7 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
     people: people.filter((e) => !e.staff).map((e) => e.face),
     allPeople: people,
     person,
-    dock,
-    bridges,
-    arrivals,
+    ...terraces,
     places,
     rects,
     theater: show,
@@ -416,64 +317,6 @@ function ivyOn(H, vines, rng) {
   seg([-half + 1, zFront + 0.35], [half - 1, zFront + 0.35], out(0, 1));
   seg([-half - 0.1, zBack + 1], [-half - 0.1, zFront - 1], out(-1, 0));
   seg([half + 0.1, zBack + 1], [half + 0.1, zFront - 1], out(1, 0));
-}
-
-// ---------- the map of the peaks, painted on the dock's board ----------
-function peakMap(w, h) {
-  const W = 512;
-  const Hh = Math.round((W * h) / w);
-  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-  const c = canvas?.getContext?.('2d');
-  if (canvas && c) {
-    canvas.width = W;
-    canvas.height = Hh;
-    c.fillStyle = '#ece2c6';
-    c.fillRect(0, 0, W, Hh);
-    c.strokeStyle = '#6b5232';
-    c.lineWidth = 6;
-    c.strokeRect(6, 6, W - 12, Hh - 12);
-    c.fillStyle = '#3a2a1a';
-    c.font = 'bold 30px "IM Fell English", Georgia, serif';
-    c.textAlign = 'center';
-    c.fillText('The Peaks of Highstrand', W / 2, 44);
-    const cx = W / 2;
-    const cy = Hh / 2 + 22;
-    const R = Math.min(W, Hh) * 0.34;
-    const at = (i) => [cx + Math.sin((i / RING.length) * Math.PI * 2) * R * 1.25, cy - Math.cos((i / RING.length) * Math.PI * 2) * R];
-    c.strokeStyle = '#8a6a3a';
-    c.lineWidth = 3;
-    c.beginPath();
-    RING.forEach((_, i) => (i ? c.lineTo(...at(i)) : c.moveTo(...at(i))));
-    c.closePath();
-    c.stroke();
-    c.setLineDash([6, 6]);
-    for (let i = 1; i < RING.length; i++) {
-      c.beginPath();
-      c.moveTo(...at(0));
-      c.lineTo(...at(i));
-      c.stroke();
-    }
-    c.setLineDash([]);
-    c.font = '17px "IM Fell English", Georgia, serif';
-    RING.forEach((id, i) => {
-      const [x, y] = at(i);
-      const here = id === 'commons';
-      c.fillStyle = here ? '#b43a2e' : '#2f7f7a';
-      c.beginPath();
-      c.arc(x, y, here ? 11 : 8, 0, Math.PI * 2);
-      c.fill();
-      c.fillStyle = '#3a2a1a';
-      const name = CAT.CAMPUSES?.[id]?.name ?? id;
-      c.fillText(name, x, y + (y > cy ? 28 : -16));
-    });
-    c.fillStyle = '#b43a2e';
-    c.font = 'italic 18px "IM Fell English", Georgia, serif';
-    c.fillText('You are here', at(0)[0], at(0)[1] + 30);
-  }
-  const tex = canvas ? new THREE.CanvasTexture(canvas) : null;
-  if (tex) tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, color: tex ? 0xffffff : 0xece2c6 });
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
 }
 
 // ======================================================================================

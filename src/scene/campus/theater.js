@@ -407,7 +407,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     floors?.ramp({ ...rect(x0, x1, z0, z1), axis, y0: Y(y0), y1: Y(y1) });
   };
   const walls = (opts, { collide = true } = {}) => {
-    const laid = wall(shell, { rng, t: 0.5, ...opts });
+    const laid = wall(shell, { rng, t: 0.5, color: 0xba8555, ...opts });
     for (const b of laid) {
       sight(b);
       if (collide) solid(b.minX, b.maxX, b.minZ, b.maxZ, b.minY, b.maxY);
@@ -673,10 +673,22 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   for (const z of COLUMNS) {
     const x = 29.35;
     shell.add(mesh(box(0.95, 0.3, 0.95), SAND_LIGHT, { x, y: F0 + 0.15, z }));
-    shell.add(mesh(cyl(0.34, 0.38, H.front - 1.25 - F0, 12), stoneTone(rng, SAND_LIGHT, 0.02), { x, y: F0 + 0.3 + (H.front - 1.25 - F0 - 0.3) / 2, z }));
+    shell.add(mesh(cyl(0.34, 0.38, H.front - 1.25 - F0, 12), stoneTone(rng, OAK, 0.04), { x, y: F0 + 0.3 + (H.front - 1.25 - F0 - 0.3) / 2, z }));
+    for (const y of [0.8, 0.94, H.front - 1.4]) shell.add(mesh(cyl(0.4, 0.4, 0.06, 12), GILT, { x, y, z }));
     shell.add(mesh(cyl(0.52, 0.36, 0.35, 12), SAND_LIGHT, { x, y: H.front - 1.15, z }));
     shell.add(mesh(box(1.0, 0.16, 1.0), SAND, { x, y: H.front - 0.94, z }));
     post(x, z, 0.46, -0.5, H.front);
+  }
+  // Paired oak braces below the eaves and a high timber frame along both sides.
+  for (const z of COLUMNS) for (const dir of [-1, 1]) {
+    shell.add(mesh(box(0.35, 2, 0.28), OAK_DARK, { x: 29.35, y: H.front - 1.7, z: z + dir * 0.72, rx: dir * Math.PI / 4 }));
+  }
+  for (const z of [0, 20]) {
+    for (const x of [0.4, 3.75, 6.25, 9, 12.25, 14.75, 17.25, 19, 23, 25.4, 28]) {
+      const height = x < 9.25 ? H.tower : x < 19 ? H.house : H.front;
+      shell.add(mesh(box(0.22, height, 0.22), OAK_DARK, { x, y: height / 2, z }));
+    }
+    for (const y of [0.6, 3.8, 8.55]) shell.add(mesh(box(28.2, 0.2, 0.26), OAK_DARK, { x: 14.1, y, z }));
   }
   // banners on the facade, between the doors
   banner(shell, { x: 28.25, z: 2.3, y: 7.0, face: 'px', h: 3.0, w: 1.0 });
@@ -1131,13 +1143,28 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     extraBoards.push({ ensure, get: () => board, x: bx, z: bz, y: by });
   };
   foyerBoard(T.house.x1 + 0.06, 2.2, 5.0, 2.6, 1.3, { title: 'Course Catalogue', lines: ['Art, Theater & Music', 'Press E to read it'] });
-  foyerBoard(T.house.x1 + 0.06, 2.2, 15.0, 3.0, 1.5, { title: 'The Great Theater', lines: ['The House and the Stage: the doors at either end', 'Upstairs: the Art Studio (north), the Music Room (south)', 'and the Balcony (straight ahead)'] });
+  foyerBoard(T.house.x1 + 0.06, 2.7, 15.5, 3.0, 1.3, { title: 'Student Center', lines: ['Orientation  ·  Stage events  ·  Sparring', 'Sign up at the book below', 'The auditorium doors are at either end'] });
+  // An open register with a velvet bookmark, gilt corners and a brass inkpot.
+  put(propTable({ w: 2.1, d: 0.7, seed: 4 }), 19.65, F0, 15.5, HALF);
+  solid(19.3, 20, 14.45, 16.55, F0 - 0.2, F0 + 0.95);
+  const cover = F0 + 0.765;
+  furn.add(mesh(box(0.55, 0.05, 0.77), VELVET_DARK, { x: 19.7, y: cover, z: 15.5 }));
+  for (const side of [-1, 1]) {
+    furn.add(mesh(box(0.51, 0.05, 0.35), 0xffedc2, { x: 19.7, y: cover + 0.05, z: 15.5 + side * 0.18, rx: -side * 0.1 }));
+    for (const x of [19.45, 19.95]) furn.add(mesh(box(0.055, 0.055, 0.07), GILT, { x, y: cover, z: 15.5 + side * 0.353 }));
+  }
+  furn.add(mesh(box(0.66, 0.012, 0.031), VELVET, { x: 19.77, y: cover + 0.07, z: 15.5 }));
+  furn.add(mesh(cyl(0.06, 0.11, 0.14), BRASS, { x: 19.58, y: cover + 0.07, z: 14.85 }));
+  furn.add(mesh(box(0.016, 0.46, 0.07), 0xfaf4d9, { x: 19.58, y: cover + 0.31, z: 14.78, rx: -0.37 }));
+  const registration = (id, x, z) => spots.push({ id, kind: 'center', label: 'Student Center · orientation & sparring', x: X(x), y: Y(F0), z: Z(z), radius: 1.65 });
+  registration('center', 20.85, 15.5);
+  registration('center-board', 29.8, 13.45);
   spots.push({ id: 'catalogue:theater', kind: 'catalogue', hall: 'theater', label: 'the course catalogue', x: X(20.3), z: Z(5.0), y: Y(F0), radius: 1.6 });
   // the name over the door, on the entablature
   const nameBoard = createSign({ width: 7.2, height: 0.78, frame: 0xb08a3a });
   nameBoard.group.position.set(X(30.17), Y(H.front - 0.48), Z(10));
   nameBoard.group.rotation.y = HALF;
-  nameBoard.write({ title: 'The Great Theater', lines: [] }, { atOnce: true });
+  nameBoard.write({ title: 'Student Center   ·   The Great Theater', lines: [] }, { atOnce: true });
   live.add(nameBoard.group);
   signs.push(nameBoard);
   // the playbill: a framed board on oak posts under the portico, by the great door
@@ -1149,6 +1176,14 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   let playbillText = '';
   const playbillSpot = { id: 'playbill', kind: 'playbill', label: 'read the playbill', title: 'The Playbill', x: X(29.75), z: Z(PB.z), y: Y(F0), radius: 1.4 };
   spots.push(playbillSpot);
+  const events = createSign({ width: 1.85, height: 1.25, frame: 0xb08a3a });
+  events.group.position.set(X(28.93), Y(F0 + 1.55), Z(13.45));
+  events.group.rotation.y = HALF;
+  events.write({ title: 'Student Center', lines: ['Orientation', 'Sparring sign-ups', 'Press E'] }, { atOnce: true });
+  live.add(events.group);
+  signs.push(events);
+  for (const dz of [-0.9, 0.9]) shell.add(mesh(box(0.12, 2.5, 0.12), OAK_DARK, { x: 28.85, y: F0 + 1.25, z: 13.45 + dz }));
+  solid(28.7, 29, 12.5, 14.4, F0 - 0.3, F0 + 2.6);
 
   // ====================================================================
   // THE STAGE: the curtain, the backdrops, the set
@@ -1485,6 +1520,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   // the programme
   // ====================================================================
   let manual = null; // { show, at } — started by hand (the test world)
+  let eventDrop = null; // a student event temporarily borrows the stage, never changing the clock
   let stopped = null; // the scheduled sitting stopped by hand: its start (ms)
   const showById = (idOrKind) => (CONFIG.theater?.shows ?? []).find((s) => s.id === idOrKind) ?? (CONFIG.theater?.shows ?? []).find((s) => s.kind === idOrKind) ?? null;
   const sittingWords = (s, date) => (s ? { show: s.show, id: s.show.id, title: s.show.title, kind: s.show.kind, what: s.show.what, at: s.at, until: s.until, manual: !!s.manual, when: whenWords(s.at, date) } : null);
@@ -1506,6 +1542,10 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     return h >= R.from && h < R.to && m >= R.minutes[0] && m < R.minutes[1];
   }
   const shows = {
+    reserveStage(backdrop) {
+      eventDrop = backdrop;
+      if (backdrop) drawCurtain(1);
+    },
     now: () => sittingWords(sittingNow(), clock()),
     next: () => {
       const date = clock();
@@ -1584,12 +1624,14 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   };
 
   function stepStage(dt, date, near, playerPos) {
-    const sit = sittingNow(date);
+    const sit = eventDrop ? null : sittingNow(date);
     let mode = 'dark';
     let comp = null;
     let tau = 0;
     let castOf = null;
-    if (sit) {
+    if (eventDrop) {
+      mode = 'show';
+    } else if (sit) {
       mode = 'show';
       comp = compiled[sit.show.id];
       tau = ((date - sit.at) / 1000) % comp.cycle;
@@ -1614,7 +1656,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     current.sittingAt = sit?.at ?? null;
 
     // the curtain, the backdrop and the set
-    const want = comp ? curtainAt(comp.curtain, tau) : 0;
+    const want = eventDrop ? 1 : comp ? curtainAt(comp.curtain, tau) : 0;
     const v = curtainShown + clamp(want - curtainShown, -dt / 2.4, dt / 2.4);
     if (Math.abs(v - curtainShown) > 1e-4) drawCurtain(v);
     const ai = comp ? actAt(comp, tau) : -1;
@@ -1622,6 +1664,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       current.act = ai;
       for (const d of Object.values(drops)) d.visible = false;
       for (const p of Object.values(setPieces)) p.visible = false;
+      if (eventDrop) drops[eventDrop].visible = true;
       const act = comp?.acts?.[ai];
       if (act && mode === 'show') {
         if (act.backdrop && drops[act.backdrop]) drops[act.backdrop].visible = true;
@@ -1865,6 +1908,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     }
     if (playbillBoard) playbillBoard.group.visible = pbNear && lx > T.front.x0;
     nameBoard.group.visible = lx > T.front.x0; // the name over the door, from outside
+    events.group.visible = pbNear && lx > T.front.x0;
 
     stepStage(dt, date, near, pp);
     stepPeople(dt, pp, near);
@@ -1911,6 +1955,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     theater: P(31.6, 0, 10, -HALF),
     portico: P(29.6, F0, 10, -HALF),
     playbill: P(29.9, F0, PB.z, -HALF),
+    center: P(29.8, F0, 13.45, -HALF),
     foyer: P(26.2, F0, 6.0, -HALF),
     house: P(11.3, F0, 10, HALF),
     'theater-seat': P(17.6, rowY(5), 10, -HALF),

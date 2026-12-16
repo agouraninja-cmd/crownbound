@@ -1,5 +1,5 @@
 import { REAL_HERO } from './heroLook.js';
-import { hideClassic, wearRealBody } from './realHero.js';
+import { wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
@@ -23,9 +23,9 @@ const NO_WATER = () => null; // the village: dry land everywhere
 // The body laid in the water, measured along it from the waist pivot (his
 // attitude there is player.tilt about the waist, player.lift above it):
 const HEAD_END = 0.99; // the fingertips with the arms up over his head (a dive's leading edge)
-const FEET_END = 0.72; // the toes, legs straight and pointed
+const FEET_END = REAL_HERO ? 1.04 : 0.72; // the toes, legs straight and pointed
 const GIRTH = 0.5; // how far below its line the body reaches lying flat: the chest, and the arms and knees sweeping under it
-const HEAD_UP = 0.74; // the middle of his head, upright
+const HEAD_UP = REAL_HERO ? 0.59 : 0.74; // the middle of his head, upright
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (x, a, b) => {
@@ -48,11 +48,8 @@ function lerpAngle(a, b, t) {
 
 export function createPlayer(scene, spawn) {
   const m = buildPlayerMesh();
-  // the realistic hero (a test): the figure built in code hidden at once, the real body put on once it has loaded
-  if (REAL_HERO) {
-    hideClassic(m);
-    wearRealBody(m).catch((e) => console.error('the realistic hero did not load', e));
-  }
+  // Leave the procedural body in view until the whole skinned one is ready.
+  if (REAL_HERO) wearRealBody(m).catch((e) => console.warn('Using the procedural body', e));
   const anim = createPlayerAnimator(m); // every joint is his to turn
   m.group.position.set(spawn.x, terrainHeight(spawn.x, spawn.z), spawn.z);
   m.group.rotation.y = Math.PI / 3;
@@ -72,6 +69,7 @@ export function createPlayer(scene, spawn) {
   function stowWeapon(where) {
     if (where === stowed) return;
     stowed = where;
+    if (m.sling) m.sling.visible = where === 'back';
     const w = m.weapon;
     const model = m.weaponTiers[weaponTier] ?? m.weaponTiers[0];
     laid.visible = where === 'laid';
@@ -130,6 +128,7 @@ export function createPlayer(scene, spawn) {
     mode: 'normal', // normal | roll | attack | sleep | work | sit | desk | swim | ride
     work: null, // while a ridge is being worked: { kind, ax, az, dx, dz, len, facing, strokes, plough, backing }
     haul: null, // the plough, while his hands are on its handles (field.js plough): it goes where he goes
+    ropeSwing: null, // campus controls the arc and facing, animation controls the grip and legs
     modeT: 0,
     invulnerable: false,
     vy: 0,
@@ -512,7 +511,7 @@ export function createPlayer(scene, spawn) {
   // movement key or leaveDesk(); main.js withholds the keys through a lesson.
   const DESK_DOWN = 0.55; // seconds onto the chair
   const DESK_UP = 0.35; // ...and up off it
-  const DESK_HIPS = 0.26; // his hips above the floor, sat at a desk (playerAnim.js DESK), at the height the figure is built
+  const DESK_HIPS = REAL_HERO ? 0.395 : 0.26; // his hips above the floor, sat at a desk (playerAnim.js DESK), at the height the figure is built
   player.sitAtDesk = function sitAtDesk(seat) {
     if (player.mode !== 'normal' || player.airborne || player.haul) return false;
     player.route = null;
@@ -611,7 +610,8 @@ export function createPlayer(scene, spawn) {
     const hatted = player.headTop > player.bareTop + 0.01;
     // off it comes when stooping will not bring it under, and it stays off until there is room for it again
     player.hatOff = hatted && (player.headTop + 0.02 - room > drop || (player.hatOff && player.headTop + 0.1 > room));
-    const top = player.hatOff ? player.bareTop : player.headTop;
+    // headTop and bareTop use the original 1.48 unit figure.
+    const top = (player.hatOff ? player.bareTop : player.headTop) + (REAL_HERO ? 0.12 * player.bodyScale : 0);
     return clamp((top + 0.02 - room) / drop, 0, 1);
   }
 
@@ -1084,9 +1084,12 @@ export function createPlayer(scene, spawn) {
     // how he lies in the water: upright treading, the breaststroke's long
     // slant, the crawl nearly flat, and flat under the surface ducked
     let tiltTo = 0.12 + (1.2 + 0.22 * player.crawl01 - 0.12) * player.stroke01;
+    // Keep the shoulders at the waterline. With the longer legs the waist
+    // already starts higher, so the stroke needs less lift than on the short rig.
     let liftTo = (0.35 + 0.08 * player.crawl01) * player.stroke01;
+    if (REAL_HERO) liftTo -= 0.10 + 0.20 * player.stroke01;
     tiltTo += (1.35 - tiltTo) * duck01;
-    liftTo += (0.3 - liftTo) * duck01;
+    liftTo += ((REAL_HERO ? 0 : 0.3) - liftTo) * duck01;
     player.tilt = toward(player.tilt, tiltTo, plunging ? 1.2 : 3, dt); // the plunge keeps the way he went in
     player.lift = toward(player.lift, liftTo, 3, dt);
     player.float01 = toward(player.float01, 1, 8, dt);
@@ -1434,6 +1437,7 @@ export function createPlayer(scene, spawn) {
       player.riding = null;
     }
     player.ride01 = 0;
+    player.ropeSwing = null;
     dismountTo = mountFrom = null;
     player.pos.set(x, player.groundAt(x, z, y), z);
     player.desk = null;
@@ -1466,6 +1470,19 @@ export function createPlayer(scene, spawn) {
     player.modeT += dt;
     player.time += dt;
     if (player.knocking >= 0 && (player.knocking += dt) > 0.8) player.knocking = -1;
+
+    // The campus supplies a point along a pendulum arc each step. Keep
+    // gravity, stale walking input and queued double taps out of the flight.
+    if (player.ropeSwing) {
+      player.vel.set(0, 0);
+      player.vy = player.jumpIn = player.turnRate = 0;
+      player.slope.x = player.slope.z = 0;
+      pendingRollKey = null;
+      player.route = null;
+      stowWeapon('back');
+      anim.update(dt, player);
+      return;
+    }
 
     if (player.mode === 'sleep') {
       updateSleep(dt);

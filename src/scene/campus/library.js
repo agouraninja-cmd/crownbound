@@ -10,7 +10,9 @@ import { drape } from './vines.js';
 import { createScholar } from './scholars.js';
 import { CLASSES } from '../../school/catalogue.js';
 import { englishClasses } from './enghall.js';
-import { LIBRARY_ANNEX } from './terrain.js';
+import { LIBRARY_ANNEX, ARCHIVE } from './terrain.js';
+import { buildArchive } from './archive.js';
+import { createReaders } from './readers.js';
 import { createSwing, leafSweep } from '../swing.js';
 import { createWhiteboardFace, whiteboardFrame } from './whiteboard3d.js';
 import { TUTORS } from '../../school/tutors.js';
@@ -655,7 +657,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   rockFace(rock, { axis: 'z', at: IX0, n: 1, as: SAMPLES_Z, bottom: () => F - 0.15, top: (z) => H_GAL(IX0, z), seed: 1, rng });
   // (the east face has the Quiet Rooms' door cut in it: `burn` keeps the stream as it was without one)
   rockFace(rock, { axis: 'z', at: IX1, n: -1, as: SAMPLES_Z, bottom: () => F - 0.15, top: (z) => H_GAL(IX1, z), holes: [QD_HOLE], burn: true, seed: 2, rng });
-  rockFace(rock, { axis: 'x', at: IZ0, n: 1, as: SAMPLES_X, bottom: () => F - 0.15, top: (x) => H_GAL(x, IZ0), seed: 3, rng });
+  const AD = ARCHIVE.door;
+  const archiveDoor = { a0: AD.x0, a1: AD.x1, r: (AD.x1 - AD.x0) / 2, spring: AD.spring };
+  rockFace(rock, { axis: 'x', at: IZ0, n: 1, as: SAMPLES_X, bottom: () => F - 0.15, top: (x) => H_GAL(x, IZ0), seed: 3, rng, holes: [archiveDoor], burn: true });
   const DOORS = [L.water, L.dry].map((d) => ({ a0: d.x0, a1: d.x1, r: (d.x1 - d.x0) / 2, spring: d.top - (d.x1 - d.x0) / 2 }));
   rockFace(rock, { axis: 'x', at: IZ1, n: -1, as: SAMPLES_X, bottom: () => F - 0.15, top: southTop, holes: DOORS, seed: 4, rng });
   // the ceilings: over the west, east and north galleries, and the nave's vault with the light-well in it
@@ -710,7 +714,11 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   solid(IX1, L.x1, L.z0, QD.z0, -2, 14);
   solid(IX1, L.x1, QD.z1, L.z1, -2, 14);
   solid(IX1, L.x1, QD.z0, QD.z1, QD.top, 14);
-  solid(L.x0, L.x1, L.z0, IZ0, -2, 14);
+  for (const [x0, x1, y0] of [[L.x0, AD.x0, -2], [AD.x1, L.x1, -2], [AD.x0, AD.x1, archiveDoor.spring + archiveDoor.r]]) {
+    solid(x0, x1, L.z0, IZ0, y0, 14);
+    boxes.push({ minX: x0, maxX: x1, minY: y0, maxY: 14, minZ: L.z0, maxZ: IZ0 });
+  }
+  roundHead(shell, { at: AD.z, a0: AD.x0, a1: AD.x1, top: archiveDoor.spring + archiveDoor.r, t: 0.37, J: 0.2, rng: rngA });
   {
     let x = L.x0;
     for (const d of [L.water, L.dry]) {
@@ -726,7 +734,6 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   boxes.push({ minX: IX1, maxX: L.x1, minY: -1, maxY: 14, minZ: L.z0, maxZ: QD.z0 });
   boxes.push({ minX: IX1, maxX: L.x1, minY: -1, maxY: 14, minZ: QD.z1, maxZ: L.z1 });
   boxes.push({ minX: IX1, maxX: L.x1, minY: QD.top + 0.6, maxY: 14, minZ: QD.z0, maxZ: QD.z1 }); // (over the door: the south doors' rule)
-  boxes.push({ minX: L.x0, maxX: L.x1, minY: -1, maxY: 14, minZ: L.z0, maxZ: IZ0 });
 
   // ---------- the doorways: dressed sandstone arches in the rock ----------
   for (const d of DOORS) {
@@ -1076,16 +1083,6 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   for (const z of RIBS_Z) sconce(IX0 + 0.08, F + 2.55, z, Math.PI / 2);
   for (const x of [PIERS_X[1], PIERS_X[2], PIERS_X[5], PIERS_X[6]]) sconce(x, F + 2.55, IZ0 + 0.08, 0);
 
-  // the north-west corner, under both galleries: a deep chair, a lamp and a fern
-  {
-    const x = -31.7;
-    const z = -63.7;
-    armchair(furnish, x, F, z, Math.PI * 0.75, rng);
-    colliders.push({ x, z, r: 0.55, y0: -1, y1: F + 1.2 });
-    floorLamp(furnish, glow, x - 0.9, F, z + 0.4, colliders);
-    flowerPot(furnish, { x: x + 0.7, y: F, z: z - 0.6, r: 0.3, bloom: 0x4f8a3c, rng });
-  }
-
   // ---------- the window seat by the water gate, looking out at the falls ----------
   {
     const cx = -25.4;
@@ -1121,6 +1118,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     }
   }
 
+  const readers = createReaders();
   // ---------- the reading tables ----------
   for (const tx of [-25.6, -14.4]) {
     const z0 = -60.5;
@@ -1137,16 +1135,20 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     furnish.add(mesh(box(2.4, 0.025, len + 1.0), 0x7a2f3a, { x: tx, y: F + 0.015, z: (z0 + z1) / 2, shadow: false }));
     for (let k = 0; k < 4; k++) {
       const z = z0 + (len * (k + 0.5)) / 4;
-      for (const s of [-1, 1]) chair(furnish, tx + s * 0.88, F, z + (rng() - 0.5) * 0.15, s < 0 ? Math.PI / 2 : -Math.PI / 2, rng);
+      for (const s of [-1, 1]) {
+        const x = tx + s * 0.88;
+        const cz = z + (rng() - 0.5) * 0.15;
+        const facing = -s * Math.PI / 2;
+        chair(furnish, x, F, cz, facing, rng);
+        if (k === 1 && s === -1 || k === 3 && s === 1) {
+          readers.sit(inside, x, F, cz, facing);
+          openBook(furnish, x - s * 0.5, F + 0.64, cz, facing, BOOK_COLOURS[k]);
+        } else if (s === 1 && k === 0 || s === -1 && k === 2) {
+          bookPile(books, x - s * 0.5, F + 0.64, cz, rng);
+        }
+      }
     }
     for (const dz of [-2.0, 0, 2.0]) tableLamp(furnish, glow, tx, F + 0.64, (z0 + z1) / 2 + dz);
-    // what readers have left on it
-    for (let k = 0; k < 5; k++) {
-      const z = z0 + 0.5 + rng() * (len - 1.0);
-      const s = rng() < 0.5 ? -1 : 1;
-      if (rng() < 0.5) openBook(furnish, tx + s * 0.3, F + 0.64, z, s < 0 ? Math.PI / 2 : -Math.PI / 2, BOOK_COLOURS[k % BOOK_COLOURS.length]);
-      else bookPile(books, tx + s * (0.25 + rng() * 0.2), F + 0.64, z, rng);
-    }
     colliders.push({ minX: tx - 1.0, maxX: tx + 1.0, minZ: z0 - 0.05, maxZ: z1 + 0.05, y0: -1, y1: F + 0.9 });
   }
   // the central aisle's runner, from the water gate to the stair
@@ -1869,7 +1871,17 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   annex.add(booksAMesh);
 
   // ---------- plaques: one canvas for every name in the library ----------
-  const atlas = plaqueAtlas();
+  const extra = [];
+  const archive = buildArchive({
+    group: inside, floors, boxes, colliders, spots, carrels, places: annexPlaces,
+    readers, chair, armchair, openBook,
+    sign(title, sub, x, y, z, w, facing = 0) {
+      const cell = 39 + extra.length;
+      extra.push([title, sub]);
+      signs.push({ cell, m: frameM(x, y, z, facing), w, h: w / 4 });
+    },
+  });
+  const atlas = plaqueAtlas(extra);
   {
     const geos = [];
     for (const p of [...shelfPlaques, ...signs]) {
@@ -1924,7 +1936,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   // ---------- the camera's room ----------
   // (the Quiet Rooms' first: the first room that holds him is his — they meet at their partitions' middles and the
   // hall's east face, so there is no gap between two where he would be in none)
-  const rooms = [...annexRooms, { id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
+  const rooms = [...annexRooms, ...archive.rooms, { id: 'library', minX: IX0, maxX: IX1, minZ: IZ0, maxZ: IZ1, minY: -1, maxY: 12, ceilY: 7.6, dist: 4.5 }];
   // (the campus's roomAt over these, with holdsAt: none of them overlaps any other room of the campus's)
   const roomOf = (p) => {
     const y = p.y ?? F;
@@ -1954,6 +1966,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   const haze = new THREE.Color();
   let day = 1; // how much daylight there is outside, 0..1
   const LAMPS = lights.map((l) => l.intensity);
+  const hallPosition = hallLight.position.clone();
   const SEEN_WITHIN = 30; // past this from the box, nothing inside it can be seen (the crag is round it)
   function update(dt, playerPos = null) {
     t += dt;
@@ -1962,7 +1975,14 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
     if (playerPos) seenAt = playerPos;
     if (playerPos) {
       const away = Math.hypot(Math.max(L.x0 - playerPos.x, playerPos.x - L.x1, 0), Math.max(L.z0 - playerPos.z, playerPos.z - L.z1, 0));
-      const seen = away < SEEN_WITHIN;
+      const inArchive = playerPos.z <= ARCHIVE.door.z && playerPos.z >= ARCHIVE.z0 - 1 &&
+        playerPos.x >= ARCHIVE.x0 - 1 && playerPos.x <= ARCHIVE.x1 + 1 && playerPos.y < ARCHIVE.ceil;
+      const seen = inArchive || away < SEEN_WITHIN;
+      // Reuse one of the hall lamps for a warm pool under the reader's
+      // nearest pendant. No additional light in the campus shader.
+      if (inArchive && playerPos.z < -68) {
+        hallLight.position.set(playerPos.x + 1, playerPos.y + 3.19, playerPos.z - 1);
+      } else hallLight.position.copy(hallPosition);
       if (seen !== inside.visible) {
         inside.visible = seen;
         lights.forEach((l, i) => (l.intensity = seen ? LAMPS[i] : 0));
@@ -1976,6 +1996,8 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
       const wing = !quietDoor || inWing || quietDoor.swing.state !== 'shut';
       if (wing !== annex.visible) annex.visible = wing;
     }
+    readers.update(dt, playerPos);
+    archive.update(dt, playerPos);
     // the screens: their pages scroll on, now and then; the glass shimmers
     screenT += dt;
     const near = !playerPos || Math.hypot(playerPos.x + 20, playerPos.z + 57) < 45;
@@ -2041,7 +2063,9 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   //                      or up on the gallery's English bay (eng101 … eng303) or its Software
   //                      Engineering bay (se201 … se303)
   //   shelf:further      kind 'shelf', shelf: 'further' — Further Reading, on the gallery at the stair's head
-  //   carrel:<i>         kind 'carrel', seat: i — seats.carrels[i], on the west gallery (0 the southmost)
+  //   archive-<college>  kind 'shelf', shelf: 'campus:<college>' — on the archive's rear wall
+  //   coffee             kind 'coffee' — Pia's counter just beyond the north-west arch
+  //   carrel:<i>         kind 'carrel', seat: i — seats.carrels[i], west gallery and archive
   //   computer:<i>       kind 'computer', seat: i, printer: the nearest printer's index — seats.computers[i]
   //   printer:<i>        kind 'printer', index: i — printers[i], where a man stands at its tray
   //   librarian          kind 'person' — before his counter
@@ -2057,6 +2081,7 @@ export function buildLibrary({ floors, colliders: liveColliders = null, boxes: l
   //   tutor:<id>         kind 'tutor', tutor: id, room 'tutors' — before that tutor's table (school/tutors.js)
   return {
     group,
+    coffee: async () => (await import('./coffee.js')).orderCoffee(),
     colliders,
     boxes,
     rooms,
@@ -2611,7 +2636,7 @@ function canvas(w, h) {
 // the English bay's sign (24, wide), the Software Engineering shelves (25–30, SE 201 …
 // SE 303) and their bay's sign (31, wide), and the Quiet Rooms' signs and plates (32–38). One texture, one
 // draw call.
-function plaqueAtlas() {
+function plaqueAtlas(extra) {
   const PX = 1024;
   const ROW = 128;
   const name = (k) => (k ? [k.code, k.title] : ['', '']);
@@ -2633,6 +2658,7 @@ function plaqueAtlas() {
       const t = TUTORS.find((who) => who.table === k);
       return t ? [t.name, TUTOR_PLATE_LINE[t.id] ?? t.field] : ['', ''];
     }),
+    ...extra,
   ];
   // two cells a row, but a wide sign takes a row of its own
   const WIDE = new Set([12, 13, ENG_SIGN, SE_SIGN, QUIET_SIGN]);

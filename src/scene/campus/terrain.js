@@ -50,7 +50,7 @@ export function crag(x, z) {
 }
 
 // the grotto behind the falls: a ledge round a pool that opens to the pond
-export const GROTTO = { x0: -24, x1: -16, z0: -48, z1: -44, ledge: 0.05, pool: { x0: -22.8, x1: -16, z0: -46.4, z1: -44, bed: -1.6 }, steps: { x0: -20.6, x1: -18.6 }, ceil: 4.6 };
+export const GROTTO = { x0: -24, x1: -16, z0: -48, z1: -44, ledge: 0.05, pool: { x0: -22.8, x1: -16, z0: -46.4, z1: -44, bed: -1.6 }, steps: { x0: -22, x1: -18 }, ceil: 4.6 };
 // the tunnel from the dry door to the library's second door
 export const TUNNEL = { x0: -12, x1: -10, z0: -48, z1: -44, floor: 0.05, ceil: 2.9 };
 // the library's box inside the crag (library.js builds in it, and lays its own floors and the
@@ -63,6 +63,13 @@ export const LIBRARY_BOX = { x0: -34, x1: -6, z0: -66, z1: -48, land: 0.05, floo
 // one way in is the door cut through that rock on the ground floor (`door`, along z; its sill the floor).
 // The one place the annex's box is written: library.js imports it.
 export const LIBRARY_ANNEX = { x0: -6, x1: 6, z0: -69, z1: -56, t: 0.8, land: 0.05, floor: 0.6, ceil: 4.0, door: { z0: -62.8, z1: -61.6, spring: 2.4, top: 3.0 } };
+// The Lantern Archive, beyond the old reading room's north-west corner. The
+// rock over the three decks remains whole, including under the summit path.
+export const ARCHIVE = {
+  x0: -63, x1: 3, z0: -98, z1: -70, decks: [0.6, 5.2, 9.8], ceil: 14.4,
+  atrium: { x0: -40, x1: -22, z0: -91, z1: -77 },
+  door: { x0: -32.8, x1: -30.6, z: -65.2, spring: 2.5 },
+};
 // the falls: their lip in the crag's face, and the cleft the water comes down to it in
 export const FALLS = { x0: -22.8, x1: -16.2, lip: 14, face: -44, foot: -41.7, spill: { x0: -24.2, x1: -23.0 } };
 // the top of the falls: flat rocks either side of the stream where it pours over (a man
@@ -103,7 +110,12 @@ export const PADS = [
   P('fork', [FORK.x0, FORK.x1, FORK.z0, FORK.z1], { y: FORK.y, face: 'rock', rail: 'kerb', drop: 0, sink: 0.6, ground: 'rock' }),
   // the glade: the pond, its beach and the ledge along the crag's foot, and the stream running west
   P('glade', [-33, -6, -44, -21], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.6, ground: 'garden' }),
+  // A wider strip behind the benches leaves room for a third-person
+  // view of the waterfall without putting the camera in the ridge.
+  P('beach', [-22, -10, -21, -17], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.6, ground: 'garden' }),
   P('stream', [-61, -33, -32, -18], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.2, ground: 'meadow' }),
+  // Open the old west ridge into a sheltered inlet, still clear of the stream.
+  P('inlet', [-49, -33, -42, -28], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.2, ground: 'garden' }),
   // the main level: the Great Lawn, the avenue down to the stairs, the walks, the Hall of
   // Computer Science's terrace, the path under its bridge and the Belvedere's bastion
   P('lawn', [-16, 16, -16, 13], { y: 0, rail: 'balustrade', sink: 1.5, ground: 'lawn' }),
@@ -141,7 +153,7 @@ export const STAIRS = [
   S('grand-lower', [-4, 4, 37, 43], 'z', -3, -6, { steps: 8, grand: true, landing: true }), // the gate up to the landing
   S('grand-upper', [-4, 4, 27, 33], 'z', 0, -3, { steps: 8, grand: true, landing: true }), // the landing up to the avenue
   S('scriptorium', [-22, -16, -3, 1], 'x', 3, 0, { steps: 8, landing: true }), // the lawn up to the Scriptorium
-  S('belvedere', [34, 38, 41, 46], 'z', 0, -3, { steps: 7 }), // the Belvedere's own way down to the dock's terrace
+  S('belvedere', [34, 38, 41, 46], 'z', 0, -3, { steps: 7 }), // the Belvedere's own way down to the House Row walk
   S('observatory', [37, 41, -33, -20], 'z', 8, 0, { steps: 19, viaduct: true, landing: true }), // over the gorge, up to the knob
   S('falls-climb', [-8, 2, -46, -44], 'x', FALLS_TOP.y, FORK.y, { steps: 15, rock: true, landing: true }), // cut up the crag's face from the fork
 ];
@@ -151,6 +163,8 @@ const CARVES = [
   { id: 'grotto', x0: GROTTO.x0, x1: GROTTO.x1, z0: GROTTO.z0, z1: GROTTO.z1, h: grottoFloor, tag: 'grotto', ceil: GROTTO.ceil },
   { id: 'tunnel', x0: TUNNEL.x0, x1: TUNNEL.x1, z0: TUNNEL.z0, z1: TUNNEL.z1, y: TUNNEL.floor, tag: 'tunnel', ceil: TUNNEL.ceil },
   { id: 'library', x0: LIBRARY_BOX.x0, x1: LIBRARY_BOX.x1, z0: LIBRARY_BOX.z0, z1: LIBRARY_BOX.z1, y: LIBRARY_BOX.land, tag: 'library', ceil: LIBRARY_BOX.ceil + 0.6 },
+  { id: 'archive', x0: ARCHIVE.x0, x1: ARCHIVE.x1, z0: ARCHIVE.z0, z1: ARCHIVE.z1, y: 0.05, tag: 'library', ceil: ARCHIVE.ceil },
+  { id: 'archive-passage', x0: ARCHIVE.door.x0, x1: ARCHIVE.door.x1, z0: ARCHIVE.z1, z1: ARCHIVE.door.z, y: 0.05, tag: 'library', ceil: 3.6 },
   { id: 'library-annex', x0: LIBRARY_ANNEX.x0, x1: LIBRARY_ANNEX.x1, z0: LIBRARY_ANNEX.z0, z1: LIBRARY_ANNEX.z1, y: LIBRARY_ANNEX.land, tag: 'library', ceil: LIBRARY_ANNEX.ceil + 0.6 }, // the Quiet Rooms (one piece with the hall: its tag)
 ].map((c) => ({ walk: true, face: 'rock', rail: null, drop: 0, ground: 'rock', carve: true, ...c }));
 
@@ -173,8 +187,16 @@ export const FLANK = { id: 'flank', tag: 'flank', walk: false, wild: true, face:
 export const WILD = { id: 'wild', tag: 'flank', walk: false, wild: true, face: 'bank', rail: null, ground: 'jungle' };
 export const WILD_TRAIL = { id: 'trail', tag: 'flank', walk: true, wild: true, trail: true, face: 'bank', rail: null, ground: 'trail' };
 
-const WALK_PADS = [...PADS, ...STAIR_PADS, ...CARVES];
-const SEEN_PADS = [...PADS, ...STAIR_PADS];
+// Cut a stair up *over* the library. The rooms still own the bare ground under
+// it. The stair in summit.js carries the walker and the foot animation.
+export const SUMMIT_STAIR = P('summit-stair', [-14, -10, -84, FALLS_TOP.z0], {
+  tag: 'crag', y: FALLS_TOP.y, top: 39.2, face: 'rock', rail: null, ground: 'rock',
+});
+const WALK_PADS = [...PADS, ...STAIR_PADS, SUMMIT_STAIR, ...CARVES];
+const SEEN_PADS = [...PADS, ...STAIR_PADS, {
+  ...SUMMIT_STAIR,
+  h(x, z) { return this.y + (this.top - this.y) * (this.z1 - z) / (this.z1 - this.z0) - 0.08; },
+}];
 // the pads that throw a slope of mountainside round themselves
 const CONE_PADS = PADS;
 
@@ -289,12 +311,19 @@ export function trailNear(x, z) {
 // Its outline, round from the cliff under the falls; each edge's shore: how far
 // out from it the bed takes to fall to its depth (null: no shore — the water
 // goes on, under the falls into the grotto, or out into the stream).
+// Area by the shoelace formula is 554.26 square paces (369.505 before the inlet).
+// Drawing, depth and swimming all use this one outline.
 export const POND = [
   [-22.6, -44.0], [-16.0, -44.0], [-15.2, -42.4], [-12.6, -41.0], [-10.6, -38.2], [-9.8, -34.6],
   [-10.4, -30.6], [-12.2, -26.8], [-15.2, -23.9], [-19.4, -22.4], [-23.6, -22.8], [-27.0, -24.0],
-  [-29.4, -24.9], [-30.5, -28.2], [-30.5, -41.0], [-29.4, -42.4], [-24.2, -42.4], [-22.6, -43.0],
+  [-29.4, -24.9], [-30.5, -28.2],
+  [-30.5, -29.6], [-34.5, -29.9], [-38.3, -29.4], [-42.3, -29.4], [-45.1, -30.6],
+  [-46.5, -33.8], [-46.8, -37.4], [-45.7, -40.7], [-43, -41.6], [-37, -41.8], [-33.5, -41.5],
+  [-30.5, -41.0], [-29.4, -42.4], [-24.2, -42.4], [-22.6, -43.0],
 ];
-const SHORE = [null, 1.2, 2, 3, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5, 4, 2, null, 0.9, 0.9, 0.9, 0.6];
+const SHORE = [null, 1.2, 2, 3, 5.5, 5.5, 5.5, 5.5, 5.5, 5.5, 5, 4, 2, null,
+  2.6, 3, 3, 2.5, 2, 2, 2, 1.6, 1.4, 1.3, 1.4,
+  0.9, 0.9, 0.9, 0.6];
 
 function inPoly(pts, x, z) {
   let inside = false;
@@ -315,7 +344,7 @@ function segDist(x, z, ax, az, bx, bz) {
 }
 
 export function inPond(x, z) {
-  return x > -31 && x < -9.5 && z > -44.01 && z < -22 && inPoly(POND, x, z);
+  return x > -47 && x < -9.5 && z > -44.01 && z < -22 && inPoly(POND, x, z);
 }
 
 // how deep the pond may be here: deepest in the bowl the falls dig, where a man who jumps
@@ -583,7 +612,7 @@ export function landInfo(x, z, visual = false) {
     return _info;
   }
   let y = padHeight(pad, x, z);
-  if (pad.id === 'glade' && inPond(x, z)) y = pondBed(x, z);
+  if (pad.tag === 'glade' && inPond(x, z)) y = pondBed(x, z);
   else if (pad.id === 'stream' || pad.id === 'glade') {
     const s = streamBed(x, z);
     if (s !== null) y = Math.min(y, s);
@@ -673,10 +702,11 @@ function paintPad(pad, x, z, y, c) {
       return set(onPath ? C.earth : C.meadow, onPath ? 0.12 : 0.2);
     }
     case 'garden': {
-      if (pad.id === 'glade') {
+      if (pad.tag === 'glade') {
         if (y < -0.12) return set(y < -2.2 ? C.bedDeep : y < -0.9 ? C.bed : C.wetSand, 0.14);
         // the beach on the south and east, a rock shelf along the cliff and down the west side
         if (z < -42.2 || (x < -30.3 && z < -28.6)) return set(C.rock, 0.2);
+        if (x > -22 && x < -10 && z > -23.3 && z < -18.5 + 0.38 * Math.sin(1.6 * x)) return set(C.sand, 0.09);
         const shore = inPond(x - 2.4, z + 0) || inPond(x, z + 2.4) || inPond(x + 1.5, z - 1.2) || inPond(x + 2.6, z - 0.5);
         if (shore && x > -30 && z > -41) return set(C.sand, 0.08);
         return set(fbm2(x * 0.3, z * 0.3) > 0.55 ? C.mossLight : C.garden, 0.2);

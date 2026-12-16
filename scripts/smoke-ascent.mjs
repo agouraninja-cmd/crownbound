@@ -2223,7 +2223,7 @@ export async function runAscent(scenario, { page, errors, PORT, DAY, WAIT, promp
       want(!there.bar, 'the art bar is still shown at Highstrand');
       want(there.worn.path === 'wizard', `he lost his outfit on the way to Highstrand (${JSON.stringify(there.worn)})`);
       await g(() => window.__v5.F());
-      want(await until(() => /No fighting at Highstrand/.test((window.__seen?.toasts ?? []).join('|')), null, 8000), 'F at Highstrand is not turned away by the game’s own line');
+      want(await until(() => /signed bouts at the Student Center/.test((window.__seen?.toasts ?? []).join('|')), null, 8000), 'F at Highstrand is not turned away by the game’s own line');
       want((await g(() => window.__game.player.mode)) === 'normal' && (await g(() => window.__game.getState().stamina.current)) === s0, 'F did something at Highstrand');
       await g(() => {
         window.__game.places.enter('village');

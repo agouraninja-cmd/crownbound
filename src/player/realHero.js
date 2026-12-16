@@ -1,4 +1,4 @@
-// The realistic hero (a test, chosen in the settings or by ?hero=real): a body
+// The realistic hero (the default in browsers): a body
 // made from MakeHuman's CC0 human (scripts/realhero/build.mjs) — skin, eyes,
 // brows, lashes, hair and clothes — worn on the player's OWN rig. It is one
 // skinned mesh a material whose bones are the rig's joints (the Groups
@@ -6,11 +6,11 @@
 // figure built in code; only the rig's measures differ (realHeroRig.js, laid
 // over RIG at load), because a real man's legs are half his height.
 //
-// hideClassic(m) hides the figure built in code (at once, before anything
-// else captures its meshes — armor.js keeps the body meshes it finds visible);
-// wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
+// Keep the procedural figure in view until all parts and textures load.
+// The world and portrait can both ask for this body during the same load.
 import * as THREE from 'three';
 import { buildPlayerMesh } from './playerMesh.js';
+import { addPoseTargets, fitTunic, heroDetails } from './heroDetails.js';
 import { heroOutfitFile } from './heroLook.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
@@ -27,7 +27,7 @@ function jointsOf(m) {
   };
 }
 
-export function hideClassic(m) {
+function hideClassic(m) {
   const j = jointsOf(m);
   for (const g of [m.roller, ...Object.values(j)]) for (const c of g.children) if (c.isMesh) c.visible = false;
   m.hairdo.visible = false;
@@ -38,18 +38,26 @@ function load() {
   if (loaded) return loaded;
   const tex = new THREE.TextureLoader();
   const t = (f, srgb = true) =>
-    new Promise((res) =>
+    new Promise((res, reject) =>
       tex.load(url(f), (x) => {
         if (srgb) x.colorSpace = THREE.SRGBColorSpace;
         x.anisotropy = 4;
         res(x);
-      }, undefined, () => res(null))
+      }, undefined, () => reject(new Error(`Could not load hero texture ${f}`)))
     );
+  const fetchPart = async (ext) => {
+    const r = await fetch(url(heroOutfitFile() + '.' + ext));
+    if (!r.ok) throw new Error(`Could not load hero ${ext} (${r.status})`);
+    return ext === 'bin' ? r.arrayBuffer() : r.json();
+  };
   loaded = Promise.all([
-    fetch(url(heroOutfitFile() + '.json')).then((r) => r.json()), // the outfit chosen (heroLook.js): each its own body and clothes
-    fetch(url(heroOutfitFile() + '.bin')).then((r) => r.arrayBuffer()),
+    fetchPart('json'),
+    fetchPart('bin'),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
-  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }));
+  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } })).catch((error) => {
+    loaded = null;
+    throw error;
+  });
   return loaded;
 }
 
@@ -192,7 +200,6 @@ export async function wearRealBody(m) {
 
   const group = new THREE.Group();
   group.name = 'real-hero';
-  m.group.add(group);
   m.group.updateMatrixWorld(true);
   const bindMatrix = m.group.matrixWorld.clone();
   const inverses = restRel.map((r) => new THREE.Matrix4().multiplyMatrices(bindMatrix, r).invert());
@@ -211,6 +218,8 @@ export async function wearRealBody(m) {
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(f32(p.skinWeight), 4));
     geo.setIndex(new THREE.BufferAttribute(p.big ? u32(p.index) : u16(p.index), 1));
     if (p.color) geo.setAttribute('color', new THREE.BufferAttribute(f32(p.color), 3));
+    if (p.name === 'clothes') fitTunic(geo, header.joints);
+    else addPoseTargets(geo, p.name, header.joints);
     const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.name = 'real-' + p.name;
@@ -224,6 +233,10 @@ export async function wearRealBody(m) {
     mesh.bind(skeleton, bindMatrix);
     meshes.push(mesh);
   }
-  m.real = { group, meshes, skeleton };
+  const details = heroDetails(meshes, m);
+  if (m.look) details.setLook(m.look);
+  hideClassic(m);
+  m.group.add(group);
+  m.real = { group, meshes, skeleton, ...details };
   return m.real;
 }

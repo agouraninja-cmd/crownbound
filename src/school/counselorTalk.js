@@ -1,5 +1,5 @@
 import { runTalk } from '../ui/talk.js';
-import { CONFIG } from '../state/config.js';
+import { wayToHall, COURTS } from '../scene/campus/plan.js';
 import {
   UNIVERSITY, COUNSELOR, CAMPUSES, RING, MAJORS, PICKING, GEN_ED, DOCTORAL, JOB_HUNT, HALLS, ROOMS,
   majorById, classById, majorsOfCampus, minorOf, degreeOf, pathsOfCampus, careersOf, codeRange, genEdCodes,
@@ -34,8 +34,8 @@ import { finishedClass, classProgress } from './progress.js';
 //     5 an internship or a job — JOB_HUNT's steps, his major's careers, the real
 //       places to look on a card he can click, a deed into his journal
 //     6 where things are — his next class, a class he names (its code or its
-//       title, typed: findClasses), a hall here, or another peak (by bridge, by
-//       blimp) — the owner, 2026-12-07: "make it so the counselor can show you
+//       title, typed: findClasses), a hall here, or another college via
+//       its teleport console — the owner, 2026-12-07: "make it so the counselor can show you
 //       where a certain class is that you are looking for"
 //   A menu of more than six goes in pages ("More…"): a list is never a wall.
 //
@@ -247,21 +247,14 @@ export function placeOf(classId, here) {
 // the way to a hall: "The Hall of Computer Science: east across the Great Lawn, the one with the copper dome."
 function wayTo(hall) {
   const H = HALLS[hall];
-  return `${cap(H.name)}${H.also ? ` (${H.also})` : ''}: ${H.where}${H.mark ? `, ${H.mark}` : ''}.`;
+  return `${cap(H.name)}${H.also ? ` (${H.also})` : ''}: ${wayToHall(hall, HALLS)}${H.campus === 'commons' && H.mark ? `, ${H.mark}` : ''}.`;
 }
 
-// how far another peak is: "Ironhold is two bridges away, by way of Keystone — or one blimp ride, 10 coins."
-function wayToPeak(there, here) {
-  const i = RING.indexOf(here);
-  const j = RING.indexOf(there);
-  const n = RING.length;
-  const fwd = (j - i + n) % n;
-  const steps = Math.min(fwd, n - fwd);
-  const via = CAMPUSES[RING[(i + (fwd <= n - fwd ? 1 : n - 1)) % n]].name;
-  const fare = CONFIG.travel?.blimp?.fare ?? 10;
-  const blimp = `one blimp ride from the dock, ${fare} coins`;
-  if (steps === 1) return `${peakName(there)} is the next peak over: one bridge, free to walk — or ${blimp}.`;
-  return `${peakName(there)} is ${NUMBER[steps] ?? steps} bridges away, by way of ${via} — or ${blimp}.`;
+// Directions match the actual walks and the console map.
+function wayToPeak(there) {
+  const court = COURTS.find(c => c.id === there);
+  const side = court ? (court.x < 0 ? 'the west gardens' : 'the east gardens') : 'the Great Lawn';
+  return `Look for ${peakName(there)} at ${side}. Or press E at a crystal console and choose it on the map.`;
 }
 
 // the classes of a list he has finished (lessons heard and test passed)
@@ -322,7 +315,7 @@ export async function counselorTalk(t, { campus = 'commons', card = () => {} } =
     } else await choose(ctx, false);
     await say('Sit at any desk in a classroom and your professor will begin. Ask questions any time — just hold V and speak.');
     await say('Write things down, too. Your notebook goes with you — even out of here, into the real world.');
-    await say(`${UNIVERSITY.short} is ten campuses on ten peaks, joined by bridges, with a blimp between them. Every one has a counselor.`);
+    await say(`${UNIVERSITY.short} has ten colleges on one mountain. The glowing crystals take you between gardens for free.`);
     await say('Come back any time: for a minor, a PhD, the road to a career, or help finding an internship or a job.');
     if (!ctx.point) pointAt(ctx, nextClassOf(school()));
     return ctx.point;
@@ -436,7 +429,7 @@ async function findMajor(ctx) {
   for (;;) {
     let m;
     if (ctx.here === 'commons') {
-      const p = await pickPeak(ctx, 'Wonderful. Which campus teaches it? Every peak has its own subjects.', { first: 'commons' });
+      const p = await pickPeak(ctx, 'Wonderful. Which campus teaches it? Each college has its own subjects.', { first: 'commons' });
       if (!p) return null;
       m = await majorFromPeak(ctx, p, `Which one? These are taught on ${peakName(p)}.`);
     } else {

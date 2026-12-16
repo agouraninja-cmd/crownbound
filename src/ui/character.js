@@ -6,7 +6,7 @@ import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, an, artById, artsOf, artSta
 import { homeOf, benchOf } from '../ascent/mentorTalk.js';
 import { buildPlayerMesh, applyLooks } from '../player/playerMesh.js';
 import { REAL_HERO } from '../player/heroLook.js';
-import { hideClassic, wearRealBody } from '../player/realHero.js';
+import { wearRealBody } from '../player/realHero.js';
 import { buildArmor } from '../player/armor.js';
 
 // The Character page (v5; The Four Masters; The Five Virtues, 2026-12-14): the second tab of the Esc
@@ -85,8 +85,6 @@ function buildStage(canvas) {
   scene.add(ground);
 
   const rig = buildPlayerMesh();
-  // the realistic hero (a test): the figure built in code hidden before the armour takes note of its meshes
-  if (REAL_HERO) hideClassic(rig);
   // at his ease: arms a little out from his sides, the weapon hand a touch forward
   rig.arms[0].upper.rotation.set(0.06, 0, -0.1);
   rig.arms[1].upper.rotation.set(-0.12, 0, 0.1);
@@ -113,12 +111,17 @@ function buildStage(canvas) {
       .then((real) => {
         if (stage !== s) {
           for (const m of real.meshes) { m.geometry.dispose(); m.material.dispose(); }
+          real.skeleton.dispose();
           return;
         }
         for (const m of real.meshes) {
-          const shared = m.material;
-          m.material = copy(shared);
-          shared.dispose();
+          // Materials are per rig. Give their shared texture sources
+          // separate GPU handles, disposed with this renderer.
+          const mat = m.material;
+          for (const key of ['map', 'normalMap']) {
+            if (mat[key]) mat[key] = copy(mat[key]);
+          }
+          own.set(mat, mat);
         }
         s.materials = [...own.values()];
       })
@@ -183,6 +186,7 @@ function frame() {
   stage.last = now;
   if (!stage.drag) stage.turn += dt * 0.5;
   stage.rig.group.rotation.y = stage.turn;
+  stage.rig.real?.update(dt);
   // he breathes
   const breath = Math.sin(now / 900) * 0.006;
   stage.rig.chest.position.y += (breath - (stage.breath ?? 0));
@@ -212,6 +216,7 @@ export function disposeCharacter() {
     if (o.isMesh || o.isSkinnedMesh) o.geometry?.dispose();
   });
   for (const m of stage.materials) m.dispose(); // (the stage's own copies: see buildStage)
+  stage.rig.real?.skeleton.dispose();
   stage.renderer.dispose();
   stage.renderer.forceContextLoss();
   stage = null;

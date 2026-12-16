@@ -25,6 +25,10 @@ const TAU = Math.PI * 2;
 const L1 = RIG.thigh;
 const L2 = RIG.shin;
 const LEG = L1 + L2;
+// Airborne poses and kicks are distances from the hip on the original
+// 0.52 unit leg. Retarget them to long legs before solving each knee.
+// Seats, stirrups and the ground are measured in the world instead.
+const LEG_SCALE = LEG / 0.52;
 const HIP_HEIGHT = RIG.waist + RIG.pelvis; // the hip joints above the ground, standing tall
 const REACH2 = (LEG * 0.995) ** 2; // the leg's full stretch, squared, a hair short of locked
 
@@ -37,7 +41,7 @@ const smooth = (x, a, b) => {
 const ease = (now, target, rate, dt) => now + (target - now) * (1 - Math.exp(-rate * dt));
 const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a stair's tread is felt for besides the heel
 
-// The realistic hero's gait (heroLook.js — a test). The figure built in code has short legs for his speeds and
+// The realistic hero's gait (heroLook.js). The figure built in code has short legs for his speeds and
 // scurries — quick steps, knees always folded, little bounce — which reads as a toy's run on a man of real
 // proportions. A real man's legs are half his height, so his own gait is a person's: about 2.9 steps a second at
 // a jog (the game's walk, 4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
@@ -257,7 +261,7 @@ const ABED = {
 // the waist to just above the earth; the pelvis rocks back onto the seat and
 // the chest leans in toward the warmth.
 const SEAT = {
-  pose: { drop: 0.42, pitch: -0.12, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.42, chestYaw: 0, chestRoll: 0,
+  pose: { drop: HIP_HEIGHT - 0.13, pitch: -0.12, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.42, chestYaw: 0, chestRoll: 0,
     headPitch: -0.12, headYaw: 0, swing0: -0.95, spread0: 0.3, elbow0: -0.9, swing1: -0.95, spread1: -0.3, elbow1: -0.9, grip: 0 },
   feet: [{ x: -0.085, z: 0.36, pitch: -0.2 }, { x: 0.085, z: 0.36, pitch: -0.2 }],
 };
@@ -267,7 +271,7 @@ const SEAT = {
 // onto a chair seat ~0.27 high; the thighs lie level, the shins stand, the
 // feet flat on the floor a thigh's length ahead.
 const DESK = {
-  pose: { drop: 0.29, pitch: -0.04, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.16, chestYaw: 0, chestRoll: 0,
+  pose: { drop: REAL_HERO ? HIP_HEIGHT - 0.395 : 0.29, pitch: -0.04, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.16, chestYaw: 0, chestRoll: 0,
     headPitch: -0.14, headYaw: 0, swing0: -0.55, spread0: 0.16, elbow0: -1.25, swing1: -0.55, spread1: -0.16, elbow1: -1.25, grip: 0 },
   feet: [{ x: -0.1, z: 0.27, pitch: 0 }, { x: 0.1, z: 0.27, pitch: 0 }],
 };
@@ -370,6 +374,9 @@ export function createPlayerAnimator(m) {
   const stroke = { ...BR_GLIDE }; // scratch: one moment of a stroke (the breaststroke's, the crawl's)
   const strokeFeet = [foot(), foot()]; // ...and its feet
   const hoistFeet = [foot(), foot()]; // scratch: the feet climbing out
+  let wRope = 0;
+  let ropeProgress = 0;
+  const hanging = [foot(), foot()];
   let wSwim = 0; // eased weight of the body afloat
   let wDive = 0; // ...of the dive, head first
   let wHoist = 0; // ...of climbing out onto a ledge
@@ -544,6 +551,21 @@ export function createPlayerAnimator(m) {
     }
   }
 
+  // The line passes just in front of his face. Upper and lower hands
+  // share that line, with the elbows bending out as his weight comes on.
+  function graspRope(w) {
+    m.chest.updateWorldMatrix(true, false);
+    toChest.copy(m.chest.matrixWorld).invert().multiply(m.group.matrixWorld);
+    for (let i = 0; i < 2; i++) {
+      const side = i ? 1 : -1;
+      target.set(side * 0.012, 1.60 + side * 0.047, 0.19).applyMatrix4(toChest);
+      target.x -= side * RIG.shoulderX;
+      target.y -= RIG.shoulderY;
+      elbowPole.set(side, -0.5, 0.1);
+      solveArm(i, elbowPole, w);
+    }
+  }
+
   // The crawl's arms, over and over: each goes round once a cycle, half a
   // cycle behind the other — reached long ahead, pulled down under him to his
   // hip, then lifted out of the water and swung round out at his side, the
@@ -616,6 +638,7 @@ export function createPlayerAnimator(m) {
   function update(dt, pl) {
     if (!(dt > 0)) return; // a zero-length step moves nothing
     clock += dt;
+    m.real?.update(dt, pl);
 
     // ---- what the body is doing, in its own frame (z ahead, x to side 1) ----
     const sin = Math.sin(pl.facing);
@@ -628,8 +651,10 @@ export function createPlayerAnimator(m) {
     const sc = m.look?.scale ?? 1;
     const speedW = Math.hypot(vF, vS);
     const speed = speedW / sc;
-    const dirF = speed > 0.05 ? vF / speed : 1;
-    const dirS = speed > 0.05 ? vS / speed : 0;
+    // Direction must be unit length. Only stride length scales with
+    // height or a tall player's feet will skate past the ground.
+    const dirF = speedW > 0.05 ? vF / speedW : 1;
+    const dirS = speedW > 0.05 ? vS / speedW : 0;
     const slopeF = pl.airborne ? 0 : pl.slope.x * sin + pl.slope.z * cos; // the ground's rise per unit ahead
     const slopeS = pl.airborne ? 0 : pl.slope.x * cos - pl.slope.z * sin;
     const lie = pl.lie01;
@@ -748,7 +773,7 @@ export function createPlayerAnimator(m) {
     const sway = Math.cos(TAU * midStance); // +1 over foot 0, −1 over foot 1
     const idle = 1 - g;
     const breath = Math.sin(clock * 1.7);
-    const shiftIdle = Math.sin(clock * 0.47) * 0.014 * idle; // weight wandering from foot to foot
+    const shiftIdle = Math.sin(clock * 0.47) * (R ? 0.025 : 0.014) * idle; // weight wandering from foot to foot
 
     pose.drop = stance - g * beat * (R ? lerp(R.bob[0], R.bob[1], run) : lerp(0.016, -0.016, run)) - breath * 0.003 * idle;
     pose.pitch = (R ? R.lean * run + R.sprintLean * sprint * g : 0.1 * run + 0.09 * sprint * g) + 0.12 * crouch + 0.1 * load +
@@ -764,6 +789,18 @@ export function createPlayerAnimator(m) {
     pose.headPitch = -0.7 * (pose.pitch + pose.chestPitch) + 0.1 * crouch;
     pose.headYaw = -0.8 * (pose.hipYaw + pose.chestYaw) + clamp(pl.turnRate * 0.05, -0.45, 0.45) +
       idle * (Math.sin(clock * 0.23) * 0.16 + Math.sin(clock * 0.71 + 2) * 0.06);
+    if (R) {
+      // Let the shoulders and ribcage lead a turn. Counter the pelvis' roll
+      // with the eyes, settle on the conversation partner, and keep a soft
+      // bend in the resting knee opposite the weighted hip.
+      const turn = clamp(pl.turnRate * 0.03, -0.22, 0.22);
+      pose.chestYaw += turn;
+      pose.headPitch += idle * Math.sin(clock * 0.87) * 0.028;
+      pose.headYaw *= pl.attend ? 0.15 : 1;
+      pose.hipRoll += shiftIdle * 1.1;
+      pose.chestRoll -= shiftIdle * 1.1;
+      pose.drop += 0.018 * idle;
+    }
     // the years bend his back; his head comes up to keep looking ahead
     const bent = m.look?.stoop ?? 0;
     pose.chestPitch += bent;
@@ -787,6 +824,16 @@ export function createPlayerAnimator(m) {
     const stickLine = lerp(-1.0, -1.5, run);
     pose.grip = clamp(stickLine - (pose.swing1 + pose.elbow1) + RIG.hold, WRIST.back, WRIST.snap);
     pose.twist = 0;
+
+    if (R && (pl.peaceful || pl.unarmed) && !pl.implement) {
+      // With both hands free, both elbows pump. Bring the forward hand
+      // slightly inward across the ribs while keeping the other clear.
+      pose.swing1 = -reachArm * pump - 0.1 * run - 0.2 * crouch - breath * 0.02 * idle;
+      pose.elbow1 = -Math.max(0.08, bend + 0.25 * g * pump);
+      pose.spread0 = -0.13 - 0.05 * run - 0.05 * crouch - 0.035 * g * pump;
+      pose.spread1 = 0.13 + 0.05 * run + 0.05 * crouch - 0.035 * g * pump;
+      pose.grip = 0;
+    }
 
     // ---- wading: leaned into the water, the arms held out and up over it ----
     if (wWade > 0.001) {
@@ -890,7 +937,7 @@ export function createPlayerAnimator(m) {
         const f = SEAT.feet[i];
         const s0 = seat[i];
         s0.x = f.x;
-        s0.z = f.z;
+        s0.z = f.z * LEG_SCALE;
         s0.y = RIG.ankle + slopeF * f.z + slopeS * f.x;
         s0.pitch = f.pitch - Math.atan(slopeF);
       }
@@ -907,7 +954,7 @@ export function createPlayerAnimator(m) {
         const f = DESK.feet[i];
         const s0 = seat[i];
         s0.x = f.x;
-        s0.z = f.z;
+        s0.z = R ? L1 + (i ? 0.025 : -0.04) : f.z;
         s0.y = RIG.ankle;
         s0.pitch = f.pitch;
       }
@@ -961,7 +1008,7 @@ export function createPlayerAnimator(m) {
       }
       mix(pose, TUCK.pose, wRoll);
       // the waist rides low, and a little higher as the shoulders go under
-      pose.drop += (0.26 - 0.1 * (1 - Math.cos(turn)) - pose.drop) * wRoll;
+      pose.drop += ((R ? 0.49 : 0.26) - 0.1 * (1 - Math.cos(turn)) - pose.drop) * wRoll;
       mixFeet(body, TUCK.feet, wRoll / Math.max(wRoll + bodyFeet, 1e-3));
       bodyFeet = 1 - (1 - bodyFeet) * (1 - wRoll);
     }
@@ -1055,6 +1102,41 @@ export function createPlayerAnimator(m) {
       bodyFeet = 1 - (1 - bodyFeet) * (1 - lie);
     }
 
+    // ---- a rope between platforms ----
+    // Tuck at the bottom of the arc, then reach the leading boot out
+    // toward the next platform. Keep the feet in the body's own frame.
+    wRope = ease(wRope, pl.ropeSwing ? 1 : 0, pl.ropeSwing ? 25 : 16, dt);
+    if (wRope > 0.001) {
+      if (pl.ropeSwing) ropeProgress = clamp(pl.ropeSwing.progress, 0, 1);
+      const tuck = Math.sin(Math.PI * ropeProgress);
+      const kick = smooth(ropeProgress, 0.23, 0.85);
+      pose.drop = lerp(pose.drop, R ? 0 : -0.24, wRope);
+      pose.pitch = lerp(pose.pitch, 0.035 - 0.115 * kick, wRope);
+      pose.bank *= 1 - wRope;
+      pose.chestPitch = lerp(pose.chestPitch, 0.09 * tuck, wRope);
+      pose.headPitch = lerp(pose.headPitch, -0.23 + 0.39 * kick, wRope);
+      pose.headYaw *= 1 - wRope;
+      pose.grip *= 1 - wRope;
+      for (let i = 0; i < 2; i++) {
+        const f = hanging[i];
+        f.x = i ? 0.01 : -0.01;
+        f.y = -0.46 + (i ? 0.12 : 0.2) * tuck;
+        f.z = lerp(i ? -0.17 : -0.06, i ? 0.05 : 0.2, kick);
+        f.pitch = 0.7 * (1 - kick);
+      }
+      mixFeet(body, hanging, wRope / Math.max(wRope + bodyFeet, 1e-3));
+      bodyFeet = 1 - (1 - bodyFeet) * (1 - wRope);
+    }
+
+    // Every off-ground target so far scales with leg length. Mounted,
+    // the stirrups instead stay at the horse's fixed height.
+    if (R && bodyFeet > 0) {
+      for (const f of body) {
+        f.x *= LEG_SCALE;
+        f.y *= LEG_SCALE;
+        f.z *= LEG_SCALE;
+      }
+    }
     // ---- in the saddle: the feet in the stirrups ----
     if (ride > 0.001) {
       mixFeet(body, RIDE.feet, ride / Math.max(ride + bodyFeet, 1e-3));
@@ -1115,7 +1197,9 @@ export function createPlayerAnimator(m) {
     if (spin !== 0) m.group.rotation.y = pl.facing + spin; // (player.js set it to his facing just before this)
     m.hips.rotation.set(0, pose.hipYaw, pose.hipRoll);
     m.chest.rotation.set(pose.chestPitch, pose.chestYaw, pose.chestRoll);
-    m.head.rotation.set(pose.headPitch, pose.headYaw, 0);
+    const balance = R && pl.mode === 'normal' && !pl.airborne && !pl.diving && !pl.ropeSwing
+      ? clamp(-(pose.bank + pose.chestRoll + pose.hipRoll) * 0.53, -0.1, 0.1) : 0;
+    m.head.rotation.set(pose.headPitch, pose.headYaw, balance);
     m.arms[0].upper.rotation.set(pose.swing0, 0, pose.spread0);
     m.arms[0].fore.rotation.x = pose.elbow0;
     m.arms[1].upper.rotation.set(pose.swing1, 0, pose.spread1);
@@ -1126,6 +1210,7 @@ export function createPlayerAnimator(m) {
     m.grip.rotation.set(held ? clamp(pose.grip, WRIST.back, WRIST.snap) : pose.grip, pose.twist, 0);
     if (wGrasp > 0.001) graspShaft(wGrasp);
     if (wHaul > 0.001 && handles) reachHandles(wHaul);
+    if (wRope > 0.001) graspRope(wRope);
     if (crawlW > 0.001) crawlArms(pl.strokePhase, crawlW);
     if (wHoist > 0.001 && ledge) plantHands(ledge, wHoist * (1 - smooth(pl.hoist ? pl.hoist.t : 1, 0.85, 1)));
 
@@ -1172,7 +1257,7 @@ export function createPlayerAnimator(m) {
     // stand him up fresh (respawn): no leftover lean, sink or half-blended layer
     reset() {
       wAir = wRoll = wBlow = wWork = wGrasp = wKnock = wHaul = wPlough = stoop = load = wArt = 0;
-      wSwim = wDive = wHoist = wUnder = wWade = 0;
+      wRope = wSwim = wDive = wHoist = wUnder = wWade = 0;
       blowT = 1;
       lastVx = lastVz = 0;
       for (const s of [bounce, leanF, leanS, reelF, reelS, rise]) s.x = s.v = 0;

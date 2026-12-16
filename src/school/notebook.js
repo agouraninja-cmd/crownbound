@@ -1,4 +1,5 @@
 import './school.css';
+import { wayToHall } from '../scene/campus/plan.js';
 import { esc, rich } from './rich.js';
 import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school, homeworkAll, homeworkWaiting } from '../state/state.js';
 import {
@@ -548,8 +549,9 @@ const andList = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join('
 function hallHtml(h, book) {
   const H = HALLS[h];
   const P = CAMPUSES[H.campus];
+  const where = wayToHall(h, HALLS);
   let html = `<div class="sc-hall-head"><h3>${esc(cap(H.name))}${H.also ? ` <span class="sc-hall-also">— ${esc(H.also)}</span>` : ''}</h3>
-    <p class="sc-hall-where">${esc(H.subject ?? '')}${H.subject ? ' · ' : ''}${esc(cap(H.where))}${H.mark ? `, ${esc(H.mark)}` : ''}${P && !String(H.where).includes(P.name) ? ` — ${esc(P.name)}` : ''}.</p>
+    <p class="sc-hall-where">${esc(H.subject ?? '')}${H.subject ? ' · ' : ''}${esc(cap(where))}${H.campus === 'commons' && H.mark ? `, ${esc(H.mark)}` : ''}${P && !String(where).includes(P.name) ? ` — ${esc(P.name)}` : ''}.</p>
     <p class="sc-hall-rooms">${hallRooms(h)}</p></div>`;
   const classes = classesOfHall(h);
   // by subject (two codes of one subject under one heading), each by level
@@ -602,7 +604,7 @@ function mineHtml(book) {
   const field = majorById(book?.phd?.field);
   const ge = GEN_ED.classes;
   let html = `<div class="sc-degree mine"><h4 class="sc-dept">Your studies</h4>`;
-  if (!major && !minor && !field) html += `<p class="sc-blurb">${book?.track === 'gened' ? 'General education for now — no major yet.' : 'No major chosen yet.'} Any counselor can help you choose: there is one on every peak.</p>`;
+  if (!major && !minor && !field) html += `<p class="sc-blurb">${book?.track === 'gened' ? 'General education for now — no major yet.' : 'No major chosen yet.'} Any counselor can help you choose: there is one in every college.</p>`;
   if (major) {
     const ids = degreeOf(major.id);
     html += `<p class="sc-blurb"><span class="sc-mine">your major</span> <b>${esc(major.name)}</b> — ${finishedOf(ids, book)} of ${ids.length} classes finished, on ${esc(peakOf(major.campus))}.${elsewhereLine(ids, major.campus) ? ` ${elsewhereLine(ids, major.campus)}` : ''}</p><p class="sc-chips">${programRow(ids, book)}</p>`;
@@ -667,7 +669,7 @@ function degreesHtml(book, campus, query) {
     // the doctorate is no major of a peak: asked for by name, its own box comes first
     const phd = /^(ph\.?d\.?|doctor(ate|al)?|graduate|grad)\b/.test(q) || (q.length >= 3 && plainWords(DOCTORAL.short).includes(q));
     if (phd) html += doctorateHtml(book);
-    if (!hits.length) return html || `<p class="sc-empty">No degree matches “${esc(query)}”. Try a subject, a job, a class’s code, or a peak’s name.</p>`;
+    if (!hits.length) return html || `<p class="sc-empty">No degree matches “${esc(query)}”. Try a subject, a job, a class’s code, or a college’s name.</p>`;
     for (const c of RING) {
       const here = hits.filter((m) => m.campus === c);
       if (!here.length) continue;
@@ -709,10 +711,10 @@ export function openCatalogue({ hall = null, campus = null } = {}) {
   return new Promise((resolve) => {
     const root = mount(`
       <h2>Course Catalogue</h2>
-      <p class="sc-sub">${esc(UNIVERSITY.name)} — ten campuses on ten peaks. Sit at any desk in a classroom to begin; classes build on each other, but you may sit in on any of them.</p>
-      <div class="sc-peaks" role="tablist" aria-label="The peaks">${RING.map((c) => `<button data-peak="${c}" role="tab" title="${esc(CAMPUSES[c].college)}"><b>${esc(CAMPUSES[c].name)}</b><span>${esc(CAMPUSES[c].plain.replace(/^the /, ''))}</span></button>`).join('')}<button data-peak="degrees" class="sc-peak-degrees" role="tab" title="Your studies and every degree"><b>Degrees</b><span>majors, minors, PhD</span></button></div>
+      <p class="sc-sub">${esc(UNIVERSITY.name)} — ten colleges on one mountain. Sit at any desk in a classroom to begin; classes build on each other, but you may sit in on any of them.</p>
+      <div class="sc-peaks" role="tablist" aria-label="Colleges">${RING.map((c) => `<button data-peak="${c}" role="tab" title="${esc(CAMPUSES[c].college)}"><b>${esc(CAMPUSES[c].name)}</b><span>${esc(CAMPUSES[c].plain.replace(/^the /, ''))}</span></button>`).join('')}<button data-peak="degrees" class="sc-peak-degrees" role="tab" title="Your studies and every degree"><b>Degrees</b><span>majors, minors, PhD</span></button></div>
       <div class="sc-tabs" role="tablist" data-halls></div>
-      <div class="sc-find hidden" data-find><input type="search" data-search placeholder="Search every degree — a subject, a job, a peak…" aria-label="Search the degrees" /></div>
+      <div class="sc-find hidden" data-find><input type="search" data-search placeholder="Search every degree — a subject, a job, a college…" aria-label="Search the degrees" /></div>
       <div class="sc-body" data-body></div>
       <div class="sc-foot"><span class="sc-left" data-count></span><button class="sc-btn primary" data-close>Close</button></div>`);
     const body = root.querySelector('[data-body]');
@@ -742,7 +744,7 @@ export function openCatalogue({ hall = null, campus = null } = {}) {
         const list = hallsOn(peak);
         tabs.innerHTML = list.map((x) => `<button data-hall="${x}" role="tab" class="${x === h ? 'on' : ''}" aria-selected="${x === h}" title="${esc(cap(HALLS[x].name))}">${esc(tabName(x))}</button>`).join('');
         find.classList.add('hidden');
-        body.innerHTML = h ? hallHtml(h, b) : '<p class="sc-empty">No classes are taught on this peak yet.</p>';
+        body.innerHTML = h ? hallHtml(h, b) : '<p class="sc-empty">No classes are taught at this college yet.</p>';
         count.textContent = `${peakOf(peak)}: ${classesOfCampus(peak).length} classes in ${list.length} hall${list.length === 1 ? '' : 's'}`;
       }
       body.scrollTop = 0;

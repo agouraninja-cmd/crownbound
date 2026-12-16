@@ -1,4 +1,4 @@
-import { REAL_HERO } from './heroLook.js';
+import { REAL_HERO, heroOutfitId } from './heroLook.js';
 import * as THREE from 'three';
 import { mesh, bake, hull, tone } from '../scene/meshUtils.js';
 import { box, cyl, LEATHER, WOOD, WOOD_DARK, WOOD_PALE, PAGE, INK, ROPE } from '../scene/kit.js';
@@ -947,6 +947,37 @@ function crossbowLine(arm, out) {
   return out;
 }
 
+// A pin at the throat and two leather cuffs, worn over all four fitted
+// outfits. The enamel shows the title and each rank adds a band of metal.
+// These attach to the same joints in the portrait and the world.
+function dressReal(wear, rig) {
+  const hooded = ['hood', 'shepherd'].includes(heroOutfitId());
+  const dyes = { sword: MADDER, wizard: WOAD, artificer: YELLOW, dragic: PURPLE, meric: MOSS };
+  for (const [path, dye] of Object.entries(dyes)) {
+    wear(path, [0, 1, 2], rig.chest, (g) => {
+      const pin = new THREE.Group();
+      pin.position.set(0, 0.27, hooded ? 0.154 : 0.124);
+      pin.rotation.x = -0.36;
+      pin.add(mesh(tube(0.042, 0.044, 0.011, 16), BRASS, { rx: Math.PI / 2 }));
+      pin.add(mesh(tube(0.035, 0.036, 0.009, 16), dye, { z: 0.006, rx: Math.PI / 2 }));
+      for (let j = 0; j < 4; j++) {
+        const a = j * TAU / 4;
+        put(pin, new THREE.OctahedronGeometry(0.013), GOLD, { x: 0.014 * Math.sin(a), y: 0.014 * Math.cos(a), z: 0.011, rz: -a, sx: 0.54, sz: 0.38 });
+      }
+      g.add(pin);
+    });
+    for (const arm of rig.arms) {
+      wear(path, [0, 1, 2], arm.fore, (g) => {
+        put(g, tube(0.047, 0.035, 0.135, 16), HIDE_DARK, { y: -0.144, z: 0.024 });
+        put(g, tube(0.046, 0.044, 0.021, 16), dye, { y: -0.109, z: 0.024 });
+        put(g, tube(0.038, 0.037, 0.008, 16), BRASS, { y: -0.20, z: 0.024 });
+      });
+      wear(path, [1, 2], arm.fore, (g) => put(g, tube(0.048, 0.047, 0.012, 16), STEEL, { y: -0.088, z: 0.024 }));
+      wear(path, [2], arm.fore, (g) => put(g, tube(0.044, 0.043, 0.012, 16), GOLD, { y: -0.129, z: 0.024 }));
+    }
+  }
+}
+
 // ---------- dressing a rig ----------
 // rig: what buildPlayerMesh() returns.
 export function buildArmor(rig) {
@@ -956,7 +987,7 @@ export function buildArmor(rig) {
   // one piece of an outfit, on the joint it covers. hides: it stands in for the
   // body's own mesh there. headgear: put off while he is crowned.
   function wear(path, tiers, joint, build, { hides = false, headgear = false } = {}) {
-    if (!bodies.has(joint)) bodies.set(joint, joint.children.filter((c) => c.isMesh && c.visible));
+    if (hides && !bodies.has(joint)) bodies.set(joint, joint.children.filter((c) => c.isMesh && c.visible));
     const g = new THREE.Group();
     build(g);
     bake(g);
@@ -977,17 +1008,20 @@ export function buildArmor(rig) {
     }
     pieces.push({ g, path, tiers, joint, hides, headgear, top });
   }
-  dressSword(wear, rig);
-  dressWizard(wear, rig);
-  dressArtificer(wear, rig);
-  dressDragic(wear, rig);
-  dressMeric(wear, rig);
+  if (REAL_HERO) dressReal(wear, rig);
+  else {
+    dressSword(wear, rig);
+    dressWizard(wear, rig);
+    dressArtificer(wear, rig);
+    dressDragic(wear, rig);
+    dressMeric(wear, rig);
+  }
 
   const crownOn = new THREE.Group();
   crown(crownOn);
   bake(crownOn);
   crownOn.visible = false;
-  // on the realistic hero's real-sized head (a test): smaller, and lower on the head's pivot
+  // on the realistic hero's real-sized head: smaller, and lower on the head's pivot
   if (REAL_HERO) { crownOn.scale.setScalar(0.52); crownOn.position.set(0, 0.035, 0.012); }
   rig.head.add(crownOn);
 
@@ -999,8 +1033,7 @@ export function buildArmor(rig) {
     const rank = Math.max(0, Math.min(2, Math.round(tier) || 0));
     const covered = new Set();
     for (const p of pieces) {
-      // (the realistic hero — a test — wears no outfit yet: these are cut for the figure built in code)
-      p.on = !REAL_HERO && p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
+      p.on = p.path === path && p.tiers.includes(rank) && !(p.headgear && crowned);
       p.g.visible = p.on && !(p.headgear && doffed);
       if (p.g.visible && p.hides) covered.add(p.joint);
     }
@@ -1080,7 +1113,7 @@ export function buildArmor(rig) {
   // worn(): what he has on now — { path, tier, crowned, pieces: how many pieces of it are shown }
   // how much taller his headgear makes him than his bare hair (0.36 over the head's pivot), in the head's own frame:
   // hat (the outfit's, while it is on), crown (once he is crowned: it is never taken off)
-  const HAIR_TOP = 0.36;
+  const HAIR_TOP = REAL_HERO ? 0.235 : 0.36;
   crownOn.updateMatrix();
   let crownTop = -Infinity;
   crownOn.traverse((o) => {

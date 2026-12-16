@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { mesh, hull, roughen, soup, tintFaces } from '../meshUtils.js';
-import { GROTTO, TUNNEL, FALLS, FALLS_TOP, LIBRARY_BOX } from './terrain.js';
+import { mesh, hull, roughen, soup, tintFaces, makeRng } from '../meshUtils.js';
+import { GROTTO, TUNNEL, FALLS, FALLS_TOP, LIBRARY_BOX, SUMMIT_STAIR } from './terrain.js';
 import { rockFace } from './walls.js';
-import { wall, doorLeaf, lantern, stoneTone, SAND, SAND_LIGHT, SAND_DARK, PAVING, PAVING_DARK } from './stone.js';
+import { plantOn } from './jungle.js';
+import { drape } from './vines.js';
+import { wall, doorLeaf, lantern, stoneTone, SAND, SAND_LIGHT, SAND_DARK, OAK, OAK_DARK, BRASS, PAVING, PAVING_DARK } from './stone.js';
 import { createSign } from './signs.js';
 
 // What is cut into the crag and hung on it: the lip the falls pour over; the
@@ -13,7 +15,7 @@ import { createSign } from './signs.js';
 // trail may stand at the lip, in the stream where it pours over, and jump.
 //
 //   faceOpenings(run, a, y)   true where the crag's face is left open (the grotto's mouth, the door)
-//   buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) → { lights, rooms, spots }
+//   buildCrag({ g, rock, floors, colliders, boxes, rng, signs, garden, vineStrands }) → { lights, rooms, spots }
 
 const ROCK = 0xbca27c;
 const ROCK_DARK = 0x8f7d66;
@@ -35,11 +37,92 @@ const rockBox = (w, h, d, seed) => {
   return geo;
 };
 
-export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
+// Mist gardens cling to the face in staggered bands. The low ledges
+// stop on either side of the doors and stay above the swimmers' heads.
+// Fold into the wind-blown foliage and vines already drawn for the campus.
+function mistGardens(garden, strands) {
+  const rng = makeRng(730);
+  for (const [x0, x1, height, length] of [
+    [-45.8, -41.3, 6.5, 5.2], [-43.7, -37.8, 11, 5], [-38.1, -34.3, 4.1, 3.4],
+    [-36.7, -33, 14.3, 4.4], [-34.4, -28, 9.1, 6.4], [-29.5, -25.6, 5.2, 3.4],
+    [-29, -23.5, 12.5, 5.5], [-25.7, -23.6, 7.8, 3.2],
+    [-15.5, -13.4, 6.4, 4.3], [-15.7, -11.3, 12.4, 5.6],
+    [-12.4, -8.3, 7.1, 1.7], [-9.8, -6.5, 10.3, 4.3],
+  ]) {
+    const n = Math.ceil(x1 - x0);
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + (x1 - x0) * i / n;
+      const y = height + 0.33 * Math.sin(x * 0.96);
+      const z = FALLS.face + 0.51 + 0.25 * rng();
+      plantOn(garden, 'rock', x, y - 0.41, z - 0.4, { rng, size: 0.9 + 0.28 * rng() });
+      plantOn(garden, i % 3 ? 'shrub' : 'ear', x, y, z, {
+        rng, size: 1.25, bloom: i % 2 ? 0xf87086 : null,
+      });
+      if (i % 2) plantOn(garden, 'fern', x, y, z + 0.24, { rng, size: 1.5 });
+      strands.push(...drape([x - 0.35, z + 0.34], [x + 0.35, z + 0.34], y, [0, 1], {
+        rng, every: 0.4, len: [0.96, length], gaps: 0.26,
+      }));
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const z = -41.4 + i * 1.08;
+    plantOn(garden, i % 3 ? 'shrub' : 'bamboo', -48.83, 0, z, { rng, bloom: 0xffaca3, size: 1.45 });
+    plantOn(garden, 'fern', -48.5, 0, z + 0.25, { rng, size: 1.2 });
+  }
+}
+
+// The old west-bank path now spans the inlet. Its central span is high
+// enough to swim under. The rails follow the ramps instead of blocking boats
+// or swimmers all the way down to the bed.
+function inletBridge(g, floors, colliders) {
+  const x = -32;
+  const levels = [[-42, 0.02], [-37.8, 2.15], [-33.6, 2.15], [-29.4, 0.02]];
+  for (let i = 1; i < levels.length; i++) {
+    const [za, ya] = levels[i - 1];
+    const [zb, yb] = levels[i];
+    const yAt = (t) => ya + t * (yb - ya);
+    const zAt = (t) => za + t * (zb - za);
+    const rx = -Math.atan2(yb - ya, zb - za);
+    const length = Math.hypot(yb - ya, zb - za);
+    floors.ramp({ minX: x - 1, maxX: x + 1, minZ: za, maxZ: zb, axis: 'z', y0: ya, y1: yb });
+    for (let j = 0; j < 14; j++) {
+      const t = (j + 0.5) / 14;
+      g.add(mesh(new THREE.BoxGeometry(2.1, 0.105, length / 14 - 0.012), j % 2 ? OAK : 0x99613d, { x, y: yAt(t) - 0.04, z: zAt(t), rx }));
+    }
+    for (const side of [x - 0.94, x + 0.94]) {
+      for (const h of [-0.14, 0.5, 1]) {
+        g.add(mesh(new THREE.BoxGeometry(0.12, h < 0 ? 0.17 : 0.075, length + 0.05), h === 1 ? BRASS : OAK_DARK, { x: side, y: yAt(0.5) + h, z: zAt(0.5), rx }));
+      }
+      for (let j = 0; j < 4; j++) {
+        const t = j / 3;
+        if (j !== 0 || i === 1) {
+          g.add(mesh(new THREE.BoxGeometry(0.12, 1.26, 0.12), OAK_DARK, { x: side, y: yAt(t) + 0.46, z: zAt(t) }));
+          g.add(mesh(new THREE.CylinderGeometry(0.06, 0.11, 0.14, 5), BRASS, { x: side, y: yAt(t) + 1.14, z: zAt(t) }));
+        }
+        if (j < 3) colliders.push({ minX: side - 0.07, maxX: side + 0.07, minZ: zAt(t), maxZ: zAt(t + 1 / 3), y0: Math.min(yAt(t), yAt(t + 1 / 3)), y1: Math.max(yAt(t), yAt(t + 1 / 3)) + 1.2 });
+      }
+      if (i === 2) for (const z of [za, zb]) {
+        g.add(mesh(new THREE.CylinderGeometry(0.14, 0.24, 5.1, 8), OAK_DARK, { x: side, y: -0.5, z }));
+        colliders.push({ x: side, z, r: 0.16, y0: -3.1, y1: 2.2 });
+        lantern(g, { x: side, y: 3.56, z, chain: 0 });
+      }
+    }
+  }
+}
+
+export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs, garden, vineStrands }) {
   const lights = [];
   const spots = [];
   const G = GROTTO;
   const T = TUNNEL;
+  inletBridge(g, floors, colliders);
+  if (garden && vineStrands) mistGardens(garden, vineStrands);
+  // The south bank rises into thick jungle. Stop the eye just before
+  // its overhanging ferns, including on either side of the sandy cove.
+  for (const [minX, maxX, minZ, maxZ] of [
+    [-33, -22, -21.45, -18], [-22, -10, -17.55, -16.6], [-10, -6, -21.45, -18],
+    [-22, -21.65, -21, -17], [-10.35, -10, -21, -17],
+  ]) boxes.push({ minX, maxX, minY: -1, maxY: 5, minZ, maxZ });
 
   // ---------- the lip of the falls ----------
   {
@@ -103,6 +186,21 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
     colliders.push({ minX: G.x0, maxX: -22, minZ: G.z0 - 0.3, maxZ: G.z0 + 0.1, y0: -1, y1: 6 }, { minX: -18, maxX: G.x1, minZ: G.z0 - 0.3, maxZ: G.z0 + 0.1, y0: -1, y1: 6 });
     // the water gate: a dressed arch, two steps up to the library's floor
     wall(g, { axis: 'x', at: G.z0 + 0.12, from: -22.9, to: -17.1, y0: G.ledge, y1: G.ceil, t: 0.3, openings: [{ a0: -22, a1: -18, b0: G.ledge, b1: 4.4, arch: true }], rng });
+    // The whole width of the arch is a swim-in landing. Twin lights
+    // leading through the curtain mark its edges from out in the lake.
+    for (const x of [S.x0 - 0.17, S.x1 + 0.17]) {
+      for (const z of [-43.3, -45.8]) {
+        g.add(mesh(new THREE.CylinderGeometry(0.09, 0.13, 6, 6), OAK_DARK, { x, y: -2.6, z }));
+        g.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.1, 8), BRASS, { x, y: 0.4, z }));
+        lantern(g, { x, y: 0.69, z, chain: 0 });
+        colliders.push({ x, z, r: 0.13, y0: -6, y1: 1.1 });
+      }
+    }
+    for (const x of [-21.3, -18.7]) g.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.13, 6), BRASS, { x, y: 4.29, z: G.z0 + 0.4 }));
+    const gateName = createSign({ width: 3.4, height: 0.55, frame: BRASS });
+    gateName.group.position.set(-20, 3.63, G.z0 + 0.4);
+    gateName.write({ title: 'Library  •  Lantern Café' }, { atOnce: true });
+    signs.push(gateName);
     // the roof, rough underneath, with stone hanging from it
     const roof = rockBox(G.x1 - G.x0 + 0.8, 1.4, G.z1 - G.z0 + 0.3, 9);
     tintFaces(roof, (x, y, z, ny, c) => c.setHex(ROCK_DARK).multiplyScalar(0.8 + ny * 0.2));
@@ -127,11 +225,12 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
     const face = FALLS.face;
     // the doorway: a dressed sandstone front set into the rock, its arch ringed in pale stone
     wall(g, { axis: 'x', at: face + 0.18, from: T.x0 - 0.7, to: T.x1 + 0.7, y0: -0.2, y1: 4.0, t: 0.5, openings: [{ a0: T.x0, a1: T.x1, b0: T.floor, b1: T.ceil, arch: true }], rng });
-    g.add(mesh(new THREE.BoxGeometry(T.x1 - T.x0 + 1.8, 0.2, 0.7), SAND_LIGHT, { x: (T.x0 + T.x1) / 2, y: 4.05, z: face + 0.2 }));
+    g.add(mesh(new THREE.BoxGeometry(T.x1 - T.x0 + 1.8, 0.2, 1.05), SAND_LIGHT, { x: (T.x0 + T.x1) / 2, y: 4.05, z: face + 0.47 }));
     colliders.push({ minX: T.x0 - 0.7, maxX: T.x0, minZ: face - 0.1, maxZ: face + 0.45, y0: -1, y1: 4 }, { minX: T.x1, maxX: T.x1 + 0.7, minZ: face - 0.1, maxZ: face + 0.45, y0: -1, y1: 4 });
     // its name over it
     const name = createSign({ width: 2.6, height: 0.62, frame: 0xc9a14a });
-    name.group.position.set((T.x0 + T.x1) / 2, 4.6, face + 0.5);
+    name.group.position.set((T.x0 + T.x1) / 2, 4.51, face + 0.76);
+    for (const x of [T.x0, T.x1]) g.add(mesh(new THREE.BoxGeometry(0.1, 0.4, 0.11), OAK_DARK, { x, y: 4.25, z: face + 0.69 }));
     name.write({ title: 'The Library' }, { atOnce: true });
     signs.push(name);
     // the doors, folded back inside against the tunnel's walls
@@ -171,7 +270,8 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
     const rail = (minX, maxX, minZ, maxZ) => colliders.push({ minX, maxX, minZ, maxZ, y0: T.y - 0.6, y1: T.y + 1.6 });
     rail(T.x0, -22.2, FALLS.face - 0.1, FALLS.face + 0.1); // west of the lip
     rail(-16.8, T.x1, FALLS.face - 0.1, FALLS.face + 0.1); // east of it, over the dry door
-    rail(T.x0, T.x1, T.z0 - 0.12, T.z0 + 0.08); // north, where the cleft runs on over the library
+    rail(T.x0, SUMMIT_STAIR.x0, T.z0 - 0.12, T.z0 + 0.08);
+    rail(SUMMIT_STAIR.x1, T.x1, T.z0 - 0.12, T.z0 + 0.08);
     // slabs of pale rock, worn flat, on either side of the stream
     const flat = (x, z, w, d, ry, seed) => {
       const geo = rockBox(w, 0.34, d, seed);
@@ -191,7 +291,7 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
       rock.add(geo, { x, y: T.y + 0.12, z, ry: x });
     }
     // boulders against the crag behind, moss on their backs
-    for (const [x, z, s, seed] of [[-26.3, -47.6, 0.9, 41], [-15.2, -47.6, 0.8, 42], [-9.0, -47.5, 1.0, 43], [-12.6, -47.8, 0.6, 44]]) {
+    for (const [x, z, s, seed] of [[-26.3, -47.6, 0.9, 41], [-15.2, -47.6, 0.8, 42], [-9.0, -47.5, 1.0, 43]]) {
       const b = soup(new THREE.DodecahedronGeometry(s, 0));
       roughen(b, 0.14, seed);
       tintFaces(b, (cx, cy, cz, ny, c) => c.setHex(ny > 0.6 ? 0x6f8a45 : ROCK).multiplyScalar(0.82 + ny * 0.2));
