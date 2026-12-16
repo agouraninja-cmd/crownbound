@@ -3649,3 +3649,227 @@ export const ENG201 = [
     },
   },
 ];
+
+// The final test: twenty questions of its own, never asked by a lesson's check (the first ten on unit 1, the rest on units 2–4).
+export const EXAM = [
+  {
+    "ask": "Which search would best narrow results on turning empty offices into housing?",
+    "replies": [
+      "office OR housing OR city",
+      "\"office conversion\" AND housing AND downtown",
+      "offices",
+      "the best thing to do about empty offices"
+    ],
+    "right": 1,
+    "why": "Quotation marks keep a phrase together and AND requires every term, so the results narrow. OR widens a search."
+  },
+  {
+    "ask": "Which is a secondary source on a 1919 strike?",
+    "replies": [
+      "A worker's diary from 1919",
+      "A newspaper photo taken at the strike",
+      "The union's 1919 meeting minutes",
+      "A historian's 2015 book about the strike"
+    ],
+    "right": 3,
+    "why": "Primary sources are firsthand records from the time. A later historian's book analyzes them, which makes it secondary."
+  },
+  {
+    "ask": "What does it mean that a journal article was peer reviewed?",
+    "replies": [
+      "Other experts checked it before it was published",
+      "The author's friends read and liked it",
+      "Readers rated it online after it appeared",
+      "It contains no bias of any kind"
+    ],
+    "right": 0,
+    "why": "Peer review means experts in the field checked the work before publication. It raises trust but does not make a source perfect."
+  },
+  {
+    "ask": "When does the lesson say a direct quote is the best choice?",
+    "replies": [
+      "When you need one number from a long report",
+      "Whenever a source is hard to understand",
+      "When the exact wording itself matters",
+      "When you want to fill out a paragraph"
+    ],
+    "right": 2,
+    "why": "Quote when the wording matters. Paraphrase for detail, and summarize for the big idea."
+  },
+  {
+    "ask": "Which of these is plagiarism?",
+    "replies": [
+      "Quoting a sentence and citing it",
+      "Summarizing a study and citing it",
+      "Using a writer's idea in your own words with no credit",
+      "Saying water freezes at 32°F without a source"
+    ],
+    "right": 2,
+    "why": "Plagiarism covers ideas, not only words. Common knowledge, like the freezing point of water, needs no citation."
+  },
+  {
+    "ask": "In an APA reference list, how is a journal article's title written?",
+    "replies": [
+      "In sentence case: only the first word and proper nouns capitalized",
+      "In title case: every major word capitalized",
+      "In all capital letters",
+      "In quotation marks, with title case"
+    ],
+    "right": 0,
+    "why": "APA uses sentence case for article titles. MLA uses title case and puts the title in quotation marks."
+  },
+  {
+    "ask": "What is a hanging indent in a Works Cited or References list?",
+    "replies": [
+      "Every line indented the same amount",
+      "The first line indented and the rest flush left",
+      "The whole list centered on the page",
+      "The first line flush left and later lines indented"
+    ],
+    "right": 3,
+    "why": "Both MLA and APA use a hanging indent, so the first word of each entry, usually the author, stands out."
+  },
+  {
+    "ask": "In an argument, what is the warrant?",
+    "replies": [
+      "The date the source was published",
+      "The explanation of why the evidence proves the claim",
+      "The strongest objection to the claim",
+      "The list of works cited"
+    ],
+    "right": 1,
+    "why": "Evidence does not explain itself. The warrant is the link that says how the evidence supports the claim."
+  },
+  {
+    "ask": "Which claim is qualified to fit limited evidence?",
+    "replies": [
+      "In some mid-size cities, office conversions have added housing.",
+      "Office conversions solve every housing problem.",
+      "Office conversions never work anywhere.",
+      "Every downtown will recover through conversions."
+    ],
+    "right": 0,
+    "why": "'In some mid-size cities' limits the claim to what the evidence shows. A qualified claim is more believable."
+  },
+  {
+    "ask": "What is a straw man in an argument?",
+    "replies": [
+      "The strongest version of the other side",
+      "A fair concession to the critics",
+      "A weak version of the other side, set up to knock down",
+      "A statistic that has no source"
+    ],
+    "right": 2,
+    "why": "A straw man answers an argument nobody made. A strong rebuttal faces the best objection, stated fairly."
+  },
+  {
+    "ask": "Which three questions does the lesson use to screen a source in about a minute?",
+    "replies": [
+      "How long is it, how old, and how popular?",
+      "Is it free, short and recent?",
+      "Does it agree with me, and is it well designed?",
+      "Who made it, how do they know, and what do they gain?"
+    ],
+    "right": 3,
+    "why": "Who made it, how they know and what they gain tell you quickly whether a source deserves a closer read."
+  },
+  {
+    "ask": "In a quotation, what do square brackets show?",
+    "replies": [
+      "Words the writer cut out",
+      "Words you added or changed for clarity",
+      "A quote inside a quote",
+      "The page number"
+    ],
+    "right": 1,
+    "why": "Brackets mark your own additions. An ellipsis marks cut words. Neither may change what the author meant."
+  },
+  {
+    "ask": "Why must you open and read every source an AI tool suggests?",
+    "replies": [
+      "AI tools only suggest old sources",
+      "Opened sources load faster the next time",
+      "Tool-made references can be invented",
+      "Instructors always ask for a screenshot"
+    ],
+    "right": 2,
+    "why": "A reference from a tool may not exist. Cite only sources you have found, opened and read."
+  },
+  {
+    "ask": "A rate rose from 10% to 15%. Which statement is accurate?",
+    "replies": [
+      "It rose 5 percentage points, a 50% increase.",
+      "It rose 5%, a 5-point increase.",
+      "It rose 15 percentage points.",
+      "It rose 50 percentage points."
+    ],
+    "right": 0,
+    "why": "The gap is 5 percentage points. As a percent change, 5 is half of 10, so the rate rose 50%."
+  },
+  {
+    "ask": "'If we allow one food truck downtown, soon the streets will be nothing but trucks.' Which flaw is this?",
+    "replies": [
+      "False dilemma",
+      "Slippery slope",
+      "Appeal to authority",
+      "Hasty generalization"
+    ],
+    "right": 1,
+    "why": "A slippery slope claims one small step must lead to an extreme without showing why."
+  },
+  {
+    "ask": "In a briefing memo, how should you present a figure you only estimated?",
+    "replies": [
+      "State it as a fact to sound confident",
+      "Leave it out of the memo entirely",
+      "Round it up so it looks stronger",
+      "Label it an estimate and give a range"
+    ],
+    "right": 3,
+    "why": "Say what you know, what you estimate and what you do not know. A labeled range is honest and still useful."
+  },
+  {
+    "ask": "Which survey question is leading?",
+    "replies": [
+      "Don't you agree our new menu is better?",
+      "How often do you visit in a month?",
+      "Which day do you usually shop?",
+      "How far do you travel to get here?"
+    ],
+    "right": 0,
+    "why": "It pushes the person toward 'yes.' A fair question uses neutral words and asks one thing at a time."
+  },
+  {
+    "ask": "In the SIFT method, what does the T stand for?",
+    "replies": [
+      "Test the website's design",
+      "Tell a friend about the claim",
+      "Trace the claim to its origin",
+      "Type it into a search engine"
+    ],
+    "right": 2,
+    "why": "SIFT is stop, investigate the source, find better coverage, and trace claims, quotes and media back to where they began."
+  },
+  {
+    "ask": "How should a thirty-second pitch for a proposal end?",
+    "replies": [
+      "With a summary of the research",
+      "With a thank-you and nothing more",
+      "With a list of the sources used",
+      "With a specific amount and a date"
+    ],
+    "right": 3,
+    "why": "The pitch ends with the ask: how much you need and by when, so the decider knows exactly what to say yes to."
+  },
+  {
+    "ask": "You weight price at 3 and battery life at 1. Laptop A scores 4 on price and 2 on battery life. What is its weighted total?",
+    "replies": [
+      "6",
+      "14",
+      "10",
+      "24"
+    ],
+    "right": 1,
+    "why": "Multiply each score by its weight and add: 4 × 3 + 2 × 1 = 12 + 2 = 14."
+  }
+];

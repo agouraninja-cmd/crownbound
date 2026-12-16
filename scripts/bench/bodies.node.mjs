@@ -1,11 +1,13 @@
-// The four masters' bodies, checked in plain node (a dev tool, not the game):
+// The five masters' bodies, checked in plain node (a dev tool, not the game):
 //   node scripts/bench/bodies.node.mjs
-// src/ascent/bodies.js builds Sir Warin, Dame Idonea, Master Gervase and Lady Basilia. Each is built, and:
+// src/ascent/bodies.js builds Sir Warin, Dame Idonea, Master Gervase, Lady Basilia and (The Five Virtues) Elder
+// Oswin. Each is built, and:
 //   · stepped through his idle and his talk a minute each at sixty steps a second — turned about, talked at, looked
 //     at and not, by day and after dark — and no joint, piece or tool of him goes NaN;
 //   · counted as three's own renderer counts him (over scripts/bench/gl-book.mjs): ONE skinned draw call standing
 //     and one in the sun's shadow pass, within 2,300 triangles; each thing shown and hidden (the lantern staff and
-//     its glow, the palm flame and its glow, the mallet) costs its calls only while it is shown; no light in him;
+//     its glow, the palm flame and its glow, the mallet, Elder Oswin's staff) costs its calls only while it is shown;
+//     no light in him;
 //   · his skin's fixed bounding sphere (skin.js) holds every posed point of him, his staff and his raised flame;
 //   · stood before the furniture his station publishes (bodies.js STATIONS), built here as solids the way a place
 //     would build it: nothing of him goes into it, and what rests on it rests there — her palms on the book, his
@@ -15,9 +17,14 @@
 //     (his head turns to him, not his shoulders: man.js `steady`);
 //   · the knock: from a man standing at his ease, three raps of his fist on a face 0.42 before him, at the stone's
 //     height, 0.2 s apart, the knock's one sound just before the first, nothing else of him through the face;
+//   · Elder Oswin's lean (he has no furniture: he leans on his staff, idle and talking alike, and is turned to whoever
+//     he talks with): the staff's foot on the ground before him, nearly upright, its head in his right hand and his
+//     left laid on it, never through his gown; his legs never through his gown's skirt as he steps round; the gown's
+//     hem between his knees and his ankles;
 //   · given no gaze, his eyes are on his work; and blow() gives each sound once.
-// Exits 1 on any fault. Run it after touching src/ascent/bodies.js, the masters' rows or the lantern staff in
-// src/folk/chores.js, figure.js's barbette or palm flame, man.js's gaze, or trainingYard.js's buildKnight.
+// Exits 1 on any fault. Run it after touching src/ascent/bodies.js, the masters' rows, the staff, the lean or the
+// lantern staff in src/folk/chores.js, figure.js's barbette or palm flame, man.js's gaze or its legs, or
+// trainingYard.js's buildKnight.
 import './ascent-dom.mjs';
 const THREE = await import('three');
 const { bookGL } = await import('./gl-book.mjs');
@@ -40,6 +47,7 @@ const INTENTS = {
   idonea: { idle: { chore: 'read' }, talk: { chore: 'staffLean' } },
   gervase: { idle: { chore: 'peg' }, talk: {} },
   basilia: { idle: { chore: 'tend' }, talk: { light: true } },
+  oswin: { idle: { chore: 'lean' }, talk: { chore: 'lean' } },
 };
 // the draw calls each is drawn in (main pass, shadow pass): standing, and with what his intents show — by day, and
 // after dark, when the lantern's and the flame's glows are shown too (a sprite each; they throw no shadow)
@@ -48,6 +56,7 @@ const CALLS = {
   idonea: { standing: [1, 1], idle: [1, 1], talk: [3, 2], idleNight: [1, 1], talkNight: [4, 2] }, // the staff, its panes; the glow
   gervase: { standing: [1, 1], idle: [2, 2], talk: [1, 1], idleNight: [2, 2], talkNight: [1, 1] }, // the mallet
   basilia: { standing: [1, 1], idle: [1, 1], talk: [2, 1], idleNight: [1, 1], talkNight: [3, 1] }, // the flame; its glow
+  oswin: { standing: [1, 1], idle: [2, 2], talk: [2, 2], idleNight: [2, 2], talkNight: [2, 2] }, // his staff
 };
 
 // ---------- three's renderer, over a GL that only keeps books ----------
@@ -237,6 +246,68 @@ function hull2(pts) {
   }
   const h = lower.slice(0, -1).concat(upper.slice(0, -1));
   return (x, z) => h.length > 2 && h.every((a, i) => cross(a, h[(i + 1) % h.length], [x, z]) >= 0);
+}
+// how far outside a convex outline (points on the ground plane) a point lies: the worst of its edges' own distances
+// (never more than the true distance; under 0 inside it) — Infinity for no outline at all
+function outlineGap(pts) {
+  if (pts.length < 3) return () => Infinity;
+  const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower = [];
+  for (const p of s) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper = [];
+  for (const p of s.reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  const h = lower.slice(0, -1).concat(upper.slice(0, -1)); // counter-clockwise
+  if (h.length < 3) return () => Infinity;
+  return (x, z) => {
+    let worst = -Infinity;
+    for (let i = 0; i < h.length; i++) {
+      const a = h[i];
+      const b = h[(i + 1) % h.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      worst = Math.max(worst, -cross(a, b, [x, z]) / len);
+    }
+    return worst;
+  };
+}
+// His skin's triangles, as he is posed, each with the joint that carries it (every piece of him hangs whole on one
+// joint) — and the cut a level plane makes of those `keep` lets through: where each triangle crosses the height y,
+// the two ends of the crossing, on the ground plane. So a body's outline at a height is the outline of what is
+// drawn there, whether or not a ring of vertices happens to lie at that height (a long skirt has two: top and hem).
+function skinTriangles(body) {
+  const skin = body.rig.skin;
+  const { out, bone } = posed(body);
+  const index = skin.geometry.index;
+  const count = index ? index.count : skin.geometry.attributes.position.count;
+  const corner = (i) => (index ? index.getX(i) : i);
+  return {
+    cut(y, keep) {
+      const pts = [];
+      for (let i = 0; i + 2 < count; i += 3) {
+        const a = corner(i);
+        if (!keep(bone(a))) continue;
+        const k = [a, corner(i + 1), corner(i + 2)];
+        for (let e = 0; e < 3; e++) {
+          const p = k[e] * 3;
+          const q = k[(e + 1) % 3] * 3;
+          const py = out[p + 1];
+          const qy = out[q + 1];
+          if (py > y === qy > y) continue;
+          const t = (y - py) / (qy - py);
+          pts.push([out[p] + (out[q] - out[p]) * t, out[p + 2] + (out[q + 2] - out[p + 2]) * t]);
+        }
+      }
+      return pts;
+    },
+    out,
+    bone,
+  };
 }
 
 // ====================================================================================================
@@ -537,6 +608,110 @@ for (const id of MASTER_BODIES) {
     numbers.push(`basilia talking: the flame within ${tilt.toFixed(3)} rad of upright, its foot ${f3(rise[0])}..${f3(rise[1])} over her hand's middle, ${f3(off)} off it`);
   }
 
+  // ---------- his lean (Elder Oswin's: on his staff, idle and talking alike, turned to whoever he talks with) ----------
+  if (id === 'oswin') {
+    const staff = extras.staff;
+    if (!staff?.isObject3D) fault('has no staff to lean on (extras.staff)');
+    // the joint a piece of his skin turns with: what he wears hangs on a joint in a group of its own (bodies.js wear())
+    const joints = new Set([rig.body, rig.chest, rig.head, ...rig.legs.flatMap((l) => [l.thigh, l.shin, l.foot]), ...rig.arms.flatMap((a) => [a.upper, a.fore])]);
+    const jointOf = (bone) => {
+      for (let b = bone; b; b = b.parent) if (joints.has(b)) return b;
+      return null;
+    };
+    const legJoints = new Set(rig.legs.flatMap((l) => [l.thigh, l.shin]));
+    const armJoints = new Set(rig.arms.flatMap((a) => [a.upper, a.fore]));
+    const ofLeg = (b) => legJoints.has(jointOf(b));
+    const ofArm = (b) => armJoints.has(jointOf(b));
+    const ofHips = (b) => jointOf(b) === rig.body; // (his hips, and the skirt of his gown that hangs from them)
+    const size = group.scale.y;
+    const seen = { foot: [9, -9], tilt: 0, ahead: [9, -9], aside: 0, grip: 0, left: 0, leftDown: [9, -9], clear: 9, through: null, legOut: 0, legAt: null, shown: true, hem: [9, -9], cuts: 0 };
+    const eye = new THREE.Vector3();
+    const local = new THREE.Vector3();
+    anim.reset({ ...body.idle });
+    // Sixteen seconds as mentors.js has him: at his ease; then a man walks round him and is watched; then he talks
+    // with him, turned to him wherever he goes (mentors.js TURN, 2.6 rad a second) and speaking; then left alone.
+    let facing = 0;
+    for (let n = 0; n < 16 * 60; n++) {
+      const t = n * DT;
+      const talking = t >= 6 && t < 12;
+      const near = t >= 3 && t < 13;
+      const round = t * 0.9;
+      eye.set(Math.sin(round) * 1.7, 1.45, Math.cos(round) * 1.7);
+      if (talking) {
+        const to = Math.atan2(eye.x, eye.z);
+        const d = Math.atan2(Math.sin(to - facing), Math.cos(to - facing));
+        facing += Math.max(-2.6 * DT, Math.min(2.6 * DT, d));
+      } else facing += Math.max(-2.6 * DT, Math.min(2.6 * DT, -Math.atan2(Math.sin(facing), Math.cos(facing)))); // back to his post's facing
+      group.rotation.y = facing;
+      if (talking && n % 240 === 0) anim.nod?.();
+      anim.update(DT, { ...(talking ? body.talk : body.idle), gaze: near ? eye : undefined, speak: talking && t % 3 < 2 });
+      body.blow();
+      if (n < 30 || n % 4) continue;
+      group.updateMatrixWorld(true);
+      seen.shown &&= staff.visible && staff.parent?.visible !== false;
+      // the staff's line: from its foot up its own +z to its head (chores.js `planted`)
+      const base = staff.localToWorld(new THREE.Vector3(0, 0, 0));
+      const top = staff.localToWorld(new THREE.Vector3(0, 0, 1));
+      const up = top.clone().sub(base).normalize();
+      seen.foot = [Math.min(seen.foot[0], base.y), Math.max(seen.foot[1], base.y)];
+      seen.tilt = Math.max(seen.tilt, up.angleTo(new THREE.Vector3(0, 1, 0)));
+      group.worldToLocal(local.copy(base)).multiplyScalar(size); // (his own frame, in metres: +z before him, +x his left)
+      seen.ahead = [Math.min(seen.ahead[0], local.z), Math.max(seen.ahead[1], local.z)];
+      seen.aside = Math.max(seen.aside, Math.abs(local.x));
+      // his right hand on its head, his left laid on it just under
+      const right = handMiddle(body, 0);
+      seen.grip = Math.max(seen.grip, right.distanceTo(top));
+      const left = handMiddle(body, 1);
+      const along = left.clone().sub(base).dot(up);
+      seen.left = Math.max(seen.left, left.clone().sub(base).sub(up.clone().multiplyScalar(along)).length());
+      const down = top.clone().sub(base).length() - along;
+      seen.leftDown = [Math.min(seen.leftDown[0], down), Math.max(seen.leftDown[1], down)];
+      // the shaft clear of his gown and his legs: at every height of it under his hands, outside the outline of what
+      // is drawn of him there (his arms aside: they come to it)
+      const tris = skinTriangles(body);
+      for (let y = 0.04; y < top.y - 0.12; y += 0.06) {
+        const k = (y - base.y) / up.y;
+        const gap = outlineGap(tris.cut(y, (b) => !ofArm(b)))(base.x + up.x * k, base.z + up.z * k);
+        seen.clear = Math.min(seen.clear, gap);
+        if (gap < 0.03 && !seen.through) seen.through = `${f3(y)} up (${f3(gap)} clear of him) at ${t.toFixed(2)} s`;
+      }
+      // his legs within his gown: every point of his thighs and shins that is above the gown's hem lies inside the
+      // outline of what hangs from his hips at that height (the skirt), as he stands and as he steps round
+      let hem = Infinity;
+      const count = rig.skin.geometry.attributes.position.count;
+      for (let i = 0; i < count; i++) if (ofHips(tris.bone(i))) hem = Math.min(hem, tris.out[i * 3 + 1]);
+      seen.hem = [Math.min(seen.hem[0], hem), Math.max(seen.hem[1], hem)];
+      const bands = new Map(); // (the skirt's outline, a band of heights at a time)
+      for (let i = 0; i < count; i++) {
+        if (!ofLeg(tris.bone(i))) continue;
+        const y = tris.out[i * 3 + 1];
+        if (y < hem + 0.015) continue; // (below the hem his shins show, as they should)
+        const band = Math.round(y / 0.02);
+        if (!bands.has(band)) bands.set(band, outlineGap(tris.cut(band * 0.02, ofHips)));
+        const gap = bands.get(band)(tris.out[i * 3], tris.out[i * 3 + 2]);
+        if (gap === Infinity) continue; // (nothing of his skirt at that height: above its top, at his hips)
+        seen.cuts++;
+        if (gap > seen.legOut) {
+          seen.legOut = gap;
+          seen.legAt = `(${f3(tris.out[i * 3])}, ${f3(y)}, ${f3(tris.out[i * 3 + 2])}) at ${t.toFixed(2)} s`;
+        }
+      }
+    }
+    group.rotation.y = 0;
+    if (!seen.shown) fault('leaning, his staff is not shown');
+    if (seen.foot[0] < -0.01 || seen.foot[1] > 0.01) fault(`his staff's foot stands ${f3(seen.foot[0])}..${f3(seen.foot[1])} off the ground`);
+    if (seen.tilt > 0.2) fault(`his staff leans ${seen.tilt.toFixed(2)} rad off upright (a staff leaned on stands)`);
+    if (seen.ahead[0] < 0.3 || seen.ahead[1] > 0.5 || seen.aside > 0.15) fault(`his staff's foot stands ${f3(seen.ahead[0])}..${f3(seen.ahead[1])} ahead of his feet and up to ${f3(seen.aside)} aside — not before him`);
+    if (seen.grip > 0.045) fault(`his right hand comes ${f3(seen.grip)} off his staff's head`);
+    if (seen.left > 0.09 || seen.leftDown[0] < -0.03 || seen.leftDown[1] > 0.12) fault(`his left hand lies ${f3(seen.left)} off the shaft, ${f3(seen.leftDown[0])}..${f3(seen.leftDown[1])} under its head — not on the staff`);
+    if (seen.through) fault(`his staff goes through him (or within a shaft's width of him) at ${seen.through}`);
+    if (seen.legOut > 0.004) fault(`his leg comes ${f3(seen.legOut)} out through his gown's skirt, at ${seen.legAt}`);
+    if (seen.cuts < 2000) fault(`the legs-in-the-gown check saw only ${seen.cuts} points of his legs under his skirt: it is blind`);
+    // the gown is a long one: its hem between his knees and his ankles (his knee stands 0.295 of his own lengths up, his ankle 0.05)
+    if (seen.hem[0] < 0.09 * size || seen.hem[1] > 0.27 * size) fault(`his gown's hem hangs ${f3(seen.hem[0])}..${f3(seen.hem[1])} over the ground — not between his ankles (${f3(0.09 * size)}) and his knees (${f3(0.27 * size)})`);
+    numbers.push(`oswin leaning: the staff's foot ${f3(seen.foot[0])}..${f3(seen.foot[1])} off the ground, ${f3(seen.ahead[0])}..${f3(seen.ahead[1])} ahead of him, within ${seen.tilt.toFixed(2)} rad of upright; his right hand within ${f3(seen.grip)} of its head, his left within ${f3(seen.left)} of the shaft ${f3(seen.leftDown[0])}..${f3(seen.leftDown[1])} under it; the shaft never nearer him than ${f3(seen.clear)}; his legs within his skirt (${seen.cuts} points looked at, the worst ${f3(seen.legOut)} out); its hem ${f3(seen.hem[0])}..${f3(seen.hem[1])} up`);
+  }
+
   // ---------- the knock (Master Gervase's: the face before him at the knocking stone) ----------
   if (id === 'gervase') {
     const K = S.knock;
@@ -618,4 +793,4 @@ if (bad.length) {
   console.error(`NOT GOOD:\n  ${bad.join('\n  ')}`);
   process.exit(1);
 }
-console.log('all good: the four masters stand, work, talk and knock as their stations say');
+console.log('all good: the five masters stand, work, talk, lean and knock as their stations say');

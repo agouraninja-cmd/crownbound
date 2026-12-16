@@ -3,7 +3,7 @@ import { LAYOUT } from '../scene/layout.js';
 import { buildPlaces } from '../scene/masters/index.js';
 import { buildMasterBody } from './bodies.js';
 
-// The four masters in the world (The Four Masters; v5's trainer.js was Sir Warin alone): each one's place
+// The five masters in the world (The Four Masters, five since The Five Virtues; v5's trainer.js was Sir Warin alone): each one's place
 // (src/scene/masters/ — the yard, the stone house, the hall and its court, the glade and the workshop
 // under it) and his body (src/ascent/bodies.js) stood at his post there — at every hour: most sittings
 // are evening ones, and a man who comes to learn should find his teacher. He watches whoever comes near,
@@ -13,8 +13,8 @@ import { buildMasterBody } from './bodies.js';
 //   createMasters({ scene, colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx, fx }) →
 //   { warin, idonea, gervase, basilia,     each master (below)
 //     places,                              the four PLACEs (DESIGN §6)
-//     spots,                               every E spot: the four masters, their benches, the places' own
-//     targets,                             what the arts may strike at the four places (they rock, never fall)
+//     spots,                               every E spot: the five masters, their benches, the places' own
+//     targets,                             what the arts may strike at the five places (they rock, never fall)
 //     onStruck,                            (set) told of every blow landed on one of them
 //     inside(x, z, y),                     is a point within a master's walls (the walk home hurries him)
 //     update(dt, player) }                 the places and the masters, a step of the world

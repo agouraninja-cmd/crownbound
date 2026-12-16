@@ -33,6 +33,7 @@ import { spanLabel } from './state/plans.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
 import { castVoice, speakLine, stopSpeaking, voicesUsable, speechVoiceOf } from './ui/speech.js';
+import { TUTORS } from './school/tutors.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
 import { farmerWants, FARMER } from './folk/farmer.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
@@ -51,7 +52,7 @@ import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
 import { createRats } from './combat/rats.js';
-import { CONFIG, rankProgress } from './state/config.js';
+import { CONFIG, rankProgress, masterWho } from './state/config.js';
 import { initConsole } from './proving/console.js';
 import { initAscent } from './ascent/ascent.js';
 import { millerAbed } from './scene/millerday.js';
@@ -61,7 +62,7 @@ import * as CATALOGUE from './school/catalogue.js';
 import { routeTo, inRoom } from './school/roomway.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
+import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay, lessonsDone, boardOf, keepBoard } from './state/state.js';
 import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakName, peakPlain } from './ui/peaksmap.js';
 
 const { messages: bootMessages } = loadState();
@@ -179,7 +180,9 @@ player.onAttackSwing = () => {
 };
 
 // feet on the ground: a soft thud per step, a heavier one coming down from a leap
-player.onFootstep = (weight) => sfx.step(weight);
+player.onFootstep = (weight) => {
+  if (!player.silent) sfx.step(weight); // (hushed — the dragic's art — his feet make no sound)
+};
 player.onLand = (impact) => sfx.land(Math.min(impact / CONFIG.player.jumpSpeed, 1.3));
 // in the water (Highstrand's pond and stream): a splash going in, wading, ducking
 // under; a ripple and a swish for each stroke — the place draws the spray and rings
@@ -259,7 +262,11 @@ const abed = () => resting || homeward || spentPending;
 // or the class has them (a test, or his hands on a note, the question box, the slate: classHoldsKeys — in class
 // otherwise he is free to stand, walk the room and look about while the lesson goes on)
 let deedLock = null; // a deed's time in force — the game covered (see "a deed's time", below)
-const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock;
+// from E at a tutor's table in the Quiet Rooms until the tutor's sheet is shut (the talk, then the sheet, and
+// whatever it lays over itself: a practice test, a homework set): the keys are not his — held apart from
+// `visiting`, which the talk gives back a moment after its box closes, under the sheet that follows it
+let tutorHeld = false;
+const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock || tutorHeld;
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
@@ -420,7 +427,8 @@ function stepSpent(dt) {
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock);
+// (tutorHeld: between a tutor's talk and his sheet `visiting` is let go for a moment; the eye stays held through it, as the keys do)
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock || tutorHeld);
 // His height and age, worn by the figure (playerMesh.js applyLooks) and
 // followed by the eye — at load, and whenever the creator or the Tome
 // changes them. Looks only.
@@ -886,13 +894,8 @@ function promptScreenPos(a) {
   camera.updateMatrixWorld();
   promptV.set(a.x, (a.y ?? groundHere(a.x, a.z)) + (a.raise ?? PROMPT_RAISE), a.z).project(camera);
   if (promptV.z > 1) return null;
-  const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
-  const py = (-promptV.y * 0.5 + 0.5) * window.innerHeight;
-  // clamped so a close approach can't shove the tag out of the viewport
-  return [
-    Math.min(Math.max(px, 90), window.innerWidth - 90),
-    Math.min(Math.max(py, 50), window.innerHeight - 130),
-  ];
+  // (hud.js placePrompt keeps the tag on the screen: it knows the tag's size)
+  return [(promptV.x * 0.5 + 0.5) * window.innerWidth, (-promptV.y * 0.5 + 0.5) * window.innerHeight];
 }
 
 // Where the waymark hangs: over its target while the camera has that in
@@ -965,7 +968,7 @@ world.miller.onGreet = () => {
 const introductions = introParam !== '0';
 
 // ---------- the Ascension Arc (v5) ----------
-// The Four Paths, Sir Warin and his yard, the foes out along the east road and
+// The Five Paths, Sir Warin and his yard, the foes out along the east road and
 // the Coronation all live in src/ascent/ (ascent.js is their glue). main.js gives
 // it this handle and calls back from the loop, the swing, E, a death and a journey.
 const ascent = initAscent({
@@ -997,6 +1000,10 @@ const ascent = initAscent({
   hour: () => skyClock().getHours(),
   introductions,
   insides, // the masters' places build their floors, rooms and guard boxes into it (src/scene/insides.js)
+  // the village's folk as minds (The Five Virtues: the dragic's Read Mind and Mind Speech — below, by the folk)
+  minds: () => folkMinds(),
+  mindRead: (m) => readFolkMind(m),
+  mindSpeak: (m) => speakToFolkMind(m),
 });
 
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
@@ -1202,9 +1209,10 @@ function castTheVoices() {
     if (r.teacher) castVoice([r.teacher.name, r.teacher.short], { key: `prof:${id}`, sex: sexOf(r.teacher) });
     for (const p of r.people ?? []) if (p.name) castVoice([p.name], { key: `person:${id}:${p.name}`, sex: sexOf(p) });
   }
+  for (const tu of TUTORS) castVoice([tu.name, tu.short], { key: `tutor:${tu.id}`, sex: sexOf(tu) });
   for (const show of CONFIG.theater?.shows ?? [])
     for (const c of Object.values(show.cast ?? {})) castVoice([c.name], { key: `cast:${show.id}:${c.name}`, sex: sexOf(c), age: /\bold\b/i.test(c.name) ? 'old' : 'adult' });
-  // (the four masters, the miller and the folk's own are tuned by hand: CONFIG.speech.cast)
+  // (the masters, the miller and the folk's own are tuned by hand: CONFIG.speech.cast)
 }
 castTheVoices();
 
@@ -1547,6 +1555,62 @@ async function visit(n, how) {
 }
 const visitHer = (how) => visit(neighbour('flaxwife'), how);
 const visitFolk = (id, how) => visit(neighbour(id), how);
+
+// ---------- the folk as MINDS (The Five Virtues, 2026-12-14) ----------
+// The dragic's Read Mind hears what one of them is thinking, and his Mind Speech talks with a neighbor
+// who knows him from as far off as the art reaches — through a wall, or a shut door — with no walking up:
+// their own visit, said in the speech box where he stands. A villager's mind is heard and spoken to, never
+// taken (src/combat/arts.js: only a foe's can be). It pays nothing, as every talk pays nothing.
+function folkMinds() {
+  if (away) return [];
+  return NEIGHBOURS.map((n) => {
+    const at = n.body.at();
+    const known = n.known?.() ?? folkMet(n.id);
+    return { x: at.x, z: at.z, top: 1.6, person: true, folk: n.id, known, name: known ? n.cfg.name : (n.stranger ?? 'greet your neighbor').replace(/^greet /, '') };
+  });
+}
+const asName = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+function readFolkMind(m) {
+  const n = neighbour(m.folk);
+  if (!n) return;
+  const at = n.body.stance();
+  const thought = n.body.asleep?.() ? 'A dream. Nothing in it that you can follow.'
+    : at === 'within' ? 'The fire, the pot over it, and the door barred for the night.'
+      : at === 'work' ? 'The work in hand, and how much daylight is left for it.'
+        : at === 'afoot' ? 'Where they are going, and what they will do when they get there.'
+          : 'Nothing much: tired feet, and the day winding down.';
+  callOut(asName(m.name), thought, { seconds: 6, aside: m.known ? 'Heard in a mind. And, somewhere in it, you: a neighbor known by name.' : 'Heard in a mind. They do not know your face yet.' });
+}
+async function speakToFolkMind(m) {
+  const n = neighbour(m.folk);
+  if (!n || visiting || abed() || sleeping) return;
+  const b = n.body;
+  if (!(n.known?.() ?? folkMet(n.id))) {
+    toast('You do not know that mind well enough to speak into it. Meet them first.', '');
+    return;
+  }
+  if (b.asleep?.()) {
+    toast(`${n.cfg.name} is asleep. You find only a dream.`, '');
+    return;
+  }
+  visiting = true;
+  player.setEnabled(false);
+  player.invulnerable = true; // nothing bites a man mid-sentence
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    const st = b.stance();
+    const at = n.talksAt.includes(st) ? st : n.talksAt.includes('door') ? 'door' : n.talksAt[n.talksAt.length - 1];
+    const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, ...n.now() };
+    await runTalk((t) => n.words.visit(t, { at, now }), { onVoice: (who, on) => b.speaking?.(on), you: () => heroName() || 'You' });
+  } finally {
+    if (!abed()) player.invulnerable = false;
+    setTimeout(() => {
+      visiting = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
+  }
+}
 
 // A knock at a householder's shut door. They come to none (that is the three
 // elders'): he steps up and raps, and is answered through the door — abed, or
@@ -2023,8 +2087,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
 let seatedRoom = null; // the classroom whose desk he sits at
-let seatedAt = null; // a seat in the library he sits at: { kind: 'carrel' | 'computer', index, printer }
+// the seat he sits at: in the library { kind: 'carrel' | 'computer' | 'study', index, printer } (study: a study
+// room's table), or outside it { kind: 'sit', spot } (the theater's)
+let seatedAt = null;
 let librarianSpeaking = false;
+let tutorSpeaking = null; // the Quiet Rooms' tutor whose lips move in a talk ('ines' | 'theo' | 'hana'), or null
 const tray = []; // per printer: the ids of the papers printed there, in the order their sheets come out
 let arrivedAt = null; // where he was set down in this place (the way back is offered once he has walked off it)
 let gatesHeld = new Set(); // the sky gates (by the peak each leads to) he has not yet walked out of since he was set down
@@ -2063,7 +2130,8 @@ async function buildPeak(id, { ready = null } = {}) {
   let make;
   if (id === 'commons') {
     const [{ buildCampus }, horseMod] = await Promise.all([import('./scene/campus/campus.js'), import('./scene/horse.js').catch(() => null)]);
-    make = () => buildCampus({ clock: skyClock, horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null });
+    // (sound: the game's sounds by name — the Quiet Rooms' doors creak open and shut)
+    make = () => buildCampus({ clock: skyClock, horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null, sound: (n, v) => sfx[n]?.(v) });
   } else {
     peakKit ??= await import('./scene/peaks/index.js');
     const mod = await peakKit.PEAKS[id]();
@@ -2075,6 +2143,12 @@ async function buildPeak(id, { ready = null } = {}) {
   p.peak ??= id; // (the Commons' place does not name itself)
   built[id] = p;
   touchPeak(id);
+  // the study rooms' whiteboards show what he left on them (the save), and again once the page's fonts are in
+  // (the typed words are drawn in the board's own hand, which may still be loading at the first paint)
+  if (p.library?.studyRooms?.length) {
+    paintBoards(p);
+    document.fonts?.ready?.then(() => paintBoards(p)).catch(() => {});
+  }
   // the shaders made now, behind the fade, not on the first frame there — his own body's among them
   // (each peak has its own count of lights, and a material's program is made for the lights it is lit by)
   const body = player.mesh.group;
@@ -2427,7 +2501,10 @@ function arriveAtPeak() {
 // ---------- in a place beyond ----------
 
 function stepAway(dt) {
-  if (seatedAt && player.mode !== 'desk') seatedAt = null;
+  if (seatedAt && player.mode !== 'desk') {
+    if (seatedAt.kind === 'study') orbitCam.setGaze(null); // (up from a study room's table: the eye on his head again)
+    seatedAt = null;
+  }
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
   if (waymark === 'hall' && hallWay.campus === (peak ?? 'commons')) {
     const room = hallWay.room ? away?.classrooms?.[hallWay.room] : null;
@@ -2459,7 +2536,7 @@ function stepAway(dt) {
   stepCandle(dt);
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos);
-  player.mesh.group.visible = !orbitCam.crowded();
+  player.mesh.group.visible = !orbitCam.crowded() && !player.shaped; // (shaped: another body is drawn in his place)
   away.update(dt, player.pos, camera, { sitting: seatedAt?.kind === 'sit' ? seatedAt.spot.id : null }); // (the theater's seats: what he sits in)
   stepStage();
   stepScholars(dt);
@@ -2709,6 +2786,13 @@ function stepScholars(dt) {
   for (const [room, t] of Object.entries(away.teachers ?? {})) if (inReach(t)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
   const L = away.library?.librarian;
   if (inReach(L)) L.update(dt, { gaze: near(L, 8) ? headAt : null, speak: librarianSpeaking });
+  // the Quiet Rooms' tutors: they look up at him only in their own room (through its partition they see nobody),
+  // and the one he talks with speaks (their own idle, library.js, stands down while they are stepped here)
+  const tutors = away.library?.tutors;
+  if (tutors?.length) {
+    const inTheirRoom = away.rooms?.(player.pos.x, player.pos.y, player.pos.z)?.id === 'tutors';
+    for (const T of tutors) if (inReach(T.scholar)) T.scholar.update(dt, { gaze: inTheirRoom && near(T.scholar, 8) ? headAt : null, speak: tutorSpeaking === T.id });
+  }
   // in a lab, the room's own people (a peak's hall: place.people, each { x, y, z, update }) turn to watch
   // him at the station — told each frame through their update, which on a peak only says where to look
   const lab = classLab();
@@ -2725,6 +2809,16 @@ function stepScholars(dt) {
 const labGaze = { x: 0, y: 0, z: 0 };
 const SCHOLARS_NEAR = 45;
 
+// E again, seated in the library: what the seat opens ('study' at a carrel; at a study room's table, the desk's chooser)
+const SEAT_AGAIN = { carrel: 'study', computer: 'use the computer', study: 'homework and study' };
+// How high over him the seated E prompt stands. At a study room's table he faces the whiteboard, and the usual 1.6
+// would set the prompt across the middle of it; 0.9 keeps it over his shoulders, under the board's bottom edge.
+const SEAT_RAISE = { study: 0.9 };
+// The kinds of spot held to the camera room they name (library.js: `room` is a camera room's id for these). A
+// classroom's desks, professor, exhibits and people name their CLASSROOM, which is not always a camera room (the
+// English hall's are 'en-<id>', the seminar table has none): they are not held to it.
+const ROOM_HELD = new Set(['whiteboard', 'study-seat', 'tutor']);
+
 // the nearest thing E would do here, on his own floor
 function nearestAway() {
   const cls = classRoom(); // the room a class is in session in, or null
@@ -2737,12 +2831,20 @@ function nearestAway() {
   if (cls && player.mode === 'desk') return null; // seated in class: E is the speech box's
   if (player.mode === 'desk' && seatedRoom) return { id: 'desk-again', label: 'another lesson <span class="muted">(W A S D — stand up)</span>', x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
   if (player.mode === 'desk' && seatedAt?.kind === 'sit') return null; // in a seat: a movement key stands him up
-  if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${seatedAt.kind === 'carrel' ? 'study' : 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
+  if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${SEAT_AGAIN[seatedAt.kind] ?? 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: SEAT_RAISE[seatedAt.kind] ?? 1.6 };
+  // the camera room he stands in, for a spot held to its room (asked once, and only when there is such a spot)
+  let roomHere;
   let best = null;
   let bestD = Infinity;
   for (const s of away.spots) {
     if (s.off) continue;
     if (s.y !== undefined && Math.abs(player.pos.y - s.y) > 1.3) continue;
+    // a Quiet Rooms' spot (a whiteboard, a study room's table, a tutor) is offered only to a man in its own room:
+    // never through a partition or a shut door from the room beside it
+    if (ROOM_HELD.has(s.kind) && s.room !== undefined) {
+      roomHere ??= away.rooms?.(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+      if (roomHere !== s.room) continue;
+    }
     if (s.id === 'horse' && !ownsHorse()) continue;
     // in class: the professor is asked with Q (she is teaching); a desk of another room is not his to take
     if (cls && s.kind === 'teacher' && s.room === cls) continue;
@@ -2769,6 +2871,10 @@ function spotLabel(s) {
   if (s.kind === 'teacher') return `talk with ${teacherName(s.room)}`;
   if (s.id === 'dealer') return 'talk with the horse dealer';
   if (s.id === 'librarian') return metProfessor('librarian') ? `talk with ${schoolUi?.LIBRARIAN?.short ?? 'the librarian'}` : 'talk with the librarian';
+  if (s.kind === 'tutor') {
+    const T = schoolUi?.TUTORS?.find((t) => t.id === s.tutor);
+    return T && metProfessor(`tutor:${T.id}`) ? `talk with ${T.short}` : s.label ?? 'talk with a tutor';
+  }
   if (s.kind === 'printer') {
     const n = away?.library?.printers?.[s.index]?.waiting?.() ?? 0;
     return n ? `collect your paper${n > 1 ? ` (${n} in the tray)` : ''}` : 'the printer';
@@ -2788,6 +2894,12 @@ function counselorLabel() {
 const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function actAway(a) {
+  // a spot that sees to itself (the Quiet Rooms' doors: open, shut): it is never shut on a man standing where it
+  // swings — then it says why, in the spot's own words (as the village's places do: ascent.js interact)
+  if (typeof a.act === 'function') {
+    if (a.act(player) === 'in-the-way') toast(a.refused ?? 'Step clear of it first.', '');
+    return;
+  }
   if (a.id === 'counselor') talkWithCounselor();
   else if (a.kind === 'teacher') talkWithProfessor(a.room);
   else if (a.kind === 'desk') sitForClass(a);
@@ -2801,10 +2913,12 @@ function actAway(a) {
   else if (a.id === 'dealer') talkWithDealer();
   else if (a.kind === 'view') lookOut(a);
   else if (a.kind === 'shelf') overlay(() => schoolUi.openShelf(a.shelf));
-  else if (a.kind === 'carrel' || a.kind === 'computer') sitInLibrary(a);
+  else if (a.kind === 'carrel' || a.kind === 'computer' || a.kind === 'study-seat') sitInLibrary(a);
   else if (a.id === 'seat-again') useLibrarySeat();
   else if (a.kind === 'printer') collectPaper(a.index);
   else if (a.id === 'librarian') talkWithLibrarian();
+  else if (a.kind === 'tutor') talkWithTutor(a); // (before 'person': a tutor is not a figure of a few fixed lines)
+  else if (a.kind === 'whiteboard') writeOnBoard(a);
   else if (a.id === 'lab-go') walkToStation();
   else if (a.kind === 'exhibit') readExhibit(a);
   else if (a.kind === 'person') talkWithPerson(a);
@@ -2866,30 +2980,38 @@ function talkWithPerson(a) {
 // The building is campus/library.js; what its shelves, carrels, computers and
 // printers do is the school's (school/library.js, workbench.js, papers.js).
 
-// a carrel (to study) or a computer (the workbench): he sits, the eye comes
-// round over his shoulder, and the sheet opens; standing up is a movement key
+// a carrel (to study), a computer (the workbench) or a study room's table (the desk's chooser: homework,
+// practice, study cards, the notebook): he sits, the eye comes round over his shoulder — at the table, to the
+// whiteboard before him — and the sheet opens; standing up is a movement key
+// (each spot's kind by name: a seat of a kind not listed here sits him at nothing, never at the computer)
+const LIBRARY_SEATS = {
+  carrel: { seats: 'carrels', as: 'carrel', pitch: 0.14, zoom: 3, gaze: 0.95 },
+  computer: { seats: 'computers', as: 'computer', pitch: 0.14, zoom: 3, gaze: 0.95 },
+  'study-seat': { seats: 'studies', as: 'study', pitch: 0.04, zoom: 2.3, gaze: 1.1 }, // (level, the board on the wall in view)
+};
 async function sitInLibrary(spot) {
-  const list = away.library?.seats?.[spot.kind === 'carrel' ? 'carrels' : 'computers'];
-  const seat = list?.[spot.seat];
+  const kind = LIBRARY_SEATS[spot.kind];
+  const seat = kind && away.library?.seats?.[kind.seats]?.[spot.seat];
   if (!seat || !player.sitAtDesk({ ...seat })) return;
-  seatedAt = { kind: spot.kind, index: spot.seat, printer: spot.printer ?? 0 };
-  seatedRoom = null; // (not a classroom's desk: E is the carrel's or the computer's, not "another lesson")
+  seatedAt = { kind: kind.as, index: spot.seat, printer: spot.printer ?? 0 };
+  seatedRoom = null; // (not a classroom's desk: E is the seat's own, not "another lesson")
   showPrompt(null);
-  orbitCam.glideTo(seat.facing + Math.PI, 0.14, 0.8);
-  orbitCam.zoomTo(3);
-  orbitCam.setGaze(0.95);
+  orbitCam.glideTo(seat.facing + Math.PI, kind.pitch, 0.8);
+  orbitCam.zoomTo(kind.zoom);
+  orbitCam.setGaze(kind.gaze);
   await wait(750);
   if (player.mode === 'desk' && seatedAt && !isPanelOpen() && !visiting && !travelling) useLibrarySeat();
 }
 
 function useLibrarySeat() {
-  if (!seatedAt || !schoolUi || seatedAt.kind === 'sit') return;
-  if (seatedAt.kind === 'carrel') {
-    overlay(() => schoolUi.openStudy());
-    return;
+  if (!seatedAt || !schoolUi) return;
+  if (seatedAt.kind === 'carrel') overlay(() => schoolUi.openStudy());
+  else if (seatedAt.kind === 'study') overlay(() => schoolUi.openDesk({ where: 'study' }));
+  else if (seatedAt.kind === 'computer') {
+    const printer = seatedAt.printer;
+    overlay(() => schoolUi.openWorkbench({ printerName: 'the printer by the computers', onPrint: (paper) => printPaper(paper, printer) }));
   }
-  const printer = seatedAt.printer;
-  overlay(() => schoolUi.openWorkbench({ printerName: 'the printer by the computers', onPrint: (paper) => printPaper(paper, printer) }));
+  // (any other seat — a theater's, a bench — opens nothing: a movement key stands him up)
 }
 
 // Printed: the paper is his at once (kept in the save, so nothing he wrote is
@@ -2923,6 +3045,57 @@ async function talkWithLibrarian() {
   if (!L) return;
   await talkTo(L, () => schoolUi.talkWithLibrarian({ onVoice: (who, on) => (librarianSpeaking = on) }));
   librarianSpeaking = false;
+}
+
+// ---------- the Quiet Rooms (the library's east wing: its doors, two study rooms, the tutors' room) ----------
+// The building is campus/library.js (its doors see to themselves: actAway's first branch); the tutors' talk and
+// sheet are school/tutorTalk.js and tutorSheet.js, the whiteboard school/whiteboard.js, the desk's chooser
+// school/homeworkSheet.js. None of it pays anything: no XP, coins, stamina, streak, deed or history line.
+
+// E at a tutor's table: he turns to the tutor and they talk (the speech box); what he chose to work on — a
+// lesson, a test to get ready for, his homework — opens the tutor's sheet once the box has closed. The keys are
+// not his from the first word until the sheet is shut, through anything it lays over itself (tutorHeld).
+async function talkWithTutor(spot) {
+  const T = away.library?.tutors?.find((t) => t.id === spot.tutor);
+  if (!T || !schoolUi || tutorHeld || visiting) return;
+  tutorHeld = true;
+  try {
+    const choice = await talkTo(T.scholar, () => schoolUi.talkWithTutor({ tutorId: T.id, onVoice: (who, on) => (tutorSpeaking = on ? T.id : null) }));
+    tutorSpeaking = null;
+    if (!choice || place !== 'campus') return;
+    // (talkTo lets go of `visiting` 280 ms after the box closes: the sheet waits for that, so it is never let go under it)
+    await wait(320);
+    await overlay(() => schoolUi.openTutor({ tutorId: T.id, ...choice }));
+  } catch (e) {
+    console.error('[tutors] the tutor could not help just now:', e);
+  } finally {
+    tutorSpeaking = null;
+    tutorHeld = false;
+    player.setEnabled(!isPanelOpen() && !keysWithheld());
+  }
+}
+
+// E before a study room's whiteboard: he turns to it, the eye comes round behind him, and the board is written on
+// full screen — on the board's own canvas, so what he wrote is on the wall when he leaves it (saved as he goes)
+async function writeOnBoard(spot) {
+  const room = away.library?.studyRooms?.[spot.board];
+  const b = room?.board;
+  if (!b || !schoolUi) return;
+  player.faceToward(b.x, b.z);
+  orbitCam.glideTo(Math.atan2(b.x - player.pos.x, b.z - player.pos.z) + Math.PI, 0.04, 0.6);
+  await overlay(() => schoolUi.openWhiteboard({ id: room.id, name: room.name, canvas: b.canvas, model: boardOf(room.id), onSave: (m) => keepBoard(room.id, m), heard: lessonsDone() }));
+  b.refresh(); // (the editor painted the board's own canvas: its texture is told so once, now)
+}
+
+// the study rooms' whiteboards painted from the save (when the Commons is built, and by the test world's
+// "board clear"); a board lent to the editor just now is left to it
+function paintBoards(p = away) {
+  if (!schoolUi) return;
+  for (const room of p?.library?.studyRooms ?? []) {
+    const b = room.board;
+    if (!b?.canvas || b.canvas.closest?.('.wbd-root')) continue;
+    if (schoolUi.paintBoard(b.canvas, boardOf(room.id))) b.refresh();
+  }
 }
 
 // A viewpoint (campus.js, kind 'view'): he turns to the view, the eye swings
@@ -3285,6 +3458,15 @@ try {
 } catch {
   // the word is only lost
 }
+// …and once, the first time it is opened after The Five Virtues: the fifth virtue and the fifth master
+try {
+  if (!localStorage.getItem('crownbound_five_told') && !opening) {
+    localStorage.setItem('crownbound_five_told', '1');
+    setTimeout(() => toast(`New: a fifth virtue, ${STAT_NAMES.mnd}, and a fifth master — ${masterWho('oswin')}, in the wood north-west of the village. Sorcery is the Wizard’s now, and ${masterWho('basilia')} teaches the Dragic’s arts.`, 'gold'), 7000);
+  }
+} catch {
+  // the word is only lost
+}
 
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
@@ -3421,11 +3603,13 @@ if (PROVING) {
     blimp: (to) => boardBlimp(to),
     peaks: () => ({ here: place === 'campus' ? peak ?? 'commons' : null, built: builtOrder.map((id) => ({ id, triangles: built[id]?.stats?.triangles ?? null })) }),
     shows: () => away?.theater?.shows ?? null, // the Great Theater's programme, on the Commons (show <id>)
+    // the library's Quiet Rooms (the Commons, kept built once built): its whiteboards painted again from the save ("board clear")
+    boards: () => (built.commons ? (paintBoards(built.commons), true) : false),
     horseChanged: () => {
       away?.setHorse?.(ownsHorse());
       horseChangedHere();
     },
-    ascent, // the Four Paths and the Ascension (src/proving/ascentCommands.js)
+    ascent, // the Five Paths and the Ascension (src/proving/ascentCommands.js)
   });
 }
 
@@ -3442,7 +3626,10 @@ if (window.__game) {
   window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = {
-    region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad,
+    region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, edgeRoad,
+    // the library: its printers, and the Quiet Rooms (the tutors, the doors, the study rooms; the boards painted
+    // from the save; the tutor who speaks, and the keys held from a tutor's E till the sheet is shut)
+    library: { printPaper, collectPaper, tutors: () => away?.library?.tutors ?? [], doors: () => away?.library?.doors ?? [], studyRooms: () => away?.library?.studyRooms ?? [], paintBoards: () => paintBoards(), tutorSpeaking: () => tutorSpeaking, tutorHeld: () => tutorHeld },
     // the peaks (RUNTIME §3): the one he is on, those built (oldest use first), set down on one at an arrival
     // ('gate' | 'dock' | 'bridge:<from>'), the blimp (to: a peak, or he chooses), a bridge crossed, the roads row
     peak: () => (place === 'campus' ? peak ?? 'commons' : null),
@@ -3457,7 +3644,9 @@ if (window.__game) {
     hallWay: () => hallWay,
     roomMark: () => roomMark(),
   };
-  window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI, classInSession: () => schoolUi?.classInSession?.() ?? null, classLab, classRoaming, testing, pauseClass: () => schoolUi?.pauseClass?.(), jumpToLab: () => schoolUi?.jumpToLab?.(), walkToStation, seatInRoom, goAtOnce };
+  window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI, classInSession: () => schoolUi?.classInSession?.() ?? null, classLab, classRoaming, testing, pauseClass: () => schoolUi?.pauseClass?.(), jumpToLab: () => schoolUi?.jumpToLab?.(), walkToStation, seatInRoom, goAtOnce,
+    // the Quiet Rooms' sheets, opened by hand (no keys withheld: E at the spots is the game's own way to them)
+    openHomework: (o) => schoolUi?.openHomework(o), openPractice: (o) => schoolUi?.openPractice(o), openDesk: (o) => schoolUi?.openDesk(o), openTutor: (o) => schoolUi?.openTutor(o), talkWithTutor: (o) => schoolUi?.talkWithTutor(o), openWhiteboard: (o) => schoolUi?.openWhiteboard(o) };
 }
 
 window.addEventListener('resize', () => {
@@ -3522,7 +3711,7 @@ function step(dt) {
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
-  player.mesh.group.visible = !orbitCam.crowded();
+  player.mesh.group.visible = !orbitCam.crowded() && !player.shaped; // (shaped: another body is drawn in his place)
   world.update(dt, player.pos, camera);
 }
 

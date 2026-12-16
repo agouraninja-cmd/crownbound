@@ -21,6 +21,9 @@ const canvas = { width: 64, height: 64, getContext: () => swallow, style: {}, ad
 globalThis.document = { createElement: () => ({ ...canvas }), createElementNS: () => ({ ...canvas }) };
 globalThis.window = globalThis;
 globalThis.self = globalThis;
+// prefs.js reads localStorage at load (since The Classic Lighting): a Map stands in for it (as libui.node.mjs's)
+const lsStore = new Map();
+globalThis.localStorage = { getItem: (k) => (lsStore.has(k) ? lsStore.get(k) : null), setItem: (k, v) => lsStore.set(k, String(v)), removeItem: (k) => lsStore.delete(k), clear: () => lsStore.clear() };
 if (!globalThis.performance) globalThis.performance = { now: () => Date.now() };
 
 const THREE = await import('three');

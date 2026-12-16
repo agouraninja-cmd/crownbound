@@ -700,15 +700,18 @@ button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
 }
 /* (after .cal-deed's own default: at equal weight the later rule wins) */
 /* the owner's colours: Athleticism red, Intelligence blue, Wisdom yellow, Influence purple —
-   an illuminator's vermilion, ultramarine, orpiment and murex. --vt is the ink that reads on each. */
+   an illuminator's vermilion, ultramarine, orpiment and murex — and, for the fifth virtue,
+   Mindfulness, a verdigris green (the owner named none for it). --vt is the ink that reads on each. */
 .v-ath { --vc: #b8382a; --vt: #fbf1d8; }
 .v-int { --vc: #2f5597; --vt: #f1f4fb; }
 .v-wis { --vc: #e0b021; --vt: #2b2014; }
 .v-inf { --vc: #6b3a8c; --vt: #f7eefc; }
+.v-mnd { --vc: #3f7d4e; --vt: #f1f8ee; }
 .v2-ath { --vc2: #b8382a; }
 .v2-int { --vc2: #2f5597; }
 .v2-wis { --vc2: #e0b021; }
 .v2-inf { --vc2: #6b3a8c; }
+.v2-mnd { --vc2: #3f7d4e; }
 button.cal-deed:hover { background: var(--vc); filter: brightness(1.07); }
 .cal-deed.v-none { border-style: dashed; border-right-width: 1px; background: rgba(255, 250, 235, 0.7); }
 .cal-deed.open { outline: 2px solid var(--gold); outline-offset: 1px; }
@@ -2056,6 +2059,9 @@ body.talking #stage-caption { display: none; }
 /* the count, and the one big button for when the pull comes */
 .vow-head { text-align: center; margin: 10px 0 14px; }
 .vow-words { font-size: 22px; font-style: italic; }
+button.vow-words { background: none; border: 1px dashed transparent; border-radius: 4px; padding: 2px 8px; color: inherit; font-family: inherit; cursor: inherit; }
+button.vow-words:hover, button.vow-words:focus-visible { border-color: currentColor; }
+.vow-rename input { font-size: 18px; font-style: italic; }
 .vow-kindline { font-variant: small-caps; letter-spacing: 1.2px; color: var(--ink-faded); font-size: 14px; margin-bottom: 8px; }
 .vow-count { font-size: 17px; }
 .vow-count .big {

@@ -90,6 +90,9 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   // and main.js leaves him undrawn while it is that close (crowded()).
   let guard = null; // (x, y, z, dx, dy, dz, length) => the clear length of that line
   let guarded = Infinity; // how long the orbit is allowed to be while a house is in the way, eased (Infinity: nothing is)
+  let lookAhead = 0; // 0..1: how far a narrow room's box has the eye risen and looking past him (update)
+  const aheadTarget = new THREE.Vector3();
+  const AHEAD = 2.6;
   let crowded = false; // the eye is so near his head that he would fill the view
   const GUARD_GAP = 0.3; // the eye stops this far short of the wall
   const GUARD_MIN = 0.9; // ...and no nearer his head than this, unless the wall itself is nearer
@@ -336,6 +339,29 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
       desired.z += (cz - desired.z) * indoor01;
     }
 
+    // A narrow room that boxes the eye in close behind him (a room marked `rise`: the Quiet Rooms' passage and
+    // the tutors' room) would leave it hard against the back of his head, his head hiding what is before him.
+    // There the eye rises toward the ceiling by as much as the box took from it, and looks on past him into
+    // the room, so he is seen from over his head and what he walks toward stays in view.
+    lookAhead = 0;
+    if (indoor01 > 0.001 && room) {
+      const rises = (r) => (r?.rise ? 1 : 0);
+      const w = (easing < 1 ? rises(roomWas) + (rises(room) - rises(roomWas)) * easing : rises(room)) * indoor01;
+      if (w > 0.001) {
+        const hx = desired.x - pivot.x;
+        const hz = desired.z - pivot.z;
+        const h = Math.hypot(hx, hz);
+        const meant = Math.max(0.01, d * cp);
+        const squeeze = Math.min(1, Math.max(0, 1 - h / meant)) * w;
+        if (squeeze > 0.001) {
+          const headY = pivot.y + eyeUp;
+          const top = Math.min(room.ceilY - 0.2, headY + Math.sqrt(Math.max(0, d * d - h * h)) * 0.8);
+          if (top > desired.y) desired.y += (top - desired.y) * squeeze;
+          lookAhead = squeeze;
+        }
+      }
+    }
+
     camera.position.copy(desired);
 
     if (shakeAmt > 0.002) {
@@ -349,6 +375,13 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // orbit's middle, not down at the small of his back, which so close would be the ground
     const near = 1 - Math.min(1, Math.max(0, (d - 0.5) / 0.7));
     lookTarget.set(pivot.x, pivot.y + gazeNow + (eyeUp - gazeNow) * near, pivot.z);
+    if (lookAhead > 0.001) {
+      // ...on past him, the way he faces from the eye: a few paces into the room, at a standing man's head
+      const fx = -ox / Math.max(0.01, cp);
+      const fz = -oz / Math.max(0.01, cp);
+      aheadTarget.set(pivot.x + fx * AHEAD, pivot.y + eyeUp - 0.15, pivot.z + fz * AHEAD);
+      lookTarget.lerp(aheadTarget, lookAhead);
+    }
     camera.lookAt(lookTarget);
   }
 

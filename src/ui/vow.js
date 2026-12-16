@@ -58,6 +58,7 @@ let shownLit = false; // whether the last render showed a candle burning
 const folds = new Set(); // the folds left open
 let setup = { text: '', limited: false, limit: '', back: '', cost: '' }; // the vow being sworn (or rewritten)
 let editing = false; // the vow itself being rewritten
+let renaming = null; // the vow's words being renamed (a click on them): the draft, else null
 let letGo = false; // "Let the vow go" asked, not yet answered
 let picked = null; // the day chosen in the week strip
 let slipTags = []; // what came before the slip being looked at
@@ -72,6 +73,7 @@ export function resetVow() {
   folds.clear();
   setup = { text: '', limited: false, limit: '', back: '', cost: '' };
   editing = letGo = false;
+  renaming = null;
   picked = null;
   slipTags = [];
   plan = { when: '', where: '', then: '' };
@@ -189,7 +191,14 @@ function headCard(v, tally) {
   if (tally.monthSlips) parts.push(`${tally.monthSlips} slipped`);
   if (tally.monthUnmarked) parts.push(`${tally.monthUnmarked} not marked yet`);
   return `<div class="vow-head">
-    <div class="vow-words" data-vow-words>“${esc(v.text)}”</div>
+    ${renaming !== null
+      ? `<div class="row vow-rename" data-vow-rename>
+          <input type="text" class="grow" data-vow-rename-input maxlength="${VOW_WORDS_MAX}" value="${esc(renaming)}" autocomplete="off" spellcheck="false" aria-label="Rename the vow" />
+          <button class="primary" data-vow-rename-save>Rename</button>
+          <button class="tr-quiet" data-vow-rename-cancel>Cancel</button>
+        </div>
+        <div class="muted">Only its name changes. The days kept stay kept.</div>`
+      : `<button type="button" class="vow-words" data-vow-words title="Click to rename it">“${esc(v.text)}”</button>`}
     <div class="vow-kindline">${kind}</div>
     <div class="vow-count" data-vow-month><span class="big">${tally.monthKept}</span> ${tally.monthKept === 1 ? 'day' : 'days'} kept this month</div>
     ${parts.length ? `<div class="muted">${parts.join(' · ')}</div>` : ''}
@@ -417,6 +426,31 @@ function bind(v) {
   }
   bindSetup(v);
   if (!v) return;
+
+  // the vow's words: a click renames it
+  body.querySelector('[data-vow-words]')?.addEventListener('click', () => {
+    renaming = v.text;
+    again();
+    const inp = body?.querySelector('[data-vow-rename-input]');
+    if (inp) { inp.focus(); inp.select(); }
+  });
+  const rename = () => {
+    const inp = body.querySelector('[data-vow-rename-input]');
+    const words = inp?.value ?? '';
+    if (!words.trim()) { toast('Give it a name — or press Cancel to keep the old one.', ''); inp?.focus(); return; }
+    if (words.trim() !== v.text && editVow({ text: words })) {
+      sfx.page();
+      toast('Renamed. The days kept stay kept.', 'gold');
+    }
+    renaming = null;
+    again();
+  };
+  body.querySelector('[data-vow-rename-save]')?.addEventListener('click', rename);
+  body.querySelector('[data-vow-rename-cancel]')?.addEventListener('click', () => { renaming = null; again(); });
+  body.querySelector('[data-vow-rename-input]')?.addEventListener('input', (e) => { renaming = e.target.value; });
+  body.querySelector('[data-vow-rename-input]')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); rename(); }
+  });
 
   // the candle
   body.querySelector('[data-light]')?.addEventListener('click', () => {

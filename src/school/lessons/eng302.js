@@ -2913,3 +2913,216 @@ export const ENG302 = [
     },
   },
 ];
+
+export const EXAM = [
+  {
+    ask: 'In Poe\'s line "the silken, sad, uncertain rustling of each purple curtain," you hear the soft s sounds. What is the reading method\'s next question?',
+    replies: [
+      'What does that sound do to the feeling of the line?',
+      'How many syllables does the line have in all?',
+      'What rhyme scheme does the whole poem use?',
+      'Which year was the poem first published?',
+    ],
+    right: 0,
+    why: 'Naming a sound device is only the start. The real question is what it does: here the soft s sounds are like cloth moving in the dark.',
+  },
+  {
+    ask: 'Emily Dickinson calls hope "the thing with feathers." What is she doing?',
+    replies: [
+      'Using alliteration to make the line sing',
+      'Using a simile, since she compares with "like"',
+      'Using a metaphor: an idea becomes a small bird',
+      'Using a rhyme to close the stanza',
+    ],
+    right: 2,
+    why: 'A metaphor says one thing is another, with no "like" or "as." Hope, an idea, becomes a bird you can picture, which is how a poem shows instead of tells.',
+  },
+  {
+    ask: 'Where is the turn in "The Road Not Taken"?',
+    replies: [
+      'In the first line, when the roads split in the wood',
+      'In the second stanza, when he compares the paths',
+      'There is none; the poem never changes direction',
+      'In the last stanza, when he jumps ahead to telling it "with a sigh"',
+    ],
+    right: 3,
+    why: 'The poem turns when the speaker leaps into the future and imagines telling the story "ages and ages hence," saying he took the road less traveled.',
+  },
+  {
+    ask: 'Romeo says, "But soft, what light through yonder window breaks?" What does "soft" mean here?',
+    replies: [
+      'Wait, or hush',
+      'Gentle and quiet light',
+      'Weak and foolish',
+      'Slowly, little by little',
+    ],
+    right: 0,
+    why: 'In Shakespeare, "soft" often means wait or hush. Romeo is stopping himself because he has just seen Juliet at her window.',
+  },
+  {
+    ask: 'Why is the balcony scene full of dramatic irony?',
+    replies: [
+      'Juliet secretly knows Romeo is listening below',
+      'We know Romeo is hiding and listening; Juliet thinks she is alone',
+      'Romeo misunderstands every word Juliet says',
+      'The scene is a joke that ends badly for both of them',
+    ],
+    right: 1,
+    why: 'Dramatic irony is a gap between what the audience knows and what a character knows. Juliet speaks her heart, unaware that Romeo hears every word.',
+  },
+  {
+    ask: 'A Shakespeare character who has spoken in verse all play suddenly switches to prose. What should a careful reader ask?',
+    replies: [
+      'Whether the printer made an error in that scene',
+      'Whether Shakespeare ran out of time to write verse',
+      'Why, since a switch often means something in the character has changed',
+      'Nothing; the choice of verse or prose is random',
+    ],
+    right: 2,
+    why: 'Lovers and lords usually speak verse, servants and clowns often prose. When a character switches, stop and ask why: something in them has just changed.',
+  },
+  {
+    ask: 'Why does Kate Chopin mention Mrs. Mallard\'s heart trouble in the very first sentence of "The Story of an Hour"?',
+    replies: [
+      'To explain why the story is only an hour long',
+      'To make readers dislike Mr. Mallard',
+      'To show she is too weak to leave her room',
+      'To set up the ending, like the gun on the wall that must go off',
+    ],
+    right: 3,
+    why: 'Chekhov\'s advice: a gun shown in the first act must go off by the last. Chopin loads her ending in the first line, and the heart trouble returns at the end.',
+  },
+  {
+    ask: 'How does the novel lesson suggest you read Pride and Prejudice, with its 61 short chapters?',
+    replies: [
+      'Two chapters a day, at the same time and place, for about a month',
+      'The whole book in one weekend, so you do not lose the thread',
+      'Only the first and last chapters, then a summary online',
+      'One chapter a week, whenever you happen to have time',
+    ],
+    right: 0,
+    why: 'Read a long book in small daily sittings to a plan. Two chapters a day finishes it in about a month, at fifteen or twenty minutes a sitting.',
+  },
+  {
+    ask: 'In Pride and Prejudice, why is marrying well more than romance for the Bennet daughters?',
+    replies: [
+      'Their father has forbidden them to work',
+      'Their family house will pass to a male cousin',
+      'Mr. Darcy has promised to ruin them otherwise',
+      'They must marry before Elizabeth turns twenty',
+    ],
+    right: 1,
+    why: 'The Bennets have five daughters and no son, and their house will pass to a male cousin, Mr. Collins. For the daughters, a good marriage is survival.',
+  },
+  {
+    ask: 'Which sentence follows the lessons\' rules for writing about literature?',
+    replies: [
+      'This quote shows that Juliet asked why he was Romeo.',
+      'In the play, Juliet asked where Romeo was hiding.',
+      'Juliet asks why Romeo must be a Montague, blaming a name.',
+      'Juliet said "wherefore art thou Romeo," which was sad.',
+    ],
+    right: 2,
+    why: 'Write about literature in the present tense, skip "This quote shows," and say what the words mean. "Wherefore" means why, not where.',
+  },
+  {
+    ask: 'What is the rhyme scheme of a Shakespearean sonnet?',
+    replies: ['ABAAB, repeated in every stanza', 'AABB CCDD EEFF GG', 'ABBA ABBA CDE CDE', 'ABAB CDCD EFEF GG'],
+    right: 3,
+    why: 'A Shakespearean sonnet is three quatrains and a closing couplet: ABAB CDCD EFEF GG, fourteen lines in all.',
+  },
+  {
+    ask: 'Sonnet 130 opens, "My mistress\' eyes are nothing like the sun." What is the poem really mocking?',
+    replies: [
+      'The false comparisons other love poets make',
+      'The woman herself, for being plain',
+      'Shakespeare\'s own earlier sonnets about the sun',
+      'Love itself, as a foolish waste of time',
+    ],
+    right: 0,
+    why: 'The poem mocks overblown comparisons, not the woman. Its couplet turns that honesty into praise: his love is real without false compare.',
+  },
+  {
+    ask: 'Macbeth calls life "a walking shadow, a poor player / That struts and frets his hour upon the stage." Carried for several lines, this is what?',
+    replies: ['A dramatic irony', 'An extended metaphor', 'A rhyming couplet', 'An unreliable narrator'],
+    right: 1,
+    why: 'An extended metaphor carries one picture through several lines. Here life is a bad actor who shows off, worries, and is then heard no more.',
+  },
+  {
+    ask: 'A narrator is a twelve-year-old who honestly misreads why the adults around her are upset. By the lessons, is she unreliable?',
+    replies: [
+      'No, because an unreliable narrator must be lying',
+      'No, because children cannot narrate a novel',
+      'Yes, since unreliable can mean young or unaware, not only lying',
+      'Yes, but only if the author tells us so directly',
+    ],
+    right: 2,
+    why: 'Unreliable is not always lying. A narrator may be young, blind to himself or hiding feelings, as Huck is honest but young.',
+  },
+  {
+    ask: 'Which question for a Frankenstein book club is open, by the lessons?',
+    replies: [
+      'Where does Victor build the creature?',
+      'Did you like the book?',
+      'What year was the novel published?',
+      'Who is the real monster: Victor or the creature?',
+    ],
+    right: 3,
+    why: 'An open question has many good answers and sends readers back to the page. A closed one has one fact for an answer, and "Did you like it?" is too vague.',
+  },
+  {
+    ask: 'Tutoring a student on Sonnet 18, when do you bring in a technical term such as "volta"?',
+    replies: [
+      'Only once she understands the meaning in plain words',
+      'Before anything else, so she learns the vocabulary first',
+      'Never; technical terms only confuse students',
+      'Only if she writes it into her essay herself',
+    ],
+    right: 0,
+    why: 'Explain in plain words first, and add the technical terms only once the meaning is clear. Then the term names something she already sees.',
+  },
+  {
+    ask: 'Which line breaks a rule of writing a bookstore staff pick for a classic?',
+    replies: [
+      'A woman hears her husband is dead, and an hour later something new rises in her.',
+      'Read it in five minutes, then think about it for a week.',
+      'Her husband walks in alive at the end, and the shock kills her.',
+      'It slows a little at first, but stay with it.',
+    ],
+    right: 2,
+    why: 'A shelf-talker sets up the situation but never spoils the outcome. Giving away the ending breaks the rule; an honest word about a slow start is fine.',
+  },
+  {
+    ask: 'In MLA style, what does the citation (2.2.33) after a quotation from a play mean?',
+    replies: [
+      'Page 2, paragraph 2, line 33',
+      'The second edition, page 233',
+      'Lines 2 to 33 of the second scene',
+      'Act 2, scene 2, line 33',
+    ],
+    right: 3,
+    why: 'A play is cited by act, scene and line, with periods between. Name the edition too, since line numbers differ between editions.',
+  },
+  {
+    ask: 'In the introduction of a short critical essay, where does the thesis go?',
+    replies: [
+      'At the very start, before any hook',
+      'Last, after a specific hook and brief context',
+      'In the conclusion only, as a surprise',
+      'Spread across the first two body paragraphs',
+    ],
+    right: 1,
+    why: 'An introduction goes wide to narrow: a specific hook, a line of context, and then the thesis as its last sentence.',
+  },
+  {
+    ask: 'How do the lessons say a critical essay\'s conclusion should end?',
+    replies: [
+      'With a list of every quotation used in the essay',
+      'Restating the claim briefly, widening to why it matters, and ending on the work\'s words',
+      'With "In conclusion," and the thesis repeated word for word',
+      'With a new claim that the body did not prove',
+    ],
+    right: 1,
+    why: 'A conclusion restates the claim in brief, steps back to say why it matters beyond the text, and ends on the work\'s own words.',
+  },
+];

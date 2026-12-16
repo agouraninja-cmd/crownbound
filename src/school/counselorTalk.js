@@ -757,7 +757,7 @@ async function pathTalk(ctx) {
 async function postDeed(ctx, text, virtue) {
   const days = calendarDays();
   const date = days[1] ?? days[0];
-  const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red' }[virtue] ?? '';
+  const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red', mnd: 'Mindfulness’s green' }[virtue] ?? '';
   if (deedsOn(date).some((d) => d.text === text)) {
     await say2(ctx, 'It’s in your journal for tomorrow already. Do it in real life, then mark it done.');
     return false;

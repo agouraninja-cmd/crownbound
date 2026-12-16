@@ -1,11 +1,12 @@
 // Photograph a master's place on its bench (scripts/bench/place.html):
 //   node scripts/bench/place.mjs <place id> [views…] [hour=…] [port=…] [-- key=value …]
-//     place id   yard · house · hall · workshop (src/scene/masters/<id>.js), or test (the bench's own room)
+//     place id   yard · house · hall · workshop · grove (src/scene/masters/<id>.js), or test (the bench's own room)
 //     views      path · front · sunlit (the front at the hour the sun falls most squarely on it) · door ·
 //                open (the door, its ways opened) · inside · upstairs · post · bench · above · plan (from
 //                straight above, marked) · night (the front at 22) · night-inside — or bearing,elev,dist,height
 //                (round the place's middle). None given: every view but upstairs (ask for it where there are
-//                two storeys).
+//                two storeys). The yard and the grove have no room: ask for their views by name (path front
+//                sunlit post bench above plan night), or the inside ones will fail for want of one.
 //     hour=…     the sky's hour for every view taken (default each view's own: 13, the night ones 22), or sun
 //     port=…     the dev server's port (or BENCH_PORT; default 5241)
 //     -- k=v …   more of the bench's query on every view (open=1, marks=1, t=5, at=x,z — place.js says what)
@@ -38,7 +39,7 @@ const head = cut < 0 ? argv : argv.slice(0, cut);
 const tail = cut < 0 ? [] : argv.slice(cut + 1);
 const [id, ...rest] = head;
 if (!id) {
-  console.error('which place? node scripts/bench/place.mjs <yard|house|hall|workshop|test> [views…] [hour=…] [port=…]');
+  console.error('which place? node scripts/bench/place.mjs <yard|house|hall|workshop|grove|test> [views…] [hour=…] [port=…]');
   process.exit(2);
 }
 const opts = Object.fromEntries(rest.filter((a) => /^[a-z]+=/.test(a)).map((a) => a.split(/=(.*)/s).slice(0, 2)));

@@ -91,8 +91,13 @@ function digPond(c, cu, cv) {
   return mud;
 }
 
+// the middle of the pond, in the house's own measures — and what it is to a man who can take water
+// into his body (the meric's Absorb: src/ascent/ascent.js reads `water`)
+const POND_AT = [-1.87, 2.37];
+
 export default {
   id: 'goosewife',
+  water: { u: POND_AT[0], v: POND_AT[1], r: 1.3 },
   name: 'The goose-wife’s cottage',
   note: 'The goose-wife’s cottage — a muddy pond, a flock of geese that hisses at every stranger, and her washing spread on the hedge.',
   build(c) {
@@ -110,7 +115,7 @@ export default {
     c.onWall('front', -0.35).add(mesh(hull(patch.flatMap(([x, y]) => [[x, y, 0.004], [x, y, 0.02]])), tone(WASH.daub, 0.94)));
 
     // --- the pond, and the flock about it ---
-    const mud = digPond(c, -1.87, 2.37);
+    const mud = digPond(c, ...POND_AT);
     const onMud = (u, v, ry, above = 0) => c.at(u, v, ry, mud(u, v) + above);
     goose(onMud(-2.25, 2.44, 0.4, WET), WHITE, 'settled'); // two afloat
     goose(onMud(-1.57, 2.29, 2.9, WET), GREY, 'settled');

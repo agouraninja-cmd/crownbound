@@ -27,3 +27,18 @@ export { librarianTalk, talkWithLibrarian, readNext, onOurShelves, LIBRARIAN, LI
 export { loadBook, compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
 export { loadStudyCards, studyCards, drawSession, byPlan } from './study.js';
 export { makePaper, paperFile, PAPER_KINDS } from './papers.js';
+// The in-game homework (The Tutors and the Quiet Rooms): a lesson's set of practice questions, a class's
+// practice test, a desk's chooser (homeworkSheet.js — sheets), and what they are made of (homework.js — pure,
+// for the tutors: a set dealt, a question judged, a practice pool and its draw, the lessons most missed)
+export { openHomework, openPractice, openDesk } from './homeworkSheet.js';
+export { homeworkSet, lessonItems, judgeItem, practicePool, drawPractice, weakLessons } from './homework.js';
+// the Quiet Rooms' whiteboards (The Tutors and the Quiet Rooms): openWhiteboard({ id, name, canvas, model,
+// onSave, heard }) → Promise<{ changed, full }> — the board's own canvas written on full screen; paintBoard(canvas,
+// model) paints a saved board (or a clean one) into a board's canvas
+export { openWhiteboard, paintBoard } from './whiteboard.js';
+// The tutors of the Quiet Rooms (The Tutors and the Quiet Rooms): the talk at a tutor's table
+// (tutorTalk.js: talkWithTutor({ tutorId, onVoice }) → { mode, classId, lessonId? } | null) and the
+// tutor's sheet it opens (tutorSheet.js: openTutor({ tutorId, mode, classId, lessonId }) → Promise)
+export { talkWithTutor, tutorTalk, tutorLines } from './tutorTalk.js';
+export { openTutor } from './tutorSheet.js';
+export { TUTORS } from './tutors.js';

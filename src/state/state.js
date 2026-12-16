@@ -9,7 +9,7 @@ import {
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
 import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
-import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
+import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, V5_KEYS, V5_TITLE, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 
 export const STAT_NAMES = {
@@ -17,6 +17,7 @@ export const STAT_NAMES = {
   int: 'Intelligence',
   wis: 'Wisdom',
   inf: 'Influence',
+  mnd: 'Mindfulness', // the fifth (2026-12-14): making your bed, meditating, planning, eating, washing, chores, journaling
 };
 
 let state = null;
@@ -98,6 +99,7 @@ function defaultState(now = new Date()) {
       int: { level: 1, xp: 0 },
       wis: { level: 1, xp: 0 },
       inf: { level: 1, xp: 0 },
+      mnd: { level: 1, xp: 0 },
     },
     coins: 0,
     // real savings: a named cumulative summit, the day book of money in / out / saved,
@@ -168,7 +170,11 @@ function migrate(s) {
     // v10 had seated it at Agility's old level; those levels were never won by
     // the mind, so they are dropped and the rank is counted afresh.
     s.stats.int = { level: 1, xp: 0 };
-    s.rank = rankForTotalLevels(Object.values(s.stats).reduce((a, st) => a + st.level, 0));
+    // (+1: the ranks are counted over five virtues since v15, and the fifth's first level is added there.
+    // The four a v10 save has are counted, by name: some fifth thing a hand has put beside them — a null, a
+    // word — would be counted as a level too, and one that is nothing at all had the whole save thrown away.
+    // One of the four that is missing, or nothing, counts for no level: the save is still read.)
+    s.rank = rankForTotalLevels(['ath', 'int', 'wis', 'inf'].reduce((a, key) => a + (s.stats[key]?.level ?? 0), 0) + 1);
   }
   if (s.saveVersion === 11) {
     s.saveVersion = 12; // v12: the miller's strip — the field begins fallow
@@ -190,7 +196,21 @@ function migrate(s) {
       deeds: d.text ? [{ text: d.text, completed: !!d.completed }] : [],
     };
   }
+  if (s.saveVersion === 14) {
+    // v15: the fifth virtue, Mindfulness, begins at level 1 like any other. Every rank stands one level
+    // higher than it did (config.js ranks), so the new level changes nobody's rank: it is left as it was.
+    s.saveVersion = 15;
+    if (!s.stats.mnd) s.stats.mnd = { level: 1, xp: 0 };
+  }
   // hand-edited or restored saves may miss fields regardless of version
+  // The fifth virtue, whatever a save holds there (nothing, a list, a table with no level, a level that is a
+  // word): a table with a whole level, 1 or more, and its XP — what is good of it kept. His rank is counted
+  // from every virtue's level at his next deed (addXp), and a level that is no number made that sum no number:
+  // a Lord was a Peasant again — or, the level a word, a King — and a meric's art struck for no number at all.
+  {
+    const m = s.stats.mnd && typeof s.stats.mnd === 'object' && !Array.isArray(s.stats.mnd) ? s.stats.mnd : {};
+    s.stats.mnd = { ...m, level: Number.isFinite(m.level) && m.level >= 1 ? Math.floor(m.level) : 1, xp: Number.isFinite(m.xp) && m.xp >= 0 ? m.xp : 0 };
+  }
   if (!Array.isArray(s.quests.daily?.deeds)) s.quests.daily = { date: todayStr(), deeds: [] };
   if (!s.farm) s.farm = { stage: 0, done: [], workedOn: null };
   if (!s.farm.part) s.farm.part = {}; // ridges begun, not finished (absent before ridges were worked along their length — no version bump)
@@ -222,19 +242,21 @@ function migrate(s) {
   // v5's `path` (ONE path, chosen for good) becomes a training and is deleted — so a reader left behind finds
   // nothing, rather than something that now means another thing. Sir Warin taught every v5 save: he is its
   // mentor. Its arts are kept, each on the key it was on (key n held the art of slot n), and its spellcaster
-  // and its device at the bench go with it (vetted below). A path that was none of the four is simply dropped.
+  // and its device at the bench go with it (vetted below). A path that was none of v5's four is simply dropped.
+  // (Since The Five Virtues the wizard's arts are twelve and v5's sorcerer is no path: V5_KEYS says what stood
+  // on each key then, and a sorcerer's title becomes the dragic's — the kind that grows from Influence now.)
   const mentored = (t) => plain(t) && typeof t.mentor === 'string' && Object.hasOwn(CONFIG.masters, t.mentor);
   if ('path' in s) {
     const p = s.path;
     delete s.path;
-    if (!mentored(s.training) && plain(p) && typeof p.id === 'string' && Object.hasOwn(PATHS, p.id)) {
+    if (!mentored(s.training) && plain(p) && typeof p.id === 'string' && Object.hasOwn(V5_KEYS, p.id)) {
       const learned = plain(p.learned) ? p.learned : {};
       s.training = {
         mentor: 'warin',
         since: typeof p.chosenAt === 'string' && p.chosenAt ? p.chosenAt : new Date().toISOString(),
-        title: p.id, // (settled below: a virtue that has passed the old path's takes the title at once)
+        title: V5_TITLE[p.id], // (settled below: a virtue that has passed the old path's takes the title at once)
         learned,
-        keys: artsOf(p.id).map((a) => (learned[a.id] ? a.id : null)),
+        keys: V5_KEYS[p.id].map((id) => (learned[id] ? id : null)),
       };
       if ('focus' in p) s.training.focus = p.focus;
       if ('building' in p) s.training.building = p.building;
@@ -263,6 +285,13 @@ function migrate(s) {
       // path. learnArt builds no other, and while one waits no other device is taught: one out of its order would
       // wait for good. Dropped, it is taught again in its order.
       if ('building' in t && !(NUMBERED.has(t.building) && builtAtBench(artById(t.building)) && !t.learned[t.building] && nextOf(artById(t.building).path, t.learned) === artById(t.building))) delete t.building;
+      // the places he has stood in (the dragic's Shadow Step, at its last reach, goes to any of them): short
+      // words, none twice — which of them are places is the glue's to say (src/ascent/ascent.js)
+      if ('been' in t) {
+        const been = Array.isArray(t.been) ? [...new Set(t.been.filter((id) => typeof id === 'string' && id && id.length <= 24))].slice(0, 40) : [];
+        if (been.length) t.been = been;
+        else delete t.been;
+      }
       // the knocking stone, shown to Master Gervase's own squires (on a day)
       if ('shown' in t && !(typeof t.shown === 'string' && t.shown && t.mentor === STONE_KEEPER)) delete t.shown;
       // his title stands unless another virtue has passed it. A load only puts it right: nothing is told.
@@ -2774,6 +2803,104 @@ export function askedQuestions() {
   return state.school?.asked ?? [];
 }
 
+// ---------- the homework sets and the tutors' practice tests (The Tutors and the Quiet Rooms) ----------
+//
+// IN-GAME homework, not the real-life homework of a lesson (lesson.homework — a deed for the journal):
+// a set of practice questions on a lesson heard, built afresh from the lesson each time it is done
+// (src/school/homework.js) — the questions themselves are never saved, only how it went:
+//   school.homework = { <lesson id>: { set: 'YYYY-MM-DD', done?: 'YYYY-MM-DD', best, of, tries, last?, missed? } }
+//     set     the day it was given (at the lesson's end, or by a tutor) · done  the first day it was finished
+//     best/of the most right of how many · tries  times finished · last  the day last finished
+//     missed  the ids of the items missed the last time (src/school/homework.js item ids)
+//   school.practice = { <class id>: { best, of, tries, last } } — a tutor's practice test, NEVER school.tests
+// Optional, read defensively (migrate() vets nothing of the school): no saveVersion bump. Pays nothing.
+
+const okHomework = (h) => h && typeof h === 'object' && typeof h.set === 'string';
+
+export function homeworkOf(lessonId) {
+  const h = state.school?.homework?.[lessonId];
+  return okHomework(h) ? h : null;
+}
+
+// every set given, { lessonId: entry } (only the well-formed)
+export function homeworkAll() {
+  const all = state.school?.homework;
+  if (!all || typeof all !== 'object') return {};
+  return Object.fromEntries(Object.entries(all).filter(([, h]) => okHomework(h)));
+}
+
+// a set given (at a lesson's end, or by a tutor): true the first time, false if it was given already
+export function assignHomework(lessonId) {
+  if (!lessonId || homeworkOf(lessonId)) return false;
+  const book = schoolBook();
+  // (an array is an object too, but the save drops the string keys of one: a map that came in as an array,
+  // from a hand-edited or foreign save, is replaced, or what is written here would be gone at the next load)
+  if (!book.homework || typeof book.homework !== 'object' || Array.isArray(book.homework)) book.homework = {};
+  book.homework[lessonId] = { set: todayStr(), best: 0, of: 0, tries: 0 };
+  save();
+  emit('school');
+  return true;
+}
+
+// the sets waiting: given and not yet finished, the oldest first
+export function homeworkWaiting() {
+  return Object.entries(homeworkAll())
+    .filter(([, h]) => !h.done)
+    .sort((a, b) => (a[1].set < b[1].set ? -1 : a[1].set > b[1].set ? 1 : 0))
+    .map(([id]) => id);
+}
+
+// a set finished: { right, of, missed: [item ids] } → { first, best } (given now if it never was)
+export function recordHomework(lessonId, { right = 0, of = 0, missed = [] } = {}) {
+  if (!lessonId) return null;
+  assignHomework(lessonId);
+  const h = schoolBook().homework[lessonId];
+  const today = todayStr();
+  const first = !h.done;
+  h.tries = (h.tries ?? 0) + 1;
+  if (right > (h.best ?? 0) || !h.of) {
+    h.best = Math.max(h.best ?? 0, right);
+    h.of = of;
+  }
+  h.last = today;
+  h.done ??= today;
+  h.missed = Array.isArray(missed) ? missed.slice(0, 20).map(String) : [];
+  save();
+  emit('school');
+  return { first, best: h.best, of: h.of };
+}
+
+export function dropHomework(lessonId) {
+  if (!homeworkOf(lessonId)) return false;
+  delete state.school.homework[lessonId];
+  save();
+  emit('school');
+  return true;
+}
+
+export function practiceOf(classId) {
+  const p = state.school?.practice?.[classId];
+  return p && typeof p === 'object' && Number.isFinite(p.tries) ? p : null;
+}
+
+// a practice test handed in: { right, of } → { best, of, tries, pass, passed } (passed: by the real test's share)
+export function recordPractice(classId, { right = 0, of = 0 } = {}) {
+  if (!classId || !of) return null;
+  const book = schoolBook();
+  if (!book.practice || typeof book.practice !== 'object' || Array.isArray(book.practice)) book.practice = {};
+  const p = (book.practice[classId] = practiceOf(classId) ? book.practice[classId] : { best: 0, of, tries: 0 });
+  p.tries += 1;
+  if (right >= p.best) {
+    p.best = right;
+    p.of = of;
+  }
+  p.last = todayStr();
+  save();
+  emit('school');
+  const pass = passMarkFor(of);
+  return { best: p.best, of: p.of, tries: p.tries, pass, passed: right >= pass };
+}
+
 // ---------- the library (papers, the computers' drafts, the study carrels) ----------
 //
 // The Library under the Falls at Highstrand (src/school/library.js). All of it
@@ -2924,12 +3051,59 @@ export function studySessions() {
   return state.library?.study?.sessions ?? 0;
 }
 
-// ---------- the training: his mentor, his title, his arts and his keys (The Four Masters) ----------
+// the whiteboards of the Quiet Rooms' study rooms (The Tutors and the Quiet Rooms), what he wrote on
+// each: library.boards = { <room id>: model } — the model is src/school/boardmodel.js's (its strokes and
+// its typed words, never a picture), kept as he left it and painted back on the board at every load.
+// A model whose JSON is longer than BOARD_MAX is refused (keepBoard → false: the editor says so).
+export const BOARD_MAX = 64 * 1024;
+
+export function boardOf(id) {
+  const b = state.library?.boards?.[id];
+  return b && typeof b === 'object' && Array.isArray(b.items) ? b : null;
+}
+
+export function keepBoard(id, model) {
+  if (!id || !model || !Array.isArray(model.items)) return false;
+  let text;
+  try {
+    text = JSON.stringify(model);
+  } catch {
+    return false;
+  }
+  if (text.length > BOARD_MAX) return false;
+  const book = libraryBook();
+  if (!book.boards || typeof book.boards !== 'object' || Array.isArray(book.boards)) book.boards = {};
+  const prev = book.boards[id];
+  book.boards[id] = JSON.parse(text);
+  try {
+    save();
+  } catch {
+    // the device refused the write (its storage is full): take the board back out of memory, or every
+    // later save (a deed's XP among them) would carry it and be refused too, and a board opened again
+    // would show words that were never kept
+    if (prev === undefined) delete book.boards[id];
+    else book.boards[id] = prev;
+    return false;
+  }
+  emit('library');
+  return true;
+}
+
+export function clearBoard(id) {
+  if (!state.library?.boards?.[id]) return false;
+  delete state.library.boards[id];
+  save();
+  emit('library');
+  return true;
+}
+
+// ---------- the training: his mentor, his title, his arts and his keys (The Four Masters; five since ----------
+// ---------- The Five Virtues, 2026-12-14) ----------
 // state.training = { mentor, since, title, learned: { <art id>: 'YYYY-MM-DD' }, keys: [id | null] × 6,
-//                    focus?, building?, shown? }
-// At the rank of Squire he chooses ONE of the four masters of the Brackenwood as his mentor, for the whole
+//                    focus?, building?, shown?, been? }
+// At the rank of Squire he chooses ONE of the five masters of the Brackenwood as his mentor, for the whole
 // game (CONFIG.masters): his mentor gives him the work and crowns him. Each master teaches ONLY his own
-// path's arts, to any squire (One Kind Each) — so he may learn all four paths, a master a path — each once
+// path's arts, to any squire (One Kind Each) — so he may learn all five paths, a master a path — each once
 // its OWN virtue has reached the art's level (src/state/paths.js), and every art strikes with its own
 // virtue. His TITLE is the
 // path of his strongest virtue (titleOf): it is kept here, and changes only when another virtue passes it
@@ -2940,16 +3114,17 @@ export function studySessions() {
 //   building: a device Master Gervase has taught and he has not yet built at his MENTOR's workbench (one at
 //          a time: it holds back only the next device, never another path's art)
 //   shown: the day Master Gervase showed his squire the knocking stone
+//   been: the named places he has stood in since he had a mentor (the dragic's Shadow Step, at its last reach)
 // Absent = no mentor yet — every older save but a v5 one (migrate turns v5's `path` into this): no version
 // bump. Nothing of it is for sale, and nothing of it pays XP.
 
-const NUMBERED = new Set(allNumbered().map((a) => a.id)); // the 24 arts the masters teach, six each (never the F-arts)
+const NUMBERED = new Set(allNumbered().map((a) => a.id)); // every art the masters teach (never the F-arts)
 const KEY_SLOTS = [0, 1, 2, 3, 4, 5]; // the keys 1–6, as indexes
 const STONE_KEEPER = 'gervase'; // the master whose squires are shown the knocking stone over his workshop
-// an art he has learned: one of the 24, learned on a day (and never a word every object has, like "__proto__")
+// an art he has learned: one of the numbered, learned on a day (and never a word every object has, like "__proto__")
 const knows = (learned, id) => typeof id === 'string' && NUMBERED.has(id) && !!learned[id];
 const knowsSpell = (learned) => artsOf('wizard').some((a) => !!learned[a.id]);
-// His title by the rule (titleOf), and never anything but one of the four paths: levels a hand-edited save
+// His title by the rule (titleOf), and never anything but one of the paths: levels a hand-edited save
 // wrote as words ("9") match no level, and would leave him no title at all — then the one he held stands,
 // or his mentor's own path.
 function titleFor(stats, held, mentor) {
@@ -3030,7 +3205,40 @@ export function armorShare() {
   return table ? table[armorTier(state.rank)] : 0;
 }
 
-// A master teaches an art: one of the 24 numbered, not yet learned, the next of its path, and only once its
+// his health against a man's own, by his title (the meric's is the most: CONFIG.paths.health; 1 with no mentor)
+export function healthShare() {
+  const t = state.training;
+  const share = t && Object.hasOwn(CONFIG.paths.health, t.title) ? CONFIG.paths.health[t.title] : 1;
+  return Number.isFinite(share) && share > 0 ? share : 1;
+}
+
+// Every point of XP he has ever earned, all five virtues together: what the levels he holds cost (level L
+// took 100 × (1 + 2 + … + (L − 1))), and what he has toward the next of each. It is what a mind is weighed
+// against (CONFIG.minds): the dragic's Dominion, Body Switch and Aura Blast.
+export function totalXp() {
+  return Object.values(state.stats).reduce((sum, st) => {
+    const level = Number.isFinite(st?.level) && st.level >= 1 ? Math.floor(st.level) : 1;
+    const xp = Number.isFinite(st?.xp) && st.xp > 0 ? st.xp : 0;
+    return sum + (CONFIG.xpPerLevel * level * (level - 1)) / 2 + xp;
+  }, 0);
+}
+
+// The named places he has stood in (the glue names them and says when he stands in one): the dragic's
+// Shadow Step, once Influence reaches its last reach, goes to any of them. Kept from the day he has a mentor.
+export function placesBeen() {
+  return state.training?.been ? [...state.training.been] : [];
+}
+export function notePlace(id) {
+  const t = state.training;
+  if (!t || typeof id !== 'string' || !id || id.length > 24) return false;
+  if (t.been?.includes(id)) return false;
+  if ((t.been?.length ?? 0) >= 40) return false;
+  t.been = [...(t.been ?? []), id];
+  save();
+  return true;
+}
+
+// A master teaches an art: one of the numbered, not yet learned, the next of its path, and only once its
 // OWN virtue has reached its level — to a squire (a man with a mentor, whoever that is). `from`, the master
 // teaching, must be that path's own: each teaches his own kind and no other (One Kind Each). A device is
 // taught at the lesson and learned here only as it is BUILT at his mentor's bench (no `from` then): while
@@ -3074,7 +3282,7 @@ export function setArtToBuild(id) {
   return true;
 }
 
-// every numbered art he has learned, of all four paths: the paths in their order, each path's in its own
+// every numbered art he has learned, of all the paths: the paths in their order, each path's in its own
 export function artsKnown() {
   const t = state.training;
   return t ? allNumbered().filter((a) => !!t.learned[a.id]) : [];

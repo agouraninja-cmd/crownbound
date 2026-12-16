@@ -3532,3 +3532,216 @@ export const ENG203 = [
     },
   },
 ];
+
+export const EXAM = [
+  {
+    ask: 'A draft reads: "Ana walked to the market, bought apples and went home." What does it need to become a story?',
+    replies: [
+      'More description of the market and the apples',
+      'A want, something in its way, and a change',
+      'A twist ending that surprises the reader',
+      'A longer, more detailed list of what she did',
+    ],
+    right: 1,
+    why: 'A list of events is not a story. A story is a want, an obstacle and a change: someone wants something, trouble stands in the way, and something ends up different.',
+  },
+  {
+    ask: 'What does it mean to open a story in medias res?',
+    replies: [
+      'To begin with the character\'s birth and childhood',
+      'To begin with a description of the setting',
+      'To begin partway into the action, with trouble already underway',
+      'To begin with the ending, then go back to the start',
+    ],
+    right: 2,
+    why: 'In medias res is Latin for "in the middle of things." The reader is dropped into the trouble and told only what they need, when they need it.',
+  },
+  {
+    ask: 'In a short story, which characters may be flat, built around a single trait?',
+    replies: [
+      'Only the main character',
+      'No character should ever be flat',
+      'Only the villain',
+      'Minor characters, such as a cashier seen once',
+    ],
+    right: 3,
+    why: 'Main characters should be round, able to surprise us. Minor characters can be flat, and that is fine: not everyone needs a full life.',
+  },
+  {
+    ask: 'Why reveal a character\'s kindness through what she does, rather than writing "She was kind"?',
+    replies: [
+      'Readers believe what they work out for themselves',
+      'The word "kind" is too short for fiction',
+      'Action scenes are always longer, so they feel richer',
+      'Editors forbid adjectives in creative writing',
+    ],
+    right: 0,
+    why: 'Action reveals character best. When readers see the kind act and draw the conclusion themselves, they believe it far more than a label.',
+  },
+  {
+    ask: 'Your character spends three uneventful months commuting before her big day at work. How should you handle those months?',
+    replies: [
+      'Write each commute as a full scene with dialogue',
+      'Cover them in a line or two of summary',
+      'Cut the big day and focus on the commutes',
+      'Describe every stop on the route in detail',
+    ],
+    right: 1,
+    why: 'Summary covers time; a scene plays the moments that matter. Months where nothing changes get a line of summary, and the big day gets the scene.',
+  },
+  {
+    ask: 'What does the screenwriters\' rule "enter late, leave early" tell you about a scene?',
+    replies: [
+      'Write scenes set late at night or early in the morning',
+      'Introduce your main character late in the story',
+      'Skip the hellos and goodbyes; start just before the trouble and cut just after it turns',
+      'Put the most important scene at the end of the story',
+    ],
+    right: 2,
+    why: 'Enter late, leave early: start as close to the trouble as you can, and end the scene soon after it turns, without the small talk on either side.',
+  },
+  {
+    ask: 'What is wrong with this line: "We\'re closed" She said.',
+    replies: [
+      'Nothing; it is punctuated correctly.',
+      'It needs a period after "closed" and a capital "She."',
+      'The quotation marks should be single, not double.',
+      'It needs a comma inside the quotes, and "she" in lowercase.',
+    ],
+    right: 3,
+    why: 'With a dialogue tag, the line ends in a comma inside the quotation marks, and the tag stays lowercase: "We\'re closed," she said.',
+  },
+  {
+    ask: 'Why do the lessons recommend "said" over tags like "hissed," "exclaimed" or "retorted"?',
+    replies: [
+      '"Said" is nearly invisible, so the reader stays in the words',
+      '"Said" is more formal and sounds more literary',
+      'Fancy tags are always grammatically wrong',
+      '"Said" makes dialogue lines longer and fuller',
+    ],
+    right: 0,
+    why: 'Readers barely notice "said," so attention stays on what is said. Showy tags distract. Use said, an action beat, or nothing.',
+  },
+  {
+    ask: '"She felt the cold wind sting her face." Which word is the filter word that puts the reader a step back?',
+    replies: ['cold', 'sting', 'felt', 'face'],
+    right: 2,
+    why: 'Filter words such as saw, heard, felt and noticed put glass between the reader and the moment. Better: "The cold wind stung her face."',
+  },
+  {
+    ask: 'In what order do the lessons say to revise a story?',
+    replies: [
+      'Proofread first, then sentences, scenes and the story',
+      'The story first, then scenes, then sentences, then proofreading',
+      'Sentences first, then the story, then proofreading, then scenes',
+      'Only proofread; big changes ruin a first draft',
+    ],
+    right: 1,
+    why: 'Revise big to small. There is no point polishing a sentence in a scene you may cut, so proofreading comes last.',
+  },
+  {
+    ask: 'Which obstacle will give a story the strongest trouble?',
+    replies: [
+      'Things were difficult for her that year.',
+      'She had a lot on her mind lately.',
+      'Life kept getting in her way.',
+      'Her landlord will evict her unless she pays $600 by Monday.',
+    ],
+    right: 3,
+    why: 'An obstacle should be specific and personal: a person or a fact with a deadline, not a vague "it was hard."',
+  },
+  {
+    ask: 'What makes a strong climax, by the lessons?',
+    replies: [
+      'A choice that costs the character something real',
+      'A lucky event that solves the problem for her',
+      'The narrator explaining what the story meant',
+      'The character waking up to find it was a dream',
+    ],
+    right: 0,
+    why: 'A climax is a choice that costs. Luck, explanation and dreams take the choice away from the character, and the story fizzles.',
+  },
+  {
+    ask: 'You cover every dialogue tag on a page and cannot tell who is speaking. What does that tell you?',
+    replies: [
+      'You need more dialogue tags',
+      'The scene has too much subtext',
+      'The characters\' voices are too alike',
+      'The scene should become a summary',
+    ],
+    right: 2,
+    why: 'Cover the tags: if you cannot tell who speaks, the voices are too alike. Each character should sound like no one else.',
+  },
+  {
+    ask: 'Which line uses an action beat correctly?',
+    replies: [
+      '"I\'m done," she dropped her keys on the table.',
+      '"I\'m done." She dropped her keys on the table.',
+      '"I\'m done!" she dropped her keys on the table.',
+      '"I\'m done" she dropped her keys on the table.',
+    ],
+    right: 1,
+    why: 'A beat is not a tag; it is its own sentence. So the quote ends with a period, and the beat starts with a capital letter.',
+  },
+  {
+    ask: 'What is a reverse outline, and what is it for?',
+    replies: [
+      'A plan written before drafting, so you never get stuck',
+      'The story told backward, from ending to opening',
+      'A list of the words you plan to cut later',
+      'A list, made after drafting, of what each scene really does',
+    ],
+    right: 3,
+    why: 'A reverse outline is made from the draft: a line per scene saying what it actually does. Any scene that changes nothing is cut, merged or fixed.',
+  },
+  {
+    ask: 'On a small business\'s About page, who should be the hero of the story?',
+    replies: [
+      'The customer, with the business as the guide',
+      'The founder, from the day the shop opened',
+      'The business itself and its awards',
+      'The writer who was hired to tell it',
+    ],
+    right: 0,
+    why: 'Customers care about their own problem first. Make the customer the hero and the business the guide who has been there before.',
+  },
+  {
+    ask: 'A customer says the new system "saved us about 30%." Her records show 27%. What should the case study say?',
+    replies: [
+      'A third, since it reads better',
+      '30%, since that is what she said',
+      '27%, the exact number from her records',
+      'Huge savings, with no number at all',
+    ],
+    right: 2,
+    why: 'Use numbers exactly, with no rounding up and no invented results. Check the facts, and use the true figure.',
+  },
+  {
+    ask: 'At a comfortable pace of about 130 words a minute, about how long does a 260-word STAR answer take to say?',
+    replies: ['About 1 minute', 'About 2 minutes', 'About 3 minutes', 'About 4 minutes'],
+    right: 1,
+    why: '260 words ÷ 130 words a minute = 2 minutes.',
+  },
+  {
+    ask: 'What does the lesson say belongs in the bio you send with a story to a magazine?',
+    replies: [
+      'A full page about your life, in the first person',
+      'Any credits that sound impressive, true or not',
+      'Your favorite authors and why you write',
+      'Two short sentences in the third person, with only real credits',
+    ],
+    right: 3,
+    why: 'A submission bio is short, written in the third person, and honest. Never invent a credit.',
+  },
+  {
+    ask: 'A reader says your ending "should be a twist." Others found it fine, but she got lost there. What do the lessons say?',
+    replies: [
+      'She is right about where it hurts, but the fix is yours to choose',
+      'Add the twist exactly as she suggested',
+      'Ignore her, since only one reader said it',
+      'Defend the ending until she agrees with you',
+    ],
+    right: 0,
+    why: 'Listen without defending. Readers are right about where a story hurts, but not always about the fix. Look at that spot and solve it your own way.',
+  },
+];

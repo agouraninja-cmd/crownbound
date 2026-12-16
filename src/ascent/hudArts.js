@@ -1,7 +1,7 @@
 // The arts on the HUD (v5; The Four Masters): six small tiles along the foot of the screen, one for each
 // number key, showing whatever he has set on that key (the Character page) — and his title under his rank.
 // A tile shows its key, the art's name, and how it stands: ready (gold), waiting (a veil that drains as the
-// cooldown runs out), or a spell with no spellcaster in hand. A key with nothing on it is a tile with its
+// cooldown runs out), or on (an art that lasts: its key ends it). A key with nothing on it is a tile with its
 // number and nothing else. Nothing here is clicked: the keys do the work. Drawn only once he has a mentor.
 
 let row = null;

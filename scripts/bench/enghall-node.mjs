@@ -34,6 +34,7 @@ if (TWENTY) {
 const { buildEnglishHall, SCRIPTORIUM: S } = await import('../../src/scene/campus/enghall.js');
 const { buildHall } = await import('../../src/scene/campus/cshall.js');
 const { buildLibrary, LIBRARY } = await import('../../src/scene/campus/library.js');
+const { LIBRARY_ANNEX } = await import('../../src/scene/campus/terrain.js');
 const { createFloors, reaches } = await import('../../src/scene/floors.js');
 
 const problems = [];
@@ -215,6 +216,20 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
   const lf = createFloors((x, z) => (z > -44 && z < -36 && x > -27 && x < -13 ? -0.4 : 0.05)); // the bench's land: the pool under the falls
   const lib = buildLibrary({ floors: lf });
   console.log(`\nthe library built in ${Date.now() - t2} ms: ${lib.colliders.length} colliders, ${lib.spots.length} spots; ${count(lib.group)}`);
+  // the library's stream of chance (makeRng(1838)) draws what it always drew: every book of the hall is the book it
+  // was (its count, places and colours, as weighed sums — the Quiet Rooms' door was cut in the hall's east rock with
+  // its skipped draws burned, and the wing draws from a stream of its own). Change this only for a change of the
+  // hall's books meant as one.
+  {
+    const books = lib.group.getObjectByName('library-books');
+    const p = books?.geometry.attributes.position.array ?? [];
+    const c = books?.geometry.attributes.color?.array ?? [];
+    let sp = 0;
+    let sc = 0;
+    for (let i = 0; i < p.length; i++) sp += p[i] * ((i % 7) + 1);
+    for (let i = 0; i < c.length; i++) sc += c[i] * ((i % 5) + 1);
+    say(p.length / 3 === 191058 && Math.abs(sp + 58887424.367) < 1 && Math.abs(sc - 473587.9401) < 0.05, `the hall's books are not the books they were (${p.length / 3} vertices, weighed ${sp.toFixed(3)} / ${sc.toFixed(4)}): the library's stream of chance has been re-rolled`);
+  }
   const shelves = lib.spots.filter((s) => s.kind === 'shelf');
   // (Highstrand Commons, 2026-12-03: a shelf is a hall's — `hall:<hall id>`, its spot shelf:<hall id>:<k> — the old
   // CS bay holds Mathematics & Physics, the Graduate College, the Alembic, the Agora and the Herald House, the old SE bay
@@ -237,18 +252,59 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
   }
   // two shelves' reaches should not overlap so far that the nearer one is a toss-up
   for (const a of shelves) for (const b of shelves) if (a !== b && a.y === b.y && Math.hypot(a.x - b.x, a.z - b.z) < 1.5) problems.push(`${a.id} and ${b.id} stand ${Math.hypot(a.x - b.x, a.z - b.z).toFixed(2)} apart`);
-  const box = { colliders: lib.colliders, groundAt: lf.groundAt, x0: L.x0 - 1, x1: L.x1 + 1, z0: L.z0 - 1, z1: L.z1 + 3 };
-  for (const [door, sx] of [['the water gate', (L.water.x0 + L.water.x1) / 2], ['the dry door', (L.dry.x0 + L.dry.x1) / 2]]) {
-    const walk = walker(box)(sx, L.z1 + 1.5, 0.05);
-    const far = [];
-    for (const s of lib.spots) {
-      const d = walk.nearest(s.x, s.z, s.y);
-      if (d > (s.radius ?? 1) * 0.9) far.push(`${s.id} ${d.toFixed(2)}`);
+  // (the walks' ground reaches over the Quiet Rooms too, the library's closed-off wing east of the hall)
+  const AN = LIBRARY_ANNEX;
+  const box = { colliders: lib.colliders, groundAt: lf.groundAt, x0: L.x0 - 1, x1: Math.max(L.x1, AN.x1) + 1, z0: Math.min(L.z0, AN.z0) - 1, z1: L.z1 + 3 };
+  // ---- the Quiet Rooms: what is behind each of their doors ----
+  // (lib.doors' swings stand on the library's own lists here: the campus is not there to hand it its own)
+  const doors = Object.fromEntries((lib.doors ?? []).map((d) => [d.id, d.swing]));
+  say(Object.keys(doors).sort().join(' ') === 'quiet-door study-door:0 study-door:1', `the library's doors: ${Object.keys(doors).join(' ')}`);
+  const far = { x: 200, y: 0, z: 200 };
+  const setDoors = (open) => {
+    for (const [id, sw] of Object.entries(doors)) {
+      if (open.includes(id)) sw.open();
+      else sw.close(far);
+      sw.update(2, far);
+      say(sw.isOpen() === open.includes(id) && sw.solid() === !open.includes(id), `door ${id} would not ${open.includes(id) ? 'open' : 'shut'}`);
     }
-    say(!far.length, `from ${door} he cannot reach: ${far.join(', ')}`);
-    const bay = (re) => shelves.filter((s) => re.test(s.shelf)).map((s) => `${s.id.slice(6)} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`).join(' · ');
-    console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${bay(/^hall:en$/)}; the north bay ${bay(/^hall:(atheneum|theater)$/)}`);
+  };
+  const annexSpot = (s) => s.x > AN.x0 - 1.5 && s.z > AN.z0 && s.z < AN.z1;
+  const behind = { hall: new Set(), passage: new Set(), study: new Set() }; // where each of the wing's spots is offered from
+  for (const s of lib.spots.filter(annexSpot)) {
+    if (s.id === 'quiet-door') behind.hall.add(s.id);
+    else if (/^(whiteboard|study-seat):/.test(s.id)) behind.study.add(s.id);
+    else behind.passage.add(s.id);
+    say(Math.abs(lf.groundAt(s.x, s.z, s.y + 0.3) - s.y) < 0.01 && s.y === L.floor, `${s.id} does not stand on the wing's floor`);
+    if (s.room) say(lib.rooms.find((r) => s.x > r.minX && s.x < r.maxX && s.z > r.minZ && s.z < r.maxZ && s.y >= r.minY && s.y < r.maxY)?.id === s.room, `${s.id} is not in its room ${s.room}`);
   }
+  say(behind.study.size === 4 && behind.passage.size === 5, `the wing's spots: ${[...behind.passage, ...behind.study].join(' ')}`);
+  for (const [id, p] of Object.entries(lib.places ?? {})) say(Math.abs(lf.groundAt(p.x, p.z, p.y + 0.3) - p.y) < 0.01, `the place ${id} is not on its floor`);
+  const reachedFrom = (walk) => (s) => walk.nearest(s.x, s.z, s.y) <= (s.radius ?? 1) * 0.9;
+  const cases = [
+    ['every door shut', [], ['hall']],
+    ['only the hall\'s door open', ['quiet-door'], ['hall', 'passage']],
+    ['every door open', ['quiet-door', 'study-door:0', 'study-door:1'], ['hall', 'passage', 'study']],
+  ];
+  for (const [what, open, sides] of cases) {
+    setDoors(open);
+    for (const [door, sx] of [['the water gate', (L.water.x0 + L.water.x1) / 2], ['the dry door', (L.dry.x0 + L.dry.x1) / 2]]) {
+      const walk = walker(box)(sx, L.z1 + 1.5, 0.05);
+      const ok = reachedFrom(walk);
+      const lost = lib.spots.filter((s) => !annexSpot(s) || sides.some((k) => behind[k].has(s.id))).filter((s) => !ok(s));
+      const leaks = lib.spots.filter((s) => annexSpot(s) && !sides.some((k) => behind[k].has(s.id))).filter(ok);
+      say(!lost.length, `${what}: from ${door} he cannot reach ${lost.map((s) => `${s.id} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`).join(', ')}`);
+      say(!leaks.length, `${what}: from ${door} he reaches what is behind a shut door: ${leaks.map((s) => s.id).join(', ')}`);
+      if (open.length === 3) {
+        const lostPlaces = Object.entries(lib.places ?? {}).filter(([, p]) => walk.nearest(p.x, p.z, p.y) > 0.5);
+        say(!lostPlaces.length, `from ${door} he cannot reach the places ${lostPlaces.map(([id]) => id).join(', ')}`);
+        const bay = (re) => shelves.filter((s) => re.test(s.shelf)).map((s) => `${s.id.slice(6)} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`).join(' · ');
+        const wing = lib.spots.filter(annexSpot).map((s) => `${s.id} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`).join(' · ');
+        console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${bay(/^hall:en$/)}; the north bay ${bay(/^hall:(atheneum|theater)$/)}`);
+        console.log(`    the Quiet Rooms: ${wing}`);
+      } else console.log(`  ${what}, from ${door}: ${walk.cells.length} cells; nothing behind a shut door reached`);
+    }
+  }
+  setDoors([]);
 }
 
 if (problems.length) {

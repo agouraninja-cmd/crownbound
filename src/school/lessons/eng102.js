@@ -3105,3 +3105,227 @@ export const ENG102 = [
     },
   },
 ];
+
+// The final test: twenty questions of its own, never asked by a lesson's check (the first ten on unit 1, the rest on units 2–4).
+export const EXAM = [
+  {
+    "ask": "Which of these is a topic, not a thesis?",
+    "replies": [
+      "Cities should close downtown streets to cars on weekends.",
+      "Social media and teenage sleep",
+      "Schools should start an hour later to protect sleep.",
+      "Free bus fares would cut downtown traffic."
+    ],
+    "right": 1,
+    "why": "A topic is only what you write about. Each of the others takes a position someone could argue against."
+  },
+  {
+    "ask": "Which thesis announces instead of arguing?",
+    "replies": [
+      "Uniforms should be optional because they cost families money.",
+      "Our town needs a second library branch on the east side.",
+      "Public pools should stay open until nine in summer.",
+      "This essay will discuss the topic of school uniforms."
+    ],
+    "right": 3,
+    "why": "'This essay will discuss' tells the reader what you plan to do but takes no side. A thesis makes the claim itself."
+  },
+  {
+    "ask": "A thesis passes the 'How do you know?' test when it…",
+    "replies": [
+      "can be supported with evidence",
+      "is phrased as a question",
+      "names only the essay's topic",
+      "states a fact that nobody disputes"
+    ],
+    "right": 0,
+    "why": "'How do you know?' asks for support. A thesis you can back with reasons and evidence passes it."
+  },
+  {
+    "ask": "A draft gives one paragraph to each article the writer read. What does the lesson suggest instead?",
+    "replies": [
+      "One quote in each paragraph",
+      "All the sources in the introduction",
+      "One reason in each paragraph, with sources mixed in",
+      "Paragraphs ordered by each source's date"
+    ],
+    "right": 2,
+    "why": "Organize by reason, not by source. Each body paragraph makes one point and uses whatever sources support it."
+  },
+  {
+    "ask": "In an essay (not a memo), where does the lesson suggest putting your strongest reason?",
+    "replies": [
+      "First, to win the reader early",
+      "In the introduction only",
+      "Last, so the argument builds",
+      "In the conclusion, as new evidence"
+    ],
+    "right": 2,
+    "why": "In an essay the strongest reason goes last so the argument builds. A memo is the other way round: the most important point first."
+  },
+  {
+    "ask": "In a PIE paragraph, what is the E, and what does it do?",
+    "replies": [
+      "Explanation: it says what the evidence shows",
+      "Evidence: it gives the quote or number",
+      "Example: it adds a second story",
+      "Ending: it restates the thesis"
+    ],
+    "right": 0,
+    "why": "PIE is point, illustration, explanation. The explanation tells the reader how the evidence proves the point, since evidence never speaks for itself."
+  },
+  {
+    "ask": "A paragraph claims a new bike lane made a street safer. Which evidence supports that point best?",
+    "replies": [
+      "A rider says the lane looks nice in photos",
+      "The lane cost the city $200,000 to build",
+      "A blog says bike lanes are popular everywhere",
+      "City data shows crashes there fell from 14 to 6 in a year"
+    ],
+    "right": 3,
+    "why": "Good evidence is relevant, reliable and specific. The crash numbers speak to safety; the others do not."
+  },
+  {
+    "ask": "Which opening is a cliché the lesson tells you to retire?",
+    "replies": [
+      "Last spring, 40 students missed the only bus home.",
+      "Since the dawn of time, people have argued about money.",
+      "Our cafeteria throws away 90 pounds of food a day.",
+      "At 7:10 a.m., the line at the gate is already long."
+    ],
+    "right": 1,
+    "why": "'Since the dawn of time' is vague and overused. The other openings hook with a specific fact or scene."
+  },
+  {
+    "ask": "What should a conclusion avoid?",
+    "replies": [
+      "Bringing in new evidence for the first time",
+      "Restating the thesis in fresh words",
+      "Saying why the argument matters",
+      "Ending on a clear final sentence"
+    ],
+    "right": 0,
+    "why": "A conclusion restates in fresh words and answers 'So what?' New evidence belongs in the body, where it can be explained."
+  },
+  {
+    "ask": "What does a reverse outline help you find?",
+    "replies": [
+      "Spelling mistakes in each paragraph",
+      "The best sources to add",
+      "Paragraphs that repeat or wander from the thesis",
+      "The right citation style for the class"
+    ],
+    "right": 2,
+    "why": "A reverse outline lists what each paragraph actually says, so repeats, gaps and drift from the thesis show up at a glance."
+  },
+  {
+    "ask": "A prompt asks you to 'compare' two plans. What must the essay do?",
+    "replies": [
+      "Retell each plan in order",
+      "Choose one plan and ignore the other",
+      "List facts about the first plan only",
+      "Show how the plans are alike and different, and why it matters"
+    ],
+    "right": 3,
+    "why": "The prompt's verb sets the job. 'Compare' means setting the two side by side and saying what the likenesses and differences show."
+  },
+  {
+    "ask": "Which thesis falls into the hedge trap?",
+    "replies": [
+      "Our school should replace paper textbooks with tablets.",
+      "Some people like homework, and some people do not.",
+      "Homework should be capped at one hour a night for ninth graders.",
+      "The town should add lights along the park's running path."
+    ],
+    "right": 1,
+    "why": "It reports both views but takes no side. A thesis has to choose one and give a reason."
+  },
+  {
+    "ask": "A paragraph gives the figure '$3,600' but never says what it means for the claim. What is the fault?",
+    "replies": [
+      "No point",
+      "Two points in one paragraph",
+      "No explanation of the evidence",
+      "Too many transitions"
+    ],
+    "right": 2,
+    "why": "The evidence is there, but the writer has not done the arithmetic or said what the number shows. Add the explanation."
+  },
+  {
+    "ask": "What makes a paraphrase different from patchwriting?",
+    "replies": [
+      "New words and a new sentence shape",
+      "Swapping a few words for synonyms",
+      "Keeping the source's sentence order",
+      "Leaving out the citation"
+    ],
+    "right": 0,
+    "why": "Patchwriting keeps the source's sentence and swaps words. A paraphrase restates the idea in your own words and your own structure, and is still cited."
+  },
+  {
+    "ask": "In MLA, how do you cite page 22 of a book by Dana Lee when you have not named her in your sentence?",
+    "replies": [
+      "(Lee, 2020, p. 22)",
+      "(Lee 22)",
+      "(Dana Lee, page 22)",
+      "(22, Lee)"
+    ],
+    "right": 1,
+    "why": "MLA puts the author's last name and the page, with no comma: (Lee 22). The year and 'p.' belong to APA."
+  },
+  {
+    "ask": "Which order works for a paragraph that answers an objection?",
+    "replies": [
+      "Answer it, then state it, then drop it",
+      "Concede everything, then change your thesis",
+      "Mention it only briefly in the conclusion",
+      "State the objection, concede what is true, then answer"
+    ],
+    "right": 3,
+    "why": "A fair objection paragraph states the other side, admits what is right in it, then answers. Conceding builds trust."
+  },
+  {
+    "ask": "A scholarship essay lists every club and award. What does the lesson suggest instead?",
+    "replies": [
+      "One specific story that answers the prompt",
+      "More awards, each with its date",
+      "The same list turned into a table",
+      "Going over the word limit to fit everything"
+    ],
+    "right": 0,
+    "why": "Reviewers remember one concrete story. A list of achievements reads like a résumé in paragraphs."
+  },
+  {
+    "ask": "What should end a one-page decision memo?",
+    "replies": [
+      "A summary of every source used",
+      "A thank-you to the reader",
+      "The decision you need and the date you need it",
+      "A new reason not mentioned before"
+    ],
+    "right": 2,
+    "why": "A memo ends with the ask: the specific decision and the day you need it, so the reader knows what to do."
+  },
+  {
+    "ask": "You have three minutes left in a timed essay and no conclusion yet. What should you do?",
+    "replies": [
+      "Stop; the body speaks for itself",
+      "Add one more piece of evidence instead",
+      "Go back and fix commas in the first paragraph",
+      "Write a short conclusion of two or three sentences"
+    ],
+    "right": 3,
+    "why": "If time runs short, a brief conclusion is better than none. It shows the argument is finished."
+  },
+  {
+    "ask": "A reader suggests a change you have a clear reason to turn down. Which pile does the comment go in?",
+    "replies": [
+      "Fix",
+      "Keep, with a reason you could say aloud",
+      "Ask",
+      "Delete it without reading again"
+    ],
+    "right": 1,
+    "why": "You may keep your version, but only with a reason you could explain. If you are unsure what the comment means, it goes in 'ask.'"
+  }
+];

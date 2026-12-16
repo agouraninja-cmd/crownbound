@@ -12,12 +12,17 @@
 // sent down to the gallery to try an art (there are no targets in the glade).
 // He teaches devices and nothing else, to any squire (One Kind Each, 2026-12-12): every one is built at
 // the squire's MENTOR's bench — his own great bench for his own squire, another master's for another's
-// (`f.pupil`: he never names the workshop to one).
+// (`f.pupil`: he never names the workshop to one). He is one of FIVE masters since The Five Virtues
+// (2026-12-14): how many there are is read from MASTER_ORDER, never typed.
 // Every part here is read by src/ascent/mentorTalk.js (its head says what `f` holds).
 // A line is within 118 letters whatever the man's name (20 letters at most).
-import { masterWho } from '../../state/config.js';
+import { MASTER_ORDER, masterWho } from '../../state/config.js';
+import { inWords } from '../../state/paths.js';
 
 const WHO = masterWho('gervase');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ALL = inWords(MASTER_ORDER.length); // "five": the masters who take squires in the wood
+const REST = inWords(MASTER_ORDER.length - 1); // "four": the others
 
 export const VOICE = {
   id: 'gervase',
@@ -46,14 +51,14 @@ export const VOICE = {
   notYet: () => 'You’re no Squire yet. Eh. Nobody starts as one.',
   teaches: () => ['Engines. Devices. Things that work. That’s my trade, and the only one I teach.', 'Ask me how a thing works, and you’ll have a friend for life.'],
   mentorIs: () => [
-    'A mentor? Your master. A Squire picks one, once, and that’s that. There are four of us out here.',
+    `A mentor? Your master. A Squire picks one, once, and that’s that. There are ${ALL} of us out here.`,
     'Each of us teaches our own trade, to any squire. Your master sends you on work. Crowns you, if you last.',
   ],
   becomeSquire: (f) => `Same way you build anything: one piece at a time. ${f.lv}`,
   meanwhile: () => 'Until then, keep out from under my feet. And come back when you are one.',
   peasantAgain: (f) => `Eh? Oh — you again. ${f.lv}`,
   peasantAsk: () => 'Anything else? Speak up.',
-  othersLead: () => 'Three others take squires in this wood. Each teaches a trade of their own. Less useful, mostly.',
+  othersLead: () => `${cap(REST)} others take squires in this wood. Each teaches a trade of their own. Less useful, mostly.`,
   othersEnd: () => 'Go and look at them. Then come back. Ha!',
 
   // ---------- the offer: a Squire with no master ----------
@@ -66,11 +71,10 @@ export const VOICE = {
     grows: 'Every art grows with its own virtue. An engine with Intelligence, a cut with Athleticism, and so on.',
     deeds: 'And only real deeds raise a virtue. Done out there, logged in your journal. No shortcuts. I looked.',
     neglect: 'Let a virtue rust, and its arts stay weak. Like a gear nobody oils.',
+    // (over a tie, two lines: five virtues' names leave no room for the title beside them)
     title: !f.tie.length
       ? `Your strongest virtue now is ${f.V}, at ${f.level}. That makes you ${f.anTitle}, and you’d dress like one.`
-      : f.tieMine
-        ? `Your ${f.tieWords} stand level now, at ${f.level}. Here you’d be called ${f.anTitle}.`
-        : `Your ${f.tieWords} stand level now, at ${f.level}. For now you’d be called ${f.anTitle}.`,
+      : [`Your ${f.tieWords} stand level now, at ${f.level}.`, f.tieMine ? `Here you’d be called ${f.anTitle}.` : `For now you’d be called ${f.anTitle}.`],
     follows: 'If another virtue passes it, your title and your coat go with it.',
     six: 'Six arts ready to hand, any six you know. Pick them like tools.',
     one: 'One master, for good. No changing later. Pick the one you want beside you.',
@@ -113,7 +117,7 @@ export const VOICE = {
   whatElse: () => 'What else? Speak up.',
   rule: (f) => [
     'Every art grows with its own virtue. An engine with Intelligence, a cut with Athleticism.',
-    'A spell with Wisdom. A sorcerer’s power with Influence.',
+    'A spell with Wisdom. Dark magic with Influence. A Meric’s green craft with Mindfulness.',
     'I teach a device when your Intelligence reaches its level. Every level after that, it hits harder. Simple.',
     'The other kinds, their own masters teach. Same rule: each when its own virtue is ready.',
     'And only real deeds raise a virtue. Done out there, logged in your journal.',

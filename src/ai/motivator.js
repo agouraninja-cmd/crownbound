@@ -37,6 +37,10 @@ const WRITTEN = {
     'The people you need are on the other side of this task. Reach out — they are waiting to hear from you.',
     'Every business is built one conversation at a time. Have this one.',
   ],
+  mnd: [
+    'Small things done on purpose are what a steady life is made of. Do this one now, and do it well.',
+    'You will feel lighter the moment this is done. It takes less time than putting it off does.',
+  ],
   none: [
     'You planned this hour for a reason. The game will be here when you are done.',
     'Start with the smallest piece you can finish in two minutes. Then keep going.',

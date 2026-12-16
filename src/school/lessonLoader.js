@@ -86,8 +86,8 @@ export function unitsOf(classId) {
 // ---- the words: fetched ----
 
 // What a class's file holds. A new file exports LESSONS (and EXAM, its final
-// test); the first 26 classes export their own name — CS101, ENG203 … — and
-// no EXAM. ⚠ scripts/lessons-sync.mjs counts a file by the same rule (its
+// test); the first 26 classes export their own name — CS101, ENG203 … — and,
+// since 2026-12-14, an EXAM too. ⚠ scripts/lessons-sync.mjs counts a file by the same rule (its
 // lessonsIn): keep the two in step.
 function lessonsIn(mod, classId) {
   if (mod.LESSONS !== undefined) return Array.isArray(mod.LESSONS) ? mod.LESSONS : null;
@@ -100,7 +100,8 @@ function lessonsIn(mod, classId) {
 function keep(classId, mod) {
   const lessons = lessonsIn(mod, classId);
   if (!lessons) throw new Error('the file exports no array of lessons');
-  loaded.set(classId, { lessons, exam: Array.isArray(mod.EXAM) && mod.EXAM.length ? mod.EXAM : null });
+  const own = Array.isArray(mod.EXAM) && mod.EXAM.length > 0;
+  loaded.set(classId, { lessons, exam: own ? mod.EXAM : null, own });
   for (const l of lessons) if (l?.id) byId.set(l.id, l);
   return lessons;
 }
@@ -152,6 +153,10 @@ function examFromChecks(lessons) {
   }
   return out;
 }
+
+// whether its file gives it a final test of its own (every class since 2026-12-14; before that the first 26
+// had none, and examOf made one from their checks — the fallback is kept for a file that still has none)
+export const hasOwnExam = (classId) => Boolean(loaded.get(classId)?.own);
 
 export function examOf(classId) {
   const have = loaded.get(classId);

@@ -1,4 +1,4 @@
-// How the body does each art of the Four Paths (v5): for every `anim` an art
+// How the body does each art of the Five Paths (v5; five since The Five Virtues): for every `anim` an art
 // names (src/state/paths.js cast.anim), a short track of held moments that
 // playerAnim.js blends through as the cast goes by.
 //
@@ -152,6 +152,15 @@ export const ART_POSES = {
     ],
   },
   // a Ward, a Starfall: the spellcaster raised over his head, the off hand lifted beside it
+  // the dragic's mind arts: two fingers to his temple, his head bowed to listen
+  temple: {
+    keys: [
+      [0, { drop: 0.02, chestPitch: 0.04, chestYaw: 0, headPitch: 0.05, headYaw: 0, swing0: -0.9, spread0: -0.1, elbow0: -1.6 }],
+      [0.35, { drop: 0.04, chestPitch: 0.1, chestYaw: 0.1, headPitch: 0.22, headYaw: 0.08, swing0: -1.75, spread0: -0.34, elbow0: -2.35 }],
+      [0.8, { drop: 0.04, chestPitch: 0.1, chestYaw: 0.1, headPitch: 0.22, headYaw: 0.08, swing0: -1.75, spread0: -0.34, elbow0: -2.35 }],
+      [1, { drop: 0.02, chestPitch: 0.04, chestYaw: 0, headPitch: 0.05, headYaw: 0, swing0: -0.6, spread0: -0.1, elbow0: -0.8 }],
+    ],
+  },
   raise: {
     keys: [
       [0, { drop: 0.04, chestPitch: 0.08, headPitch: 0.05, swing0: -0.8, spread0: -0.2, elbow0: -1.2, swing1: -1.0, spread1: 0.2, elbow1: -1.4, grip: 0.1, twist: 0 }],

@@ -13,7 +13,7 @@ import { spanLabel, timeLabel } from '../state/plans.js';
 import { placeIcon } from './placeIcons.js';
 import { notifyState } from './notify.js';
 
-const VIRTUES = ['ath', 'int', 'wis', 'inf'];
+const VIRTUES = ['ath', 'int', 'wis', 'inf', 'mnd'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 let sheet = null;

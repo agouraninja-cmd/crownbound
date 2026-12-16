@@ -1,3 +1,5 @@
+import { REAL_HERO } from './heroLook.js';
+import { hideClassic, wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { terrainHeight } from '../scene/terrain.js';
@@ -46,6 +48,11 @@ function lerpAngle(a, b, t) {
 
 export function createPlayer(scene, spawn) {
   const m = buildPlayerMesh();
+  // the realistic hero (a test): the figure built in code hidden at once, the real body put on once it has loaded
+  if (REAL_HERO) {
+    hideClassic(m);
+    wearRealBody(m).catch((e) => console.error('the realistic hero did not load', e));
+  }
   const anim = createPlayerAnimator(m); // every joint is his to turn
   m.group.position.set(spawn.x, terrainHeight(spawn.x, spawn.z), spawn.z);
   m.group.rotation.y = Math.PI / 3;
@@ -169,6 +176,14 @@ export function createPlayer(scene, spawn) {
     guard: 0, // ...and a wizard's ward, while it stands
     ghost: false, // nothing touches him (a flash step in hand)
     dropping: false, // a Falling Cut on its way down
+    // The Five Virtues (2026-12-14): what the dragic's and the meric's arts lay on him (src/combat/arts.js)
+    swift: 1, // his pace against his own (a wolf's shape, lightning taken into his body)
+    aloft: null, // { height } while he flies: held that far over the ground, steered as on it, out of every reach
+    unseen: false, // he wears another's body (the Body Switch): nothing takes him for a man to hunt, and nothing bites him
+    kin: null, // the kind whose shape he wears (Shape Shift): its own take him for one of theirs (src/combat/foes.js)
+    hushed: 0, // the share of its notice a foe keeps of him while he is unheard (0: he is heard as ever)
+    silent: false, // …and his footfalls make no sound (main.js)
+    shaped: false, // another body is drawn in his place (main.js leaves his own undrawn; the glue draws the other)
     implement: null, // a thing of his path in his hands (a wand, a staff, a book, a crossbow): the weapon rides on his back
     onAttack: null, // () → true if an art took the press of F (else the plain swing is thrown)
     onHpChange: () => {},
@@ -1139,6 +1154,7 @@ export function createPlayer(scene, spawn) {
 
   player.takeDamage = function takeDamage(amount, srcX, srcZ) {
     if (player.invulnerable || player.ghost || player.hp <= 0 || player.riding) return; // (a rat nips at the hooves of a mounted man, and gets nowhere)
+    if (player.aloft || player.unseen) return; // (in the air, out of every reach — or in a body that is not his)
     // his path's outfit turns part of every blow aside, and a wizard's ward more of it
     amount *= (1 - player.armor) * (1 - player.guard);
     player.hp = Math.max(0, player.hp - amount);
@@ -1430,6 +1446,7 @@ export function createPlayer(scene, spawn) {
     player.mode = 'normal';
     player.invulnerable = false;
     player.ghost = player.dropping = false; // no art left half done
+    player.aloft = null;
     player.guard = 0;
     player.lie01 = 0;
     player.rising = null;
@@ -1767,8 +1784,11 @@ export function createPlayer(scene, spawn) {
       const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
       // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
       const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
-      const pace = P.walkSpeed * paceScale * gait * (1 - player.sit01) * wade;
-      if (player.airborne) {
+      const pace = P.walkSpeed * paceScale * gait * (1 - player.sit01) * wade * player.swift;
+      if (player.airborne && player.aloft) {
+        // flying: he goes where he is steered, as on the ground (and stops when he is not)
+        steer(dirX * pace * player.aloft.swift, dirZ * pace * player.aloft.swift, len > 0 ? P.accel : P.brake, dt);
+      } else if (player.airborne) {
         // nothing to push against: momentum carries the leap, the keys only nudge it
         if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel, dt);
       } else {
@@ -1844,6 +1864,10 @@ export function createPlayer(scene, spawn) {
     }
     if (player.mode === 'swim') {
       // just gone in off his feet: the water has him from the next step
+    } else if (player.airborne && player.aloft && !player.dropping) {
+      // flying (the dragic's Flight): held a set height over the ground under him, eased up to it and along the land
+      player.vy = 0;
+      player.pos.y += (groundY + player.aloft.height - player.pos.y) * (1 - Math.exp(-dt * 2.6));
     } else if (player.airborne) {
       // an art done in the air: he hangs there a little while he is at it (a plunge does not)
       const hang = player.mode === 'art' && !player.dropping && player.vy < 3 ? CONFIG.paths.hang : 1;

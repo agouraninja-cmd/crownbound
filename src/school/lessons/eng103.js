@@ -2771,3 +2771,227 @@ What is a rent roll, and how do I read one?`,
     },
   },
 ];
+
+// The final test: twenty questions of its own, never asked by a lesson's check (the first ten on unit 1, the rest on units 2–4).
+export const EXAM = [
+  {
+    "ask": "Before reading a chapter, what does it mean to preview it?",
+    "replies": [
+      "Read the last page first to learn the ending",
+      "Skim headings, summaries and images to see its shape",
+      "Underline every sentence that seems important",
+      "Copy the chapter title into your notes"
+    ],
+    "right": 1,
+    "why": "Previewing shows how the chapter is built, so you read with questions and know where each part fits."
+  },
+  {
+    "ask": "Which annotation follows the lesson's advice?",
+    "replies": [
+      "Highlighting nearly every line in yellow",
+      "Underlining whole paragraphs",
+      "Writing '!!' beside key lines",
+      "A short margin note in your own words: 'cost rises with rates'"
+    ],
+    "right": 3,
+    "why": "Mark less and write more. A note in your own words shows you understood the point, which highlighting alone does not."
+  },
+  {
+    "ask": "Which plan uses spaced review?",
+    "replies": [
+      "Ten minutes of self-testing on Monday, Wednesday and Thursday",
+      "Rereading the chapter three times on Thursday night",
+      "Highlighting the chapter once, very carefully",
+      "Reading the chapter aloud the morning of the quiz"
+    ],
+    "right": 0,
+    "why": "Spreading short self-tests over several days helps memory far more than cramming or rereading."
+  },
+  {
+    "ask": "Which sentence is analysis?",
+    "replies": [
+      "The story follows a girl who moves to a new town.",
+      "The narrator describes her first day at school.",
+      "The repeated image of locked doors shows how shut out she feels.",
+      "At the end of the story, she makes a friend."
+    ],
+    "right": 2,
+    "why": "Analysis makes an arguable claim about how the text works and why. The others only report what happens."
+  },
+  {
+    "ask": "Which sentence about a novel follows the convention for writing about literature?",
+    "replies": [
+      "The narrator was angry when his brother left.",
+      "The narrator will be angry when his brother leaves.",
+      "The narrator resents his brother for leaving.",
+      "The narrator had been resenting his brother."
+    ],
+    "right": 2,
+    "why": "Write about literature in the present tense, with a precise signal verb: the narrator resents."
+  },
+  {
+    "ask": "A student writes, 'The theme of the story is loneliness.' What is the problem?",
+    "replies": [
+      "It names a topic, not a statement about people",
+      "It is too specific to one character",
+      "It is written as a full sentence",
+      "It uses a quote from the story"
+    ],
+    "right": 0,
+    "why": "Loneliness is a topic. A theme says something about it, such as: Loneliness can make people cling to the wrong friends."
+  },
+  {
+    "ask": "'My backpack weighs a ton' is an example of…",
+    "replies": [
+      "simile",
+      "personification",
+      "symbol",
+      "hyperbole"
+    ],
+    "right": 3,
+    "why": "Hyperbole is exaggeration on purpose. No one believes the backpack weighs a ton; it stresses how heavy it feels."
+  },
+  {
+    "ask": "Which line uses personification?",
+    "replies": [
+      "The rain fell like gravel on the roof.",
+      "The old house groaned as the wind pushed at it.",
+      "Her voice was a knife.",
+      "I've told you a million times."
+    ],
+    "right": 1,
+    "why": "Groaning is a human act given to the house. The first line is a simile, the third a metaphor, the fourth hyperbole."
+  },
+  {
+    "ask": "In close reading, what comes after you notice a pattern in the words?",
+    "replies": [
+      "Ask what is odd and turn it into a claim",
+      "Look up the author's life story",
+      "Summarize the plot in order",
+      "Count the lines of the poem"
+    ],
+    "right": 0,
+    "why": "Close reading moves from noticing to a pattern, to what is strange about it, to a claim you can argue with quotes."
+  },
+  {
+    "ask": "Why does the lesson say close reading also helps with leases and job offers?",
+    "replies": [
+      "Leases are often written as poems",
+      "Offer letters rely on metaphors",
+      "Small word choices in them can change what you agree to",
+      "They are always shorter than poems"
+    ],
+    "right": 2,
+    "why": "The same habit of noticing exact words catches a 'may' that should be a 'shall,' or a clause that quietly changes the deal."
+  },
+  {
+    "ask": "In an argued text, where does the writer's real position usually appear?",
+    "replies": [
+      "In the first sentence, always",
+      "In the title only",
+      "Inside the concession",
+      "After the last turn word, such as but or however"
+    ],
+    "right": 3,
+    "why": "Writers often grant the other side first, then turn. What follows the last 'but' or 'however' is usually the writer's own view."
+  },
+  {
+    "ask": "A writer argues, 'We should add a bus route, because more riders will come.' What does the argument assume?",
+    "replies": [
+      "Buses cost less than trains",
+      "People will ride if a route exists",
+      "The city has no buses now",
+      "Riders would rather drive"
+    ],
+    "right": 1,
+    "why": "The reason only works if a new route draws riders. Asking what must be true for a reason to work finds the assumption."
+  },
+  {
+    "ask": "A report says a new schedule saves money but lengthens wait times. Which one-sentence summary is fair?",
+    "replies": [
+      "The new schedule saves money.",
+      "The new schedule makes waits longer.",
+      "The new schedule saves money at the cost of longer waits.",
+      "The report studies a new schedule."
+    ],
+    "right": 2,
+    "why": "A fair summary keeps the point and the catch: the gain and the cost. The others drop half, or say nothing."
+  },
+  {
+    "ask": "Which word gives 'The council ___ the plan' the most negative slant?",
+    "replies": [
+      "rammed through",
+      "approved",
+      "passed",
+      "adopted"
+    ],
+    "right": 0,
+    "why": "'Rammed through' suggests force and unfairness. The other verbs are neutral words for the same vote."
+  },
+  {
+    "ask": "A story about a new factory reports the jobs it adds but never its pollution. What kind of slant is this?",
+    "replies": [
+      "Loaded words",
+      "Slant by what is included and left out",
+      "Neutral reporting",
+      "A fair concession"
+    ],
+    "right": 1,
+    "why": "Slant can come from selection, not just word choice: the facts left out shape the reader's view."
+  },
+  {
+    "ask": "Which wording best fits a reading that the evidence only partly supports?",
+    "replies": [
+      "The poem proves love is pointless.",
+      "The poem clearly shows love always fails.",
+      "The poem says nothing at all about love.",
+      "The poem suggests love can fade over time."
+    ],
+    "right": 3,
+    "why": "Say only as much as the evidence supports. 'Suggests' and 'can' qualify the claim; 'proves' and 'always' overclaim."
+  },
+  {
+    "ask": "A lease says the landlord 'will repaint the unit.' What is the wise step?",
+    "replies": [
+      "Get the details, such as when, in writing",
+      "Treat it as a permission, not a duty",
+      "Ignore it; a lease cannot hold promises",
+      "Assume the tenant must do the painting"
+    ],
+    "right": 0,
+    "why": "A promise with 'will' needs checking. Ask by email for the details, so there is a record of what was agreed."
+  },
+  {
+    "ask": "An offer gives a base salary of $52,000, paid in 26 paychecks. What is the gross pay on each check?",
+    "replies": [
+      "$1,000",
+      "$4,333",
+      "$2,000",
+      "$5,200"
+    ],
+    "right": 2,
+    "why": "Gross pay is before taxes: $52,000 ÷ 26 = $2,000 a check. Taxes and deductions come out after that."
+  },
+  {
+    "ask": "A study finds that students who eat breakfast earn higher grades. Which claim goes too far?",
+    "replies": [
+      "Breakfast and higher grades go together in this group.",
+      "The study found a link between the two.",
+      "Other factors may explain part of the link.",
+      "Eating breakfast causes students to earn higher grades."
+    ],
+    "right": 3,
+    "why": "The study shows an association. Claiming cause needs more, since other factors, like sleep or income, could explain both."
+  },
+  {
+    "ask": "When you must read a long report quickly, which part does the lesson say to read first?",
+    "replies": [
+      "The appendix of raw data",
+      "The summary and conclusions",
+      "The footnotes",
+      "The methods section"
+    ],
+    "right": 1,
+    "why": "Professionals read the summary and conclusions first, then the charts, then the details where they need them."
+  }
+];

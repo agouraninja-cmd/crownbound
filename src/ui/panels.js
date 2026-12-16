@@ -51,7 +51,8 @@ import {
   mentorId,
   sleepAsks,
 } from '../state/state.js';
-import { CONFIG, masterWho } from '../state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
+import { inWords } from '../state/paths.js';
 import { voiceOf } from '../ascent/mentorTalk.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { renderSettings, resetSettings, escTabsHtml, showSettingsTab } from './settings.js';
@@ -141,7 +142,7 @@ export function crownText() {
     const m = mentorId();
     return m
       ? `The crown is earned. ${masterWho(m)} waits ${voiceOf(m).waitsAt} to set it on your head.`
-      : 'The crown is earned. Choose a mentor among the four masters of the Brackenwood: your mentor will set it on your head.';
+      : `The crown is earned. Choose a mentor among the ${inWords(MASTER_ORDER.length)} masters of the Brackenwood: your mentor will set it on your head.`; // ("five": read, never typed)
   }
   if (isCrowned()) {
     const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.arc.crowned);
@@ -227,10 +228,10 @@ function questSlot({ kind, q, sub, placeholder }) {
 // general". Today's deeds — and the next six days' — are set at an hour, with a
 // place said under them in the same box, and each box wears the colour of the
 // virtue it trains: Athleticism red, Intelligence blue, Wisdom yellow, Influence
-// purple. The Sage names the virtue as a deed is set (src/ai/sage.js, under the
+// purple (and, since The Five Virtues, Mindfulness green). The Sage names the virtue as a deed is set (src/ai/sage.js, under the
 // owner's cost limit); without him, or past the limit, the player names it.
 
-const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf'];
+const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf', 'mnd'];
 
 // The calendar's measure (2026-12-03, the owner: "make a calendar editing option
 // like Google Calendar"): a day is a column of 24 hours, a deed a box as tall as

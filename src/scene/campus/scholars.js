@@ -7,7 +7,9 @@ import { skinFigure } from '../../folk/skin.js';
 // The people of Highstrand who stand in one place and talk: the counselor at
 // the gate, the four professors of the Hall of Computer Science and the four of
 // the Scriptorium (enghall.js), each at the front of their own classroom, and
-// the librarian behind his counter in the Library under the Falls (library.js).
+// the librarian behind his counter in the Library under the Falls (library.js),
+// and the three tutors at their tables in its Quiet Rooms (ines, theo, hana:
+// graduate students, plainer than the professors — no cap, no hood, no cape).
 // They are the village's own figures (figure.js, man.js) in academic dress:
 // scholars' gowns in deep colours, the men in a scholar's felt cap and a hood
 // of the university's teal or gold.
@@ -39,6 +41,17 @@ export const LOOKS = {
   // Professor Julian Thorne, the Bell Room — a gown of midnight blue, a crimson hood, silver hair and a
   // trim silver beard, and a gold chain of office on his chest
   thorne: { woman: false, chain: true, look: { tunic: 0x1f2a46, hood: 0x8a2230, head: 'bare', chin: 'short', beard: 0xcdc7bb, hair: 0xbab4a8, brow: 0x9a948a, skin: 0xd8a888, pads: false, palm: false, cape: true, sleeves: 'long', belt: 0x1a1410 } },
+  // The library's three tutors (school/tutors.js), each at a table of their own in the Tutors' Room of the
+  // Quiet Rooms (library.js): graduate students of the Graduate College, plainer than the professors — no
+  // cap, no hood thrown over the shoulders, a working gown, and something of their own
+  // Ines Duarte (physics): a slate-blue gown, her black hair bare and in one long plait down her back
+  ines: { woman: true, look: { gown: 0x3c5568, smock: 0xeee6d2, linen: 0xe6dcc4, hair: 0x1b1410, skin: 0xc4926a, apron: false, purse: false, plait: 'back', headdress: 'maiden', tie: 0xd7a83f, slim: true, belt: 0x2a1f18 } },
+  // Theo Lindqvist (a thesis on old letters): a plain brown gown, no hood, his own fair hair, clean-shaven,
+  // round spectacles for the faded ink
+  theo: { woman: false, spectacles: true, look: { tunic: 0x5a4632, hood: 0x5a4632, head: 'bare', chin: 'none', hair: 0xc8a36a, brow: 0xa8844e, skin: 0xe8c4a0, pads: false, palm: false, cape: false, sleeves: 'long', belt: 0x2a1f18 } },
+  // Hana Mensah (the law program): a deep green gown, two plaits forward over her shoulders, and the
+  // little green book of her notes in her hand
+  hana: { woman: true, book: true, look: { gown: 0x2f5240, smock: 0xf0e8d4, linen: 0xece2cc, hair: 0x120c08, skin: 0x6e4630, apron: false, purse: false, plait: 'two', headdress: 'maiden', tie: 0xd7a83f, slim: true, belt: 0x3a2a1e } },
 };
 
 // Small things a scholar wears that the figures do not: built in the joint's own

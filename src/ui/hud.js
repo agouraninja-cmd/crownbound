@@ -97,26 +97,40 @@ export function setCandleLeft(seconds) {
   if (text) candleText.textContent = text;
 }
 
+let promptW = 0;
+let promptH = 0;
 export function showPrompt(html) {
   if (html === lastPrompt) return;
   lastPrompt = html;
   if (html) {
     prompt.innerHTML = html;
     prompt.classList.remove('hidden');
+    // (its size, measured once a wording: placePrompt keeps the whole tag on the screen by it)
+    promptW = prompt.offsetWidth;
+    promptH = prompt.offsetHeight;
   } else {
     prompt.classList.add('hidden');
   }
 }
 
 // screen placement, set every frame while visible; null = anchor is behind
-// the camera, so the tag ducks out of sight without losing its content
+// the camera, so the tag ducks out of sight without losing its content.
+// pos is the tag's foot, centered ([x, y] in screen px). A close approach can
+// put that off the screen (a door's tag, near in the Quiet Rooms' narrow
+// passage, projects above the view): the whole tag is kept on the screen by
+// its own half width, its top under the HP and stamina bars, and its foot
+// over the speech box and hotbar.
+const PROMPT_TOP = 72; // (px: under the bars at the top left)
 export function placePrompt(pos) {
   if (!pos) {
     prompt.style.visibility = 'hidden';
     return;
   }
   prompt.style.visibility = '';
-  prompt.style.transform = `translate(-50%, -100%) translate(${Math.round(pos[0])}px, ${Math.round(pos[1])}px)`;
+  const half = promptW / 2 + 8;
+  const x = Math.min(Math.max(pos[0], half), window.innerWidth - half);
+  const y = Math.min(Math.max(pos[1], PROMPT_TOP + promptH), window.innerHeight - 130);
+  prompt.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
 }
 
 // The waymark: a tag that shows a newcomer where to go next (main.js, the cold

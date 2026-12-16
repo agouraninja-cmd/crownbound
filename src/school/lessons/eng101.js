@@ -3219,3 +3219,227 @@ A new tenant has applied for the empty unit. She runs a bakery and wants a three
     },
   },
 ];
+
+// The final test: twenty questions of its own, never asked by a lesson's check (the first ten on unit 1, the rest on units 2–4).
+export const EXAM = [
+  {
+    "ask": "A coworker's email gives two paragraphs of background before asking for a meeting. What is the most useful advice?",
+    "replies": [
+      "Add more background so the ask feels earned",
+      "Move the request for a meeting to the first sentence",
+      "Split the background into bullet points",
+      "End with a stronger closing line"
+    ],
+    "right": 1,
+    "why": "Put the main point first. A busy reader should learn the ask in the first sentence; the background can follow."
+  },
+  {
+    "ask": "Which sentence holds only one idea?",
+    "replies": [
+      "The lease ends in May, and the owner may sell.",
+      "The bus was late, so I missed the start of class.",
+      "Rent rose, utilities rose, and parking costs extra.",
+      "The new printer on the second floor is faster."
+    ],
+    "right": 3,
+    "why": "The printer sentence makes one claim. Each of the others joins two or three ideas that could stand as sentences of their own."
+  },
+  {
+    "ask": "Which sentence is in the active voice?",
+    "replies": [
+      "The manager approved the schedule on Monday.",
+      "The schedule was approved on Monday.",
+      "The schedule was approved by the manager.",
+      "On Monday, the schedule was being approved."
+    ],
+    "right": 0,
+    "why": "In the active voice the doer comes first: the manager approved. The others use a form of be plus a past participle, which is passive."
+  },
+  {
+    "ask": "In 'The report was written by the interns,' who did the action?",
+    "replies": [
+      "The report",
+      "The reader",
+      "The interns",
+      "No one is named"
+    ],
+    "right": 2,
+    "why": "The doer hides after 'by': the interns. Made active, the sentence reads: The interns wrote the report."
+  },
+  {
+    "ask": "Which revision frees the verb trapped in 'We will conduct an analysis of the costs'?",
+    "replies": [
+      "We will do an analysis of the costs.",
+      "We will carry out a cost analysis.",
+      "We will analyze the costs.",
+      "An analysis of the costs will be conducted."
+    ],
+    "right": 2,
+    "why": "The real action, analyze, was hiding in the noun 'analysis.' Turning it back into a verb makes the sentence shorter and stronger."
+  },
+  {
+    "ask": "Which revision replaces a weak verb and an adverb with one precise verb? 'She walked slowly and tiredly to the door.'",
+    "replies": [
+      "She trudged to the door.",
+      "She walked very slowly to the door.",
+      "She was walking slowly to the door.",
+      "She made her way slowly to the door."
+    ],
+    "right": 0,
+    "why": "'Trudged' carries both the slowness and the tiredness in one verb, so the adverbs can go."
+  },
+  {
+    "ask": "Which is the tightest version of 'There are many students who really just want to basically get better grades'?",
+    "replies": [
+      "There are many students who want better grades.",
+      "Many students really want to get better grades.",
+      "Students basically want better grades in many cases.",
+      "Many students want better grades."
+    ],
+    "right": 3,
+    "why": "It cuts the empty opener 'There are … who' and the fillers 'really,' 'just' and 'basically,' and keeps the meaning."
+  },
+  {
+    "ask": "Which pair shows a wordy phrase becoming its concise form?",
+    "replies": [
+      "'because' → 'due to the fact that'",
+      "'at this point in time' → 'now'",
+      "'to' → 'in order to'",
+      "'now' → 'at the present moment'"
+    ],
+    "right": 1,
+    "why": "'At this point in time' shrinks to 'now.' The other three go the wrong way, from short to wordy."
+  },
+  {
+    "ask": "What does a topic sentence do?",
+    "replies": [
+      "States the paragraph's one main idea, usually first",
+      "Gives the most interesting example in the paragraph",
+      "Links the paragraph to the last one with a transition",
+      "Sums up the paragraph's evidence at its end"
+    ],
+    "right": 0,
+    "why": "A paragraph is one idea, and its topic sentence states that idea, usually as the first sentence, so the reader knows where it is going."
+  },
+  {
+    "ask": "You read only the first sentence of each paragraph in a report. What should those sentences give you?",
+    "replies": [
+      "A check of the spelling",
+      "A sense of how long each paragraph is",
+      "The whole argument of the report",
+      "A list of the writer's sources"
+    ],
+    "right": 2,
+    "why": "When each paragraph opens with its topic sentence, the first sentences read in a row carry the whole argument."
+  },
+  {
+    "ask": "Which order of revision passes does the class recommend?",
+    "replies": [
+      "Commas, then words, then sentences, then the point",
+      "Spelling first, then the order of the paragraphs",
+      "Words, then the point, then commas, then the order",
+      "The point, the order, the sentences, then words and commas"
+    ],
+    "right": 3,
+    "why": "Revise from big to small. There is no sense polishing commas in a paragraph you may move or cut."
+  },
+  {
+    "ask": "A draft says 'Sales went up a lot recently.' Which revision makes it concrete?",
+    "replies": [
+      "Sales went up a great deal in recent weeks.",
+      "Sales rose 12% in March, from $40,000 to $44,800.",
+      "Sales went up significantly and impressively.",
+      "Sales are doing much better than they were."
+    ],
+    "right": 1,
+    "why": "Concrete writing names numbers and dates, so the reader does not have to guess how much or when."
+  },
+  {
+    "ask": "After 'Our team chose a new supplier,' which next sentence begins with what the reader knows and ends with the new fact?",
+    "replies": [
+      "Lower prices and faster shipping came with it.",
+      "Prices dropped, which pleased the team.",
+      "The supplier offers lower prices and faster shipping.",
+      "Faster shipping is offered by them now."
+    ],
+    "right": 2,
+    "why": "It opens with 'the supplier,' already known, and ends with the news: lower prices and faster shipping."
+  },
+  {
+    "ask": "What is the trouble with beginning a sentence with a bare 'This'?",
+    "replies": [
+      "The reader may not know what 'this' refers to",
+      "It always makes the sentence too long",
+      "It is always a grammar error",
+      "It turns the sentence into the passive voice"
+    ],
+    "right": 0,
+    "why": "A bare 'This' can point to several things. Naming it (this delay, this change) tells the reader exactly what you mean."
+  },
+  {
+    "ask": "Why do writers so often miss mistakes in their own drafts?",
+    "replies": [
+      "Spell-check hides most errors from view",
+      "The brain reads what the writer meant to write",
+      "Mistakes are rare in a first draft",
+      "Reading aloud makes errors harder to hear"
+    ],
+    "right": 1,
+    "why": "You know what you meant, so your brain fills it in. Waiting, changing the look of the page or reading aloud breaks that habit."
+  },
+  {
+    "ask": "In a status update, what three things does a useful blocker include?",
+    "replies": [
+      "A reason, an apology and a promise",
+      "The date, the project name and a summary",
+      "A list of everyone who is running late",
+      "A person, a request and a date"
+    ],
+    "right": 3,
+    "why": "A blocker is something only someone else can clear, so name who, what you need from them and by when."
+  },
+  {
+    "ask": "In a set of instructions, where should a condition such as 'If the light is red' go?",
+    "replies": [
+      "Before the action it applies to",
+      "After the action, as a reminder",
+      "In a note at the end of the guide",
+      "In the title of the guide"
+    ],
+    "right": 0,
+    "why": "Put the condition first. A reader who does the action before reading the 'if' may already have made the mistake."
+  },
+  {
+    "ask": "Which of these belongs in meeting notes?",
+    "replies": [
+      "Every comment, word for word, in order",
+      "Who arrived late and who left early",
+      "Decisions, action items and open questions",
+      "A private remark made after the meeting"
+    ],
+    "right": 2,
+    "why": "Notes are not a transcript. They keep what people need later: what was decided, who will do what by when, and what is still open."
+  },
+  {
+    "ask": "A shop cannot repair a customer's laptop. In what order should its email go?",
+    "replies": [
+      "A long apology, then the reason, then the news",
+      "The reason, a stock phrase, then the bad news",
+      "What the shop can do, then the news at the end",
+      "The news, the reason, what can be done, then the next step"
+    ],
+    "right": 3,
+    "why": "Give bad news in the first sentence, then the reason, then what you can offer and the next step, so the reader is not left guessing."
+  },
+  {
+    "ask": "While someone tests your one-page guide, what tells you most clearly that the guide needs work?",
+    "replies": [
+      "The tester reads the title aloud",
+      "The tester stops, unsure what to do next",
+      "The tester finishes sooner than you expected",
+      "The tester asks to keep a copy"
+    ],
+    "right": 1,
+    "why": "A stall means the guide failed at that step. Note where it happened, and fix the guide rather than blame the reader."
+  }
+];

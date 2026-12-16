@@ -1,4 +1,4 @@
-/* The Esc panel's two tabs, and the Character page (src/ui/character.js). */
+/* The Esc panel's tabs, and the Character page (src/ui/character.js). */
 .set-tabs { display: flex; gap: 6px; margin: 0 0 14px; border-bottom: 2px solid var(--ink); }
 .set-tabs button {
   border: 2px solid var(--ink);
@@ -56,7 +56,11 @@
 .ch-virtue.v-int .ch-v-bar i { background: #36619c; }
 .ch-virtue.v-wis .ch-v-bar i { background: #c9a227; }
 .ch-virtue.v-inf .ch-v-bar i { background: #6f4a94; }
+.ch-virtue.v-mnd .ch-v-bar i { background: #437f51; }
 .ch-virtue.mine { background: rgba(201, 162, 39, 0.13); }
+/* under the five virtues: all the XP he has ever earned (what the dragic's arts weigh a mind against) */
+.ch-row.ch-xp { margin-top: 2px; }
+.ch-row.ch-xp + p.muted { margin: 4px 2px 0; }
 
 .ch-art { display: grid; grid-template-columns: 30px minmax(130px, 1fr) minmax(170px, 1.2fr); gap: 2px 10px; align-items: baseline; padding: 6px 2px; border-bottom: 1px dashed var(--parchment-edge); }
 .ch-art .ch-key { grid-row: span 2; align-self: center; width: 26px; height: 26px; line-height: 26px; text-align: center; border: 2px solid var(--ink); border-radius: 5px; font-family: 'Palatino Linotype', Palatino, serif; font-size: 15px; background: var(--parchment); }
@@ -89,7 +93,7 @@
 .ch-put .ch-put-keys button { padding: 1px 8px; font-size: 14px; box-shadow: none; }
 .ch-put .ch-put-keys button.on { background: var(--gold); opacity: 1; }
 
-/* before a mentor: the four masters, and where each one trains */
+/* before a mentor: the five masters, and where each one trains */
 .ch-master { padding: 6px 2px; border-bottom: 1px dashed var(--parchment-edge); }
 .ch-master b { font-size: 18px; font-weight: normal; }
 .ch-master span { font-size: 14px; color: var(--ink-faded); margin-left: 8px; }

@@ -37,12 +37,17 @@ import {
   meet,
   heroName,
   STAT_NAMES,
+  totalXp,
+  healthShare,
+  placesBeen,
+  notePlace,
 } from '../state/state.js';
-import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, builtAtBench, levelsOf, nextOf, teachable, upcoming, titleOf } from '../state/paths.js';
-import { regionAt, ROAD } from '../scene/realm.js';
+import { PATHS, PATH_ORDER, ARTS, FOCI, FOCUS_ORDER, artById, artsOf, allNumbered, artStatus, armorTier, rankStep, builtAtBench, levelsOf, nextOf, teachable, upcoming, titleOf, inWords } from '../state/paths.js';
+import { regionAt, ROAD, walkGap, masterGap, underGap } from '../scene/realm.js';
 import { landHeight, surfaceHeight } from '../scene/terrain.js';
 import { createInsides } from '../scene/insides.js';
-import { LAYOUT } from '../scene/layout.js';
+import { LAYOUT, houseToWorld } from '../scene/layout.js';
+import { HOUSES } from '../scene/houses/index.js';
 import { createArtFx } from '../combat/artFx.js';
 import { createArts } from '../combat/arts.js';
 import { createFoes } from '../combat/foes.js';
@@ -81,7 +86,7 @@ import { lineSaid } from '../ui/speech.js';
 // The Ascension, wired into the game (v5; The Four Masters). main.js gives this one handle (`game`: the
 // scene, the player, the world, its own staging and toasts, `insides`) and calls back at a few places —
 // each step, each frame, a swing, E, a death, a journey. Everything else is reached from here:
-//   the four masters      ascent/mentors.js (their bodies, stood at their places: src/scene/masters/) ·
+//   the five masters      ascent/mentors.js (their bodies, stood at their places: src/scene/masters/) ·
 //                         mentorTalk.js and voices/ (their words) · state.js (the training: his mentor,
 //                         his title, the arts he has learned, his keys)
 //   the arts              state/paths.js (what they are) · combat/arts.js (what an art does)
@@ -184,7 +189,7 @@ export function initAscent(game) {
   const fx = createArtFx(scene);
   const armor = buildArmor(player.mesh);
 
-  // ---------- the four masters, at their places ----------
+  // ---------- the five masters, at their places ----------
   const masters = createMasters({ scene, colliders: world.colliders, insides, terrainHeight, landHeight, surfaceHeight, sound, sfx, fx });
   world.interactables.push(...masters.spots);
   const stone = masters.gervase.place.stone ?? null; // (Master Gervase's knocking stone, over his workshop)
@@ -213,6 +218,8 @@ export function initAscent(game) {
       noticed: (f) => arc.noticed(f),
       truceBroken: () => arc.truceBroken(),
       fx,
+      // an illusion of his touched: it was never there (the arts take it away the same step)
+      lureGone: () => sound('whoosh', 0.4),
     },
   });
   const arc = createArc({
@@ -247,7 +254,7 @@ export function initAscent(game) {
   const ownIds = new Set([...own].map((s) => s.id));
 
   // ---------- what an art may strike ----------
-  // the rats, the straw dummy by the hovel, the posts at the four masters' places, and whatever of the
+  // the rats, the straw dummy by the hovel, the posts at the five masters' places, and whatever of the
   // Ascension is abroad
   const dummyTarget = {
     x: dummy.x,
@@ -277,14 +284,201 @@ export function initAscent(game) {
     toast(text, style);
   };
 
+  // ---------- minds, elements and places (The Five Virtues: what the dragic's and the meric's arts ask) ----------
+  const KIND_NAME = { rat: 'rat', wolf: 'wolf', alpha: 'great gray wolf', boar: 'great boar', bandit: 'bandit', chief: 'bandits’ chief' };
+  const MAN = { bandit: true, chief: true }; // (a creature is "it"; these are "he")
+  const nameOf = (m) => m.name ?? m.foe?.name ?? `the ${KIND_NAME[m.kind] ?? 'creature'}`;
+  const Cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const xpWords = (n) => Math.round(n).toLocaleString('en-US');
+  // what each art that weighs a mind asks of it (the share of HIS XP it must be under: the arts' own rows)
+  const UNDER = {
+    take: artById('dominate').does.find((d) => d.kind === 'thrall').under,
+    fell: artById('aura').does.find((d) => d.under !== undefined).under,
+  };
+  // a creature's mind beside his own, in words — with the two numbers, so that he can see how far he has to go
+  function weigh(m) {
+    const mine = totalXp();
+    const tail = `(${xpWords(m.xp)} XP to your ${xpWords(mine)}.)`;
+    const its = MAN[m.kind] ? 'His' : 'Its';
+    if (m.xp < mine * UNDER.take) return `${its} mind would bend to you. ${tail}`;
+    if (m.xp < mine * UNDER.fell) return `Too strong to command — but your Aura Blast would drop ${MAN[m.kind] ? 'him' : 'it'}. ${tail}`;
+    return `${its} mind is stronger than yours. ${tail}`;
+  }
+  function beastThought(m) {
+    const f = m.foe;
+    if (!f) return 'Crumbs. Grain. The dark under the granary.'; // (a rat)
+    const he = MAN[f.kind];
+    if (f.sleep > 0) return `Nothing at all: ${he ? 'he' : 'it'} is senseless.`;
+    if (f.charm > 0) return `${he ? 'He does' : 'It does'} your will, and hates it.`;
+    if (f.mark === 'player') return he ? 'He means to cut you down.' : 'It means to kill you.';
+    if (f.state === 'home') return `${he ? 'He wants his' : 'It wants its'} own ground, and nothing else.`;
+    return {
+      wolf: 'Hunger, and the pack.',
+      alpha: 'The pack is its own, and so is this wood.',
+      boar: 'This ground is its own. It will run down whatever crosses it.',
+      bandit: 'Coin, and what the chief will say.',
+      chief: 'The road’s toll, and how long this camp can hold.',
+    }[f.kind] ?? 'Little you can follow.';
+  }
+  const BEAST_ANSWER = {
+    rat: 'It hears you, squeaks, and runs in a circle.',
+    wolf: 'It hears a voice with no mouth. Its hackles rise.',
+    alpha: 'It hears you. It is not afraid of voices.',
+    boar: 'It hears you, and paws the ground at the empty air.',
+    bandit: '“Who said that?” He looks about him.',
+    chief: '“Get out of my head.” He has met your kind before.',
+  };
+  const MASTER_MIND = {
+    warin: 'The pells want new rope. And whether you will come back tomorrow.',
+    idonea: 'A page she has read forty times — and, under it, your Wisdom, weighed.',
+    gervase: 'A gear, a ratio, a very long sum. He has forgotten his dinner again.',
+    basilia: 'A closed door, and someone amused behind it. She knew you were there.',
+    oswin: 'Rain by evening: the roots say so. He is glad you came, and will not say it.',
+  };
+  // what a master answers, mind to mind, from across his wood: what he has for this man, or what comes next
+  function masterAnswer(id) {
+    const t = getTraining();
+    if (!t) return canChooseMentor() ? 'I hear you. Come and see me: you are ready to choose a mentor.' : 'I hear you. Come and see me when you are a Squire.';
+    const kind = pathOfMaster(id);
+    const levels = levelsOf(getState().stats);
+    const ready = teachable(levels, t.learned, artToBuild(), kind)[0];
+    if (ready) return `I hear you. Come to me: ${ready.name} is yours to learn.`;
+    const next = upcoming(levels, t.learned, kind)[0];
+    if (next) return `I hear you. Nothing new yet: ${next.art.name} comes at ${STAT_NAMES[next.virtue]} ${next.level}.`;
+    return 'I hear you. You have learned everything I teach.';
+  }
+  // the people whose minds can be heard and spoken to (never taken): the masters, and the village's folk
+  const minds = () => (inVillage()
+    ? [
+      ...MASTER_ORDER.map((id) => ({ x: masters[id].spot.x, z: masters[id].spot.z, y: masters[id].where().y, top: 1.6, person: true, master: id, name: masterWho(id) })),
+      ...(game.minds?.() ?? []),
+    ]
+    : []);
+  function mindTouched(how, m) {
+    if (m.master) {
+      masters[m.master].nod?.();
+      callOut(m.name, how === 'read' ? MASTER_MIND[m.master] : masterAnswer(m.master), { seconds: 6, aside: how === 'read' ? 'Heard in a mind. A master’s mind can be heard, never taken.' : 'Spoken mind to mind.' });
+    } else if (m.person) {
+      if (how === 'read') game.mindRead?.(m);
+      else game.mindSpeak?.(m);
+    } else if (how === 'read') {
+      callOut(Cap(nameOf(m)), beastThought(m), { seconds: 7, aside: weigh(m) });
+    } else {
+      callOut(Cap(nameOf(m)), BEAST_ANSWER[m.kind] ?? 'It hears you, and does not understand.', { seconds: 5, aside: 'Spoken mind to mind.' });
+      m.hit(0, player.pos.x, player.pos.z, { knock: 0 }); // (and it knows where the voice came from)
+    }
+  }
+  // what an art found out, or could not do: told by the narrator (not over and over)
+  const ELEMENT_TOOK = {
+    wood: 'The tree sinks into the ground and rises in you: your skin is bark. (The same key lets it out.)',
+    water: 'The water runs up through the ground into you: your wounds close as you go. (The same key lets it out.)',
+    fire: 'The fire goes into the ground and burns in you instead: what comes near is scorched. (The same key lets it out.)',
+    lightning: 'The storm goes to ground and into your limbs: you are as quick as it is. (The same key lets it out.)',
+  };
+  function artSays(what, a, b, c) {
+    if (what === 'nomind') say(what, 'There is no mind there to reach.');
+    else if (what === 'resists') say(what, `${Cap(nameOf(a))} throws you out: ${MAN[a.kind] ? 'his' : 'its'} mind is too strong for you. (${xpWords(a.xp)} XP to your ${xpWords(totalXp())}.)`, 'grim');
+    else if (what === 'taken') toast(c ? `You are in ${nameOf(a)}’s body, for ${inWords(b)} seconds. Your own stands where you left it. (The same key brings you back.)` : `${Cap(nameOf(a))} is yours, for ${inWords(b)} seconds.`, 'gold');
+    else if (what === 'aura') toast(a ? `${a === 1 ? 'One drops' : `${Cap(inWords(a))} drop`} senseless.${b ? ` ${b === 1 ? 'One is' : `${Cap(inWords(b))} are`} too strong for you.` : ''}` : b ? 'None of them is weak enough to fall.' : 'There is no mind near enough to feel it.', a ? 'gold' : '');
+    else if (what === 'heard') say(what, 'Your blow is heard: the hush is over.');
+    else if (what === 'unmasked') say(what, 'You struck: its kind know you for what you are.');
+    else if (what === 'shape') toast(`You wear a ${a}’s shape. (The same key turns you back.)`, '');
+    else if (what === 'nothing') say(what, 'Nothing here to take in. Stand by a tree, by water, or by a fire.');
+    else if (what === 'took') toast(ELEMENT_TOOK[a] ?? `You take the ${a} into your body.`, 'gold');
+    else if (what === 'faded') toast(`The ${a} slips out of you, back into the ground.`, '');
+    else if (what === 'thrown') toast('The body you wore is dead. You are thrown back into your own.', 'grim');
+    else if (what === 'back') toast('You are back in your own body.', '');
+  }
+  // What of the world stands near enough for the meric to take into his body. Trees (a man can reach them:
+  // the village's own, the roadside's, the masters' woods'), fires that always burn, water that always
+  // stands — the well, the goose-wife's pond, the butt by his own wall — and whatever a master's place offers
+  // (Elder Oswin's grove has all four, to learn on).
+  const TREES = [...world.mapMarks.trees.filter((t) => Math.hypot(t.x, t.z) < 96), ...(world.roadside?.trees ?? []), ...(world.masterwoods?.trees ?? [])];
+  // (a house's water is given in the house's own measures: carried out into the world's)
+  const houseWater = LAYOUT.houses.flatMap((h) => {
+    const w = HOUSES[h.id]?.water;
+    return w ? [{ kind: 'water', ...houseToWorld(h, w.u, w.v), r: w.r }] : [];
+  });
+  const STANDING = [
+    { kind: 'fire', x: LAYOUT.campfire.x, z: LAYOUT.campfire.z },
+    ...houseWater,
+    { kind: 'water', x: LAYOUT.hovel.x + 1.1, z: LAYOUT.hovel.z + 1.75 }, // (the water butt by his own wall)
+    ...MASTER_ORDER.flatMap((id) => masters.places[id].elements ?? []),
+  ];
+  function elementsNear(x, z, y, range) {
+    if (!inVillage()) return [];
+    const out = STANDING.filter((e) => Math.hypot(e.x - x, e.z - z) <= range + (e.r ?? 0));
+    let tree = null;
+    let near = range + 0.8;
+    for (const t of TREES) {
+      const d = Math.hypot(t.x - x, t.z - z);
+      if (d < near) {
+        near = d;
+        tree = t;
+      }
+    }
+    if (tree && Math.abs(groundAt(tree.x, tree.z, y + 0.5) - y) < 2.5) out.push({ kind: 'wood', x: tree.x, z: tree.z });
+    return out;
+  }
+  // The named places he may step to through shadow once he has stood in them (Shadow Step at its last
+  // reach): kept in the save as he comes to each (state.js notePlace), from the day he has a mentor.
+  let named = null;
+  function namedPlaces() {
+    if (named) return named;
+    const p = api.places();
+    const h = world.hollin?.marks?.spawn;
+    const on = (x, z) => ({ x, z, y: groundAt(x, z, 60) });
+    named = {
+      home: { name: 'Your hovel', ...on(world.wakeSpot.x, world.wakeSpot.z) },
+      green: { name: 'The village green', ...on(LAYOUT.campfire.x + 2.4, LAYOUT.campfire.z + 1.2) },
+      ...(h ? { hollin: { name: 'Hollin Cross', ...on(h.x, h.z), facing: h.facing } } : {}),
+      warin: { name: 'Sir Warin’s training yard', ...p.yard },
+      idonea: { name: 'Dame Idonea’s stone house', ...p.idonea },
+      gervase: { name: 'Master Gervase’s glade', ...p.gervase },
+      basilia: { name: 'Lady Basilia’s hall', ...p.basilia },
+      oswin: { name: 'Elder Oswin’s grove', ...p.oswin },
+      wolves: { name: 'The wolves’ wood', ...on(p.wolves.x, p.wolves.z) },
+      boar: { name: 'The boar’s ground', ...on(p.boar.x, p.boar.z) },
+      bandits: { name: 'The bandits’ road', ...on(p.bandits.x, p.bandits.z) },
+    };
+    return named;
+  }
+  let beenIn = 1.5;
+  function stepBeen(dt) {
+    if ((beenIn -= dt) > 0 || !mentorId() || !inVillage()) return;
+    beenIn = 1;
+    const been = placesBeen();
+    const all = namedPlaces();
+    for (const id in all) {
+      if (been.includes(id)) continue;
+      const at = all[id];
+      if (Math.hypot(at.x - player.pos.x, at.z - player.pos.z) < 12 && Math.abs(at.y - player.pos.y) < 6) notePlace(id);
+    }
+  }
+  // where to? — asked in the speech box (the keys stay his: only the digits and Enter are the box's)
+  function choosePlace(reach, go) {
+    const all = namedPlaces();
+    const been = placesBeen().filter((id) => all[id]);
+    if (!been.length) return false;
+    runTalk(async (t) => {
+      const pick = await t.say('', 'You stand in the shadow between places. Where will you step out?', { replies: [...been.map((id) => all[id].name), `Just ahead, ${inWords(reach)} paces`, 'Nowhere. Stay here.'] });
+      if (pick < been.length) go(all[been[pick]]);
+      else if (pick === been.length) go('ahead');
+      else go(null);
+    }, { you: () => heroName() || 'You' }).catch(() => go(null));
+    return true;
+  }
+
   const arts = createArts({
     player,
     fx,
+    foes,
     targets,
     colliders,
     groundAt,
     peaceAt: (x, y, z) => insides.peaceAt(x, y, z), // (a room's own rule: upstairs among Dame Idonea's books)
     roomAt: (x, y, z) => insides.roomAt(x, y, z), // (a pot thrown in a room comes down in it)
+    skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up), // (Flight is not begun under a lintel)
     camYaw: () => orbitCam.getYaw(),
     hooks: {
       struck: (target, damage) => number(target, damage),
@@ -318,9 +512,21 @@ export function initAscent(game) {
         else if (why === 'peace') say(why, line ?? AT_PEACE);
         else if (why === 'stamina') say(why, 'Too worn out for that. Earn your strength back — your journal is waiting.', 'grim');
         else if (why === 'unarmed') say(why, 'Your hands are empty. Take a weapon down from the rack by your door.');
-        else if (why === 'great') say(why, `${art.name} is too great a spell for bare hands. Take up your wand, book or staff (X).`);
-        else if (why === 'focus') say(why, `You need your wand, book or staff in hand to cast (X). Bare hands come with the rank of ${CONFIG.paths.handsFrom}.`);
+        else if (why === 'shape') say(why, 'Not in this shape. The same key turns you back.');
+        else if (why === 'aloft') say(why, 'Not from the air. The same key sets you down.');
+        else if (why === 'roof') say(why, 'Not under a roof. Flight wants open sky.');
+        else if (why === 'weak') say(why, `${art.name} carries you nowhere yet: it wants ${STAT_NAMES[PATHS[art.path].virtue]} ${art.does.find((d) => d.kind === 'port')?.from ?? art.level}.`);
+        else if (why === 'nomind') say(why, 'There is no mind there to reach. Look at the one you mean.');
+        else if (why === 'nothing') say(why, 'Nothing here to take in. Stand by a tree, by water, or by a fire.');
       },
+      say: artSays,
+      minds,
+      mind: mindTouched,
+      elements: elementsNear,
+      choosePlace,
+      // (where a man may stand: the walkable land, a master's ground — and under the ground only from under it:
+      // from the stair's own head down, where his feet are hardly below the turf yet)
+      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && underGap(player.pos.x, player.pos.z) < 0),
       sound,
       shake: (k) => orbitCam.shake(k),
       tip: (out) => armor.tip(out),
@@ -353,6 +559,15 @@ export function initAscent(game) {
     const title = titlePath();
     armor.set({ path: title, tier: armorTier(getState().rank), crowned: isCrowned() });
     player.armor = armorShare();
+    // his health is his title's too (the meric's is the most). A whole man is whole still — so a Meric loads
+    // whole, as every other title does; a hurt man keeps what he has, and never more than he can hold.
+    const most = CONFIG.player.maxHp * healthShare();
+    if (player.maxHp !== most) {
+      const whole = player.hp >= player.maxHp;
+      player.maxHp = most;
+      player.hp = whole ? most : Math.min(player.hp, most);
+      player.onHpChange(player.hp, player.maxHp);
+    }
     hand();
     setTitleLine(title ? PATHS[title].name : null);
     measure();
@@ -823,8 +1038,8 @@ export function initAscent(game) {
     return { id: b.id, label: 'The workbench', at: () => b, raise: 2.2, where: 'village' };
   }
 
-  // the small word under a key's tile: a spell with no spellcaster in hand (a wait is drawn as its veil)
-  const tileNote = (b) => (b.state === 'nofocus' ? 'X: spellcaster' : '');
+  // the small word under a key's tile: an art that lasts, and is on him now (a wait is drawn as its veil)
+  const tileNote = (b) => (b.state === 'on' ? (b.holds ? `${b.holds}: let out` : `${Math.max(1, Math.ceil(b.left))}s — end`) : '');
 
   // ---------- each step (the village's sim: paused under a panel) ----------
   let barIn = 0;
@@ -839,7 +1054,8 @@ export function initAscent(game) {
     if (!!player.riding !== mounted) {
       mounted = !!player.riding;
       const a = mounted ? arts.state() : null;
-      if (a && a.zones + a.traps + a.turrets + a.bolts + a.stars + a.queue > 0) {
+      const on = mounted ? arts.lasts() : null;
+      if (a && (a.zones + a.traps + a.turrets + a.bolts + a.stars + a.queue + a.doubles > 0 || on.shape || on.flight || on.swap)) {
         arts.reset();
         toast('As you mount, what you had set down is put away. Nothing of yours fights on while you ride.', '');
       }
@@ -852,6 +1068,7 @@ export function initAscent(game) {
     foes.update(dt);
     arc.update(dt);
     arts.update(dt);
+    stepBeen(dt);
     labels();
     if ((barIn -= dt) <= 0) {
       barIn = 0.12;
@@ -859,7 +1076,7 @@ export function initAscent(game) {
     }
   }
 
-  return {
+  const api = {
     update,
     // the bars over the foes: placed each frame, after the camera has settled
     frame: (camera) => foes.frame(camera),
@@ -994,4 +1211,5 @@ export function initAscent(game) {
       return out;
     },
   };
+  return api;
 }

@@ -1,12 +1,12 @@
-// The glue of The Four Masters, stepped in plain node (a dev tool, not the game):
+// The glue of The Four Masters and The Five Virtues, stepped in plain node (a dev tool, not the game):
 //   node scripts/bench/glue.node.mjs              every check
 //   node scripts/bench/glue.node.mjs --mutants    each guard taken out in turn (in a child of its own):
 //                                                 every one must be caught by a check, or this fails
 //                                                 (GLUE_MUTANTS=a,b: only those)
 // src/ascent/ascent.js — initAscent, as main.js calls it — built on the real world with main.js's handle
-// stood in, the four masters at their places as built (src/scene/masters/: Sir Warin's yard, Dame Idonea's
-// stone house, Master Gervase's glade and workshop, Lady Basilia's hall and court), every talk run through
-// a speech box that answers as it is told, and the world stepped by hand. It proves:
+// stood in, the five masters at their places as built (src/scene/masters/: Sir Warin's yard, Dame Idonea's
+// stone house, Master Gervase's glade and workshop, Lady Basilia's hall and court, Elder Oswin's grove),
+// every talk run through a speech box that answers as it is told, and the world stepped by hand. It proves:
 //   · the real places wired: nothing builds v5's old yard; the hall's gate and door open and shut on E,
 //     creaking as the game's doors do, refused in their own words on a man in their way, barred to a
 //     rider; a device built at the bench in her hall; Lady Basilia at her brazier, tending it; the
@@ -25,8 +25,15 @@
 //     game's own, its dust the arts' fx; Master Gervase's place and the eye at the showing clear of the
 //     rock; the walk home's test agreeing with the workshop's own inside(); tp into the room clear of what
 //     stands there;
-//   · the praise: an art just taught, tried at each target of the four places, praised by a master on its
+//   · the grove (The Five Virtues): built for real and reached from main.js, open to the sky — no door, no
+//     room, nothing low overhead, its bench out of doors; Elder Oswin's three straw figures tipped and struck
+//     as the other masters' targets are; a device built at his split-log table by his own squire; what a
+//     meric may take into his body, as the glue gives it to the arts — the grove's four elements, the
+//     village's well, the goose-wife's pond, the butt by his own wall, the campfire, a tree — each taken in
+//     where it stands, its word said, and let out again by the same key;
+//   · the praise: an art just taught, tried at each target of the five places, praised by a master on its
 //     floor — never by Master Gervase from his glade over the gallery (it is praised when tried before him);
+//     Lady Basilia's first reaches a mind, so his eye is on her as he tries it;
 //   · which script each master runs: a man below Squire hears the peasant's talk, a Squire with no mentor
 //     the offer, a squire his mentor's visit, another master's squire pupilOf, a crown owed the asking
 //     first (put off, the visit goes on in the master's "What else?"), and a King with no mentor the
@@ -40,22 +47,40 @@
 //     the way in is still to be shown, after it it is his; the world held (Esc) at every beat holds it;
 //     Master Gervase beside the stone never at his work (its table is at his post), no tap of it heard;
 //   · his title re-dresses him on 'title' alone; X is refused before a spell and cycles after (a
-//     Swordsman who learned one); an empty key says so and blinks; a room's peace is said in its words;
+//     Swordsman who learned one), and with his weapon back in his hand the spell's key throws it from his
+//     bare hand, softer and sooner ready (CONFIG.paths.hands); an empty key says so and blinks; a room's
+//     peace is said in its words;
+//   · The Five Virtues through the glue: Elder Oswin taken as mentor, Mending his first lesson on the key
+//     the narrator names; he teaches no kind but his own (his menu never offers another, state.js refuses
+//     it) and its own master does; the meric's title's health and armor (CONFIG.paths.health and .armor:
+//     the most of any title's, at every rank), both lost with the title when another virtue passes
+//     Mindfulness — the dragic's then, its outfit and its word; a key's tile 'on' while an art that lasts
+//     is on him, its note, and its ending by the same key; each refusal of the new arts in the narrator's
+//     words (no mind, nothing to take in, under a roof, in another shape, from the air, a step too weak)
+//     and what the arts found out (a mind taken, a mind too strong with both XP, a shape, his own body
+//     again); a master's mind answered and read and never taken, a villager's handed to main.js (which
+//     gives the glue `minds`, `mindRead`, `mindSpeak`); the Shadow Step's last reach — a place noted as he
+//     stands in it, the question asked only of a man crouched at that Influence who has stood somewhere,
+//     every answer kept — a step ahead from the grove's middle never out among the trees, and one from
+//     the head of Master Gervase's stair on down it; no flight under a roof, nor under a door's lintel;
 //   · the narrator's words wait on the world's clock and outlast a fall and a journey; no word over the
 //     art being taught, and the arts behind it told;
 //   · the waymark in every case, no label naming the workshop; tp to every place, on its floor, and the
 //     tp command's words; the walk home from within each master's walls (and main.js asks it);
-//   · the Coronation at each of the four marks: the master stood on his mark (never at the work of his
-//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post) and put back, the man
+//   · the Coronation at each of the five marks: the master stood on his mark (never at the work of his
+//     idle there, nor a tap of it heard: its lectern, brazier or table is at his post — and Elder Oswin,
+//     whose staff never leaves his hands, leaning on it there as at his post) and put back, the man
 //     kneeling before him on the mark's floor (its own y, or the land there), the guard, the eye set down
 //     there under the fade and on the mark's side with every zoom carried on its glide, crowned on the
 //     beat — and cut short at every beat: still owed before the crown, crowned after it, the place put
 //     back either way;
 //   · and v5's: E waits for an art, an art tried before his mentor is praised, the militia offered once,
 //     nothing of his fights on from the saddle, the crossbow put away when its shot is cut short.
+// (Every new art cast, and the bare hand's rule measured, is scripts/bench/virtues.node.mjs's and
+// ascent.node.mjs's: here only what the GLUE does with them.)
 // Exits 1 on any fault. Run it after touching ascent.js, mentors.js, coronation.js, hudArts.js,
-// src/scene/masters/, voices/gervase.js's showing, or the tp and crown commands — and --mutants after
-// adding or moving a guard.
+// src/scene/masters/, voices/gervase.js's showing, the arts' hooks (arts.js `hooks`), or the tp and crown
+// commands — and --mutants after adding or moving a guard.
 import './ascent-dom.mjs';
 import { register } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -129,6 +154,27 @@ const MUTANTS = [
   ['showing-eased', 'src/ascent/ascent.js', '      orbitCam.snap?.(); // (set down there under the fade, not eased across the glade from the master\'s table)\n', '', 'showing', 'not set down before the stone'],
   ['bench-unready', 'src/ascent/ascent.js', "    const why = notYet(art);\n    if (why) {\n      say('bench', why);\n      return false;\n    }\n", '', 'bench', 'told why'],
   ['man-not-lowered', 'src/ascent/coronation.js', '    player.pos.y = floor + 0.05;\n', '', 'crown', 'on a dais'],
+  // The Five Virtues: the title's health, the new arts' refusals and tiles, whose mind is whose, the places stood in
+  ['health-untitled', 'src/ascent/ascent.js', 'const most = CONFIG.player.maxHp * healthShare();', 'const most = CONFIG.player.maxHp;', 'five', 'his squire by Mindfulness'],
+  ['health-kept-over', 'src/ascent/ascent.js', 'player.hp = whole ? most : Math.min(player.hp, most);', 'player.hp = whole ? most : player.hp;', 'five', "Influence past a meric's Mindfulness"],
+  ['health-not-whole', 'src/ascent/ascent.js', 'player.hp = whole ? most : Math.min(player.hp, most);', 'player.hp = Math.min(player.hp, most);', 'five', 'Mindfulness ahead again'],
+  ['health-made-whole', 'src/ascent/ascent.js', 'const whole = player.hp >= player.maxHp;', 'const whole = true;', 'five', 'a hurt man made a Meric'],
+  ['any-kind-taught', 'src/state/state.js', 'if (from !== null && pathOfMaster(from) !== art.path) return false; // (a master teaches his own kind only)', '', 'five', 'an art of another kind'],
+  ['shape-silent', 'src/ascent/ascent.js', "        else if (why === 'shape') say(why, 'Not in this shape. The same key turns you back.');\n", '', 'five', "another art's key in a"],
+  ['aloft-silent', 'src/ascent/ascent.js', "        else if (why === 'aloft') say(why, 'Not from the air. The same key sets you down.');\n", '', 'five', "another art's key in the air"],
+  ['roof-silent', 'src/ascent/ascent.js', "        else if (why === 'roof') say(why, 'Not under a roof. Flight wants open sky.');\n", '', 'five', "in Lady Basilia's hall"],
+  ['nomind-silent', 'src/ascent/ascent.js', "        else if (why === 'nomind') say(why, 'There is no mind there to reach. Look at the one you mean.');\n", '', 'five', "a master's mind is never taken"],
+  ['mount-in-shape', 'src/ascent/ascent.js', ' || on.shape || on.flight || on.swap)) {', ')) {', 'five', 'mounted in a'],
+  ['folk-unheard', 'src/ascent/ascent.js', '      ...(game.minds?.() ?? []),\n', '', 'five', "a villager's mind"],
+  ['folk-misheard', 'src/ascent/ascent.js', "      if (how === 'read') game.mindRead?.(m);\n      else game.mindSpeak?.(m);\n", '      game.mindSpeak?.(m);\n', 'five', "a villager's mind"],
+  ['main-mindless', 'src/main.js', '  mindRead: (m) => readFolkMind(m),\n', '', 'five', "main.js's handle to the glue"],
+  ['places-unnoted', 'src/ascent/ascent.js', '    stepBeen(dt);\n', '', 'five', 'places stood in'],
+  ['asked-of-nowhere', 'src/ascent/ascent.js', '    if (!been.length) return false;\n', '', 'five', 'has stood nowhere'],
+  ['walked-anywhere', 'src/ascent/ascent.js', '      walkable: (x, z) => Math.min(walkGap(x, z), masterGap(x, z)) < 0 || (underGap(x, z) < 0 && underGap(player.pos.x, player.pos.z) < 0),\n', '', 'five', 'out in the trees'],
+  ['stair-head-barred', 'src/ascent/ascent.js', ' && underGap(player.pos.x, player.pos.z) < 0),\n', ' && player.pos.y < -1),\n', 'five', "from the head of Master Gervase's stair"],
+  ['lintel-unseen', 'src/ascent/ascent.js', '    skyAt: (x, y, z, up) => insides.skyAt(x, y, z, up), // (Flight is not begun under a lintel)\n', '', 'five', 'under its lintel'],
+  ['tile-unsaid', 'src/ascent/ascent.js', "const tileNote = (b) => (b.state === 'on' ? (b.holds ? `${b.holds}: let out` : `${Math.max(1, Math.ceil(b.left))}s — end`) : '');", "const tileNote = () => '';", 'grove', 'with his eye on it'],
+  ['wells-dry', 'src/ascent/ascent.js', '    ...houseWater,\n', '', 'grove', 'the water at the'],
 ].map(([name, file, from, to, only, caught]) => ({ name, file, edits: Array.isArray(from) ? from : [[from, to]], only, caught }));
 
 if (process.argv.includes('--mutants')) {
@@ -174,10 +220,13 @@ const THREE = await import('three');
 const { buildWorld } = await import('../../src/scene/world.js');
 const { terrainHeight, surfaceHeight } = await import('../../src/scene/terrain.js');
 const { createInsides } = await import('../../src/scene/insides.js');
-const { LAYOUT } = await import('../../src/scene/layout.js');
-const { REALM_BOUND, ROAD, regionAt } = await import('../../src/scene/realm.js');
+const { BODY_HEIGHT } = await import('../../src/scene/floors.js');
+const { LAYOUT, houseToWorld } = await import('../../src/scene/layout.js');
+const { HOUSES } = await import('../../src/scene/houses/index.js');
+const { HOVEL } = await import('../../src/scene/structures.js');
+const { REALM_BOUND, ROAD, regionAt, underGap } = await import('../../src/scene/realm.js');
 const S = await import('../../src/state/state.js');
-const { CONFIG, MASTER_ORDER, masterWho } = await import('../../src/state/config.js');
+const { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } = await import('../../src/state/config.js');
 const P = await import('../../src/state/paths.js');
 const T = await import('../../src/ascent/mentorTalk.js');
 const { createPlayer } = await import('../../src/player/player.js');
@@ -268,6 +317,13 @@ const LEFT = Symbol('the talk was left');
   document.getElementById = (id) => (id === 'fade' ? fade : byId(id));
 }
 
+// where the eye looks from (the orbit's yaw: he looks along yaw + π — arts.js aims, and finds a mind, by it).
+// 0 unless a check turns it: `eyeOn` turns it on a spot, as a man looks at the one he means
+let eyeYaw = 0;
+const eyeOn = (p) => (eyeYaw = Math.atan2(p.x - player.pos.x, p.z - player.pos.z) - Math.PI);
+// the village's folk as minds (main.js gives the glue its own), and what was asked of main.js about one
+let neighbors = [];
+const mindsAsked = []; // [how, the mind]
 // (`own`: a glue of a sitting of its own — the waymark's — builds its places into a scene and lists of its own,
 // so that its yard and hall, gate and door, stand in nobody else's way: one game boots one glue)
 function makeGlue({ introductions = true, own = false } = {}) {
@@ -293,7 +349,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
       rats,
       dummy,
       orbitCam: {
-        getYaw: () => 0,
+        getYaw: () => eyeYaw,
         shake() {},
         setView: (...a) => cam.push(['setView', ...a]),
         glideTo: (...a) => cam.push(['glideTo', ...a]),
@@ -305,7 +361,7 @@ function makeGlue({ introductions = true, own = false } = {}) {
       terrainHeight,
       toast: (text) => toasts.push(text),
       caption() {},
-      callOut: (who, text) => calls.push({ who, text }),
+      callOut: (who, text, o = {}) => calls.push({ who, text, ...(o.aside ? { aside: o.aside } : {}) }),
       sfx: new Proxy({}, { get: (t, name) => (...a) => sounds.push([name, ...a]) }),
       showDamage: (x, y, z, damage) => numbers.push({ x, y, z, damage }),
       // (as ui/talk.js runs one: a talk LEFT stops its script at the line it was waiting on)
@@ -357,6 +413,9 @@ function makeGlue({ introductions = true, own = false } = {}) {
       hour: () => 13,
       introductions,
       insides,
+      minds: () => neighbors,
+      mindRead: (m) => mindsAsked.push(['read', m]),
+      mindSpeak: (m) => mindsAsked.push(['speak', m]),
     });
   } finally {
     document.createElement = createElement;
@@ -377,7 +436,9 @@ const row = MAIN.made.find((e) => e.id === 'hud-arts');
 const titleLine = MAIN.made.find((e) => e.id === 'hud-path');
 let barMarkup = '';
 let barHidden = null;
+let barTiles = []; // the tiles as last drawn, by key: { el, note() } — hudArts.js writes each one's state and its small word
 const nudged = [];
+const tileOn = (key) => ({ state: barTiles[key - 1]?.el.dataset.state ?? null, note: barTiles[key - 1]?.note()?.textContent ?? '' });
 {
   const fill = Object.getOwnPropertyDescriptor(row, 'innerHTML').set;
   Object.defineProperty(row, 'innerHTML', {
@@ -386,6 +447,12 @@ const nudged = [];
       fill.call(row, markup);
       row.children.forEach((tile, i) => {
         tile.classList = { add: (c) => c === 'nudge' && nudged.push(i + 1), remove() {}, toggle() {}, contains: () => false };
+      });
+      // (what a tile is asked for — its veil, its note — is the same thing each time it is asked)
+      barTiles = row.children.map((tile) => {
+        const parts = {};
+        tile.querySelector = (what) => (parts[what] ??= document.createElement('span'));
+        return { el: tile, note: () => parts['.art-note'] ?? null };
       });
     },
     get: () => barMarkup,
@@ -483,13 +550,15 @@ function scriptOf(h) {
 // ---------- the save, set as each check wants it ----------
 const st = S.getState();
 const PEASANT = CONFIG.ranks[0].title;
-const VIRTUES = ['ath', 'int', 'wis', 'inf'];
-// levels with one path's virtue at n, the rest at 3
-const lvFor = (pathId, n) => VIRTUES.map((k) => (k === P.PATHS[pathId].virtue ? n : 3));
-function fresh({ rank = 'Squire', levels = [3, 3, 3, 3], mentor = null, training = {}, met = null, arc = null, crownOwed = false, folk = null } = {}) {
+const VIRTUES = Object.keys(S.STAT_NAMES); // (the five virtues, as the save names them)
+// his levels: every virtue at `rest`, but those given their own — { wis: 16 }
+const lv = (own = {}, rest = 3) => Object.fromEntries(VIRTUES.map((k) => [k, own[k] ?? rest]));
+// …with one path's virtue at n, the rest at 3
+const lvFor = (pathId, n) => lv({ [P.PATHS[pathId].virtue]: n });
+function fresh({ rank = 'Squire', levels = lv(), mentor = null, training = {}, met = null, arc = null, crownOwed = false, folk = null } = {}) {
   for (const k of ['training', 'arc', 'met', 'folk']) delete st[k];
   st.rank = rank;
-  st.stats = Object.fromEntries(VIRTUES.map((k, i) => [k, { level: levels[i], xp: 0 }]));
+  st.stats = Object.fromEntries(VIRTUES.map((k) => [k, { level: levels[k], xp: 0 }]));
   st.coronationAt = crownOwed ? new Date(2026, 5, 1).toISOString() : null;
   if (mentor) st.training = { mentor, since: '2026-06-01', title: P.titleOf(st.stats, null, CONFIG.masters[mentor].path), learned: {}, keys: [null, null, null, null, null, null], ...training };
   if (met) st.met = met;
@@ -579,7 +648,7 @@ async function strikeTargets(id, kinds, wayOf) {
   }
 }
 
-// ---------- the four masters in the world ----------
+// ---------- the five masters in the world ----------
 section('world', async () => {
   const PL = G.places();
   for (const id of MASTER_ORDER) {
@@ -605,7 +674,10 @@ section('world', async () => {
   const rocked = Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z);
   await step(4);
   want(rocked > 0.01 && Math.abs(pivot.rotation.x) + Math.abs(pivot.rotation.z) < 0.01 && sounds.some((s) => s[0] === 'art' && s[1] === 'thud'), `a post struck: rocked ${r2(rocked)}, then ${r2(Math.abs(pivot.rotation.x))}`);
-  console.log('the four masters at their places: their spots, benches, marks and posts');
+  // one master to each kind, one kind to each virtue (The Five Virtues: Elder Oswin the meric's, by Mindfulness)
+  const kinds = MASTER_ORDER.map(pathOfMaster);
+  want(MASTER_ORDER.length === VIRTUES.length && new Set(kinds).size === P.PATH_ORDER.length && kinds.every((k, i) => P.PATH_ORDER.includes(k) && masterOfPath(k) === MASTER_ORDER[i]) && new Set(P.PATH_ORDER.map((k) => P.PATHS[k].virtue)).size === VIRTUES.length, `the masters and their kinds: ${MASTER_ORDER.map((id) => `${id} ${pathOfMaster(id)}`).join(', ')} — one master wanted to each of ${P.PATH_ORDER.join(', ')}, one kind to each of ${VIRTUES.join(', ')}`);
+  console.log(`the ${P.inWords(MASTER_ORDER.length)} masters at their places: their spots, benches, marks and posts`);
 });
 
 // ---------- the real places (run 2a): Sir Warin's yard, Lady Basilia's hall and court ----------
@@ -1152,6 +1224,141 @@ section('workshop', async () => {
   console.log("Master Gervase's workshop: its rooms and spots its own; knocked open with the game's grind and thud and the dust off its edges, shut by itself behind a man gone down, opened by the lever below; the showing clear of the rock; the walk home's test agreeing with the workshop's; tp into the room clear; the shields rock");
 });
 
+// ---------- The Five Virtues: Elder Oswin's grove, and what a meric may take in ----------
+// a spot beside a thing of the world (a spring, a fire, a tree): a step and a half clear of it, on open ground
+// a man may stand on, the way toward `toward` tried first → { x, y, z }, or null
+function standBy(e, toward) {
+  const base = Math.atan2(toward.x - e.x, toward.z - e.z);
+  const r = (e.r ?? 0) + 1.5;
+  for (let i = 0; i < 72; i++) {
+    const a = base + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 36);
+    const x = e.x + Math.sin(a) * r;
+    const z = e.z + Math.cos(a) * r;
+    const y = MAIN.insides.groundAt(x, z);
+    if (!solidAt(world.colliders, x, z, 0.5, y) && !REALM_BOUND.clamp({ x, z })) return { x, y, z };
+  }
+  return null;
+}
+section('grove', async () => {
+  const m = G.masters.oswin;
+  const grove = m.place;
+  const GR = LAYOUT.masters.oswin.grove;
+  want(grove.id === 'grove' && !grove.standIn && LAYOUT.masters.oswin.place === grove.id, `Elder Oswin's grove is not built for real: ${grove.id}${grove.standIn ? ' (stand-in)' : ''}`);
+  const reached = importsFrom('src/main.js');
+  want(reached.has('src/scene/masters/grove.js') && reached.has('src/ascent/voices/oswin.js'), `the game's modules (${reached.size}, from main.js): grove.js ${reached.has('src/scene/masters/grove.js')}, voices/oswin.js ${reached.has('src/ascent/voices/oswin.js')}`);
+  // it stands open: no door, no gate, no room, nothing low overhead — the master and his table out of doors, on the land
+  const roomed = [grove.post, grove.bench, grove.ceremony, ...grove.targets, ...grove.elements].map((p) => MAIN.insides.roomAt(p.x, p.y ?? MAIN.insides.groundAt(p.x, p.z), p.z)?.id).filter(Boolean);
+  want(grove.spots.length === 0 && grove.overhead.length === 0 && roomed.length === 0, `the grove stands open: ${grove.spots.length} spots of its own, ${grove.overhead.length} low doors, rooms ${roomed.join(', ') || 'none'}`);
+  for (const [what, sp] of [
+    ['Elder Oswin', m.spot],
+    ['his table', m.bench],
+  ]) {
+    const land = MAIN.insides.groundAt(sp.x, sp.z);
+    want(!sp.room && MAIN.insides.roomAt(sp.x, sp.y, sp.z) === null && Math.abs(sp.y - land) < 0.05 && grove.within(sp.x, sp.z, sp.y, 0), `${what}: in room ${sp.room ?? MAIN.insides.roomAt(sp.x, sp.y, sp.z)?.id ?? 'none'}, on ${r2(sp.y)} (the land there ${r2(land)}), within the glade ${grove.within(sp.x, sp.z, sp.y, 0)}`);
+  }
+  // main.js's own E ids are none of his (it answers those before it asks the glue)
+  const main = mainIds();
+  want(!main.has(m.spot.id) && !main.has(m.bench.id), `Elder Oswin's spots are main.js's own ids: ${m.spot.id} ${main.has(m.spot.id)}, ${m.bench.id} ${main.has(m.bench.id)}`);
+
+  // ---- his targets: three straw figures, each on its pivot (struck from the glade's middle) ----
+  fresh({ rank: 'Squire', mentor: 'oswin', levels: lvFor('sword', 8) });
+  await strikeTargets('oswin', 'figure figure figure', (t) => ({ x: GR.x - t.x, z: GR.z - t.z }));
+
+  // ---- his table: a device taught by Master Gervase to Elder Oswin's squire is built there, and nowhere else ----
+  fresh({ rank: 'Squire', mentor: 'oswin', levels: lvFor('artificer', Math.max(device.level, 3)), training: { learned: beforeDevice } });
+  put(G.places().gervase);
+  await step(0.3);
+  const h = await talk('gervase', once(`Teach me ${device.name}`), 30);
+  await step(0.2);
+  const benches = () => MASTER_ORDER.map((q) => `${q}:${G.masters[q].bench.off ? 'off' : G.masters[q].bench.label}`).join(' ');
+  want(scriptOf(h) === 'pupilOf' && S.artToBuild() === device.id && !S.getTraining().learned[device.id], `Master Gervase teaches Elder Oswin's squire the ${device.name} (${scriptOf(h)}): waiting ${S.artToBuild()}, built ${!!S.getTraining().learned[device.id]}`);
+  want(benches() === MASTER_ORDER.map((q) => `${q}:${q === 'oswin' ? `build the ${device.name}` : 'off'}`).join(' '), `a device waiting for Elder Oswin's squire, offered at: ${benches()}`);
+  put(G.places()['gervase-bench']);
+  await step(0.2);
+  sounds.length = 0;
+  G.interact(G.masters.gervase.bench);
+  await step(3);
+  want(player.mode === 'normal' && S.artToBuild() === device.id && !sounds.some((s) => s[0] === 'tap'), `Master Gervase's bench built the ${device.name} for another master's squire (mode ${player.mode}, waiting ${S.artToBuild()})`);
+  put(G.places()['oswin-bench']);
+  await step(0.2);
+  toasts.length = 0;
+  sounds.length = 0;
+  G.interact(m.bench);
+  const began = player.mode === 'art';
+  await step(2.0);
+  const early = !!S.getTraining().learned[device.id];
+  await step(0.6);
+  const onKey = S.keysOf().indexOf(device.id) + 1 || null;
+  want(began && !early && !!S.getTraining().learned[device.id] && said(T.builtLine(device, onKey)) && sounds.filter((s) => s[0] === 'tap').length === 4 && m.bench.off, `the ${device.name} at Elder Oswin's table: begun ${began}, early ${early}, built ${!!S.getTraining().learned[device.id]}, told ${said(T.builtLine(device, onKey))}, ${sounds.filter((s) => s[0] === 'tap').length} taps, the table still offered ${!m.bench.off}`);
+
+  // ---- what a meric may take into his body, as the glue gives it to the arts: the grove's own four; in the
+  // village every house's standing water (the well, the goose-wife's pond), the butt by his own wall and the
+  // campfire; and a tree. Each is taken in from beside it, his eye on it: its own word is said, its key's tile
+  // says what he holds, and the same key lets it out ----
+  const absorb = P.artsOf('meric').find((a) => a.does.some((d) => d.kind === 'absorb'));
+  const piece = absorb.does.find((d) => d.kind === 'absorb');
+  const before = Object.fromEntries(P.artsOf('meric').filter((a) => a.slot <= absorb.slot).map((a) => [a.id, '2026-06-01']));
+  const watered = LAYOUT.houses.filter((hs) => HOUSES[hs.id]?.water);
+  const things = [
+    ...MASTER_ORDER.flatMap((q) => (G.masters[q].place.elements ?? []).map((e) => ({ what: `the ${G.masters[q].place.id}'s ${e.kind}`, toward: G.masters[q].spot, ...e }))),
+    ...watered.map((hs) => ({ what: `the water at the ${hs.id}`, toward: LAYOUT.campfire, kind: 'water', ...houseToWorld(hs, HOUSES[hs.id].water.u, HOUSES[hs.id].water.v), r: HOUSES[hs.id].water.r })),
+    { what: 'the butt by his own wall', toward: LAYOUT.campfire, kind: 'water', x: LAYOUT.hovel.x + HOVEL.barrel.x, z: LAYOUT.hovel.z + HOVEL.barrel.z, r: HOVEL.barrel.r },
+    { what: 'the campfire', toward: LAYOUT.hovel, kind: 'fire', x: LAYOUT.campfire.x, z: LAYOUT.campfire.z, r: 0 },
+  ];
+  // (a tree of the village's own, far from all the rest: nothing but wood in a man's reach beside it)
+  const alone = world.mapMarks.trees.find((t) => Math.hypot(t.x, t.z) < 60 && things.every((e) => dist(e, t) > piece.range * 3) && standBy({ ...t, r: 0.4 }, LAYOUT.campfire));
+  if (want(!!alone, 'no tree of the village stands clear of its water and its fire')) things.push({ what: 'a tree of the village', toward: LAYOUT.campfire, kind: 'wood', x: alone.x, z: alone.z, r: 0.4 });
+  want(grove.elements.map((e) => e.kind).sort().join(' ') === Object.keys(piece.elements).sort().join(' ') && watered.length >= 2, `the grove offers ${grove.elements.map((e) => e.kind).join(', ')} (${Object.keys(piece.elements).join(', ')}: every element the art can take); houses with standing water: ${watered.map((hs) => hs.id).join(', ')}`);
+  const words = new Map(); // each element's own word, as the narrator said it
+  let took = 0;
+  for (const e of things) {
+    const at = standBy(e, e.toward);
+    if (!want(!!at, `${e.what}: nowhere to stand beside it`)) continue;
+    fresh({ rank: 'Squire', mentor: 'oswin', levels: lvFor('meric', Math.max(absorb.level, 8)), training: { learned: before, keys: keysWith(absorb.id) } });
+    put(at);
+    await step(0.3);
+    eyeOn(e);
+    toasts.length = 0;
+    nudged.length = 0;
+    press('Digit1');
+    await step(absorb.cast.time + 0.4);
+    const held = G.arts.lasts().held;
+    const tile = tileOn(1);
+    const told = toasts.filter((x) => x.endsWith('(The same key lets it out.)'));
+    const word = told[0] ?? null;
+    want(held?.kind === e.kind && told.length === 1 && !said(/^Nothing here to take in/) && nudged.length === 0 && tile.state === 'on' && tile.note === `${e.kind}: let out`, `${e.what}, from ${r2(dist(player.pos, e))} off with his eye on it: he holds ${held?.kind ?? 'nothing'} (${e.kind} wanted), told ${JSON.stringify(toasts)}, his key's tile ${tile.state} “${tile.note}”`);
+    if (word) words.set(e.kind, (words.get(e.kind) ?? new Set()).add(word));
+    // the same key lets it out: nothing held, and the art's wait begun as it ends
+    press('Digit1');
+    await step(1.0);
+    const after = tileOn(1);
+    want(G.arts.lasts().held === null && after.state === 'wait' && after.note === '', `${e.what}, let out by the same key: he holds ${G.arts.lasts().held?.kind ?? 'nothing'}, his key's tile ${after.state} “${after.note}”`);
+    if (held?.kind === e.kind) took += 1;
+  }
+  eyeYaw = 0;
+  // each element has one word of its own, and no two the same
+  const said1 = [...words.values()].map((s) => [...s]);
+  want(words.size === Object.keys(piece.elements).length && said1.every((s) => s.length === 1) && new Set(said1.flat()).size === words.size, `the elements' words: ${JSON.stringify([...words].map(([k, s]) => [k, [...s]]))}`);
+  // …and where nothing of the kind is in reach — no tree, no water, no fire — he is told so, and his key blinks
+  const far = (p) => things.every((e) => dist(e, p) > piece.range + (e.r ?? 0) + 2) && [...world.mapMarks.trees, ...(world.roadside?.trees ?? []), ...(world.masterwoods?.trees ?? [])].every((t) => dist(t, p) > piece.range + 3);
+  let bare = null;
+  for (let d = 0; d < 140 && !bare; d += 2) {
+    const p = ROAD.at(d);
+    if (far(p) && !solidAt(world.colliders, p.x, p.z, 0.5, MAIN.insides.groundAt(p.x, p.z)) && !REALM_BOUND.clamp({ x: p.x, z: p.z })) bare = { x: p.x, z: p.z };
+  }
+  if (want(!!bare, 'no stretch of the road stands clear of every tree, water and fire')) {
+    fresh({ rank: 'Squire', mentor: 'oswin', levels: lvFor('meric', Math.max(absorb.level, 8)), training: { learned: before, keys: keysWith(absorb.id) } });
+    put(bare);
+    await step(0.3);
+    toasts.length = 0;
+    nudged.length = 0;
+    press('Digit1');
+    await step(absorb.cast.time + 0.4);
+    want(G.arts.lasts().held === null && said(/^Nothing here to take in\./) && nudged.includes(1) && player.mode === 'normal', `on the bare road (${r2(bare.x)}, ${r2(bare.z)}), nothing in reach: he holds ${G.arts.lasts().held?.kind ?? 'nothing'}, told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}`);
+  }
+  console.log(`the grove: built for real, open to the sky; its three figures; the ${device.name} built at Elder Oswin's table by his own squire; ${took} of ${things.length} things taken into a meric's body where they stand (the grove's ${grove.elements.map((e) => e.kind).join(', ')}; the water at the ${watered.map((hs) => hs.id).join(' and the ')}, the butt, the campfire, a tree), each let out by the same key, and nothing taken on the bare road`);
+});
+
 // ---------- an art just taught, tried at each target of his mentor's place: praised by a master who saw it ----------
 // Each target a lesson of its own (the praise is the art's once). The yard's pells and butt, the house's post and
 // pillar, the court's and the hall's straw men are on their master's floor: praised. Master Gervase's shields are
@@ -1196,7 +1403,7 @@ section('stoop', async () => {
   want(plain.below && plain.crouch < 0.05 && !plain.hatOff, `a man of 5′7″, bare-headed, through the stone's doorway: ${JSON.stringify(plain)} (no stoop, gone down)`);
   // seven feet tall, a Lord wizard in his tall pointed hat
   looks(84, 40);
-  fresh({ rank: 'Lord', levels: [10, 10, 16, 10], mentor: 'gervase', training: { shown: '2026-06-01' } });
+  fresh({ rank: 'Lord', levels: lv({ wis: 16 }, 10), mentor: 'gervase', training: { shown: '2026-06-01' } });
   want(S.titlePath() === 'wizard' && player.headTop > 2.2 && player.bareTop > 1.8 && player.bareTop < player.headTop, `a seven-foot Lord wizard measured: title ${S.titlePath()}, ${r2(player.headTop)} with his hat, ${r2(player.bareTop)} without`);
   const tall = await through();
   want(tall.below && tall.crouch > 0.4 && tall.hatOff && !tall.hatOffBelow && !player.hatOff, `a seven-foot Lord wizard through the stone's doorway: ${JSON.stringify(tall)} (stooped, his hat off under the stone and on again in the room)`);
@@ -1212,7 +1419,8 @@ section('praise', async () => {
   const Y = LAYOUT.masters.warin.yard;
   const hp = G.masters.idonea.place.post;
   // where a blow at each is struck from (strikeTargets' own ways): a pace before it, on its floor
-  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }) };
+  const GR = LAYOUT.masters.oswin.grove; // (the glade's middle: his figures are struck from its side)
+  const WAYS = { warin: (t) => ({ x: Y.x - t.x, z: Y.z - t.z }), idonea: (t) => ({ x: hp.x - t.x, z: hp.z + 4 - t.z }), gervase: () => ({ x: 0, z: 1 }), basilia: () => ({ x: 1, z: 0 }), oswin: (t) => ({ x: GR.x - t.x, z: GR.z - t.z }) };
   // each master's own kind's first art (One Kind Each) — Master Gervase's a device, built at his bench
   const FIRST = Object.fromEntries(MASTER_ORDER.map((q) => [q, P.artsOf(CONFIG.masters[q].path)[0]]));
   const praised = (id) => calls.some((c) => c.who === masterWho(id) && T.VOICES[id].praise(FIRST[id]).includes(c.text));
@@ -1243,8 +1451,12 @@ section('praise', async () => {
       const below = r2(m.where().y - player.pos.y);
       calls.length = 0;
       G.arts.readyAll();
+      // (an art that reaches a mind wants his eye on one — Lady Basilia's first is Mind Speech: he looks at
+      // her, from wherever in her court or her hall he stands)
+      if (art.does.some((d) => d.kind === 'speak' || d.kind === 'read')) eyeOn(m.spot);
       const cast = G.arts.use(S.keysOf().indexOf(art.id) + 1);
       await step(1.2);
+      eyeYaw = 0;
       tried += 1;
       if (id === 'gervase') want(cast && room === 'workshop' && !praised(id), `the ${art.name}, just built, tried at ${what} in his gallery (in ${room}, ${below} under him): cast ${cast}, praised from a storey away — ${JSON.stringify(calls)}`);
       else want(cast && praised(id), `the ${art.name}, just taught, tried at ${what} (${below} from his floor): cast ${cast}, not praised — ${JSON.stringify(calls)}`);
@@ -1259,7 +1471,7 @@ section('praise', async () => {
     await step(1.2);
     want(cast && praised(id), `the ${FIRST.gervase.name}, tried in the gallery and then before Master Gervase in his glade: cast ${cast}, not praised — ${JSON.stringify(calls)}`);
   }
-  console.log(`the praise: each master's own first art just taught (Master Gervase's built at his bench), tried at each of the ${tried} targets of the four places, praised by that master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
+  console.log(`the praise: each master's own first art just taught (Master Gervase's built at his bench), tried at each of the ${tried} targets of the ${P.inWords(MASTER_ORDER.length)} places, praised by that master on its floor — not from Master Gervase's glade over his gallery, and praised before him after`);
 });
 
 // ---------- which script each master runs ----------
@@ -1268,7 +1480,7 @@ section('scripts', async () => {
     const other = MASTER_ORDER.find((q) => q !== id);
     const at = G.places()[id];
     for (const [script, setup, policy] of [
-      ['peasant', { rank: PEASANT, levels: [2, 2, 2, 2] }, pick('Goodbye')],
+      ['peasant', { rank: PEASANT, levels: lv({}, 2) }, pick('Goodbye')],
       ['offer', { rank: 'Squire' }, pick('Not today')],
       ['visit', { mentor: id }, pick('Goodbye')],
       ['pupilOf', { mentor: other }, pick('Goodbye')],
@@ -1279,13 +1491,13 @@ section('scripts', async () => {
       want(scriptOf(h) === script, `${id}: ${script} wanted for a ${setup.rank ?? 'Squire'} (mentor ${setup.mentor ?? 'none'}), ${scriptOf(h)} heard`);
     }
     // a crown owed: his mentor asks it first; put off, the visit goes on in his own "What else?"
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: id, crownOwed: true });
     put(at);
     let h = await talk(id, pick('Not yet', 'Goodbye'));
     const menus = h.filter((x) => x.replies);
     want(scriptOf(h) === 'ceremonyAsk' && menus[1]?.text === T.afterCrown(id) && menus[1].replies.includes('What comes next?') && S.coronationOwed(), `${id}: a crown owed and put off — ${scriptOf(h)}, then “${menus[1]?.text}”`);
     // a King with no mentor: the offer — and the crown at his next talk with the mentor he chose
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), crownOwed: true });
     put(at);
     h = await talk(id, choose, 30); // (Master Gervase shows his squire the way in after it: the world is stepped for it)
     want(scriptOf(h) === 'offer' && S.mentorId() === id && S.coronationOwed() && !S.isCrowned(), `${id}: a King with no mentor — ${scriptOf(h)}, mentor ${S.mentorId()}, crowned ${S.isCrowned()}`);
@@ -1302,8 +1514,8 @@ section('lessons', async () => {
   const learnedOf = (ids) => Object.fromEntries(ids.map((id) => [id, '2026-06-01']));
   const two = (path) => P.artsOf(path).slice(0, 2).map((a) => a.id);
   for (const full of [false, true]) {
-    const ids = full ? [...two('sword'), ...two('wizard'), ...two('sorcerer')] : [two('sword')[0], two('sorcerer')[0]];
-    fresh({ rank: 'Squire', levels: [30, 30, 30, 30], mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
+    const ids = full ? [...two('sword'), ...two('wizard'), ...two('dragic')] : [two('sword')[0], two('dragic')[0]];
+    fresh({ rank: 'Squire', levels: lv({}, 30), mentor: 'idonea', training: { learned: learnedOf(ids), keys: keysWith(...ids), focus: null } });
     put(G.places().idonea);
     const art = P.teachable(P.levelsOf(st.stats), st.training.learned, null, 'wizard')[0]; // (her own kind's next: One Kind Each)
     const firstEmpty = S.firstEmptyKey();
@@ -1320,7 +1532,7 @@ section('lessons', async () => {
 // ---------- the narrator, by the world's clock ----------
 section('narrator', async () => {
   // no word over the art his mentor is that moment teaching; the arts that stand ready behind it are told
-  fresh({ rank: 'Squire', levels: [10, 10, 10, 10] });
+  fresh({ rank: 'Squire', levels: lv({}, 10) });
   put(G.places().idonea);
   await step(6); // (the load's own word, said and done with)
   toasts.length = 0;
@@ -1330,12 +1542,14 @@ section('narrator', async () => {
   await step(2.2);
   const news = toasts.filter((x) => /[Nn]ew arts? (?:for you|wait for you)/.test(x));
   const teacherOf = (a) => masterWho(MASTER_ORDER.find((q) => CONFIG.masters[q].path === a.path));
-  want(taught.length === 1 && taught[0].path === 'wizard' && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught (${taught.map((a) => a.id)}): ${news.join(' / ')}`);
+  // (one word at most, as the talk ends: a second is the word of the choosing itself, which counts the art she is
+  // that moment teaching among the new ones — by her name alone, once more than two arts are told)
+  want(taught.length === 1 && taught[0].path === 'wizard' && news.length <= 1 && !news.some((x) => x.includes(taught[0].name)), `over the choosing the narrator announced the art being taught (${taught.map((a) => a.id)}): ${news.join(' / ')}`);
   // (two or fewer: each art beside its master; more: the masters who have them)
   want(news.length === 1 && behind.every((a) => news[0].includes(behind.length > 2 ? teacherOf(a) : `${a.name} from ${teacherOf(a)}`)), `the arts behind the first lesson (${behind.map((a) => a.name).join(', ')}) are not told, each by its master: ${JSON.stringify(news)}`);
 
   // a rank's word waits on the world's clock (not the wall's), and outlasts a fall and a journey
-  fresh({ rank: PEASANT, levels: [2, 2, 2, 2] });
+  fresh({ rank: PEASANT, levels: lv({}, 2) });
   await step(0.2);
   toasts.length = 0;
   st.rank = 'Squire';
@@ -1488,18 +1702,28 @@ section('knock', async () => {
 });
 
 // A master stood off his post by a scene (on his Coronation mark; beside the stone at the showing): what his idle
-// works at — her lectern, her brazier, his table — is not there, so he must not be at it, nor a blow of it heard.
-// Counted over the step just taken (`heard`: the sounds' length before it) into r.idleOff { at (s), taps, first }.
+// works at — her lectern, her brazier, his table: whatever bodies.js STATIONS stands at his post for him — is
+// not there, so he must not be at it, nor a blow of it heard. Counted over the step just taken (`heard`: the
+// sounds' length before it) into r.idleOff { at (s), taps, first, bare (s) }.
+// (Nothing stands at Sir Warin's post, nor at Elder Oswin's: the one stands; the other leans on the staff that
+// never leaves his hands, idle and talking alike — bodies.js. What goes with a master in his hands is not work
+// left at his post: off it he is at it still. For him the seconds are counted that he stood there NOT at it,
+// or with what he holds not drawn: `bare`.)
 function awayFromWork(m, r, heard, t, dt) {
   if (dist(m.where(), m.place.post) < 0.01) return;
   const layer = m.body.rig.chores; // (Sir Warin's body has none: he stands)
-  const atIt = !!layer && !!m.body.idle.chore && layer.name === m.body.idle.chore && layer.k > 0.5;
+  const chore = m.body.idle.chore ?? null;
+  const doing = !!layer && !!chore && layer.name === chore && layer.k > 0.5;
+  const stationed = Object.keys(STATIONS[m.id]).length > 0; // (his idle's work stands at his post)
+  const carried = !stationed && !!chore && m.body.talk.chore === chore; // (…or is in his hands, wherever he stands)
+  const atIt = doing && !carried;
   const taps = sounds.slice(heard).filter((s) => s[0] === 'tap').length;
   if (atIt) r.idleOff.at += dt;
+  if (carried && !(doing && Object.values(m.body.extras).every((o) => o.visible))) r.idleOff.bare += dt;
   r.idleOff.taps += taps;
   if ((atIt || taps) && r.idleOff.first === null) r.idleOff.first = t;
 }
-const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in`;
+const idleWords = (m, r) => `${r2(r.idleOff.at)} s at '${m.body.idle.chore}', ${r.idleOff.taps} taps heard, from ${r2(r.idleOff.first)} s in; ${r2(r.idleOff.bare)} s without what he holds in his hands`;
 
 // ---------- the showing ----------
 const SHOW_BEATS = [0.8, 0.9, 3.2, 0.8, 2.8, 3.2, 4.2, 0.8];
@@ -1515,7 +1739,7 @@ async function showing({ cutAt = null, how = 'fall', hold = false } = {}) {
   cam.length = 0;
   answer = once('Show me the way in');
   const g = G.masters.gervase;
-  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null } };
+  const r = { shownAt: null, openedAt: null, early: false, placed: null, man: null, busy: false, held: true, idleOff: { at: 0, taps: 0, first: null, bare: 0 } };
   const p = G.talkWithMaster('gervase');
   let done = false;
   p.then(() => (done = true));
@@ -1656,6 +1880,21 @@ section('keys', async () => {
     round.push(S.focusInHand());
   }
   want(round.join(',') === 'book,staff,,wand' && said(T.focusLine('book')) && said(/^Your weapon is back in your hand/), `X: ${round.join(',')}; said ${toasts.join(' / ')}`);
+  // …and with his weapon back in his hand the spell's key still throws it, from his bare hand: softer, and ready
+  // again sooner (CONFIG.paths.hands) — no key is refused for want of a spellcaster, and its tile never says so
+  for (let i = 0; i < 3; i++) press('KeyX');
+  G.arts.readyAll();
+  await step(0.3);
+  const spellKey = S.keysOf().indexOf(spell.id) + 1;
+  const tileBefore = tileOn(spellKey).state;
+  toasts.length = 0;
+  nudged.length = 0;
+  press(`Digit${spellKey}`);
+  const thrown = player.mode === 'art';
+  const wait = G.arts.state().cooling[spell.id];
+  await step(0.3);
+  want(S.focusInHand() === null && tileBefore === 'ready' && thrown && nudged.length === 0 && toasts.length === 0 && wait === +(spell.cooldown * CONFIG.paths.hands.cooldown).toFixed(2) && tileOn(spellKey).state === 'wait', `${spell.name} on key ${spellKey} with his weapon in his hand (${S.focusInHand() ?? 'no spellcaster'}): its tile ${tileBefore}, thrown ${thrown}, blinked ${JSON.stringify(nudged)}, told ${JSON.stringify(toasts)}, ready again in ${wait} s (${spell.cooldown} × ${CONFIG.paths.hands.cooldown} wanted), its tile then ${tileOn(spellKey).state}`);
+  await step(1.2);
   // (a room's own peace, said in its own words: upstairs among Dame Idonea's books — the house section)
   // no mentor: no keys — nothing is said, nothing blinks, no bar
   fresh({ rank: 'Squire' });
@@ -1666,7 +1905,520 @@ section('keys', async () => {
   press('Digit1');
   press('Digit2');
   want(toasts.length === 0 && nudged.length === 0 && barHidden === true, `with no mentor the keys say ${JSON.stringify(toasts)}, blink ${JSON.stringify(nudged)}, the bar hidden ${barHidden}`);
-  console.log('the keys: an empty key says so and blinks; X refused before a spell, round after; no mentor, no keys');
+  console.log('the keys: an empty key says so and blinks; X refused before a spell, round after; a spell thrown from a bare hand; no mentor, no keys');
+});
+
+// ---------- The Five Virtues, through the glue ----------
+// (Every new art cast and measured is virtues.node.mjs's and ascent.node.mjs's. Here: what the GLUE does with
+// them — the fifth master's lessons, the title's health and armor, the keys' tiles, the narrator's words, whose
+// mind is whose, and the places a man has stood in.)
+section('five', async () => {
+  const base = CONFIG.player.maxHp;
+  const pieceOf = (art, kind) => art.does.find((d) => d.kind === kind);
+  const artWith = (path, kind) => P.artsOf(path).find((a) => pieceOf(a, kind));
+  const upTo = (art) => Object.fromEntries(P.artsOf(art.path).filter((a) => a.slot <= art.slot).map((a) => [a.id, '2026-06-01']));
+  const keyOf = (art) => S.keysOf().indexOf(art.id) + 1;
+  // a Lord who knows these arts (and those before each, in its path), one to a key
+  const knowing = (mentor, levels, ...arts) => fresh({ rank: 'Lord', mentor, levels, training: { learned: Object.assign({}, ...arts.map(upTo)), keys: keysWith(...arts.map((a) => a.id)) } });
+  // its key pressed, and the world stepped through its cast
+  const tap = async (art, seconds = art.cast.time + 0.4) => {
+    press(`Digit${keyOf(art)}`);
+    await step(seconds);
+  };
+  const xp = (n) => Math.round(n).toLocaleString('en-US');
+  const landAt = (p) => MAIN.insides.groundAt(p.x, p.z);
+  // open ground in the village, under the sky, and a way to look from it with ten clear paces along it
+  const open = { x: LAYOUT.playerSpawn.x + 5, z: LAYOUT.playerSpawn.z + 5 };
+  const clearWay = (a) => {
+    for (let d = 0; d <= 10; d += 0.5) {
+      const p = { x: open.x + Math.sin(a) * d, z: open.z + Math.cos(a) * d };
+      if (solidAt(world.colliders, p.x, p.z, 0.5, landAt(p)) || REALM_BOUND.clamp({ ...p }) || MAIN.insides.roomAt(p.x, landAt(p), p.z)) return false;
+    }
+    return true;
+  };
+  const way = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).find(clearWay);
+  if (!want(way !== undefined, 'the bench found no ten clear paces of open ground by the hovel')) return;
+  const ahead = (d) => ({ x: open.x + Math.sin(way) * d, z: open.z + Math.cos(way) * d });
+
+  // ---- Elder Oswin taken as mentor: Mending, his kind's first, on the key the narrator names; the meric's
+  // title, its outfit, its health and its armor from that moment ----
+  const mend = P.artsOf('meric')[0];
+  fresh({ rank: 'Squire', levels: lvFor('meric', 8) });
+  put(G.places().oswin);
+  await step(0.3);
+  let h = await talk('oswin', choose, 30);
+  {
+    const aside = h.find((x) => x.aside?.startsWith(`You have learned ${mend.name}.`))?.aside ?? '';
+    const named = Number(/Press (\d) to use it/.exec(aside)?.[1] ?? 0) || null;
+    want(scriptOf(h) === 'offer' && S.mentorId() === 'oswin' && Object.keys(S.getTraining().learned).join() === mend.id && keyOf(mend) === 1 && named === 1, `Elder Oswin chosen (${scriptOf(h)}): mentor ${S.mentorId()}, taught ${Object.keys(S.getTraining()?.learned ?? {}).join(', ') || 'nothing'} (${mend.name}, his kind's first, wanted), on key ${keyOf(mend)}, the narrator names key ${named} (“${aside}”)`);
+    want(S.titlePath() === 'meric' && G.armor.worn().path === 'meric' && titleLine.textContent === P.PATHS.meric.name && player.maxHp === base * CONFIG.paths.health.meric && player.armor === CONFIG.paths.armor.meric[P.armorTier(st.rank)], `his squire by Mindfulness: title ${S.titlePath()}, outfit ${G.armor.worn().path}, the line “${titleLine.textContent}”, health ${player.maxHp} (${base} × ${CONFIG.paths.health.meric} wanted), armor ${player.armor}`);
+    // tried before him, it is praised
+    calls.length = 0;
+    G.arts.readyAll();
+    await tap(mend, 1.4);
+    want(calls.some((c) => c.who === masterWho('oswin') && T.VOICES.oswin.praise(mend).includes(c.text)), `${mend.name}, just taught, tried before Elder Oswin: ${JSON.stringify(calls)}`);
+  }
+
+  // ---- One Kind Each, with a fifth: his menu offers his own kind and no other, the save refuses another from
+  // him, and its own master teaches it — as he teaches his to another master's squire ----
+  fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'oswin' });
+  put(G.places().oswin);
+  h = await talk('oswin', pick('Goodbye'));
+  {
+    const offered = [...new Set(h.flatMap((x) => x.replies ?? []).filter((r) => r.startsWith('Teach me ')))];
+    const his = P.teachable(P.levelsOf(st.stats), st.training.learned, null, 'meric').map((a) => `Teach me ${a.name}`);
+    const waiting = new Set(P.teachable(P.levelsOf(st.stats), st.training.learned, null).map((a) => a.path));
+    want(scriptOf(h) === 'visit' && offered.length > 0 && offered.every((r) => his.includes(r)) && waiting.size === P.PATH_ORDER.length, `Elder Oswin's visit, with an art of ${[...waiting].join(', ')} waiting: he offers ${offered.join(' | ') || 'nothing'} (his own kind's only: ${his.join(' | ')})`);
+    want(S.learnArt(sword1.id, 'oswin') === false && !S.getTraining().learned[sword1.id], `${sword1.name} taught by Elder Oswin: an art of another kind`);
+    put(G.places().warin);
+    h = await talk('warin', once(`Teach me ${sword1.name}`));
+    want(scriptOf(h) === 'pupilOf' && !!S.getTraining().learned[sword1.id], `${sword1.name}, asked of its own master by Elder Oswin's squire (${scriptOf(h)}): taught ${!!S.getTraining().learned[sword1.id]}`);
+    fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'warin' });
+    want(S.learnArt(mend.id, 'warin') === false && !S.getTraining().learned[mend.id], `${mend.name} taught by Sir Warin: an art of another kind`);
+    put(G.places().oswin);
+    h = await talk('oswin', once(`Teach me ${mend.name}`));
+    want(scriptOf(h) === 'pupilOf' && !!S.getTraining().learned[mend.id], `${mend.name}, asked of Elder Oswin by Sir Warin's squire (${scriptOf(h)}): taught ${!!S.getTraining().learned[mend.id]}`);
+  }
+
+  // ---- each title's health and armor, at every rank a man can hold one: his outfit's, read from CONFIG.paths —
+  // and the meric's the most of both, at every weight of armor ----
+  const ranks = CONFIG.ranks.map((r) => r.title).filter((r) => P.rankStep(r) >= P.rankStep(CONFIG.paths.minRank));
+  let dressed = 0;
+  for (const rank of ranks) {
+    const tier = P.armorTier(rank);
+    for (const id of P.PATH_ORDER) {
+      fresh({ rank, mentor: masterOfPath(id), levels: lvFor(id, 12) });
+      await step(0.1);
+      const most = base * (CONFIG.paths.health[id] ?? 1);
+      dressed += 1;
+      want(S.titlePath() === id && G.armor.worn().path === id && titleLine.textContent === P.PATHS[id].name && player.maxHp === most && player.hp <= most && player.armor === CONFIG.paths.armor[id][tier], `a ${rank} with the ${id}'s title: title ${S.titlePath()}, outfit ${G.armor.worn().path}, health ${player.maxHp} (${most} wanted), armor ${player.armor} (${CONFIG.paths.armor[id][tier]} wanted)`);
+    }
+    want(P.PATH_ORDER.every((id) => id === 'meric' || CONFIG.paths.armor.meric[tier] > CONFIG.paths.armor[id][tier]), `a ${rank}'s armor by title: ${P.PATH_ORDER.map((id) => `${id} ${CONFIG.paths.armor[id][tier]}`).join(', ')} — the meric's is not the best`);
+  }
+  want(CONFIG.paths.health.meric > 1 && P.PATH_ORDER.every((id) => id === 'meric' || (CONFIG.paths.health[id] ?? 1) < CONFIG.paths.health.meric), `health by title: ${JSON.stringify(CONFIG.paths.health)} — the meric's is not the most`);
+  // …and both are the TITLE's: when another virtue passes Mindfulness he is the dragic at once — its outfit,
+  // its armor, a man's own health (what he had over it gone with the title) — and told so a moment later;
+  // Mindfulness ahead again, he can hold more: a whole man is whole still (so a Meric loads whole, as every
+  // title does), and a hurt man keeps what he has
+  fresh({ rank: 'Knight', mentor: 'oswin', levels: lvFor('meric', 12) });
+  put(G.places().oswin); // (set down whole)
+  await step(0.3);
+  {
+    const whole = player.hp;
+    const tier = P.armorTier('Knight');
+    toasts.length = 0;
+    // (hurt a little, and still holding more than a man's own: what is over it goes with the title)
+    const hurt = base + (whole - base) / 2;
+    player.hp = hurt;
+    st.stats[P.PATHS.dragic.virtue] = { level: 13, xp: 0 };
+    const changed = S.settleTitle();
+    await settle();
+    want(whole === base * CONFIG.paths.health.meric && hurt > base && hurt < whole && changed === 'dragic' && G.armor.worn().path === 'dragic' && titleLine.textContent === P.PATHS.dragic.name && player.maxHp === base && player.hp === base && player.armor === CONFIG.paths.armor.dragic[tier], `Influence past a meric's Mindfulness: he had ${hurt} of ${whole} health; the title became ${changed}, outfit ${G.armor.worn().path}, the line “${titleLine.textContent}”, health ${player.hp} of ${player.maxHp} (${base} of ${base} wanted), armor ${player.armor} (${CONFIG.paths.armor.dragic[tier]} wanted)`);
+    await step(1.0);
+    const early = said(T.titleChanged('dragic'));
+    await step(0.6);
+    want(!early && said(T.titleChanged('dragic')), `the dragic's title's word: early ${early}, said ${said(T.titleChanged('dragic'))} (${JSON.stringify(toasts)})`);
+    player.hp = base;
+    st.stats[P.PATHS.meric.virtue] = { level: 14, xp: 0 };
+    const back = S.settleTitle();
+    await settle();
+    want(back === 'meric' && G.armor.worn().path === 'meric' && player.maxHp === base * CONFIG.paths.health.meric && player.hp === player.maxHp && player.armor === CONFIG.paths.armor.meric[tier], `Mindfulness ahead again: the title ${back}, outfit ${G.armor.worn().path}; a whole man is whole still — health ${player.hp} of ${player.maxHp} (${base * CONFIG.paths.health.meric} of ${base * CONFIG.paths.health.meric} wanted), armor ${player.armor}`);
+    // …and a hurt man keeps what he has: a dragic again, wounded, and then Mindfulness ahead once more
+    st.stats[P.PATHS.dragic.virtue] = { level: 15, xp: 0 };
+    S.settleTitle();
+    await settle();
+    const wounded = base * 0.6;
+    player.hp = wounded;
+    st.stats[P.PATHS.meric.virtue] = { level: 16, xp: 0 };
+    const again = S.settleTitle();
+    await settle();
+    want(again === 'meric' && player.maxHp === base * CONFIG.paths.health.meric && player.hp === wounded, `a hurt man made a Meric: the title ${again}, health ${player.hp} of ${player.maxHp} (${wounded} of ${base * CONFIG.paths.health.meric} wanted)`);
+  }
+
+  // ---- an art that lasts: its key's tile is 'on' with its small word, any other art is refused in the
+  // narrator's words, and its own key ends it — a shape, a flight; and no flight under a roof ----
+  const shift = artWith('dragic', 'shift');
+  const fly = artWith('dragic', 'fly');
+  const hush = artWith('dragic', 'hush');
+  const counting = (note, left) => {
+    const n = Number(/^(\d+)s — end$/.exec(note)?.[1] ?? NaN);
+    return n >= Math.max(1, Math.ceil(left)) && n <= Math.ceil(left) + 1; // (drawn a moment ago)
+  };
+  knowing('basilia', lvFor('dragic', 20), shift, fly, hush);
+  put(open);
+  await step(0.3);
+  eyeOn(ahead(5));
+  want(MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z) === null && tileOn(keyOf(shift)).state === 'ready', `by the hovel, under the sky: in ${MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? 'no room'}, the ${shift.name}'s tile ${tileOn(keyOf(shift)).state}`);
+  toasts.length = 0;
+  await tap(shift);
+  {
+    const form = pieceOf(shift, 'shift').form;
+    const on = G.arts.lasts().shape;
+    const tile = tileOn(keyOf(shift));
+    want(on?.kind === form && toasts.some((x) => x.startsWith(`You wear a ${form}’s shape.`)) && tile.state === 'on' && counting(tile.note, on?.left ?? NaN), `the ${shift.name}, with no creature before him: he wears ${on?.kind ?? 'no shape'} (a ${form}'s wanted), told ${JSON.stringify(toasts)}, his key's tile ${tile.state} “${tile.note}” (${r2(on?.left)} s left)`);
+    toasts.length = 0;
+    nudged.length = 0;
+    press(`Digit${keyOf(fly)}`);
+    want(said(/^Not in this shape\./) && nudged.includes(keyOf(fly)) && !G.arts.lasts().flight, `another art's key in a ${form}'s shape: told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, flying ${!!G.arts.lasts().flight}`);
+    await tap(shift, 0.5);
+    const after = tileOn(keyOf(shift));
+    want(G.arts.lasts().shape === null && after.state === 'wait' && after.note === '', `the ${shift.name}'s own key again: he wears ${G.arts.lasts().shape?.kind ?? 'no shape'}, its tile ${after.state} “${after.note}”`);
+    // (and as he mounts, a shape is put away with all else of his: nothing of his fights on from the saddle)
+    G.arts.readyAll();
+    await tap(shift);
+    const worn = !!G.arts.lasts().shape;
+    toasts.length = 0;
+    player.riding = { rider: player };
+    G.update(1 / 30);
+    player.riding = null;
+    G.update(1 / 30);
+    want(worn && G.arts.lasts().shape === null && said(/^As you mount, what you had set down is put away/), `mounted in a ${form}'s shape: worn ${worn}, then ${G.arts.lasts().shape?.kind ?? 'none'}; told ${JSON.stringify(toasts)}`);
+  }
+  await step(0.5);
+  G.arts.readyAll();
+  toasts.length = 0;
+  await tap(fly, fly.cast.time + 1.6);
+  {
+    const on = G.arts.lasts().flight;
+    const up = player.pos.y - landAt(player.pos);
+    const tile = tileOn(keyOf(fly));
+    want(!!on && up > 1 && tile.state === 'on' && counting(tile.note, on?.left ?? NaN), `the ${fly.name}, under the sky: flying ${!!on}, ${r2(up)} over the land, his key's tile ${tile.state} “${tile.note}” (${r2(on?.left)} s left); told ${JSON.stringify(toasts)}`);
+    toasts.length = 0;
+    nudged.length = 0;
+    press(`Digit${keyOf(hush)}`);
+    want(said(/^Not from the air\./) && nudged.includes(keyOf(hush)) && G.arts.lasts().hush === 0, `another art's key in the air: told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, hushed ${G.arts.lasts().hush}`);
+    await tap(fly, 3.5);
+    want(G.arts.lasts().flight === null && Math.abs(player.pos.y - landAt(player.pos)) < 0.1 && tileOn(keyOf(fly)).state === 'wait', `the ${fly.name}'s own key again: flying ${!!G.arts.lasts().flight}, ${r2(player.pos.y - landAt(player.pos))} over the land, its tile ${tileOn(keyOf(fly)).state}`);
+  }
+  {
+    // (in Lady Basilia's hall, before the straw man that stands in it)
+    const t = G.masters.basilia.targets.find((k) => MAIN.insides.roomAt(k.x, k.y, k.z));
+    put({ x: t.x + t.r + 0.9, z: t.z, y: t.y });
+    await step(0.3);
+    const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+    G.arts.readyAll();
+    toasts.length = 0;
+    nudged.length = 0;
+    press(`Digit${keyOf(fly)}`);
+    await step(0.3);
+    want(!!room && said(/^Not under a roof\./) && nudged.includes(keyOf(fly)) && !G.arts.lasts().flight && player.mode === 'normal', `the ${fly.name} in Lady Basilia's hall (in ${room}): told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, flying ${!!G.arts.lasts().flight}`);
+  }
+  {
+    // …nor in a doorway, which is in no room: its lintel and the wall over it are no sky (the glue gives the arts
+    // what stands over a man's head, by the camera's own boxes). Each door of the places is opened by its own E
+    // and he is stood at it: where that is in no room, with stone over him from above his head to the height he
+    // would fly at, he is told the same — and the door is shut again behind him
+    const high = pieceOf(fly, 'fly').height;
+    const lintels = [];
+    for (const id of MASTER_ORDER) {
+      for (const sp of G.masters[id].place.spots.filter((k) => typeof k.act === 'function' && /^open the door\b/.test(String(k.label)))) {
+        const y = MAIN.insides.groundAt(sp.x, sp.z, (sp.y ?? landAt(sp)) + 0.5);
+        const over = MAIN.insides.boxes.filter((b) => sp.x >= b.minX && sp.x <= b.maxX && sp.z >= b.minZ && sp.z <= b.maxZ && b.maxY > y);
+        if (MAIN.insides.roomAt(sp.x, y, sp.z) || !over.some((b) => b.minY >= y + BODY_HEIGHT && b.minY <= y + high)) continue;
+        put(open);
+        G.interact(sp);
+        await step(4); // (it swings open — and the narrator's last word of a roof is done with: he says none twice in a breath)
+        put({ x: sp.x, z: sp.z, y: y + 0.3 });
+        await step(0.3);
+        const room = MAIN.insides.roomAt(player.pos.x, player.pos.y, player.pos.z)?.id ?? null;
+        G.arts.readyAll();
+        toasts.length = 0;
+        nudged.length = 0;
+        press(`Digit${keyOf(fly)}`);
+        await step(0.3);
+        want(dist(player.pos, sp) < 0.3 && !room && said(/^Not under a roof\./) && nudged.includes(keyOf(fly)) && !G.arts.lasts().flight && player.mode === 'normal', `the ${fly.name} in ${masterWho(id)}'s open ${sp.id}, in no room, under its lintel (he stands ${r2(dist(player.pos, sp))} from its E, in ${room ?? 'no room'}): told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, flying ${!!G.arts.lasts().flight}`);
+        lintels.push(sp.id);
+        put(open);
+        G.interact(sp);
+        await step(2.5);
+        want(/^open the door\b/.test(String(sp.label)), `${masterWho(id)}'s ${sp.id} was not shut again behind him (its E: ${String(sp.label)})`);
+      }
+    }
+    want(lintels.length > 0, `no door of any place has a doorway in no room under its lintel: the ${fly.name} is not tried there`);
+  }
+
+  // ---- whose mind is whose: a master's answers, and can be read, and is never taken; a villager's is main.js's
+  // to answer (the glue hands it over), and never taken; a creature's is weighed against his own XP — too
+  // strong, it throws him out, and he is told both numbers; weak enough, it is his, or its body is ----
+  const speak = artWith('dragic', 'speak');
+  const read = artWith('dragic', 'read');
+  const thrall = artWith('dragic', 'thrall');
+  const swap = artWith('dragic', 'swap');
+  const thoughts = new Set();
+  for (const id of MASTER_ORDER) {
+    knowing('basilia', lvFor('dragic', 20), speak, read, thrall, swap);
+    put(G.places()[id]);
+    await step(0.3);
+    const m = G.masters[id];
+    eyeOn(m.spot);
+    const ready = P.teachable(P.levelsOf(st.stats), S.getTraining().learned, S.artToBuild(), pathOfMaster(id))[0] ?? null;
+    calls.length = 0;
+    toasts.length = 0;
+    await tap(speak);
+    const answered = calls.find((c) => c.who === masterWho(id) && c.text.startsWith('I hear you.'));
+    want(!!answered && (!ready || answered.text.includes(ready.name)) && !toasts.some((x) => /no mind/.test(x)), `${speak.name} to ${masterWho(id)}, his eye on ${id === 'idonea' || id === 'basilia' ? 'her' : 'him'}: ${JSON.stringify(calls)}${ready ? ` (${ready.name} is ready with ${id === 'idonea' || id === 'basilia' ? 'her' : 'him'}: named)` : ''}`);
+    calls.length = 0;
+    await tap(read);
+    const thought = calls.find((c) => c.who === masterWho(id) && /never taken/.test(c.aside ?? ''));
+    want(!!thought && thought.text.length > 0, `${read.name} on ${masterWho(id)}: ${JSON.stringify(calls)}`);
+    if (thought) thoughts.add(thought.text);
+    toasts.length = 0;
+    nudged.length = 0;
+    press(`Digit${keyOf(thrall)}`);
+    press(`Digit${keyOf(swap)}`);
+    await step(0.2);
+    want(said(/^There is no mind there to reach\./) && nudged.includes(keyOf(thrall)) && nudged.includes(keyOf(swap)) && G.arts.lasts().swap === null && player.mode === 'normal', `${thrall.name} and ${swap.name} on ${masterWho(id)}: a master's mind is never taken — told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, in another body ${!!G.arts.lasts().swap}`);
+    await step(2.4); // (the narrator does not say a thing twice in a breath: the next master's refusal is told afresh)
+  }
+  want(thoughts.size === MASTER_ORDER.length, `the masters' minds, read: ${thoughts.size} different thoughts of ${MASTER_ORDER.length} — ${JSON.stringify([...thoughts])}`);
+  // a villager, six paces off under the sky
+  knowing('basilia', lvFor('dragic', 20), speak, read, thrall, swap);
+  put(open);
+  await step(0.3);
+  neighbors = [{ ...ahead(6), top: 1.6, person: true, folk: 'bench', known: true, name: 'a neighbor' }];
+  eyeOn(neighbors[0]);
+  calls.length = 0;
+  toasts.length = 0;
+  nudged.length = 0;
+  mindsAsked.length = 0;
+  await tap(speak);
+  await tap(read);
+  press(`Digit${keyOf(thrall)}`);
+  press(`Digit${keyOf(swap)}`);
+  await step(0.2);
+  want(mindsAsked.map((a) => a[0]).join() === 'speak,read' && mindsAsked.every((a) => a[1] === neighbors[0]) && calls.length === 0 && nudged.includes(keyOf(thrall)) && nudged.includes(keyOf(swap)) && said(/^There is no mind there to reach\./) && G.arts.lasts().swap === null, `a villager's mind: main.js asked ${JSON.stringify(mindsAsked.map((a) => a[0]))} (speak, read — the mind itself — wanted), the glue called out ${JSON.stringify(calls)}; ${thrall.name} and ${swap.name} on it told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}`);
+  neighbors = [];
+  // main.js gives the glue its folk's minds, and answers for them (asked with ?.: left out, the dragic would
+  // hear no villager and nobody would be told)
+  {
+    const src = source('src/main.js').replace(/\r\n/g, '\n');
+    const handle = `\n${/initAscent\(\{\n([^]*?)\n\}\);/.exec(src)?.[1] ?? ''}`;
+    const given = ['minds', 'mindRead', 'mindSpeak'].filter((k) => new RegExp(`\\n {2}${k}: `).test(handle));
+    want(given.length === 3, `main.js's handle to the glue gives ${given.join(', ') || 'none'} of minds, mindRead, mindSpeak`);
+  }
+  // a creature's: one too strong for him, then a wolf
+  await step(3.6);
+  const mine = S.totalXp();
+  const tp = pieceOf(thrall, 'thrall');
+  const sp = pieceOf(swap, 'swap');
+  const strong = Object.keys(CONFIG.foes).find((k) => k !== 'militia' && (CONFIG.minds[k] ?? 0) >= mine * Math.max(tp.under, sp.under));
+  const beast = (kind) => {
+    const at = ahead(6);
+    const f = G.foes.spawn(kind, at.x, at.z, { home: { x: at.x, z: at.z, r: 4 }, band: 'bench', seed: 3 });
+    f.wait = 999; // (held where it stands, senseless: nothing of this is a fight)
+    f.sleep = 30;
+    return f;
+  };
+  if (want(!!strong && CONFIG.minds.wolf < mine * Math.min(tp.under, sp.under), `CONFIG.minds beside a Lord of Influence 20 (${xp(mine)} XP): no creature too strong for him (${JSON.stringify(CONFIG.minds)}), or a wolf is`)) {
+    const tail = (f) => `(${xp(f.xp)} XP to your ${xp(mine)}.)`;
+    put(open);
+    await step(0.3);
+    let f = beast(strong);
+    eyeOn(f);
+    G.arts.readyAll();
+    calls.length = 0;
+    toasts.length = 0;
+    await tap(read);
+    want(calls.length === 1 && (calls[0].aside ?? '').endsWith(tail(f)) && /Too strong to command|stronger than yours/.test(calls[0].aside), `${read.name} on a ${strong} (${f.xp} XP): ${JSON.stringify(calls)} — both XP wanted, and that its mind is too strong to command`);
+    await tap(thrall);
+    want(toasts.some((x) => /throws you out/.test(x) && x.endsWith(tail(f))) && f.side === 'foe' && !(f.charm > 0), `${thrall.name} on a ${strong}: told ${JSON.stringify(toasts)} (thrown out, with both XP, wanted); it is on the ${f.side}'s side, charmed ${r2(f.charm)} s`);
+    G.foes.clear('bench');
+    f = beast('wolf');
+    eyeOn(f);
+    G.arts.readyAll();
+    calls.length = 0;
+    toasts.length = 0;
+    await tap(read);
+    want(calls.length === 1 && (calls[0].aside ?? '').endsWith(tail(f)) && /would bend to you/.test(calls[0].aside), `${read.name} on a wolf (${f.xp} XP): ${JSON.stringify(calls)} — both XP wanted, and that it would bend`);
+    await tap(thrall);
+    want(toasts.some((x) => x.endsWith(`is yours, for ${P.inWords(tp.dur)} seconds.`)) && f.side === 'ally' && f.charm > 0, `${thrall.name} on a wolf: told ${JSON.stringify(toasts)}; it is on the ${f.side}'s side, charmed ${r2(f.charm)} s (${tp.dur} wanted)`);
+    G.foes.clear('bench');
+    f = beast('wolf');
+    eyeOn(f);
+    G.arts.readyAll();
+    toasts.length = 0;
+    const stood = { x: player.pos.x, z: player.pos.z };
+    await tap(swap);
+    const on = G.arts.lasts().swap;
+    const tile = tileOn(keyOf(swap));
+    want(on?.kind === 'wolf' && f.worn && toasts.some((x) => /^You are in .*’s body, for /.test(x) && x.includes(`, for ${P.inWords(sp.dur)} seconds.`)) && tile.state === 'on' && counting(tile.note, on?.left ?? NaN), `${swap.name} with a wolf: he wears ${on?.kind ?? 'no body'}, its body worn ${f.worn}, told ${JSON.stringify(toasts)}, his key's tile ${tile.state} “${tile.note}”`);
+    toasts.length = 0;
+    nudged.length = 0;
+    press(`Digit${keyOf(speak)}`);
+    const refused = said(/^Not in this shape\./) && nudged.includes(keyOf(speak));
+    await tap(swap, 0.6);
+    want(refused && G.arts.lasts().swap === null && !f.worn && said(/^You are back in your own body\./) && dist(player.pos, stood) < 0.3, `in a wolf's body another art's key is refused (${refused}); its own key again: in another body ${!!G.arts.lasts().swap}, told ${JSON.stringify(toasts)}, he stands ${r2(dist(player.pos, stood))} from where he stood`);
+    G.foes.clear('bench');
+  }
+
+  // ---- the Shadow Step: under its Influence it carries him nowhere, and he is told what it wants; a place is
+  // noted as he stands in it (a squire's: a man with no mentor keeps none); at its last reach a man CROUCHED
+  // as he steps is asked where — every place he has stood in, by name, a step ahead, or nowhere — and each
+  // answer is kept; a man on his feet, or a level short of it, steps ahead unasked ----
+  const shadow = artWith('dragic', 'port');
+  const port = pieceOf(shadow, 'port');
+  knowing('basilia', lvFor('dragic', port.from - 1), shadow);
+  put(open);
+  await step(0.3);
+  eyeOn(ahead(5));
+  toasts.length = 0;
+  nudged.length = 0;
+  press(`Digit${keyOf(shadow)}`);
+  await step(shadow.cast.time + 0.4);
+  want(toasts.some((x) => x.startsWith(`${shadow.name} carries you nowhere yet`) && x.includes(`${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.from}`)) && nudged.includes(keyOf(shadow)) && dist(player.pos, open) < 0.05, `the ${shadow.name} at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.from - 1} (it wants ${port.from}): told ${JSON.stringify(toasts)}, blinked ${JSON.stringify(nudged)}, moved ${r2(dist(player.pos, open))}`);
+  fresh({ rank: 'Squire' });
+  put(G.places().oswin);
+  await step(2.2);
+  const unsworn = S.placesBeen();
+  knowing('basilia', lvFor('dragic', port.anywhere), shadow);
+  const atFirst = S.placesBeen();
+  put(G.places().oswin);
+  await step(2.2);
+  const inGrove = S.placesBeen();
+  want(unsworn.length === 0 && atFirst.length === 0 && inGrove.join() === 'oswin', `places stood in: a man with no mentor in the grove ${JSON.stringify(unsworn)}; a squire before he has been anywhere ${JSON.stringify(atFirst)}, and after two seconds in the grove ${JSON.stringify(inGrove)} (oswin wanted)`);
+  // (every place the glue names, noted as stood in: the question lists each by name)
+  const NAMED = ['home', 'green', 'hollin', ...MASTER_ORDER, 'wolves', 'boar', 'bandits'];
+  const step1 = async (crouched, policy, influence = port.anywhere) => {
+    knowing('basilia', lvFor('dragic', influence), shadow);
+    for (const id of NAMED) S.notePlace(id);
+    put(open);
+    await step(0.3);
+    eyeOn(ahead(5));
+    heard.length = 0;
+    answer = policy;
+    player.crouching = crouched; // (C held as the key is pressed: player.js reads the key each step)
+    press(`Digit${keyOf(shadow)}`);
+    await step(shadow.cast.time + 0.6);
+    return { asked: heard.filter((x) => x.replies), moved: dist(player.pos, open), been: S.placesBeen(), reach: G.arts.portReach(shadow) };
+  };
+  let r = await step1(true, () => -1); // (the last reply: nowhere)
+  const q = r.asked[0];
+  const places = q?.replies.slice(0, -2) ?? [];
+  want(r.asked.length === 1 && q.text.length <= 118 && /\?$/.test(q.text) && q.replies.length === r.been.length + 2 && r.been.length === NAMED.length && q.replies.every((x) => x.length > 0 && x.length <= 60) && new Set(q.replies).size === q.replies.length && q.replies.at(-2).includes(P.inWords(r.reach)) && MASTER_ORDER.every((id) => places.filter((x) => x.includes(masterWho(id))).length === 1), `crouched at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere}, having stood in ${r.been.length} places: asked ${r.asked.length} times — “${q?.text}” ${JSON.stringify(q?.replies)} (each place by name, each master's naming him, then a step of ${P.inWords(r.reach)} paces ahead, then nowhere; a reply is 60 letters at most)`);
+  want(r.moved < 0.05, `answered “${q?.replies.at(-1)}”: he moved ${r2(r.moved)}`);
+  r = await step1(true, (text, replies) => replies.length - 2);
+  want(r.asked.length === 1 && r.moved > 0.5 && r.moved <= r.reach + 0.01, `answered “${r.asked[0]?.replies.at(-2)}”: he moved ${r2(r.moved)} (a step ahead, ${r.reach} at most)`);
+  let stepped = 0;
+  for (let i = 0; i < places.length; i++) {
+    r = await step1(true, () => i);
+    const y = MAIN.insides.groundAt(player.pos.x, player.pos.z, player.pos.y + 0.5);
+    const ok = r.asked.length === 1 && r.moved > 1 && Math.abs(player.pos.y - y) < 0.3 && !solidAt(world.colliders, player.pos.x, player.pos.z, 0.3, player.pos.y);
+    want(ok, `answered “${places[i]}”: asked ${r.asked.length} times, he stands ${r2(r.moved)} from where he stepped, at ${r2(player.pos.x)}, ${r2(player.pos.y)}, ${r2(player.pos.z)} (the floor there ${r2(y)}), in something solid ${solidAt(world.colliders, player.pos.x, player.pos.z, 0.3, player.pos.y)}`);
+    // each master's place: before the master himself, where tp sets a man down
+    const id = MASTER_ORDER.find((k) => places[i].includes(masterWho(k)));
+    if (id) want(dist(player.pos, G.masters[id].spot) < 6 && G.masters[id].within(player.pos.x, player.pos.z, player.pos.y, 7), `answered “${places[i]}”: he stands ${r2(dist(player.pos, G.masters[id].spot))} from ${masterWho(id)}`);
+    if (ok) stepped += 1;
+  }
+  r = await step1(false, () => 0);
+  want(r.asked.length === 0 && r.moved > 0.5 && r.moved <= r.reach + 0.01, `on his feet at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere}: asked ${r.asked.length} times, moved ${r2(r.moved)} (a step ahead, unasked)`);
+  r = await step1(true, () => 0, port.anywhere - 1);
+  want(r.asked.length === 0 && r.moved > 0.5 && r.moved <= r.reach + 0.01, `crouched a level short of it (${port.anywhere - 1}): asked ${r.asked.length} times, moved ${r2(r.moved)} (a step ahead, unasked)`);
+  // …and a step ahead never sets him down where no man walks: the glue tells the arts where a man may stand
+  // (the realm's own bound). From the middle of Elder Oswin's glade, deep in the wood, every way round: where
+  // his reach would end out among the trees he comes out short of them, on the glade's ground or its path, and
+  // on his own line — not out there and dragged back to the land's edge by the bound (looked at as he lands)
+  {
+    const GR = LAYOUT.masters.oswin.grove;
+    knowing('basilia', lvFor('dragic', port.from + 4), shadow);
+    const reach = G.arts.portReach(shadow);
+    let beyond = 0;
+    let kept = 0;
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      put(GR);
+      await step(0.2);
+      const from = { x: player.pos.x, z: player.pos.z };
+      const end = { x: from.x + Math.sin(a) * reach, z: from.z + Math.cos(a) * reach };
+      eyeOn(end);
+      G.arts.readyAll();
+      player.crouching = false;
+      press(`Digit${keyOf(shadow)}`);
+      let at = null;
+      for (let t = 0; t < shadow.cast.time + 0.4 && !at; t += 1 / 30) {
+        await stepOnce(1 / 30);
+        if (dist(player.pos, from) > 0.3) at = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      }
+      await step(shadow.cast.time + 0.2);
+      if (!REALM_BOUND.clamp(end)) continue; // (that way his whole reach lies on the land)
+      beyond += 1;
+      const aside = at ? Math.abs((at.x - from.x) * Math.cos(a) - (at.z - from.z) * Math.sin(a)) : 0; // (off the line he looked along)
+      const ok = !at || (!REALM_BOUND.clamp({ x: at.x, z: at.z }) && !solidAt(world.colliders, at.x, at.z, 0.3, at.y) && dist(at, from) <= reach + 0.01 && aside < 0.3);
+      want(dist(from, GR) < 0.3 && ok, `the ${shadow.name} from the middle of the grove (he stood ${r2(dist(from, GR))} off it), ${reach} paces toward (${r2(end.x)}, ${r2(end.z)}), out in the trees: he lands at ${at ? `${r2(at.x)}, ${r2(at.z)}, ${r2(dist(at, from))} off and ${r2(aside)} aside of his line — ${REALM_BOUND.clamp({ x: at.x, z: at.z }) ? 'where no man walks' : 'on the land'}` : 'nowhere'}`);
+      if (ok && at) kept += 1;
+    }
+    want(beyond >= 8 && kept > 0, `the ${shadow.name} from the middle of the grove, 16 ways round: ${beyond} would end out in the trees, ${kept} of them brought him out short of them, on the land`);
+  }
+  // …and under the ground only from under it (the same word of the glue's to the arts: the land over Master
+  // Gervase's workshop is no man's to walk, and his stair is reached through his stone). From the head of the
+  // stair — the highest tread a man may stand on behind the shut stone, his feet hardly below the turf — the
+  // step carries him on down it; from before the shut stone, his eye the same way, it never sets him down
+  // behind it. (The second is held twice over: the stair is a room, and a step begun under the sky ends in no
+  // room — arts.js — whatever the glue says of the ground. No guard of the glue's is proved by it alone.)
+  {
+    const St = LAYOUT.masters.gervase.stair;
+    const mid = (St.minX + St.maxX) / 2;
+    const treads = [];
+    for (let z = St.minZ + 0.2; z < St.maxZ; z += 0.2) {
+      const y = MAIN.insides.groundAt(mid, z, sill + 1);
+      if (underGap(mid, z) < 0 && !solidAt(world.colliders, mid, z, 0.45, y)) treads.push({ x: mid, y, z });
+    }
+    treads.sort((a, b) => b.y - a.y);
+    const [head, foot] = [treads[0], treads.at(-1)];
+    knowing('basilia', lvFor('dragic', port.from), shadow);
+    const reach = G.arts.portReach(shadow);
+    // he is stood at p, his eye turned on the stair's foot, and steps: where he stood, and where he stands after
+    const stepFrom = async (p) => {
+      put(p);
+      await step(0.3);
+      const from = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      eyeOn(foot);
+      G.arts.readyAll();
+      player.crouching = false;
+      toasts.length = 0;
+      press(`Digit${keyOf(shadow)}`);
+      await step(shadow.cast.time + 0.6);
+      const at = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+      const floor = MAIN.insides.groundAt(at.x, at.z, at.y + 0.5);
+      return { from, at, moved: dist(at, from), whole: Math.abs(at.y - floor) < 0.3 && !solidAt(world.colliders, at.x, at.z, 0.3, at.y) };
+    };
+    if (want(!!head && stone.state() === 'shut' && head.y > foot.y + 1, `Master Gervase's stair: ${treads.length} treads a man may stand on (from ${r2(head?.y)} down to ${r2(foot?.y)}), the stone ${stone.state()}`)) {
+      const down = await stepFrom({ ...head, y: head.y + 0.3 });
+      want(dist(down.from, head) < 0.3 && Math.abs(down.from.y - head.y) < 0.3 && down.moved > 1 && down.moved <= reach + 0.01 && down.at.y < down.from.y - 0.3 && underGap(down.at.x, down.at.z) < 0 && down.whole, `the ${shadow.name} from the head of Master Gervase's stair (he stood at ${r2(down.from.x)}, ${r2(down.from.y)}, ${r2(down.from.z)}, the sill ${r2(sill)}), ${reach} paces down it: he stands at ${r2(down.at.x)}, ${r2(down.at.y)}, ${r2(down.at.z)}, ${r2(down.moved)} on${down.whole ? '' : ', off the floor or in something solid'}; told ${JSON.stringify(toasts)}`);
+      const before = await stepFrom(stone.knockAt);
+      want(dist(before.from, stone.knockAt) < 0.3 && underGap(before.from.x, before.from.z) >= 0 && underGap(before.at.x, before.at.z) >= 0 && before.whole && stone.state() === 'shut', `the ${shadow.name} from before the shut stone (he stood at ${r2(before.from.x)}, ${r2(before.from.y)}, ${r2(before.from.z)}), his eye down the stair behind it: he stands at ${r2(before.at.x)}, ${r2(before.at.y)}, ${r2(before.at.z)}, ${r2(before.moved)} on — ${underGap(before.at.x, before.at.z) < 0 ? 'under the ground, behind it' : 'on the land'}`);
+    }
+  }
+  // …and a squire who has stood in none of them is not asked: he steps ahead (out on the road, far from them all)
+  {
+    const known = [world.wakeSpot, LAYOUT.campfire, ...Object.values(G.places())];
+    const free = (k) => !solidAt(world.colliders, k.x, k.z, 0.5, landAt(k)) && !REALM_BOUND.clamp({ x: k.x, z: k.z });
+    let lone = null;
+    for (let d = 20; d < 200 && !lone; d += 2) {
+      const p = ROAD.at(d);
+      const on = ROAD.at(d + 5);
+      if (known.every((k) => dist(k, p) > 16) && free(p) && free(on)) lone = { x: p.x, z: p.z, on: { x: on.x, z: on.z } };
+    }
+    if (want(!!lone, 'no stretch of the road is far from every named place')) {
+      knowing('basilia', lvFor('dragic', port.anywhere), shadow);
+      put(lone);
+      await step(1.6);
+      eyeOn(lone.on);
+      const none = S.placesBeen();
+      heard.length = 0;
+      answer = () => 0;
+      player.crouching = true;
+      press(`Digit${keyOf(shadow)}`);
+      await step(shadow.cast.time + 0.6);
+      const asked = heard.filter((x) => x.replies).length;
+      want(none.length === 0 && asked === 0 && dist(player.pos, lone) > 0.5, `crouched at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere}, a squire who has stood nowhere (${JSON.stringify(none)}: out on the road): asked ${asked} times, moved ${r2(dist(player.pos, lone))} (a step ahead, unasked)`);
+    }
+  }
+  eyeYaw = 0;
+  answer = () => -1;
+  fresh();
+  put(open);
+  await step(0.3);
+  console.log(`The Five Virtues through the glue: Elder Oswin chosen and ${mend.name} taught on key 1, One Kind Each with a fifth; ${dressed} titles dressed (the meric's health ×${CONFIG.paths.health.meric} and the best armor, lost with the title); a shape and a flight on their keys' tiles, a roof's refusal and a lintel's; ${MASTER_ORDER.length} masters' minds answered, read and never taken, a villager's handed to main.js, a ${strong}'s too strong and a wolf's taken; the Shadow Step asked where at ${S.STAT_NAMES[P.PATHS.dragic.virtue]} ${port.anywhere} and set down in ${stepped} of ${places.length} named places, and from the head of the workshop's stair on down it`);
 });
 
 // ---------- tp ----------
@@ -1728,15 +2480,15 @@ section('tp', async () => {
   want(/\bworkshop\b/.test(reply) && /\bstone\b/.test(reply), `tp to nowhere, shown the way in: the list leaves out the stone or the workshop — ${reply}`);
   // The test world's counts of the arts (the `mentor` reply, `art`'s about and its refusal) are each the one
   // paths.js holds, as it is said: so they are read as shipped, and again with paths.js re-tuned as it loads
-  // (a seventh art in every path, a copy of its last) — each in a node of its own, its commands made there.
+  // (one more art in every path, a copy of its last) — each in a node of its own, its commands made there.
   const RETUNE = `export async function load(url, context, next) {
   const out = await next(url, context);
   if (!url.endsWith('/src/state/paths.js')) return out;
   const text = (typeof out.source === 'string' ? out.source : new TextDecoder().decode(out.source)).replace(/\\r\\n/g, '\\n'); // (a Windows checkout's line ends)
   const end = text.indexOf('\\n];\\n', text.indexOf('export const ARTS = ['));
   if (end < 0) throw new Error('the end of ARTS is not found in paths.js');
-  const seventh = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'seventh-' + p, name: 'Seventh ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
-  return { ...out, source: text.slice(0, end + 4) + seventh + text.slice(end + 4) };
+  const more = "for (const p of PATH_ORDER) { const last = ARTS.filter((a) => a.path === p && typeof a.slot === 'number').at(-1); ARTS.push({ ...last, id: 'more-' + p, name: 'One More ' + p, slot: last.slot + 1, level: last.level + 2, lesson: [...last.lesson] }); }\\n";
+  return { ...out, source: text.slice(0, end + 4) + more + text.slice(end + 4) };
 }`;
   const url = (path) => JSON.stringify(new URL(path, import.meta.url).href);
   const counting = (retuned) => `
@@ -1758,18 +2510,19 @@ section('tp', async () => {
     };
     S.loadState();
     const blank = JSON.parse(S.exportSave({ vow: true }));
-    const stats = { ath: { level: 4, xp: 0 }, int: { level: 4, xp: 0 }, wis: { level: 4, xp: 0 }, inf: { level: 4, xp: 0 } };
+    const stats = Object.fromEntries(Object.keys(blank.stats).map((k) => [k, { level: 4, xp: 0 }])); // (every virtue the save holds)
     localStorage.setItem(SAVE_KEY, JSON.stringify({ ...blank, rank: 'Squire', stats, history: [] }));
     S.loadState();
     run('mentor warin');
     const taught = run('art all');
-    console.log(JSON.stringify({ total: P.allNumbered().length, perPath: P.PATH_ORDER.map((id) => P.artsOf(id).length), known: S.artsKnown().length, keys: S.keysOf().length, taught, mentor: run('mentor'), about: COMMANDS.find((c) => c.name === 'art').about, refused: run('art all nowhere') }));`;
+    console.log(JSON.stringify({ virtues: Object.keys(stats), total: P.allNumbered().length, perPath: P.PATH_ORDER.map((id) => P.artsOf(id).length), known: S.artsKnown().length, keys: S.keysOf().length, taught, mentor: run('mentor'), about: COMMANDS.find((c) => c.name === 'art').about, refused: run('art all nowhere') }));`;
+  const shipped = P.PATH_ORDER.map((id) => P.artsOf(id).length); // (each path's arts, as paths.js holds them here)
   for (const retuned of [false, true]) {
-    const how = retuned ? 'with a seventh art in every path' : 'as shipped';
+    const how = retuned ? 'with one more art in every path' : 'as shipped';
     const r = spawnSync(process.execPath, ['--input-type=module', '-e', counting(retuned)], { encoding: 'utf8', timeout: 300000, maxBuffer: 1 << 24 });
     const got = r.status === 0 ? JSON.parse(r.stdout.trim().split('\n').at(-1)) : null;
     if (!want(got, `the test world's commands ${how} would not run in a node of their own: ${String(r.stderr).split('\n').slice(0, 4).join(' | ')}`)) continue;
-    want(got.perPath.every((n) => n === (retuned ? 7 : 6)) && got.known === got.total, `the test world ${how}: ${got.perPath.join(' / ')} arts a path, ${got.known} of ${got.total} taught by “art all” — the re-tune did not take`);
+    want(got.virtues.join(' ') === VIRTUES.join(' ') && got.perPath.length === shipped.length && got.perPath.every((n, i) => n === shipped[i] + (retuned ? 1 : 0)) && got.known === got.total, `the test world ${how}: a save of ${got.virtues.join(', ')}; ${got.perPath.join(' / ')} arts a path (${shipped.map((n) => n + (retuned ? 1 : 0)).join(' / ')} wanted), ${got.known} of ${got.total} taught by “art all” — the re-tune did not take`);
     for (const [what, says, words] of [
       ['the mentor reply’s “of the N arts”', got.mentor.match(/of the (\d+) arts/)?.[1], got.mentor],
       ['art’s about, “or all N”', got.about.match(/or all (\d+)\)/)?.[1], got.about],
@@ -1820,12 +2573,12 @@ section('home', async () => {
   console.log('the walk home: within each master\'s walls (two storeys, a court, a hall, a workshop and its stair) and not beside them; main.js hurries him home from there');
 });
 
-// ---------- the Coronation at each of the four marks ----------
+// ---------- the Coronation at each of the five marks ----------
 const CROWN_BEATS = [0.8, 3.6, 0.7, 2.7, 4.7, 3.1, 3.4, 4.6, 0.8];
 const CROWNED_AT = ends(CROWN_BEATS)[5]; // (the crown is set on his head as the sixth beat ends)
 const guardUp = () => scene.children.filter((o) => o.name === 'coronation-guard').length;
 async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 10, from = null } = {}) {
-  fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: id, crownOwed: true });
+  fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: id, crownOwed: true });
   put(from ?? G.places()[id]);
   await step(0.2);
   const m = G.masters[id];
@@ -1835,7 +2588,7 @@ async function crownAt(id, { cutAt = null, how = 'fall', side = null, dt = 1 / 1
   cam.length = 0;
   calls.length = 0;
   toasts.length = 0;
-  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null } };
+  const r = { placed: null, man: null, guard: 0, kneeling: false, busy: true, crownedAt: null, idleOff: { at: 0, taps: 0, first: null, bare: 0 } };
   const p = G.crown();
   let done = false;
   let answered = null;
@@ -1911,7 +2664,7 @@ section('crown', async () => {
     const men = G.masters[id].place.standIn ? 6 : 8;
     want(r.kneeling && r.guard >= men && r.busy, `${id}: kneeling ${r.kneeling}, ${r.guard} of the guard (${men} wanted), a deed's lock held off ${r.busy}`);
     want(r.home && r.guardAfter === 0 && !r.busyAfter && r.mode === 'normal', `${id}: after it the master is not put back (home ${r.home}), ${r.guardAfter} of the guard left, busy ${r.busyAfter}, mode ${r.mode}`);
-    want(r.idleOff.at === 0 && r.idleOff.taps === 0, `${id}: at his idle's work off his post, on his mark: ${idleWords(G.masters[id], r)}`);
+    want(r.idleOff.at === 0 && r.idleOff.taps === 0 && r.idleOff.bare === 0, `${id}: at his idle's work off his post, on his mark (or without what never leaves his hands): ${idleWords(G.masters[id], r)}`);
     want(r.calls.includes(`${masterWho(id)}: ${words.kneel}`) && r.calls.includes(`${masterWho(id)}: ${words.rise}`), `${id}: his words over him: ${r.calls.join(' / ')}`);
     // the eye: on the mark's side (−1, his right: v5's moves), every zoom carried on its glide
     const glides = r.cam.filter((c) => c[0] === 'glideTo');
@@ -1944,7 +2697,7 @@ section('crown', async () => {
     }
   }
   // the mark's floor, whatever floor he came from: on a dais a stride over the land, a man brought from the land
-  // below kneels on it, not under it. (None of the four marks has one: each is on the open land, where he lands
+  // below kneels on it, not under it. (None of the five marks has one: each is on the open land, where he lands
   // from upstairs or from below all the same — the house section — so one is laid here, at Sir Warin's.)
   {
     const mark = G.masters.warin.place.ceremony;
@@ -1985,7 +2738,7 @@ section('crown', async () => {
     }
     n += 1;
   }
-  console.log(`the Coronation at the four marks: the master on his mark and put back, the man kneeling on its floor, the eye on its side; crowned ${r2(CROWNED_AT)} s in, by the world's clock; cut short at each of its ${marks.length} beats, owed or crowned as it stood`);
+  console.log(`the Coronation at the ${P.inWords(MASTER_ORDER.length)} marks: the master on his mark and put back, the man kneeling on its floor, the eye on its side; crowned ${r2(CROWNED_AT)} s in, by the world's clock; cut short at each of its ${marks.length} beats, owed or crowned as it stood`);
 });
 
 // ---------- v5's: E, praise, the militia, the saddle, the crossbow ----------
@@ -2084,7 +2837,7 @@ section('waymark', async () => {
     want(G.waymark() === null, 'a mark away from the village\'s world');
     place = 'village';
     // a crown owed: “Your coronation”, at his mentor — put away once he has been to him
-    fresh({ rank: 'King', levels: [18, 18, 17, 17], mentor: 'basilia', crownOwed: true });
+    fresh({ rank: 'King', levels: lv({ ath: 18, int: 18 }, 17), mentor: 'basilia', crownOwed: true });
     put(sp);
     await step(0.1);
     let m = mark('a crown owed');
@@ -2095,15 +2848,15 @@ section('waymark', async () => {
     want(!m || (m.label !== 'Your coronation' && m.id !== 'basilia'), `the coronation mark is still shown after he has been to his mentor (${m?.id} “${m?.label}”)`);
     // a lesson waiting (One Kind Each): his mentor first, then the nearest other master with an art of his own
     // kind for him, then the next — each put away once he has been to him (in a glue of its own: a sitting's
-    // "been to" is never forgotten, and the choosing below wants two masters he has not been to)
+    // "been to" is never forgotten, and the choosing below wants masters he has not been to)
     G = makeGlue({ introductions: true, own: true }).glue;
-    fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
+    fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);
     await step(0.1);
     const from = (id) => Math.hypot(player.pos.x - G.masters[id].spot.x, player.pos.z - G.masters[id].spot.z);
     const teachers = new Set(MASTER_ORDER.filter((q) => P.teachable(P.levelsOf(st.stats), st.training?.learned ?? {}, null, CONFIG.masters[q].path).length));
-    want(teachers.size === 4, `a Squire of 10 in every virtue has an art waiting with ${teachers.size} masters (four wanted)`);
-    for (let i = 0; teachers.size && i < 4; i++) {
+    want(teachers.size === MASTER_ORDER.length, `a Squire of 10 in every virtue has an art waiting with ${teachers.size} masters (every one of the ${P.inWords(MASTER_ORDER.length)} wanted)`);
+    for (let i = 0; teachers.size && i < MASTER_ORDER.length; i++) {
       m = mark(`a lesson waiting (${i + 1})`);
       const nearestOne = teachers.has('idonea') ? 'idonea' : [...teachers].sort((a, b) => from(a) - from(b))[0];
       want(m?.id === nearestOne && m.label === masterWho(nearestOne), `a lesson waiting: the mark ${m?.id} “${m?.label}” (${nearestOne}, ${nearestOne === 'idonea' ? 'his mentor' : 'the nearest other master with an art for him not yet been to'}, wanted)`);
@@ -2112,24 +2865,25 @@ section('waymark', async () => {
     }
     want(mark('after the visits') === null, 'a lesson\'s mark is still shown after he has been to every master with an art for him');
     G = W.glue;
-    // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is between the other two)
-    fresh({ rank: 'Squire', levels: [10, 10, 10, 10], mentor: 'idonea' });
+    // (and in this sitting he has been to Lady Basilia and now Dame Idonea: the choosing below is among the others)
+    fresh({ rank: 'Squire', levels: lv({}, 10), mentor: 'idonea' });
     put(sp);
     await talk('idonea', pick('Goodbye'));
-    // a choosing owed: the nearest master he has not been to this sitting, then the next
+    // a choosing owed: the nearest master he has not been to this sitting, then the next, to the last of them
     fresh({ rank: 'Squire' });
     put(sp);
     await step(0.1);
     const nearest = (ids) => [...ids].sort((a, b) => dist(player.pos, G.masters[a].spot) - dist(player.pos, G.masters[b].spot))[0];
-    m = mark('a choosing owed');
-    const first = nearest(['warin', 'gervase']);
-    want(m?.id === first && m.label === masterWho(first), `a choosing owed: the mark ${m?.id} (${first}, the nearest not yet been to, wanted)`);
-    await talk(m?.id ?? first, pick('Not today'));
-    const second = first === 'warin' ? 'gervase' : 'warin';
-    m = mark('the next');
-    want(m?.id === second, `then the mark ${m?.id} (${second} wanted)`);
-    await talk(second, pick('Not today'), 30);
-    want(mark('all four been to') === null, 'all four been to: a mark is still shown');
+    const notBeen = MASTER_ORDER.filter((q) => !G.state().seen[q]);
+    want(notBeen.length === MASTER_ORDER.length - 2 && notBeen.includes('oswin'), `this sitting he has been to two masters: not yet to ${notBeen.join(', ')}`);
+    while (notBeen.length) {
+      const next = nearest(notBeen);
+      m = mark('a choosing owed');
+      want(m?.id === next && m.label === masterWho(next), `a choosing owed, not yet been to ${notBeen.join(', ')}: the mark ${m?.id} “${m?.label}” (${next}, the nearest of them, wanted)`);
+      await talk(next, pick('Not today'), 30);
+      notBeen.splice(notBeen.indexOf(next), 1);
+    }
+    want(mark('every master been to') === null, 'every master been to: a mark is still shown');
     // the work in hand: out on the road, its site; in the village only once he has asked after it
     fresh({ rank: 'Squire', mentor: 'warin', arc: { wolves: { taken: '2026-06-01' } } });
     put(sp);

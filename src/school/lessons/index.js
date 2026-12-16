@@ -12,8 +12,10 @@
 // (The first 26 classes — CS, SE and ENG — were written before this. Each of
 // their files exports its lessons under its own name, CS101, ENG203 …: first
 // the five or six they were written with, at the longer measure of their day
-// (their first unit), then three units of four at the new measure — and no
-// EXAM: their final test is drawn from their lessons' own quick questions.)
+// (their first unit), then three units of four at the new measure — and, since
+// 2026-12-14, an EXAM of twenty like every class's, none of whose questions a
+// quick check of their lessons asks: homework, practice tests and a tutor's quiz
+// are dealt from those checks, and the test must be questions they never show.)
 //
 // NO FILE IN THIS FOLDER IS IMPORTED BY NAME — not here, not anywhere in src/.
 // There are hundreds of classes, and all their words at once would be most of
