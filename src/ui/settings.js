@@ -17,7 +17,7 @@ import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { heroLookId, setHeroLook, HERO_OUTFITS, heroOutfitId, setHeroOutfit } from '../player/heroLook.js';
 import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoicesOn, voiceVolume, setVoiceVolume, voicesMoveOn, setVoicesMoveOn } from '../state/prefs.js';
-import { voicesSummary, sampleVoices, stopSpeaking } from './speech.js';
+import { voicesSummary, sampleEmotions, sampleVoices, stopSpeaking } from './speech.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
@@ -263,7 +263,8 @@ function voicesSection() {
       ${
         on && v.can
           ? `<div class="voice-row"><label>Volume <input type="range" min="0" max="1" step="0.05" value="${voiceVolume()}" data-voice-volume /></label>
-              <button data-voice-sample>Hear the village</button></div>
+              <button data-voice-sample>Hear the village</button>
+              <button data-voice-emotions title="Happy, angry, scared, sad">Hear Mabel’s moods</button></div>
             <p class="muted">Once a line has been said:</p>
             <div class="stat-pick">
               <button data-voice-auto="on"${auto ? ' class="chosen"' : ''}>Move on by itself</button>
@@ -338,6 +339,7 @@ function bind() {
     });
   }
   body.querySelector('[data-voice-volume]')?.addEventListener('change', (e) => setVoiceVolume(e.target.value));
+  body.querySelector('[data-voice-emotions]')?.addEventListener('click', sampleEmotions);
   body.querySelector('[data-voice-sample]')?.addEventListener('click', () => sampleVoices(SAMPLE));
 
   body.querySelector('[data-export]')?.addEventListener('click', () => {

@@ -2,7 +2,8 @@
 // audio clips, local neural speech and the browser fallback so subtitles,
 // skips, rehearsals and scene timing always follow the same line.
 import { playCharacter, hasCast, hasModel, warmVoices } from './characterAudio.js';
-import { characterVoice, hash } from './voiceCast.js';
+import { moodSamples, performanceFor, styles } from './expression.js';
+import { characterVoice, hash, phrases } from './voiceCast.js';
 import { CONFIG } from '../state/config.js';
 import { voicesOn, voiceVolume } from '../state/prefs.js';
 
@@ -202,14 +203,15 @@ function browserLine(line, words, speaker) {
   if (v) {
     u.voice = v.voice;
     u.lang = v.voice.lang;
-    u.pitch = v.pitch;
-    u.rate = v.rate;
   }
-  u.volume = voiceVolume();
+  const style = styles[line.parts.find(p => p.emotion !== 'neutral')?.emotion ?? 'neutral'];
+  u.pitch = (v?.pitch ?? 1) * style.pitch;
+  u.rate = (v?.rate ?? 1) / style.length;
+  u.volume = Math.min(1, voiceVolume() * style.volume);
   u.onend = () => finish(line, 'said');
   u.onerror = (e) => finish(line, ['interrupted', 'canceled'].includes(e.error) ? 'cut' : 'failed');
   line.utterance = u;
-  const seconds = words.length / (15 * (v?.rate ?? 1));
+  const seconds = words.length / (15 * u.rate);
   line.watchdog = setTimeout(() => finish(line, 'said'), (seconds * 2 + 3) * 1000);
   const start = () => {
     if (last === line && !line.ended) synth.speak(u);
@@ -220,12 +222,13 @@ function browserLine(line, words, speaker) {
   else start();
 }
 
-export function speakLine(who, text, { onEnd = null, tag = '', voiceAs = who } = {}) {
+export function speakLine(who, text, { onEnd = null, tag = '', voiceAs = who, emotion, aside } = {}) {
   if (!voicesUsable()) return false;
   const words = spokenText(text);
   if (!words) return false;
   const was = last;
-  const line = { id: ++serial, who, text, tag, ended: false, endedAt: 0, ends: onEnd ? [onEnd] : [],
+  const parts = performanceFor(phrases(words), emotion, aside);
+  const line = { id: ++serial, parts, who, text, tag, ended: false, endedAt: 0, ends: onEnd ? [onEnd] : [],
     afterCancel: !!was?.utterance && !was.ended };
   last = line;
   finish(was, 'cut');
@@ -262,6 +265,10 @@ export const speakingNow = () => (last ? { who: last.who, text: last.text, tag: 
 export function whenSaid(f) {
   if (!last || last.ended) f(last?.how ?? 'said');
   else last.ends.push(f);
+}
+
+export function sampleEmotions() {
+  sampleVoices(moodSamples.map(text => ({ who: CONFIG.folk.flaxwife.name, text })));
 }
 
 // A sample, from the settings: a few of the village's voices, one after another.

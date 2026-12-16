@@ -1,3 +1,5 @@
+import { styles } from './expression.js';
+
 // VCTK speaker numbers, grouped by the corpus metadata. The main cast each
 // have their own timbre. Pace and the pause between thoughts are independent.
 const leads = {
@@ -74,11 +76,23 @@ export function phrases(words) {
   return parts;
 }
 
-export function delivery(voice, phrase) {
+export function delivery(voice, phrase, emotion = 'neutral') {
+  const style = styles[emotion];
   const question = phrase.endsWith('?');
   const emphatic = phrase.endsWith('!');
   const trailing = phrase.endsWith('…');
   const scale = emphatic ? 0.95 : trailing ? 1.08 : question ? 0.98 : 1;
   const pause = trailing ? 430 : /[,;:]$/.test(phrase) ? 95 : voice.pause + (question ? 45 : 0);
-  return { pace: voice.pace * scale, pause, variation: question || emphatic ? 0.67 : 0.53 };
+  return {
+    pace: voice.pace * scale * style.length,
+    pause: pause * style.gap,
+    noise: style.noise,
+    variation: question || emphatic ? 0.67 : 0.53,
+  };
+}
+
+// A directed reading must never pick up a cached take with a different mood.
+export function greetingId(key, words, parts) {
+  const moods = parts.some(p => p.emotion !== 'neutral') ? '|' + parts.map(p => p.emotion).join(',') : '';
+  return hash(key + '|' + words + moods).toString(16);
 }

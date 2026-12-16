@@ -172,7 +172,9 @@ export async function visit(t, { at, now }) {
       for (const said of HER_WORK.slice(0, -1)) await t.say(her, said);
       line = HER_WORK.at(-1);
     } else if (pick.id === 'story') {
-      for (const said of HER_STORY.slice(0, -1)) await t.say(her, said);
+      for (const [i, said] of HER_STORY.slice(0, -1).entries()) {
+        await t.say(her, said, { emotion: i < 3 ? 'sad' : undefined });
+      }
       line = HER_STORY.at(-1);
     } else {
       line = advice(now, !!seen);

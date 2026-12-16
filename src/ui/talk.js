@@ -130,7 +130,7 @@ export function callOut(who, text, { aside = '', hint = '', seconds = 9 } = {}) 
   hintEl.textContent = hint;
   document.body.classList.add('called');
   showBox('call');
-  const spoken = speakLine(who, text, { tag: 'call' });
+  const spoken = speakLine(who, text, { aside, tag: 'call' });
   takeUpPen(text, null, spoken);
   // it stands its time — and, spoken, until it has been said (the subtitle does not leave before the voice)
   if (seconds > 0) mine.timer = setTimeout(() => (spoken ? whenSaid(() => called === mine && hush()) : hush()), seconds * 1000);
@@ -254,7 +254,7 @@ function sayAloud(step) {
     whenSaid((how) => spoken(step, how));
     return true;
   }
-  return speakLine(step.who, step.text, { voiceAs: step.voiceAs, onEnd: (how) => spoken(step, how) });
+  return speakLine(step.who, step.text, { voiceAs: step.voiceAs, emotion: step.emotion, aside: step.aside, onEnd: (how) => spoken(step, how) });
 }
 
 // The voice is done with the line: the lips stop, and a line said to its end with nothing to answer moves the talk
@@ -433,8 +433,8 @@ const box = {
   // narrator's line, no name over it, in italics (what he sees). `deliberate`: no
   // reply stands chosen till he picks one (a test's question — a press meant to
   // move the last line on must not answer it).
-  say: (who, text, { voiceAs, aside = '', replies = null, ask = null, until = null, hint = null, narrate = false, deliberate = false } = {}) =>
-    step({ kind: 'say', voiceAs, who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: deliberate && replies?.length > 1 ? -1 : 0, ready: 0 }),
+  say: (who, text, { voiceAs, emotion, aside = '', replies = null, ask = null, until = null, hint = null, narrate = false, deliberate = false } = {}) =>
+    step({ kind: 'say', voiceAs, emotion, who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: deliberate && replies?.length > 1 ? -1 : 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
   // they think before they speak: the box shows an ellipsis under `who` until

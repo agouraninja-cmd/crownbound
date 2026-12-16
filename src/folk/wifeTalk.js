@@ -129,7 +129,7 @@ export async function visit(t, { at, now }) {
   if (childNews()) {
     announceChild();
     await t.say(her, V.news[0].line, { replies: [V.news[0].reply] });
-    await t.say(her, V.news[1].line, { aside: V.news[1].aside });
+    await t.say(her, V.news[1].line, { emotion: 'happy', aside: V.news[1].aside });
   } else if (kid && !kid.name) {
     const p = them(kid.sex);
     const name = await t.say(her, V.nameAsk(kid.sex), {

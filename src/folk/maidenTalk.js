@@ -317,8 +317,8 @@ export function visitFor(id) {
         } else {
           await t.say(her, M.askGo, { replies: [`Will you marry me, ${her}?`] });
           betroth(id);
-          await t.say(her, M.yes[0].line, { aside: M.yes[0].aside });
-          await t.say(her, M.yes[1].line);
+          await t.say(her, M.yes[0].line, { emotion: 'happy', aside: M.yes[0].aside });
+          await t.say(her, M.yes[1].line, { emotion: 'happy' });
           line = id === 'weaver' ? `Three days, ${him}. Don’t you dare change your mind.` : `Three days, ${him}. I’ll be counting them.`;
         }
       } else if (choice.id === 'chat') {

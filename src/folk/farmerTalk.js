@@ -311,7 +311,7 @@ export async function theCall(t, call, { from = 'near' } = {}) {
   }
   // the rule broken: he puts it right — and warns him, or turns him off
   const begun = from === 'house' ? 'You have hardly begun when a shutter bangs open at the farmhouse.' : `You have hardly begun when ${name} shouts from the fence.`;
-  for (const [i, line] of rule.fix.entries()) await t.say(name, line, i === 0 ? { aside: begun } : {});
+  for (const [i, line] of rule.fix.entries()) await t.say(name, line, { emotion: 'angry', aside: i === 0 ? begun : '' });
   if (out.result === 'fired') {
     await t.say(name, `I warned you about ${rule.mistake}. Once. I told you there’d be no second time.`);
     await t.say(name, `You’re off my field. Go on. If you still want the work in ${days(FARM.firedDays)}, come and ask me. Not before.`);

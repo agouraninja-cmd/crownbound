@@ -1,14 +1,16 @@
 // Optional rebuild, after prepare-voices.py. Uses the game's own engine and ffmpeg.
 // These lines can play immediately, even on a first visit while the model downloads.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as ort from 'onnxruntime-web/wasm';
-import { characterVoice, delivery, hash, phrases } from '../src/ui/voiceCast.js';
+import { characterVoice, delivery, greetingId, phrases } from '../src/ui/voiceCast.js';
+import { moodSamples, performanceFor } from '../src/ui/expression.js';
 import { synthesize } from '../src/ui/voiceModel.js';
 import { WORDS } from '../src/folk/householdWords.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
 
 const lines = [
+  ...moodSamples.map(text => ['flaxwife', text]),
   ['flaxwife', 'Good morning, neighbor. The flax is coming up well.'],
   ['farmer', 'Ground’s fit today. Mind the furrows.'],
   ['sir warin', 'Again. Slower this time, and keep your feet under you.'],
@@ -45,15 +47,17 @@ for (const [key, words] of lines) {
   const old = ['farmer','sir warin','miller'].includes(key) || (spec?.stoop ?? 0) >= 0.15 || /\bold\b/i.test(spec?.title);
   const age = old ? 'old' : /\byoung\b|maid\b/i.test(spec?.title) ? 'young' : 'adult';
   const voice = characterVoice({ key, age, sex: spec?.sex ?? 'm' });
+  const reading = performanceFor(phrases(words));
+  const id = greetingId(key, words, reading);
+  manifest[id] = voice.a;
+  if (process.argv.includes('--missing') && existsSync(dir + id + '.mp3')) continue;
   const parts = [];
-  for (const phrase of phrases(words)) {
-    const pcm = await synthesize(ort, { session, info, table }, voice, phrase);
-    const gap = delivery(voice, phrase).pause;
+  for (const { text, emotion } of reading) {
+    const pcm = await synthesize(ort, { session, info, table }, voice, text, emotion);
+    const gap = delivery(voice, text, emotion).pause;
     parts.push(Buffer.from(pcm.buffer, pcm.byteOffset, pcm.byteLength), Buffer.alloc(Math.round(22.05 * gap * voice.pitch) * 4));
   }
   parts.pop();
-  const id = hash(key + '|' + words).toString(16);
-  manifest[id] = voice.a;
   console.log(key, id);
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', '-', '-b:a', '80k', dir + id + '.mp3'], { input: Buffer.concat(parts) });
 }

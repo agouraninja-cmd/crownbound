@@ -8187,7 +8187,7 @@ try {
     await page.evaluate(() => {
       window.__game.speech.runTalk(async t => {
         await t.say('A neighbor', 'Good morning, neighbor. The flax is coming up well.');
-        await t.say('Professor Wren', 'Can you hear the river? I can hear it from the library.');
+        await t.say('Professor Wren', 'How dare you! I miss my little sister.');
         window.__readBoth = true;
       });
     });
@@ -8196,6 +8196,8 @@ try {
     console.log('neural playback:', result);
     if (!result.ok || result.clips.length < 3 || result.clips.some(c => !(c.rms > 0.01 && c.rms < 0.2)) ||
         !result.clips.some(c => c.rate === 22050)) errors.push('neural: no audible local synthesis');
+    const [angry, sad] = result.clips.filter(c => c.rate === 22050).slice(-2);
+    if (!(angry?.rms > sad?.rms * 1.3)) errors.push('neural: the angry phrase should be more forceful than the sad one');
     await page.evaluate(() => {
       window.__clips.length = 0;
       window.__game.speech.runTalk(async t => {
@@ -8393,6 +8395,12 @@ try {
     s = await said();
     console.log('the sample:', JSON.stringify(s.map((x) => x.voice)));
     want(s.length === 4 && woman.test(s[0].voice) && man.test(s[1].voice) && man.test(s[2].voice) && woman.test(s[3].voice), `Hear the village did not give four voices in turn ${JSON.stringify(s.map((x) => x.voice))}`);
+    await clear();
+    await page.click('[data-voice-emotions]');
+    await page.waitForFunction(() => window.__said.length >= 4, { timeout: 15000 });
+    s = await said();
+    want(s.length === 4 && new Set(s.map(x => x.voice)).size === 1 && new Set(s.map(x => x.pitch)).size === 4 &&
+      s[1].rate > s[3].rate && s[2].pitch > s[3].pitch, 'Mabel should keep her voice but change delivery across four moods');
     await page.evaluate(() => window.__game.closePanel());
   } else if (scenario === 'journal') {
     // The journal (2026-12-12): the Quest Board's post and the settings' button are

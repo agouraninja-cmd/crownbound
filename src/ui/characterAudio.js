@@ -1,7 +1,7 @@
 // One off-thread voice engine for the world, theatre and classroom. Only the
 // model and fixed greetings are fetched. Player names and replies stay local.
 import { ensureCtx } from './audio.js';
-import { characterVoice, delivery, hash, phrases } from './voiceCast.js';
+import { characterVoice, delivery, greetingId } from './voiceCast.js';
 import greetings from './greetings.json';
 
 const supported = typeof window !== 'undefined' && !!(window.AudioContext || window.webkitAudioContext);
@@ -64,8 +64,8 @@ export function warmVoices() {
   return loading;
 }
 
-async function greeting(ctx, key, words, voice, signal) {
-  const id = hash(key + '|' + words).toString(16);
+async function greeting(ctx, key, words, voice, signal, parts) {
+  const id = greetingId(key, words, parts);
   if (greetings[id] !== voice.a) return null;
   try {
     const response = await fetch(assets(id + '.mp3'), { signal, cache: 'force-cache' });
@@ -113,18 +113,18 @@ export async function playCharacter(line, profile, words, volume) {
   signal.addEventListener('abort', stop, { once: true });
   try {
     const ready = warmVoices();
-    const clip = await greeting(ctx, profile.key, words, voice, signal);
+    const clip = await greeting(ctx, profile.key, words, voice, signal, line.parts);
     if (signal.aborted) return;
     if (clip) return await schedule(clip, 0);
     if (!(await ready)) throw new Error('No model');
     let tail;
-    for (const phrase of phrases(words)) {
+    for (const { text, emotion } of line.parts) {
       if (signal.aborted) return;
-      const pcm = await request({ text: phrase, voice }, signal);
+      const pcm = await request({ text, emotion, voice }, signal);
       if (signal.aborted) return;
       const buffer = ctx.createBuffer(1, pcm.length, 22050);
       buffer.copyToChannel(pcm, 0);
-      tail = schedule(buffer, delivery(voice, phrase).pause);
+      tail = schedule(buffer, delivery(voice, text, emotion).pause);
     }
     await tail;
   } finally {

@@ -27,14 +27,14 @@ async function load(base) {
 }
 
 let model;
-self.onmessage = async ({ data: { base, id, voice, text } }) => {
+self.onmessage = async ({ data: { base, id, voice, text, emotion } }) => {
   try {
     if (base) {
       model = await load(base);
       self.postMessage({ id, ready: true });
       return;
     }
-    const pcm = await synthesize(ort, model, voice, text);
+    const pcm = await synthesize(ort, model, voice, text, emotion);
     self.postMessage({ id, pcm }, [pcm.buffer]);
   } catch (error) {
     self.postMessage({ id, error: error.message });

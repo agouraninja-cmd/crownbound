@@ -7331,6 +7331,13 @@ headlessly; everything else covered by the regression suite below.
   a line said moves the talk on by itself, E skips ahead. Also the stage's players, the miller's tally and words called
   through a door. Settings → Voices: on / subtitles only, volume, a sample, wait for E. New: src/ui/speech.js,
   `CONFIG.speech`, prefs.js's voice slots, smoke scenario `speech`. Details: "The Voices" under Noted decisions.
+- [x] Expressive voices. The local neural cast keeps each person's identity across lines. In
+  `t.say`, use the optional `emotion` field for scripted beats (happy, angry, scared, sad or neutral).
+  Other lines use the words and stage directions in `src/ui/expression.js`. The worker shapes pitch,
+  emphasis and timing for each phrase. Browser speech approximates one mood per line if the model fails.
+  Settings → Voices → Hear Mabel’s moods plays the four examples in order. Rebuild the fixed clips
+  with `node scripts/render-greetings.mjs` after tuning. Check `scripts/bench/cast.node.mjs`,
+  `scripts/bench/emotion.node.mjs` and the `neural` and `speech` smoke scenarios.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then

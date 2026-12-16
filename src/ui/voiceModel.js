@@ -1,3 +1,4 @@
+import { express } from './intonation.js';
 import { phonemize } from 'phonemizer';
 import { delivery } from './voiceCast.js';
 
@@ -36,14 +37,14 @@ export function embedding(voice, table, speakers) {
   return vector;
 }
 
-export async function synthesize(ort, model, voice, text) {
+export async function synthesize(ort, model, voice, text, emotion = 'neutral') {
   const ids = await tokens(text, model.info);
-  const { pace, variation } = delivery(voice, text);
+  const { pace, variation, noise } = delivery(voice, text, emotion);
   const speaker = embedding(voice, model.table, model.info.speakers);
   const { output } = await model.session.run({
     input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', [BigInt(ids.length)], [1]),
-    scales: new ort.Tensor('float32', [0.36, pace, variation], [3]),
+    scales: new ort.Tensor('float32', [noise, pace, variation], [3]),
     speaker: new ort.Tensor('float32', speaker, [1, 512]),
   });
   // Keep quieter speakers audible, leaving room for peaks and natural dynamics.
@@ -67,5 +68,5 @@ export async function synthesize(ort, model, voice, text) {
     samples[i] *= i / 100;
     samples[samples.length - 1 - i] *= i / 100;
   }
-  return samples;
+  return express(samples, emotion, text.endsWith('?'));
 }
