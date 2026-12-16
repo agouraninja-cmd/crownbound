@@ -8,16 +8,19 @@ export const CONFIG = {
     village: 'Brackenley', // the Chronicler is told to name it in every entry
     lake: 'Lake Laney', // the great lake at the kingdom's heart
   },
-  saveVersion: 14, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day
+  saveVersion: 15, // v2 monthly; v3 sleep; v4 sleep ledger; v5 shop; v6 the earned Coronation; v7 the reckoning; v8 the chronicle; v9 the chest; v10 the virtues renamed; v11 Intelligence starts at level 1; v12 the miller's strip; v13 the daily money book; v14 several deeds a day; v15 the fifth virtue, Mindfulness — and the ranks a level higher for it
 
   xpPerLevel: 100, // next level costs 100 × current level
 
+  // By the sum of his FIVE virtues' levels (each begins at 1: a newcomer's sum is 5). Each rank stands one
+  // level higher than it did with four virtues (4 · 12 · 25 · 45 · 70), so that the fifth virtue's first
+  // level raised nobody's rank and the road to each is as long as it was (The Five Virtues, 2026-12-14).
   ranks: [
-    { title: 'Peasant', totalLevels: 4 },
-    { title: 'Squire', totalLevels: 12 },
-    { title: 'Knight', totalLevels: 25 },
-    { title: 'Lord', totalLevels: 45 },
-    { title: 'King', totalLevels: 70 },
+    { title: 'Peasant', totalLevels: 5 },
+    { title: 'Squire', totalLevels: 13 },
+    { title: 'Knight', totalLevels: 26 },
+    { title: 'Lord', totalLevels: 46 },
+    { title: 'King', totalLevels: 71 },
   ],
 
   rewards: {
@@ -383,9 +386,9 @@ export const CONFIG = {
     biteCooldown: 1.3,
     wanderRadius: 5,
   },
-  // The Four Paths (v5, The Ascension Arc; The Four Masters): what belongs to no one art.
-  // The arts themselves — their costs, waits and blows — are src/state/paths.js. He may learn
-  // the arts of all four paths from his mentor; each strikes with its OWN path's virtue.
+  // The paths (v5, The Ascension Arc; The Four Masters; five since The Five Virtues): what belongs to
+  // no one art. The arts themselves — their costs, waits and blows — are src/state/paths.js. He may learn
+  // the arts of every path, each from its own master; each strikes with its OWN path's virtue.
   paths: {
     minRank: 'Squire', // the rank at which he chooses his mentor (one of CONFIG.masters, for the whole game)
     powerPerLevel: 0.05, // each level of an art's own virtue past the first adds this to that art's power
@@ -395,16 +398,22 @@ export const CONFIG = {
     // hand PLUS this, by his rank: a trained arm makes a stick dangerous, and good steel in it better still
     edge: { Peasant: 0, Squire: 1, Knight: 2, Lord: 3, King: 4 },
     // the share of every blow his outfit turns aside as a Squire, a Knight and a Lord (a King wears a Lord's).
-    // He wears his TITLE's outfit (the path of his strongest virtue). The swordsman's is the best: it is
-    // the outfit of a man whose strength is in his arm, not in magic.
+    // He wears his TITLE's outfit (the path of his strongest virtue). The meric's is the best of all (the
+    // owner: "the highest defence and health out of any fighting style"): bark and living wood, grown to
+    // him. The swordsman's mail is next: the outfit of a man whose strength is in his arm, not in magic.
     armor: {
+      meric: [0.36, 0.52, 0.68],
       sword: [0.3, 0.45, 0.6],
       artificer: [0.2, 0.3, 0.4],
-      sorcerer: [0.12, 0.2, 0.28],
+      dragic: [0.12, 0.2, 0.28],
       wizard: [0.1, 0.18, 0.25],
     },
-    handsFrom: 'Knight', // from this rank the lesser wizard spells may be cast bare-handed, by whoever knows them…
-    handsPower: 0.7, // …at this share of their power (his spellcaster does better, and the great spells need it)
+    // …and his health, by his title, against a man's own (player.js maxHp, 20): the meric's alone is more
+    health: { meric: 1.5 },
+    // A wizard's spell thrown from a BARE HAND (his weapon in the other, or nothing at all): any spell, at
+    // any rank, at this share of its power — and ready again in this share of its wait ("less powerful and
+    // more frequent", the owner). Through the wand, the book or the staff it has its full strength (FOCI).
+    hands: { power: 0.7, cooldown: 0.6 },
     aimCone: 0.45, // rad either side of where the camera looks, within which an art turns itself on the nearest foe
     aimRange: 24, // …and no further off than this
     hang: 0.4, // an art done in the air: he falls at this share of his weight while he is at it
@@ -438,6 +447,22 @@ export const CONFIG = {
     bandit: { hp: 80, speed: 4.4, prowl: 1.1, damage: 4, windup: 0.55, cooldown: 1.8, notice: 14 },
     chief: { hp: 260, speed: 4.2, prowl: 1.0, damage: 6.5, windup: 0.65, cooldown: 1.9, notice: 14 },
     militia: { hp: 40, speed: 4.6, prowl: 1.2, damage: 5, windup: 0.45, cooldown: 1.5, notice: 16 },
+  },
+
+  // How strong a mind is, in XP, for the dragic's arts that weigh one against his own (state.js totalXp:
+  // every point of XP he has ever earned, all five virtues together). Dominion and the Body Switch take a
+  // creature with less than HALF his XP; the Aura Blast fells one with less than FOUR FIFTHS of it (each
+  // art's own `under`, src/state/paths.js). A villager's or a master's mind can be heard and spoken to,
+  // never taken (`folk`: what a neighbor's is counted at, for the reading of it).
+  minds: {
+    rat: 15,
+    wolf: 400,
+    alpha: 1500,
+    militia: 2500,
+    bandit: 5000,
+    boar: 6000,
+    chief: 20000,
+    folk: 2000,
   },
 
   // The miller's night (src/scene/millerday.js): by the player's own clock he
@@ -487,10 +512,10 @@ export const CONFIG = {
     looks: { height: 67, age: 25 }, // a save that never set them looks as he always did
   },
 
-  // The Four Masters (2026-12-07): four teachers in the Brackenwood, one for each kind of
-  // fighting. A Squire chooses ONE of them as his mentor, for the whole game; his mentor
-  // gives him the Ascension's work and crowns him. Since One Kind Each (2026-12-12) every
-  // master teaches ONLY his own kind — to any squire, his own or another's.
+  // The masters (The Four Masters, 2026-12-07; five since The Five Virtues, 2026-12-14): teachers in
+  // the Brackenwood, one for each kind of fighting. A Squire chooses ONE of them as his mentor, for
+  // the whole game; his mentor gives him the Ascension's work and crowns him. Since One Kind Each
+  // (2026-12-12) every master teaches ONLY his own kind — to any squire, his own or another's.
   //   honor: the word before the name ("Sir Warin", "Dame Idonea")
   //   path:  the kind of fighting the master teaches, and the only one (src/state/paths.js PATHS)
   //   reach: E at the master from this far off · watch: the master turns to a man this near
@@ -498,7 +523,8 @@ export const CONFIG = {
     warin: { name: 'Warin', honor: 'Sir', path: 'sword', reach: 2.7, watch: 9 },
     idonea: { name: 'Idonea', honor: 'Dame', path: 'wizard', reach: 2.7, watch: 9 },
     gervase: { name: 'Gervase', honor: 'Master', path: 'artificer', reach: 2.7, watch: 9 },
-    basilia: { name: 'Basilia', honor: 'Lady', path: 'sorcerer', reach: 2.7, watch: 9 },
+    basilia: { name: 'Basilia', honor: 'Lady', path: 'dragic', reach: 2.7, watch: 9 },
+    oswin: { name: 'Oswin', honor: 'Elder', path: 'meric', reach: 2.7, watch: 9 },
   },
 
   // The Vow (state.js, src/state/vow.js, src/ui/vow.js): a thing he has sworn
@@ -1390,16 +1416,16 @@ export function campfireTier(streak) {
   return CONFIG.campfireTiers.find((t) => streak >= t.minStreak).name;
 }
 
-// The four masters in the order their paths are told (src/state/paths.js PATH_ORDER):
-// the swordsman, the wizard, the artificer, the sorcerer.
-export const MASTER_ORDER = ['warin', 'idonea', 'gervase', 'basilia'];
-// A master as he is named: "Sir Warin", "Dame Idonea", "Master Gervase", "Lady Basilia".
+// The five masters in the order their paths are told (src/state/paths.js PATH_ORDER):
+// the swordsman, the wizard, the artificer, the dragic, the meric.
+export const MASTER_ORDER = ['warin', 'idonea', 'gervase', 'basilia', 'oswin'];
+// A master as he is named: "Sir Warin", "Dame Idonea", "Master Gervase", "Lady Basilia", "Elder Oswin".
 export const masterWho = (id) => {
   const m = Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id] : null;
   return m ? `${m.honor} ${m.name}` : '';
 };
 // The kind a master teaches (his path id), and the master who teaches a kind: each teaches his own and
-// no other (One Kind Each). null for anything that is not one of the four.
+// no other (One Kind Each). null for anything that is not one of them.
 export const pathOfMaster = (id) => (Object.hasOwn(CONFIG.masters, id) ? CONFIG.masters[id].path : null);
 export const masterOfPath = (pathId) => MASTER_ORDER.find((id) => CONFIG.masters[id].path === pathId) ?? null;
 

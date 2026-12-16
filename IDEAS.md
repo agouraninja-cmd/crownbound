@@ -550,6 +550,14 @@ keeps the title). Still no kingdom or crown by class — and all four masters li
 map of the swordsmen". The war beyond the borders the owner spoke of then is The Squire Rides Out,
 below.*
 
+*Reshaped again 2026-12-14 as The Five Virtues, at the owner's word ("Combine sorcery and wizardy
+into the Wizdom section… For Influence now there will be a Dragic short for dark magic user… The 5th
+virtue will be Mindfullness… the fighting style for this will be called a Meric") — see "The Five
+Virtues" in CLAUDE.md. Five virtues, five kinds, five masters: sorcery is the Wizard's now (twelve
+spells, any of them thrown from a bare hand, weaker and sooner ready again); Lady Basilia teaches the
+Dragic's dark arts (minds, shadow, his own shape); and Elder Oswin, a healer in a grove north-west of
+the village, teaches the Meric's (healing, vines, the element at hand taken into his body).*
+
 - The owner, later the same day: **"Aldermere is going to be the map of the swordsmen."** — the
   kingdom the game is played in now is the swordsman's realm (The Four Realms). Nothing was built
   from this yet.

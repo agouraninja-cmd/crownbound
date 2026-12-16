@@ -6,7 +6,8 @@ import { existsSync } from 'node:fs';
 import puppeteer from 'puppeteer-core';
 import { ASCENT_SCENARIOS, runAscent } from './smoke-ascent.mjs';
 // the game's own names and words, where a check reads what the player is told (both load in plain node)
-import { masterWho } from '../src/state/config.js';
+import { CONFIG, MASTER_ORDER, masterWho } from '../src/state/config.js';
+import { inWords } from '../src/state/paths.js';
 import { VOICE as BASILIA } from '../src/ascent/voices/basilia.js';
 
 const BROWSERS = [
@@ -26,6 +27,9 @@ if (!executablePath) {
 // SMOKE_PORT=<n> serves on another port — two sessions sharing this folder
 // must not both bind 5199, or one tests the other's build
 const PORT = Number(process.env.SMOKE_PORT) || 5199;
+// how many masters the Brackenwood holds, in words as the game says it ("five"): read, never typed
+const MASTERS = inWords(MASTER_ORDER.length);
+const MASTERS_HEAD = `The ${MASTERS.charAt(0).toUpperCase()}${MASTERS.slice(1)} Masters`;
 // Every load holds the sky at one in the afternoon (main.js ?hour=), so the
 // screenshots look the same whatever hour the suite is run — and skips the
 // opening a blank save would otherwise begin with (?intro=0). Only the `intro`
@@ -253,8 +257,8 @@ try {
   }
 
   if (scenario === 'crown') {
-    // a Lord one daily quest from the throne: 69 total levels once migrated
-    // (24 + Intelligence's fresh 1 + 22 + 22), str 20 XP
+    // a Lord one daily quest from the throne: 70 total levels once migrated
+    // (24 + Intelligence's fresh 1 + 22 + 22 + Mindfulness's fresh 1), str 20 XP
     // short of its next level (v5 save — the migration must also delete the
     // old epic deadline)
     const eve = {
@@ -2558,7 +2562,7 @@ try {
         market: !/peddler/i.test(rules) && rules.includes('Your Things'),
         charter: /Charter/.test(text),
         dummy: rules.includes('pays no XP') && !/Athleticism XP/.test(rules) && !('dummy' in C),
-        // The Four Masters: the two tabs (Settings shown), How to Play's masters (each named as CONFIG names them),
+        // The Five Masters: the two tabs (Settings shown), How to Play's masters (each named as CONFIG names them),
         // the keys 1 to 6 set on the Character page — and the workshop under the glade never named
         tabs: [...body.querySelectorAll('[data-tab]')].map((b) => `${b.dataset.tab}:${b.textContent}${b.classList.contains('chosen') ? '*' : ''}`).join(),
         mastersHead: body.querySelector('[data-rules] [data-rules-paths] h2')?.textContent,
@@ -2572,8 +2576,8 @@ try {
     });
     console.log('settings:', JSON.stringify(st));
     want(st.tabs === 'settings:Settings*,character:Character,journal:Journal', `the tabs stand ${st.tabs}`);
-    want(st.mastersHead === 'The Four Masters', `How to Play's masters are headed "${st.mastersHead}"`);
-    want(st.masters === 'warin:true,idonea:true,gervase:true,basilia:true', `How to Play's masters' rows: ${st.masters}`);
+    want(st.mastersHead === MASTERS_HEAD, `How to Play's masters are headed "${st.mastersHead}"`);
+    want(st.masters === MASTER_ORDER.map((id) => `${id}:true`).join(), `How to Play's masters' rows: ${st.masters}`);
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
     want(!st.workshop, 'How to Play names the workshop (it is shown only to Master Gervase’s squire)');
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
@@ -2613,7 +2617,7 @@ try {
         chosen: body.querySelector('[data-tab].chosen')?.dataset.tab,
         name: body.querySelector('[data-ch-name]')?.textContent === (g.folk.heroName() || 'No name yet'),
         rank: body.querySelector('[data-ch-rank]')?.textContent.includes(g.getState().rank),
-        // a blank save has no mentor: the four masters are shown, each where he trains
+        // a blank save has no mentor: the five masters are shown, each where he trains
         masters: body.querySelectorAll('[data-ch-masters] [data-master]').length,
         settingsGone: !body.querySelector('[data-feel], [data-fold]'),
         resume: !!body.querySelector('[data-resume]'),
@@ -2622,7 +2626,7 @@ try {
     });
     console.log('character tab:', JSON.stringify(sheet));
     want(sheet.title === 'Character' && sheet.chosen === 'character', `the Character tab shows "${sheet.title}" (${sheet.chosen} chosen)`);
-    want(sheet.name && sheet.rank && sheet.masters === 4 && sheet.settingsGone && sheet.resume && !sheet.enabled, `the Character page ${JSON.stringify(sheet)}`);
+    want(sheet.name && sheet.rank && sheet.masters === MASTER_ORDER.length && sheet.settingsGone && sheet.resume && !sheet.enabled, `the Character page ${JSON.stringify(sheet)}`);
 
     // 4) Esc shuts them and hands back the keys; opened again, they open on Settings with the folds shut
     await page.keyboard.press('Escape');
@@ -2988,17 +2992,17 @@ try {
     await new Promise((r) => setTimeout(r, 200));
     const m2 = await mapState();
     if (m2.view !== 'bounds') errors.push('map: The Bounds button did not change the plan');
-    // The Four Masters: The Bounds holds the clearing and the wood about it, to ~150 from the middle (the clearing's
-    // ring, 78 across its radius, is drawn at 78 × 200 / that), and the four masters' places in it — each drawn inside
-    // the frame, each with its note; three named beside them, Master Gervase's clearing unnamed, and nothing on the
-    // map telling of what lies under it (masters.node.mjs's SECRET words)
+    // The Four Masters (five since The Five Virtues): The Bounds holds the clearing and the wood about it, to ~150
+    // from the middle (the clearing's ring, 78 across its radius, is drawn at 78 × 200 / that), and the five masters'
+    // places in it — each drawn inside the frame, each with its note; four named beside them, Master Gervase's
+    // clearing unnamed, and nothing on the map telling of what lies under it (masters.node.mjs's SECRET words)
     const SECRET = /workshop|gallery|great bench|underground|beneath|cellar|under (?:his|the|my) glade|knock|\bforge\b|way in\b|get in\b|the stone\b(?! house)/i;
     const bounds = await page.evaluate(() => {
       const plan = document.querySelector('#map-body svg.m-plan');
       const caption = document.getElementById('map-caption');
       const ring = [...plan.querySelectorAll('circle[data-place="bounds"]')].map((c) => Number(c.getAttribute('r')));
       const sites = {};
-      for (const id of ['yard', 'stone-house', 'hall', 'glade']) {
+      for (const id of ['yard', 'stone-house', 'hall', 'glade', 'grove']) {
         const el = plan.querySelector(`.m-site[data-place="${id}"]`);
         if (!el) continue;
         const b = el.getBBox();
@@ -3014,8 +3018,10 @@ try {
     console.log('the bounds:', JSON.stringify({ ...bounds, text: undefined }));
     const reach = bounds.ring.length ? (78 * 200) / bounds.ring[0] : NaN;
     if (!(Math.abs(reach - 150) < 3)) errors.push(`map: The Bounds reaches ${reach.toFixed(1)} from the middle, not ~150`);
-    const own = { yard: ['warin', 'yard'], 'stone-house': ['idonea', 'house'], hall: ['basilia', 'hall'] };
-    for (const id of ['yard', 'stone-house', 'hall', 'glade']) {
+    const own = { yard: ['warin', 'yard'], 'stone-house': ['idonea', 'house'], hall: ['basilia', 'hall'], grove: ['oswin', 'grove'] };
+    // (a place for every master, and no master's place left off the map)
+    if (Object.keys(bounds.who).length !== Object.keys(own).length + 1) errors.push(`map: ${Object.keys(bounds.who).length} masters, and ${Object.keys(own).length + 1} places looked for on The Bounds`);
+    for (const id of ['yard', 'stone-house', 'hall', 'glade', 'grove']) {
       const site = bounds.sites[id];
       if (!site) {
         errors.push(`map: no "${id}" drawn on The Bounds`);
@@ -3263,7 +3269,7 @@ try {
     });
     console.log('gap:', JSON.stringify(gap));
     const gv = gap.rolls.map((r) => r.verdict);
-    if (gap.version !== 14 || gap.laid) errors.push(`reckoning: v12 save migrated to ${gap.version}, laid kept: ${gap.laid}`);
+    if (gap.version !== CONFIG.saveVersion || gap.laid) errors.push(`reckoning: v12 save migrated to ${gap.version}, not ${CONFIG.saveVersion}; laid kept: ${gap.laid}`);
     if (gv.length !== 4 || gv[1] !== 'unreckoned' || gv[2] !== 'unreckoned' || gv[3] !== 'held')
       errors.push(`reckoning: the months owed closed as ${JSON.stringify(gv)}`);
     if (gap.rolls[3]?.saved !== 120 || gap.rolls[3]?.counted !== 1220 || 'earned' in (gap.rolls[3] ?? {}))
@@ -4078,7 +4084,8 @@ try {
     if (!all(crop.stooks, 'stook') || !all(crop.stubble, 'stubble') || crop.nextJob !== 'till')
       errors.push(`farm: harvest day ${crop.stooks}; the day after ${crop.stubble}, job ${crop.nextJob}`);
     const xp = await page.evaluate(() => Object.values(window.__game.getState().stats).map((s) => `${s.level}:${s.xp}`).join());
-    if (xp !== '1:0,1:0,1:0,1:0') errors.push(`farm: field work trained a virtue (${xp})`);
+    // (every virtue there is — five since The Five Virtues — still at level 1 with nothing toward the next)
+    if (!/^1:0(,1:0)*$/.test(xp)) errors.push(`farm: field work trained a virtue (${xp})`);
 
     // 8) How to Play (the settings) knows the strip and its pay
     await page.evaluate(() => window.__game.openPanel('settings'));
@@ -4490,15 +4497,20 @@ try {
     if (migrated.chest?.wielded !== 'quarterstaff' || migrated.chest?.loaves !== 0)
       errors.push(`crown: migrated chest ${JSON.stringify(migrated.chest)} != quarterstaff in hand, empty larder`);
     if (migrated.damage !== 3) errors.push(`crown: migrated attackDamage ${migrated.damage} != 3 (the staff)`);
-    // v9→v10: Strength's seat is Athleticism's, Agility's is Intelligence's
-    if (Object.keys(migrated.stats).join() !== 'ath,int,wis,inf')
-      errors.push(`crown: migrated virtues ${Object.keys(migrated.stats).join()} != ath,int,wis,inf`);
+    // v9→v10: Strength's seat is Athleticism's, Agility's is Intelligence's; v14→v15: Mindfulness beside them
+    if (Object.keys(migrated.stats).join() !== 'ath,int,wis,inf,mnd')
+      errors.push(`crown: migrated virtues ${Object.keys(migrated.stats).join()} != ath,int,wis,inf,mnd`);
     // v10→v11: Agility's old levels are dropped — Intelligence begins at level 1
     if (migrated.stats.ath?.level !== 24 || migrated.stats.int?.level !== 1 || migrated.stats.int?.xp !== 0)
       errors.push(`crown: migrated ath L${migrated.stats.ath?.level} / int L${migrated.stats.int?.level} +${migrated.stats.int?.xp}xp != L24 / L1 +0xp`);
-    if (migrated.rank !== 'Lord') errors.push(`crown: migrated rank ${migrated.rank} != Lord (69 levels)`);
+    // v14→v15: Mindfulness begins at level 1, and the ranks stand one level higher: he is still a Lord, one level short
+    if (migrated.stats.mnd?.level !== 1 || migrated.stats.mnd?.xp !== 0) errors.push(`crown: migrated Mindfulness L${migrated.stats.mnd?.level} +${migrated.stats.mnd?.xp}xp != L1 +0xp`);
+    if (migrated.rank !== 'Lord') errors.push(`crown: migrated rank ${migrated.rank} != Lord (70 levels)`);
+    const kingAt = CONFIG.ranks[CONFIG.ranks.length - 1].totalLevels;
+    const held = Object.values(migrated.stats).reduce((n, v) => n + v.level, 0);
+    if (held !== kingAt - 1) errors.push(`crown: the migrated Lord holds ${held} levels, not one short of the King's ${kingAt}`);
 
-    // complete the last daily: ath 24 -> 25, total levels 70 -> the Coronation
+    // complete the last daily: ath 24 -> 25, total levels 71 -> the Coronation
     await page.evaluate(() => window.__game.openPanel('board'));
     await setDeed('The final deed');
     await completeDeed(0);
@@ -4521,7 +4533,7 @@ try {
     if (crowned.histType !== 'coronation') errors.push(`crown: history type ${crowned.histType} != coronation`);
     if (crowned.hudRank !== 'King') errors.push(`crown: HUD rank "${crowned.hudRank}"`);
     // this Lord never chose a mentor (a v5 save without a path has none): the Board tells him to choose one
-    const noMentor = 'The crown is earned. Choose a mentor among the four masters of the Brackenwood: your mentor will set it on your head.';
+    const noMentor = `The crown is earned. Choose a mentor among the ${MASTERS} masters of the Brackenwood: your mentor will set it on your head.`;
     if (!crowned.board.includes(noMentor)) errors.push(`crown: the Board, with no mentor, does not say "${noMentor}"`);
     if (!crowned.toasts.includes('CORONATION')) errors.push('crown: no coronation toast rang out');
     // a King may still choose one; then the crown's word names his mentor and the place where she waits
@@ -4914,7 +4926,7 @@ try {
     want(Math.hypot(v.x - wake.x, v.z - wake.z) < 0.1, `he rose to (${v.x.toFixed(2)}, ${v.z.toFixed(2)}), not the wake spot`);
     await wait(700); // the quill is put in his hand
     const oath1 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent, focused: document.activeElement?.matches('[data-oath-input]') }));
-    want(oath1.step === 'epic' && oath1.text.includes('What great work will you do this year?') && oath1.text.includes('70 levels of virtue'), `the first question reads "${oath1.text.slice(0, 160)}"`);
+    want(oath1.step === 'epic' && oath1.text.includes('What great work will you do this year?') && oath1.text.includes(`${CONFIG.ranks[CONFIG.ranks.length - 1].totalLevels} levels of virtue`), `the first question reads "${oath1.text.slice(0, 160)}"`);
     want(oath1.focused, 'the oath did not put the quill in his hand');
     await page.screenshot({ path: 'scripts/smoke-intro-oath.png' });
     // nothing written: the question stands
@@ -5285,7 +5297,11 @@ try {
     let s = await st();
     const hudRank = await page.evaluate(() => document.getElementById('hud-rank').textContent);
     console.log('rank squire:', JSON.stringify(squire), s.rank, JSON.stringify(s.stats));
-    want(s.rank === 'Squire' && Object.values(s.stats).every((v) => v.level === 3) && hudRank === 'Squire', `rank squire gave ${s.rank} / HUD ${hudRank}`);
+    // (the rank's own levels — CONFIG.ranks — shared out over the virtues as evenly as they go: 13 over five is 3·3·3·2·2)
+    const squireAt = CONFIG.ranks.find((r) => r.title === 'Squire').totalLevels;
+    const shared = Object.values(s.stats).map((v) => v.level);
+    const even = shared.reduce((a, b) => a + b, 0) === squireAt && Math.max(...shared) - Math.min(...shared) <= 1 && shared.every((l, i) => i === 0 || l <= shared[i - 1]);
+    want(s.rank === 'Squire' && even && Object.values(s.stats).every((v) => v.xp === 0) && hudRank === 'Squire', `rank squire gave ${s.rank} / HUD ${hudRank} / levels ${shared.join()} of ${squireAt}`);
     const sage = await cmd('rank sage');
     want(sage.bad && sage.text.includes('not a rank') && sage.text.includes('King') && (await st()).rank === 'Squire', `rank sage answered "${sage.text}"`);
     await cmd('level wis 10');
@@ -8715,7 +8731,8 @@ try {
     console.log('her menu:', JSON.stringify(menu1?.replies));
     const KIND = await state(() => window.__game.bonds.words.MAIDENS.weaver.kind);
     const EARLY = await state(() => window.__game.bonds.words.MAIDENS.weaver.early);
-    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
+    // (the kind word is the day's own of her five, and one of them speaks of his walk: it is not the asking)
+    want(menu1 && menu1.replies.length === 4 && menu1.replies.some((r) => KIND.includes(r)) && !menu1.replies.some((r) => !KIND.includes(r) && /walk|ask you/i.test(r)), `her first menu ${JSON.stringify(menu1?.replies)}`);
     let c = await state(() => window.__game.bonds.courtOf('weaver'));
     want(c.visits === 1 && c.stage === 'friend' && (await state(() => window.__game.folk.folkMet('weaver'))), `not met, or the day not counted ${JSON.stringify(c)}`);
     // 3) a kind word too soon: laughed off

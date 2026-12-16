@@ -1,9 +1,10 @@
-// What the four masters say (The Four Masters, 2026-12-07): the scripts for the speech box
-// (src/ui/talk.js), as the folk's are — each takes `t` (say / pause) and `w`, what the words want of
-// the world (below) — and the narrator's lines about them (toasts). Each master speaks in a voice of
-// his own (src/ascent/voices/<id>.js: Sir Warin, Dame Idonea, Master Gervase, Lady Basilia); this
-// file puts their parts in order and says what is the same whoever speaks: the numbers, the keys,
-// the asides, and the line of war.
+// What the five masters say (The Four Masters, 2026-12-07; five since The Five Virtues, 2026-12-14): the
+// scripts for the speech box (src/ui/talk.js), as the folk's are — each takes `t` (say / pause) and `w`,
+// what the words want of the world (below) — and the narrator's lines about them (toasts). Each master
+// speaks in a voice of his own (src/ascent/voices/<id>.js: Sir Warin, the swordsman's master; Dame Idonea,
+// the wizard's — spells and the old sorcery, one kind now; Master Gervase, the artificer's; Lady Basilia,
+// the dragic's — dark magic; Elder Oswin, the meric's); this file puts their parts in order and says what
+// is the same whoever speaks: the numbers, the keys, the asides, and the line of war.
 //
 //   peasant(t, w)        a man not yet a Squire: who this master is, what a mentor is, how far off Squire
 //   offer(t, w)          a Squire (or more) with no mentor: who this master is and his place, then what a
@@ -32,7 +33,8 @@
 //   ceremonyWords(id, name)    what his mentor says over him at the Coronation (coronation.js's beats)
 //   and for the narrator: became, owes, hasLesson, toBuild, praise, focusLine, titleChanged, risen,
 //   crownWaits, canTeach, noFocus, learnedLine, builtLine; and the masters' names and places: whoOf,
-//   placeOf, homeOf, benchOf, promptOf, afterCrown, contextWords (the word fields of `w`, for the glue).
+//   placeOf, homeOf, benchOf, promptOf, afterCrown, contextWords (the word fields of `w`, for the glue);
+//   and shareWords / handsWords: a wizard's bare hand (CONFIG.paths.hands) as a master says it.
 //
 // Plain modern American English; a line within 118 letters whatever the name (20 letters at most) —
 // scripts/bench/masters.node.mjs walks every script of every master over every state that changes a
@@ -41,14 +43,14 @@
 // not shown the stone (`w.shown`).
 //
 // w = {                              (built by the glue, src/ascent/ascent.js — DESIGN §8)
-//   master      this master's id ('warin' | 'idonea' | 'gervase' | 'basilia')
+//   master      this master's id ('warin' | 'idonea' | 'gervase' | 'basilia' | 'oswin')
 //   who         'Sir Warin' (masterWho)        · voice: his voice table (VOICES[master]; read if given)
 //   place       'the training yard' (his place, VOICES[master].place — the scripts' own lines name it)
 //   mentor      the man's mentor's id, or null · mentorWho: 'Dame Idonea' or null
 //   mentorPlace as another speaks of it: 'her stone house, in the wood west of the village' (VOICES[mentor].home)
 //   met         he has talked with THIS master before
 //   name        the man's name, or ''
-//   rank        his rank · stats: { ath|int|wis|inf: { level, xp } } · levels: { ath, int, wis, inf }
+//   rank        his rank · stats: { ath|int|wis|inf|mnd: { level, xp } } · levels: { ath, int, wis, inf, mnd }
 //   levelsToSquire   virtue levels still to win before Squire (a peasant's talk)
 //   title       his title's path id, or null (no mentor yet)
 //   learned     { <art id>: date } · keys: the six (art id | null) · firstEmptyKey: 1..6 | null
@@ -59,7 +61,7 @@
 //   teachable() → [art]: what THIS master can teach him now — his own kind's next, or nothing (paths.js
 //               teachable with `only` — live, read each time)
 //   upcoming()  → [{ art, path, virtue, level }]: his own kind's next, not yet in reach (paths.js upcoming)
-//   elsewhere() → [art]: what the OTHER three masters could teach him now, one each at most (live)
+//   elsewhere() → [art]: what the OTHER four masters could teach him now, one each at most (live)
 //   teach(art)  → { key: 1..6 | null } | false: the art learned (state.js learnArt) — null: all six keys full
 //   atBench(art) → bool (paths.js builtAtBench) · build(art): set to wait at the bench (state.js setArtToBuild)
 //   work(t)     → arc.js's work: { lines: [...], replies: [{ label, run }] } | null
@@ -77,21 +79,25 @@
 //
 // Each voice is a table of parts, each a line (a string), a list of lines, or a function of `f`, the
 // facts of the moment (facts() below): f.name, f.friend / f.Friend (his name, or the master's word for
-// him), f.Name, f.rank, f.squire, f.anRank, f.lv (the levels line), f.late, f.wounded, f.handsFrom,
-// f.anHandsFrom, f.handsNow, f.finer (finer outfits still to come at his rank), f.kingAt, f.village,
-// f.kingdom, f.shown, the title's f.title / f.Title / f.anTitle / f.V / f.level / f.tie / f.tieWords
-// (f.tie, the virtues level with the title's, is filled only in the warning and in the outfit after
-// the yes; and, in the warning, f.tieMine: the tie is decided by this master's own kind of fighting),
+// him), f.Name, f.rank, f.squire, f.anRank, f.lv (the levels line), f.late, f.wounded, f.handPower and
+// f.handWait (a wizard's bare hand: the share of a spell's strength it throws, and of its wait before it is
+// ready again — "seven tenths", "six tenths": CONFIG.paths.hands, at every rank), f.finer (finer outfits
+// still to come at his rank), f.kingAt, f.village, f.kingdom, f.shown, the title's f.title / f.Title /
+// f.anTitle / f.V / f.level / f.tie / f.tieWords (f.tie, the virtues level with the title's, is filled only
+// in the warning and in the outfit after the yes; and, in the warning, f.tieMine: the tie is decided by this
+// master's own kind of fighting — over a tie the warning's `title` is TWO lines, the virtues that stand
+// level and then the title: five virtues' names do not fit one line with it),
 // and f.m — the man's mentor as another master speaks of him: { id, who, he, He, him, his, home }.
 import { CONFIG, MASTER_ORDER, masterWho, masterOfPath, pathOfMaster } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
-import { PATHS, PATH_ORDER, FOCI, artById, artsOf, an, armorTier, rankStep, levelsOf, titleOf, inWords } from '../state/paths.js';
+import { PATHS, PATH_ORDER, FOCI, artById, artsOf, an, armorTier, levelsOf, titleOf, inWords } from '../state/paths.js';
 import { VOICE as warin } from './voices/warin.js';
 import { VOICE as idonea } from './voices/idonea.js';
 import { VOICE as gervase } from './voices/gervase.js';
 import { VOICE as basilia } from './voices/basilia.js';
+import { VOICE as oswin } from './voices/oswin.js';
 
-export const VOICES = { warin, idonea, gervase, basilia };
+export const VOICES = { warin, idonea, gervase, basilia, oswin };
 export const voiceOf = (id) => (Object.hasOwn(VOICES, id) ? VOICES[id] : null);
 
 // The owner's word on what is to come (IDEAS.md): one day a squire rides with his master to war in
@@ -116,6 +122,22 @@ const virtueOf = (pathId) => STAT_NAMES[PATHS[pathId].virtue];
 // "A", "A and B", "A, B and C"
 const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 const levelsLine = (n) => (n === 1 ? 'One more virtue level and you are a Squire.' : `${n} more virtue levels and you are a Squire.`);
+// how many masters take squires, as the narrator counts them: "five" (read from MASTER_ORDER, never typed)
+const MASTERS = inWords(MASTER_ORDER.length);
+
+// A share of one, as a master says it: "half", "seven tenths", "three quarters" — and a share that is no
+// round tenth, "sixty-five parts in a hundred".
+const SHARES = { 25: 'a quarter', 50: 'half', 75: 'three quarters' };
+export function shareWords(x) {
+  const h = Math.round(x * 100);
+  if (SHARES[h]) return SHARES[h];
+  if (h % 10 === 0) return h === 10 ? 'one tenth' : `${inWords(h / 10)} tenths`;
+  return `${inWords(h)} parts in a hundred`;
+}
+// A wizard's bare hand (CONFIG.paths.hands: any spell, at any rank — softer, and sooner ready again), in
+// words: the share of a spell's strength it throws, and the share of its wait before it is ready again.
+// Read each time it is asked, so a re-tuned config is said as it stands.
+export const handsWords = () => ({ power: shareWords(CONFIG.paths.hands.power), wait: shareWords(CONFIG.paths.hands.cooldown) });
 
 // ---------- names and places, for the scripts and the glue ----------
 export const whoOf = (w) => w.who || masterWho(w.master);
@@ -173,7 +195,7 @@ function mentorFacts(w) {
 function facts(w, v) {
   const name = w.name || '';
   const friend = name || v.friend;
-  const handsFrom = CONFIG.paths.handsFrom;
+  const hands = handsWords();
   return {
     name,
     friend,
@@ -185,9 +207,8 @@ function facts(w, v) {
     lv: levelsLine(w.levelsToSquire ?? 1),
     late: w.hour >= 20 || w.hour < 5,
     wounded: !!w.wounded,
-    handsFrom,
-    anHandsFrom: an(handsFrom),
-    handsNow: rankStep(w.rank) >= rankStep(handsFrom),
+    handPower: hands.power,
+    handWait: hands.wait,
     finer: armorTier(w.rank) < armorTier('King'), // (a Lord wears the finest there is, and a King a Lord's)
     kingAt: KING_AT,
     village: CONFIG.realm.village,
@@ -208,7 +229,7 @@ const begin = (w) => {
   return { v, who: whoOf(w), f: facts(w, v) };
 };
 
-// the three other masters, and where each is — never the workshop: Master Gervase's is "his glade"
+// the four other masters, and where each is — never the workshop: Master Gervase's is "his glade"
 async function others(t, w, v, f, who) {
   await t.say(who, v.othersLead(f));
   for (const id of MASTER_ORDER) if (id !== w.master) await t.say(who, `${masterWho(id)} keeps ${homeOf(id)}.`);
@@ -273,7 +294,7 @@ export async function offer(t, w) {
     const mine = CONFIG.masters[w.master].path;
     const would = titleFacts(titleOf(w.stats, null, mine), w, true);
     const W = v.warning({ ...f, ...would, tieMine: would.tie.length > 0 && would.title === mine });
-    for (const part of ['grows', 'deeds', 'neglect', 'title', 'follows']) await t.say(who, W[part]);
+    for (const part of ['grows', 'deeds', 'neglect', 'title', 'follows']) await sayAll(t, who, W[part]); // (over a tie, `title` is two lines)
     await t.say(who, W.six, { aside: KEYS_ASIDE });
     await t.say(who, W.one);
     await t.say(who, WAR);
@@ -323,7 +344,8 @@ export async function lesson(t, w, art) {
     await t.say(who, v.toBench(art, f), { aside: `Build the ${art.name} at ${benchFor(w, v, f)}.` });
     return art;
   }
-  // his first spell: the wand is handed with it (state.js learnArt) — what it is for, said before it is his
+  // his first spell: the wand is handed with it (state.js learnArt) — what it is for, and what his bare hand
+  // can do without it (any spell, at any rank: softer, and sooner ready again), said before it is his
   if (art.path === 'wizard' && firstOfKind) await sayAll(t, who, v.firstSpell(f));
   const got = w.teach(art);
   if (!got) return null;
@@ -480,11 +502,11 @@ export function ceremonyWords(masterId, name = '') {
 }
 
 // ---------- what the narrator says (toasts) ----------
-export const became = () => `You are a ${SQUIRE}. Four masters in the Brackenwood take squires: choose one as your mentor, for good. The Map (M) shows where.`;
-export const owes = () => 'You have no mentor yet. Four masters in the Brackenwood take squires: it is time you chose one. The Map (M) shows where.';
+export const became = () => `You are a ${SQUIRE}. ${cap(MASTERS)} masters in the Brackenwood take squires: choose one as your mentor, for good. The Map (M) shows where.`;
+export const owes = () => `You have no mentor yet. ${cap(MASTERS)} masters in the Brackenwood take squires: it is time you chose one. The Map (M) shows where.`;
 // one art or several, each from its own kind's master (One Kind Each): "Dame Idonea has a new art for you:
-// Frost Shard." / "New arts wait for you: Lunge from Sir Warin and Frost Shard from Dame Idonea." — three
-// or four at once name the masters only (the Character page names the arts)
+// Frost Shard." / "New arts wait for you: Lunge from Sir Warin and Frost Shard from Dame Idonea." — three,
+// four or five at once name the masters only (the Character page names the arts)
 const teacherOf = (art) => masterWho(masterOfPath(art.path));
 export function hasLesson(arts) {
   const list = [].concat(arts).filter(Boolean);
@@ -514,16 +536,17 @@ export function titleChanged(pathId) {
   const P = PATHS[pathId];
   return `You are ${an(P.name)} now: ${STAT_NAMES[P.virtue]} is your strongest virtue, and your outfit follows it.`;
 }
-// a rank risen past Squire (Knight, Lord): his outfit, a wizard's free hand, and his mentor's harder work
-export function risen(rank, { mentor = null, title = null, knowsSpell = false } = {}) {
-  if (!mentor || !title) return `You are ${an(rank)}, and still no one’s squire. Four masters in the Brackenwood take squires: choose your mentor.`;
+// a rank risen past Squire (Knight, Lord): his outfit, and his mentor's harder work. (Nothing of a wizard's
+// bare hand: it casts every spell from his first day — CONFIG.paths.hands — so no rank brings it. The glue
+// still hands `knowsSpell` in; it is read no more.)
+export function risen(rank, { mentor = null, title = null } = {}) {
+  if (!mentor || !title) return `You are ${an(rank)}, and still no one’s squire. ${cap(MASTERS)} masters in the Brackenwood take squires: choose your mentor.`;
   const coat = `${PATHS[title].name.toLowerCase()}’s outfit`;
-  const hands = knowsSpell && rank === CONFIG.paths.handsFrom ? ', and your bare hand can cast the lesser spells' : '';
   const who = masterWho(mentor);
-  return rank === 'Lord' ? `You are a Lord. Your ${coat} is the finest there is${hands} — and ${who} has work only a Lord can do.` : `You are ${an(rank)}. Your ${coat} is the heavier for it${hands} — and ${who} has harder work.`;
+  return rank === 'Lord' ? `You are a Lord. Your ${coat} is the finest there is — and ${who} has work only a Lord can do.` : `You are ${an(rank)}. Your ${coat} is the heavier for it — and ${who} has harder work.`;
 }
 export const crownWaits = (mentorId) =>
-  mentorId ? `${masterWho(mentorId)} is waiting ${voiceOf(mentorId).waitsAt}. There is a crown to be set on your head.` : 'There is a crown to be set on your head. First, choose your mentor among the four masters of the Brackenwood.';
+  mentorId ? `${masterWho(mentorId)} is waiting ${voiceOf(mentorId).waitsAt}. There is a crown to be set on your head.` : `There is a crown to be set on your head. First, choose your mentor among the ${MASTERS} masters of the Brackenwood.`;
 // an art just his: its key, or where to set one — "You have learned Lunge. Press 2 to use it."
 export function learnedLine(art, key, done = 'learned') {
   const where = key ? `Press ${key} to use it.` : 'Put it on a key on the Character page (Esc).';

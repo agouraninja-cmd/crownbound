@@ -50,7 +50,7 @@ import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
 import { createRats } from './combat/rats.js';
-import { CONFIG, rankProgress } from './state/config.js';
+import { CONFIG, rankProgress, masterWho } from './state/config.js';
 import { initConsole } from './proving/console.js';
 import { initAscent } from './ascent/ascent.js';
 import { millerAbed } from './scene/millerday.js';
@@ -178,7 +178,9 @@ player.onAttackSwing = () => {
 };
 
 // feet on the ground: a soft thud per step, a heavier one coming down from a leap
-player.onFootstep = (weight) => sfx.step(weight);
+player.onFootstep = (weight) => {
+  if (!player.silent) sfx.step(weight); // (hushed — the dragic's art — his feet make no sound)
+};
 player.onLand = (impact) => sfx.land(Math.min(impact / CONFIG.player.jumpSpeed, 1.3));
 // in the water (Highstrand's pond and stream): a splash going in, wading, ducking
 // under; a ripple and a swish for each stroke — the place draws the spray and rings
@@ -964,7 +966,7 @@ world.miller.onGreet = () => {
 const introductions = introParam !== '0';
 
 // ---------- the Ascension Arc (v5) ----------
-// The Four Paths, Sir Warin and his yard, the foes out along the east road and
+// The Five Paths, Sir Warin and his yard, the foes out along the east road and
 // the Coronation all live in src/ascent/ (ascent.js is their glue). main.js gives
 // it this handle and calls back from the loop, the swing, E, a death and a journey.
 const ascent = initAscent({
@@ -996,6 +998,10 @@ const ascent = initAscent({
   hour: () => skyClock().getHours(),
   introductions,
   insides, // the masters' places build their floors, rooms and guard boxes into it (src/scene/insides.js)
+  // the village's folk as minds (The Five Virtues: the dragic's Read Mind and Mind Speech — below, by the folk)
+  minds: () => folkMinds(),
+  mindRead: (m) => readFolkMind(m),
+  mindSpeak: (m) => speakToFolkMind(m),
 });
 
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
@@ -1511,6 +1517,62 @@ async function visit(n, how) {
 }
 const visitHer = (how) => visit(neighbour('flaxwife'), how);
 const visitFolk = (id, how) => visit(neighbour(id), how);
+
+// ---------- the folk as MINDS (The Five Virtues, 2026-12-14) ----------
+// The dragic's Read Mind hears what one of them is thinking, and his Mind Speech talks with a neighbor
+// who knows him from as far off as the art reaches — through a wall, or a shut door — with no walking up:
+// their own visit, said in the speech box where he stands. A villager's mind is heard and spoken to, never
+// taken (src/combat/arts.js: only a foe's can be). It pays nothing, as every talk pays nothing.
+function folkMinds() {
+  if (away) return [];
+  return NEIGHBOURS.map((n) => {
+    const at = n.body.at();
+    const known = n.known?.() ?? folkMet(n.id);
+    return { x: at.x, z: at.z, top: 1.6, person: true, folk: n.id, known, name: known ? n.cfg.name : (n.stranger ?? 'greet your neighbor').replace(/^greet /, '') };
+  });
+}
+const asName = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+function readFolkMind(m) {
+  const n = neighbour(m.folk);
+  if (!n) return;
+  const at = n.body.stance();
+  const thought = n.body.asleep?.() ? 'A dream. Nothing in it that you can follow.'
+    : at === 'within' ? 'The fire, the pot over it, and the door barred for the night.'
+      : at === 'work' ? 'The work in hand, and how much daylight is left for it.'
+        : at === 'afoot' ? 'Where they are going, and what they will do when they get there.'
+          : 'Nothing much: tired feet, and the day winding down.';
+  callOut(asName(m.name), thought, { seconds: 6, aside: m.known ? 'Heard in a mind. And, somewhere in it, you: a neighbor known by name.' : 'Heard in a mind. They do not know your face yet.' });
+}
+async function speakToFolkMind(m) {
+  const n = neighbour(m.folk);
+  if (!n || visiting || abed() || sleeping) return;
+  const b = n.body;
+  if (!(n.known?.() ?? folkMet(n.id))) {
+    toast('You do not know that mind well enough to speak into it. Meet them first.', '');
+    return;
+  }
+  if (b.asleep?.()) {
+    toast(`${n.cfg.name} is asleep. You find only a dream.`, '');
+    return;
+  }
+  visiting = true;
+  player.setEnabled(false);
+  player.invulnerable = true; // nothing bites a man mid-sentence
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    const st = b.stance();
+    const at = n.talksAt.includes(st) ? st : n.talksAt.includes('door') ? 'door' : n.talksAt[n.talksAt.length - 1];
+    const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, ...n.now() };
+    await runTalk((t) => n.words.visit(t, { at, now }), { onVoice: (who, on) => b.speaking?.(on), you: () => heroName() || 'You' });
+  } finally {
+    if (!abed()) player.invulnerable = false;
+    setTimeout(() => {
+      visiting = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
+  }
+}
 
 // A knock at a householder's shut door. They come to none (that is the three
 // elders'): he steps up and raps, and is answered through the door — abed, or
@@ -2436,7 +2498,7 @@ function stepAway(dt) {
   stepCandle(dt);
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos);
-  player.mesh.group.visible = !orbitCam.crowded();
+  player.mesh.group.visible = !orbitCam.crowded() && !player.shaped; // (shaped: another body is drawn in his place)
   away.update(dt, player.pos, camera, { sitting: seatedAt?.kind === 'sit' ? seatedAt.spot.id : null }); // (the theater's seats: what he sits in)
   stepStage();
   stepScholars(dt);
@@ -3354,6 +3416,15 @@ try {
 } catch {
   // the word is only lost
 }
+// …and once, the first time it is opened after The Five Virtues: the fifth virtue and the fifth master
+try {
+  if (!localStorage.getItem('crownbound_five_told') && !opening) {
+    localStorage.setItem('crownbound_five_told', '1');
+    setTimeout(() => toast(`New: a fifth virtue, ${STAT_NAMES.mnd}, and a fifth master — ${masterWho('oswin')}, in the wood north-west of the village. Sorcery is the Wizard’s now, and ${masterWho('basilia')} teaches the Dragic’s arts.`, 'gold'), 7000);
+  }
+} catch {
+  // the word is only lost
+}
 
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
@@ -3493,7 +3564,7 @@ if (PROVING) {
       away?.setHorse?.(ownsHorse());
       horseChangedHere();
     },
-    ascent, // the Four Paths and the Ascension (src/proving/ascentCommands.js)
+    ascent, // the Five Paths and the Ascension (src/proving/ascentCommands.js)
   });
 }
 
@@ -3595,7 +3666,7 @@ function step(dt) {
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
-  player.mesh.group.visible = !orbitCam.crowded();
+  player.mesh.group.visible = !orbitCam.crowded() && !player.shaped; // (shaped: another body is drawn in his place)
   world.update(dt, player.pos, camera);
 }
 

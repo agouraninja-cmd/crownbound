@@ -20,14 +20,15 @@ import { CONFIG } from '../state/config.js';
 import { aiClient, aiReady, noteTrouble } from './line.js';
 
 const COST_STORAGE = 'crownbound_sage_cost'; // the last judgment's true cost (the device's, outside the save)
-export const VIRTUES = ['ath', 'int', 'wis', 'inf'];
+export const VIRTUES = ['ath', 'int', 'wis', 'inf', 'mnd'];
 
 // Kept short on purpose: the prompt is most of what a judgment costs.
 const JUDGMENT = `Sort a real-world task from a life-RPG by the virtue it trains:
 ath — Athleticism: gym, lifting, sport, running, physical labor
-int — Intelligence: planning, strategy, discipline, habits, judgment, personal finance
+int — Intelligence: strategy, judgment, solving problems, decisions, personal finance
 wis — Wisdom: learning, studying, coursework, reading, writing, coding
 inf — Influence: business, clients, outreach, networking, leadership, family and friends
+mnd — Mindfulness: making the bed, meditating, planning the day, eating well, showering, chores, journaling, discipline, habits
 Most tasks train one. Add a second only when the task plainly trains it too (tennis with a client: ath inf), the most-trained first.
 Reply with only the keys, separated by spaces.`;
 

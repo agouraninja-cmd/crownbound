@@ -388,7 +388,7 @@ export function createArc({ scene, player, foes, fx, colliders, groundAt, hooks,
 
   // one of them has died: was it the last of its band — or the one the rest stood by?
   function died(f) {
-    if (f.side === 'ally') return;
+    if ((f.own ?? f.side) === 'ally') return; // (own: a foe whose mind he held dies as one of its band)
     if (!TASKS.includes(f.band) || taskState(f.band) !== 'taken') return;
     // a man who has fallen finishes nothing — not by the last of his burns or his springald's quarrels, nor by
     // his militia, in the breath before he wakes at home: the band is whole again when he comes back, and

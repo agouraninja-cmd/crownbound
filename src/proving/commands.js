@@ -386,7 +386,7 @@ export const COMMANDS = [
     name: 'rank',
     group: 'Virtues and rank',
     usage: `rank ${CONFIG.ranks.map((r) => r.title.toLowerCase()).join(' | ')}`,
-    about: 'Set the four virtues’ levels so they add up to that rank. King sets off the Coronation.',
+    about: 'Set the five virtues’ levels so they add up to that rank. King sets off the Coronation.',
     run([word]) {
       const title = (word ?? '').toLowerCase();
       const rank = CONFIG.ranks.find((r) => r.title.toLowerCase() === title);
@@ -406,7 +406,7 @@ export const COMMANDS = [
     name: 'level',
     group: 'Virtues and rank',
     usage: 'level <virtue> <number>',
-    about: 'Set one virtue’s level (ath, int, wis, inf). The rank follows.',
+    about: `Set one virtue’s level (${Object.keys(STAT_NAMES).join(', ')}). The rank follows.`,
     run([virtue, word]) {
       const key = virtueKey(virtue);
       const level = wholeNumber(word, 'A level', 1, 99);
@@ -1232,7 +1232,7 @@ export const COMMANDS = [
   },
 
   // ----- starting over -----
-  // ----- the Four Paths and the Ascension (v5): src/proving/ascentCommands.js -----
+  // ----- the Five Paths and the Ascension (v5; five since The Five Virtues): src/proving/ascentCommands.js -----
   ...ascentCommands({ fail }),
 
   {

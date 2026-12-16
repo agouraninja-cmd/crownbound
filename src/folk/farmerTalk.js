@@ -202,7 +202,7 @@ export async function introduce(t, { at, now }) {
     await t.say(name, 'Come by when you like. I’m at the fence most of the day, and on my bench in the evening.', { replies: [`Goodbye, ${name}.`] });
     return;
   }
-  const want = await t.say(name, 'I could use a pair of hands on it, if they come with a head. Paid by the day. And I’d teach you the work.', {
+  const want = await t.say(name, `I could use a hand, if it comes with a head. ${cap(count(FARM.wage))} coins a day, ${count(FARM.harvestPay)} at harvest. I’d teach you the work.`, {
     replies: ['I’d be glad of the work.', `Not just now. Goodbye, ${name}.`],
   });
   if (want !== 0) return;

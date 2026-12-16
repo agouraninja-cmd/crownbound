@@ -8,7 +8,7 @@ import { glowSprite } from '../scene/sprites.js';
 import { daylight } from '../scene/daylight.js';
 import { buildKnight } from '../scene/trainingYard.js';
 
-// The four masters' bodies (The Four Masters; DESIGN §5, §9): Sir Warin as v5 built him (trainingYard.js
+// The five masters' bodies (The Four Masters, five since The Five Virtues; DESIGN §5, §9): Sir Warin as v5 built him (trainingYard.js
 // buildKnight), and three more built the way he is — the village's own rigs (a man of man.js, a woman of
 // figure.js), their dress hung on the rig's own joints and folded with the rest into ONE skin (skin.js), so a
 // master costs one draw call standing (and one in the sun's shadow pass), as a householder does.
@@ -18,7 +18,10 @@ import { buildKnight } from '../scene/trainingYard.js';
 //   Master Gervase   the artificer: a man of man.js, stooped from his bench; an umber cote under a scorched leather
 //                    over-cote, a soot felt cap, a grizzled beard, a glove, a satchel of drawings, a set square,
 //                    a reading-stone on a cord, great compasses at his hip. His mallet.
-//   Lady Basilia     the sorcerer: a woman of figure.js; a murrey gown, a black mantle lined with vair, the white
+//   Elder Oswin      the meric (The Five Virtues): a man of man.js; a long moss-green gown to his shins, a rope
+//                    girdle, a seed pouch, herbs in his girdle, white hair and a long white beard; he leans on his
+//                    staff (chores.js `lean`), talking or not, and keeps both hands on it as he turns to a man
+//   Lady Basilia     the dragic (the sorcerer, until The Five Virtues): a woman of figure.js; a murrey gown, a black mantle lined with vair, the white
 //                    barbette and fillet, her hair in a gold net, gilt at her girdle. Fire in her open palm.
 //
 // buildMasterBody(id, { seed }) → { id, group, rig, anim, height, idle, talk, extras, station, blow() }
@@ -32,6 +35,7 @@ import { buildKnight } from '../scene/trainingYard.js';
 //            Both are the master's own (frozen): add the owner's to a copy — anim.update(dt, { ...body.idle, gaze, speak })
 //   extras   the things shown and hidden, each costing its draws only while shown (they hang on the rig's joints):
 //            idonea { lanternStaff, lantern, lanternHalo } · gervase { mallet } · basilia { flame, flameHalo } · warin {}
+//            · oswin { staff } (in his hands whenever he is drawn: he leans on it idle and talking alike)
 //   station  what his intents want of the place, in his own frame (STATIONS below): the place builds it so
 //   blow()   the sound of a blow of his that landed since it was last asked — 'tap' (the mallet), 'knock' (his
 //            three raps: sfx.knock) — or null. Ask each step after anim.update and play it as householder.js plays
@@ -40,11 +44,11 @@ import { buildKnight } from '../scene/trainingYard.js';
 // Whoever owns a master (src/ascent/mentors.js) stands the group at his post, on the floor there; turns him to the
 // one he talks with (the head alone gives up past ~1.8 rad off his facing); and passes gaze within his watch.
 
-export const MASTER_BODIES = ['warin', 'idonea', 'gervase', 'basilia'];
+export const MASTER_BODIES = ['warin', 'idonea', 'gervase', 'basilia', 'oswin'];
 
 // How tall each is built: the two women and the stooped man stand about level with the player (his crown 1.53 above
 // his feet), Sir Warin a little over (buildKnight's own 1.1).
-const SIZE = { idonea: 1.1, gervase: 1.05, basilia: 1.1 };
+const SIZE = { idonea: 1.1, gervase: 1.05, basilia: 1.1, oswin: 1.06 };
 const STOOP = 0.1; // Master Gervase's back, bent over a bench all his life (radians)
 
 // What each master's intents want of the place, in his own frame — in metres, whatever his size: `ahead` before
@@ -53,6 +57,7 @@ const STOOP = 0.1; // Master Gervase's back, bent over a bench all his life (rad
 // furniture here as a solid and fails if a hand misses it, or anything of him goes into it.
 export const STATIONS = {
   warin: {}, // (as v5: he stands at his post; nothing before him)
+  oswin: {}, // (he leans on his staff by his spring: nothing before him either)
   idonea: {
     // her idle (`read`): a book open on a lectern before her, her palms on its two pages; every 7 s her right hand
     // turns a page over to the left. A desk sloped up away from her, on a stand. Her forearms come down to the book
@@ -332,7 +337,7 @@ function buildGervase(seed) {
   return { rig, anim, height, idle: { chore: 'peg' }, talk: {}, extras: { mallet } };
 }
 
-// ===================== Lady Basilia, the sorcerer =====================
+// ===================== Lady Basilia, the dragic (v5's sorcerer) =====================
 const BASILIA_LOOK = {
   gown: 0x5c1d31, // murrey: a deep red-purple
   smock: 0xefe7d3,
@@ -401,14 +406,94 @@ function buildBasilia(seed) {
   return { rig, anim, height, idle: { chore: 'tend' }, talk: { light: true }, extras: { flame, flameHalo }, after };
 }
 
+// ===================== Elder Oswin, the meric (The Five Virtues, 2026-12-14) =====================
+// An old man who grows things: a long moss-green gown over his cote, a rope girdle, a pouch of seeds at his
+// hip, a hood thrown back on his shoulders, white hair and a long white beard. He leans on his staff by his
+// spring, and goes on leaning on it while he talks.
+const OSWIN_LOOK = {
+  tunic: 0x5d7a4a, // moss-green wool, long worn
+  hood: 0x48603a,
+  hose: 0x5a4e3c,
+  shoe: 0x3a2e22,
+  belt: 0xb8a57a, // a rope girdle
+  leather: 0x6a5238,
+  skin: 0xc99a72,
+  beard: 0xe6e2d8,
+  brow: 0xcfcabe,
+  hair: 0xe6e2d8,
+  lips: 0x94604e,
+  head: 'bare',
+  chin: 'long',
+  cape: true, // (his hood, down on his shoulders)
+  pads: false,
+  palm: false,
+  apron: null,
+  sleeves: 'long',
+};
+// One ring of his gown's skirt, in the frame of his hips: at a height y, half as wide as `side`, standing `front`
+// out before him and `back` behind (a skirt hangs wider before a man than behind him: his knees come forward).
+function gownRing(y, side, front, back) {
+  const pts = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const z = Math.cos(a);
+    pts.push([Math.sin(a) * side, y, z * (z > 0 ? front : back)]);
+  }
+  return pts;
+}
+function buildOswin(seed) {
+  const rig = buildMan(OSWIN_LOOK);
+  for (const k of THATCHERS) rig[k].removeFromParent();
+  const { chest, body } = rig;
+  const GOWN = OSWIN_LOOK.tunic;
+  wear(rig, body, (g) => {
+    // The skirt of his gown, from his girdle to his shins. It hangs from his hips and does not move with his legs,
+    // so it is cut to hold them wherever they go as he steps round to a man (man.js lifts a knee 0.21 before his
+    // hips, and sets a foot 0.17 out to a side — scripts/bench/bodies.node.mjs steps him and fails if a leg shows
+    // through): out over his knees, then nearly plumb to its hem.
+    const top = gownRing(0.07, 0.18, 0.143, 0.143);
+    const knee = gownRing(-0.22, 0.245, 0.255, 0.18);
+    const hem = gownRing(-0.4, 0.262, 0.272, 0.21);
+    g.add(mesh(hull([...top, ...knee]), GOWN));
+    g.add(mesh(hull([...knee, ...hem]), tone(GOWN, 0.93)));
+    g.add(mesh(hull([...gownRing(-0.4, 0.266, 0.276, 0.214), ...gownRing(-0.425, 0.268, 0.278, 0.216)]), tone(GOWN, 0.72))); // its hem, dark with the grove's wet
+    // his rope girdle's two ends, knotted at his left and hanging down the gown's front
+    g.add(mesh(box(0.034, 0.03, 0.03), OSWIN_LOOK.belt, { x: 0.075, y: 0.085, z: 0.156 }));
+    bar(g, [0.07, 0.08, 0.158], [0.062, -0.13, 0.213], 0.016, OSWIN_LOOK.belt);
+    bar(g, [0.085, 0.08, 0.158], [0.1, -0.08, 0.2], 0.016, tone(OSWIN_LOOK.belt, 0.9));
+    // a pouch of seeds at his right hip, and a bunch of herbs tucked in his girdle on the left
+    g.add(mesh(box(0.07, 0.1, 0.06), 0x8a6a42, { x: -0.212, y: -0.03, z: 0.05 }));
+    g.add(mesh(box(0.074, 0.03, 0.064), 0x6a5238, { x: -0.212, y: 0.02, z: 0.05 }));
+    bar(g, [-0.2, 0.085, 0.04], [-0.21, 0.03, 0.05], 0.012, 0x6a5238); // (its thong, over the girdle)
+    bar(g, [0.172, 0.1, 0.1], [0.215, -0.07, 0.115], 0.03, 0x5f8a45, 0.02);
+    bar(g, [0.19, 0.1, 0.085], [0.235, -0.04, 0.09], 0.02, 0x7aa860, 0.016);
+  });
+  wear(rig, chest, (g) => {
+    // a sprig of something green pinned at his breast
+    bar(g, [-0.03, 0.31, 0.128], [0.02, 0.21, 0.134], 0.012, 0x4f8a3a);
+    g.add(mesh(box(0.045, 0.03, 0.01), 0x6aa84a, { x: 0.03, y: 0.215, z: 0.138, rz: 0.5, shadow: false }));
+  });
+  const chores = createChores(rig, MAN_D);
+  // His staff never leaves his hands. The village's `lean` is a chore done standing still: a man who steps lets go
+  // of it (and its staff is put away till he stands again) — and a master is turned to whoever speaks to him. So
+  // the layer his animator is handed is told he stands still, always: he shuffles round on his feet with both hands
+  // on his staff, as an old man does. (He is never walked anywhere: mentors.js sets him down.)
+  const leaning = Object.create(chores);
+  leaning.step = (dt, want, state) => chores.step(dt, want, { ...state, still: true });
+  const { anim, height } = finish(rig, { size: SIZE.oswin, woman: false, chores: leaning, seed, stoop: 0.06 });
+  rig.chores = chores; // (the layer itself: blow() asks it)
+  const staff = chores.toolOf('staff').group;
+  return { rig, anim, height, idle: { chore: 'lean' }, talk: { chore: 'lean' }, extras: { staff } };
+}
+
 // ===================== Sir Warin, the swordsman =====================
 function buildWarin(seed) {
   const knight = buildKnight({ seed });
   return { rig: knight.rig, anim: knight.anim, height: knight.height, idle: {}, talk: {}, extras: {} };
 }
 
-const BUILDERS = { warin: buildWarin, idonea: buildIdonea, gervase: buildGervase, basilia: buildBasilia };
-const SEEDS = { warin: 77, idonea: 11, gervase: 37, basilia: 23 }; // (Sir Warin's is trainer.js's own)
+const BUILDERS = { warin: buildWarin, idonea: buildIdonea, gervase: buildGervase, basilia: buildBasilia, oswin: buildOswin };
+const SEEDS = { warin: 77, idonea: 11, gervase: 37, basilia: 23, oswin: 53 }; // (Sir Warin's is trainer.js's own)
 
 // The animator stepped as before, then what is the master's own (`after`). And given no gaze, a master at the work of
 // his idle keeps his eyes on it (his station's `eyes`) — a reader on her page — till someone comes within his watch.

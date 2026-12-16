@@ -1,14 +1,21 @@
 import * as THREE from 'three';
 import { createPuffs } from '../scene/particles.js';
 import { glowSprite } from '../scene/sprites.js';
+import { clone as cloneFigure } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mesh, bake, tone } from '../scene/meshUtils.js';
 import { IRON, WOOD, WOOD_DARK, ROPE } from '../scene/kit.js';
+import { buildFoe, disposeFoe } from './foeMesh.js';
 
 // What the arts look like (src/combat/arts.js decides what they DO). Everything
 // here is cheap and makes no light of its own: two puff pools (one that glows,
 // one that veils), a handful of pooled glow billboards, unlit rings and blades
 // of light, a few lightning lines, and the small solid things an artificer
 // leaves on the ground. No post-processing, no lights — the perf rule holds.
+//
+// The Five Virtues (2026-12-14): the dragic's shadow and the meric's green — vines and a grove on the
+// ground, a thorn that stabs up, stones thrown by thought, the glow about a man who holds an element, the
+// shape he puts on (a foe's own body, built for him: foeMesh.js) and the copies of his own figure that are
+// his false selves and the husk he leaves when he wears another's body.
 
 const C = (hex) => new THREE.Color(hex);
 
@@ -33,6 +40,19 @@ export const LOOKS = {
   pot: { core: 0xff9a3a, a: C(0x6a6258), b: C(0x3a3632) },
   caltrops: { core: 0x8a8a90, a: C(0xb0b0b8), b: C(0x60606a) },
   snare: { core: 0x8a8a90, a: C(0xb0b0b8), b: C(0x60606a) },
+  // the dragic's: shadow (a step, a hush, a mind taken), a mind touched, the aura's burst, a stone thrown by thought
+  shadow: { core: 0x8a5cd0, a: C(0xb89aff), b: C(0x2a1050) },
+  mind: { core: 0xd0b8ff, a: C(0xf0e6ff), b: C(0x7a4ad0) },
+  aura: { core: 0x9a4ae0, a: C(0xe0c0ff), b: C(0x3a0a70) },
+  stone: { core: 0xa8a090, a: C(0xc0b8a8), b: C(0x6a6458) },
+  // the meric's: seeds and vines, a grove, healing — and the four things he takes into his body
+  seed: { core: 0xc8e070, a: C(0xe0f0a0), b: C(0x5a8a2a) },
+  vines: { core: 0x7ac050, a: C(0xb8e888), b: C(0x2f6a22) },
+  grove: { core: 0x8ad868, a: C(0xd0f8b0), b: C(0x3a8a30) },
+  heal: { core: 0xb8f0a0, a: C(0xf0ffe0), b: C(0x58b858) },
+  wood: { core: 0x8ab858, a: C(0xc8e898), b: C(0x4a6a28) },
+  water: { core: 0x78c0f0, a: C(0xd8f0ff), b: C(0x2a68b8) },
+  wave: { core: 0x78c0f0, a: C(0xe8f8ff), b: C(0x2a68b8) },
 };
 const lookOf = (name) => LOOKS[name] ?? LOOKS.spark;
 
@@ -147,6 +167,51 @@ function springaldMesh() {
   head.name = 'head';
   g.add(head);
   return g;
+}
+
+// a stone the size of a fist, for the Unseen Hand
+function stoneMesh() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.DodecahedronGeometry(0.13, 0), 0x8a8478, { ry: 0.4 }));
+  return bake(g) ?? g;
+}
+
+// a thorn as long as a spear: built pointing up from the ground it comes out of, a pace tall (scaled to its foe)
+function thornMesh() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.ConeGeometry(0.09, 1, 5), 0x4f7a34, { y: 0.5 }));
+  g.add(mesh(new THREE.ConeGeometry(0.035, 0.22, 4), 0x6a9a44, { x: 0.07, y: 0.32, rz: -0.9, shadow: false }));
+  g.add(mesh(new THREE.ConeGeometry(0.03, 0.18, 4), 0x6a9a44, { x: -0.06, y: 0.55, rz: 0.9, shadow: false }));
+  return bake(g) ?? g;
+}
+
+// vines up out of a round of ground: arched stems and a few leaves, one merged mesh (its own, as a scatter of
+// caltrops is)
+function vinesMesh(radius, seed, tall = 1) {
+  const g = new THREE.Group();
+  let s = seed * 7919 + 104729;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const stem = new THREE.CylinderGeometry(0.022, 0.034, 1, 4);
+  const leaf = new THREE.ConeGeometry(0.07, 0.16, 3);
+  const n = Math.round(10 + radius * 5);
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = Math.sqrt(rnd()) * radius * 0.94;
+    const x = Math.cos(a) * d;
+    const z = Math.sin(a) * d;
+    const h = (0.35 + rnd() * 0.6) * tall;
+    const lean = 0.25 + rnd() * 0.6;
+    const yaw = rnd() * Math.PI * 2;
+    const green = tone(0x3f6a2a, 0.85 + rnd() * 0.5);
+    // two lengths, the upper bent over: an arch of vine
+    const low = mesh(stem, green, { x, y: h * 0.25, z, ry: yaw, rz: lean * 0.4, shadow: false });
+    low.scale.y = h * 0.5;
+    const top = mesh(stem, green, { x: x + Math.cos(yaw) * h * 0.18, y: h * 0.62, z: z - Math.sin(yaw) * h * 0.18, ry: yaw, rz: lean * 1.3, shadow: false });
+    top.scale.y = h * 0.45;
+    g.add(low, top);
+    if (rnd() < 0.7) g.add(mesh(leaf, tone(0x5a9a3a, 0.9 + rnd() * 0.4), { x: x + Math.cos(yaw) * h * 0.3, y: h * 0.8, z: z - Math.sin(yaw) * h * 0.3, rx: rnd() * 3, rz: rnd() * 3, shadow: false }));
+  }
+  return bake(g) ?? g;
 }
 
 export function createArtFx(scene) {
@@ -324,16 +389,23 @@ export function createArtFx(scene) {
     } else if (kind === 'springald') {
       group.add(copyOf('springald', springaldMesh));
       head = group.getObjectByName('head');
+    } else if (kind === 'vines') {
+      group.add(vinesMesh(radius, seed++, 1));
+    } else if (kind === 'grove') {
+      group.add(vinesMesh(radius, seed++, 0.45));
     }
     root.add(group);
-    const disc = kind === 'fire' ? groundDisc(x, y, z, radius, 0x2a1408, 0.5) : kind === 'caltrops' ? groundDisc(x, y, z, radius, 0x3a332a, 0.22) : null;
+    const disc = kind === 'fire' ? groundDisc(x, y, z, radius, 0x2a1408, 0.5)
+      : kind === 'caltrops' ? groundDisc(x, y, z, radius, 0x3a332a, 0.22)
+        : kind === 'grove' ? groundDisc(x, y, z, radius, 0x4a8a3a, 0.26)
+          : kind === 'vines' ? groundDisc(x, y, z, radius, 0x2a3a1a, 0.2) : null;
     return {
       group,
       head,
       remove() {
         root.remove(group);
-        // (the scatter's geometry is its own; a snare's and a springald's are the shared patterns')
-        if (kind === 'caltrops') group.traverse((o) => o.geometry?.dispose());
+        // (a scatter's geometry is its own — caltrops, vines; a snare's and a springald's are the shared patterns')
+        if (kind === 'caltrops' || kind === 'vines' || kind === 'grove') group.traverse((o) => o.geometry?.dispose());
         if (disc) {
           root.remove(disc);
           disc.material.dispose();
@@ -342,9 +414,107 @@ export function createArtFx(scene) {
     };
   }
 
+  // ---- a thorn that stabs up out of the ground, stands a breath, and sinks again ----
+  const thorns = [];
+  function spike(x, y, z, tall = 1.4, life = 0.7) {
+    const m = copyOf('thorn', thornMesh);
+    m.position.set(x, y, z);
+    m.rotation.y = Math.random() * Math.PI * 2;
+    m.scale.set(1, 0.01, 1);
+    root.add(m);
+    thorns.push({ m, tall, life, age: 0 });
+  }
+
+  // ---- the glow about a man who holds an element in his body, or goes unheard ----
+  let aura = null; // { s, look }
+  let auraT = 0;
+  function setAura(look) {
+    if (!look) {
+      if (aura) freeGlow(aura.s);
+      aura = null;
+      return;
+    }
+    if (!aura) aura = { s: takeGlow(lookOf(look).core, 2.2, 0.3), look };
+    aura.look = look;
+    aura.s.material.color.set(lookOf(look).core);
+  }
+
+  // ---- another shape for him to wear: a foe's own body, built for him (given back by remove()) ----
+  function form(kind) {
+    const body = buildFoe(kind, { seed: 1, look: 0 });
+    root.add(body.group);
+    return {
+      body,
+      remove() {
+        root.remove(body.group);
+        disposeFoe(body);
+      },
+    };
+  }
+
+  // ---- a copy of his own figure, as it stands this moment: a false self (ghostly), or the husk he leaves
+  // when he wears another's body. It shares his geometry; a ghost's materials are its own, and given back.
+  function double(figure, ghostly) {
+    const group = cloneFigure(figure);
+    group.visible = true;
+    const mine = new Map();
+    if (ghostly) {
+      group.traverse((o) => {
+        if (!o.material) return;
+        const swapOne = (mat) => {
+          if (!mine.has(mat)) {
+            const c = mat.clone();
+            c.transparent = true;
+            c.opacity = 0.55;
+            c.depthWrite = false;
+            mine.set(mat, c);
+          }
+          return mine.get(mat);
+        };
+        o.material = Array.isArray(o.material) ? o.material.map(swapOne) : swapOne(o.material);
+        o.castShadow = false;
+      });
+    }
+    root.add(group);
+    return {
+      group,
+      place(x, y, z, yaw, opacity) {
+        group.position.set(x, y, z);
+        group.rotation.y = yaw;
+        if (ghostly && opacity !== undefined) for (const c of mine.values()) c.opacity = opacity;
+      },
+      remove() {
+        root.remove(group);
+        for (const c of mine.values()) c.dispose();
+        mine.clear();
+      },
+    };
+  }
+
   function update(dt, player) {
     glow.update(dt);
     veil.update(dt);
+    for (let i = thorns.length - 1; i >= 0; i--) {
+      const t = thorns[i];
+      t.age += dt;
+      const k = t.age / t.life;
+      if (k >= 1) {
+        root.remove(t.m);
+        thorns.splice(i, 1);
+        continue;
+      }
+      // up in a tenth of its life, held, and down again at the end
+      const up = k < 0.12 ? k / 0.12 : k > 0.75 ? Math.max(0, (1 - k) / 0.25) : 1;
+      t.m.scale.set(1, Math.max(0.01, up * t.tall), 1);
+    }
+    if (aura && player) {
+      auraT += dt;
+      aura.s.position.set(player.pos.x, player.pos.y + 0.8, player.pos.z);
+      const sz = 2.1 + 0.25 * Math.sin(auraT * 3.1);
+      aura.s.scale.set(sz, sz, 1);
+      aura.s.material.opacity = 0.24 + 0.08 * Math.sin(auraT * 2.3);
+      if (Math.random() < dt * 9) trail(player.pos.x + (Math.random() - 0.5) * 0.7, player.pos.y + 0.3 + Math.random() * 1.1, player.pos.z + (Math.random() - 0.5) * 0.7, aura.look, 0.2);
+    }
     for (let i = flashes.length - 1; i >= 0; i--) {
       const f = flashes[i];
       f.age += dt;
@@ -414,6 +584,15 @@ export function createArtFx(scene) {
       root.add(p);
       return p;
     },
+    stone: () => {
+      const p = copyOf('stone', stoneMesh);
+      root.add(p);
+      return p;
+    },
+    spike,
+    setAura,
+    form,
+    double,
     lightning,
     sparks,
     trail,
