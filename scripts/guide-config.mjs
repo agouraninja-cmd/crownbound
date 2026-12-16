@@ -39,7 +39,7 @@ const pathList = PATH_ORDER.map((id) => ({
 const artPieces = Object.fromEntries(ARTS.map((a) => [a.id, a.does]));
 const foci = FOCUS_ORDER.map((id) => ({ id, name: FOCI[id].name, power: FOCI[id].power, cooldown: FOCI[id].cooldown, cost: FOCI[id].cost }));
 
-// Highstrand University, as the catalogue has it: the ten peaks round their ring and what is taught there
+// Highstrand University, as the catalogue has it: the ten colleges on the mountain and what is taught there
 const university = {
   peaks: RING.map((id) => ({ id, name: CAMPUSES[id].name, plain: CAMPUSES[id].plain, about: CAMPUSES[id].about })),
   majors: MAJORS.filter((m) => m.open).length,
@@ -61,4 +61,4 @@ const university = {
 };
 
 const { realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, sage, voices, lock, travel, paths, arc, minds } = CONFIG;
-console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, blimp: travel.blimp, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, farming: { rules: RULES.length, perJob: rulesOf(FARMING_JOBS[0]).length }, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })), paths, arc, minds, masters, pathList, artPieces, foci }));
+console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, vow, lock, university, travel: { horse: travel.horse, ride: travel.ride, seconds: travel.seconds }, sage: { model: sage.model, maxCents: sage.maxCents }, voices: { perDay: voices.perDay, maxCents: voices.maxCents, memory: voices.memory }, farming: { rules: RULES.length, perJob: rulesOf(FARMING_JOBS[0]).length }, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })), paths, arc, minds, masters, pathList, artPieces, foci }));

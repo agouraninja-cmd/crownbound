@@ -739,7 +739,7 @@ function drawPlan(view, info) {
 
 // peak: the peak of Highstrand he is on (the peaks' sheet is shown), else null (home's plan, as it always was)
 function defaultCaption(peak = null) {
-  if (peak) return 'Hover over a place, or a peak of Highstrand, to read about it. The road down the mountain leaves from the Commons; the bridges and the blimp join the peaks.';
+  if (peak) return 'Explore Highstrand on foot, or use a crystal console to travel between the marked stops. Hover to see what’s nearby.';
   return 'Hover over a place to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
 }
 
@@ -754,7 +754,6 @@ function hereMark(at) {
 // the roads row: where he can go from here, on foot or (with a horse) riding
 function roadsHtml(travel) {
   if (!travel) return '';
-  // on a peak of Highstrand other than the Commons: no road down from here (the bridges and the blimp are the ways)
   if (!travel.destinations.length) return travel.note ? `<div class="map-roads"><h3>The roads</h3><p class="map-road-hint">${travel.note}</p></div>` : '';
   const rows = travel.destinations
     .map((d) => `<div class="map-road"><span class="map-road-to">${d.name}</span>
@@ -789,11 +788,11 @@ export function renderMap(body, info) {
   // at the university there is no plan of home to show: where he is, and the roads, instead
   // (at Hollin Cross, out at the east road's end, the plan opens on the road)
   if (at === 'hollin' && !planViewChosen) planView = 'road';
-  // at the university: the Peaks of Highstrand beside the realm (src/ui/peaksmap.js), the peak he is on marked
+  // at the university: the mountain diagram beside the realm, nearest console marked
   const peak = at === 'campus' ? info.travel?.peak ?? 'commons' : null;
   const uniSide = () => `<h2>Highstrand University</h2>
-          ${peaksSvg(peak, { id: 'pk-map' })}
-          <p class="map-away">You are on ${peakFull(peak)}. ${CAMPUSES[peak]?.about ?? ''}</p>`;
+          <div class="transit-sheet">${peaksSvg(info.travel.nearest?.id ?? peak, { stations: info.travel.stations, home: info.travel.home })}</div>
+          <p class="map-away">Nearest console · ${info.travel.nearest?.name ?? peakFull(peak)}</p>`;
   const paint = () => {
     const side = at !== 'campus'
       ? `<h2>${planView === 'road' ? 'The East Road' : CONFIG.realm.village}</h2>

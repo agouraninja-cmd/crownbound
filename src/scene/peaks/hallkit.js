@@ -689,9 +689,32 @@ export function raiseHall(P, hall, placement, style = {}) {
   }
 
   // ---------- the roof ----------
+  // From the ridge, keep the same roof silhouettes over simplified timber
+  // elevations. Hide the deep window frames, stairs and individual shingles.
+  const distant = style.timber && roofStyle ? new THREE.Group() : null;
   let roofHeight = 0;
   if (roofStyle) {
+    const firstRoofPiece = shell.children.length;
     roofHeight = ROOFS[roofStyle](shell, plan.roofRect, pal, rng);
+    if (distant) {
+      for (const piece of shell.children.slice(firstRoofPiece)) distant.add(piece.clone());
+      for (const { floor, a0, a1 } of plan.rooms) {
+        const x = (a0 + a1) / 2, w = a1 - a0 + T;
+        const base = floor ? F1 : 0, top = floor ? C1 : C0;
+        distant.add(mesh(box(w, top - base, -G - zb), pal.wall, { x, y: (base + top) / 2, z: (zb - G) / 2 }));
+        distant.add(mesh(box(w, .35, gz1 - zb), pal.woodDark, { x, y: top - .17, z: (zb + gz1) / 2 }));
+        for (const dx of [-.36, 0, .36]) {
+          distant.add(mesh(box(.36, top - base, .36), pal.woodDark, { x: x + dx * w, y: (base + top) / 2, z: gz1 }));
+        }
+        for (const dx of [-.24, .24]) {
+          distant.add(mesh(box(w * .22, 1.5, .08), pal.wallLight, { x: x + dx * w, y: base + 1.9, z: -G }));
+        }
+      }
+      distant.traverse(o => { o.castShadow = false; });
+      bakeDeep(distant);
+      distant.visible = false;
+      root.add(distant);
+    }
     const r = plan.roofRect;
     sightBox(r.x0, r.x1, r.z0, r.z1, r.y, r.y + roofHeight);
   }
@@ -893,6 +916,35 @@ export function raiseHall(P, hall, placement, style = {}) {
     furn.add(mesh(box(0.04, 1.9, 0.8), pal.cloth.primary, { x: lxOf(T / 2 + 0.05), y: fy + 2.2, z: lzOf(1.5), shadow: false }));
     furn.add(mesh(box(0.05, 0.5, 0.5), pal.cloth.accent, { x: lxOf(T / 2 + 0.06), y: fy + 2.4, z: lzOf(1.5), shadow: false }));
 
+    if (style.timber) {
+      // Dado, pegged ceiling beams and tongue-and-groove floor. All the
+      // millwork stays clear of windows, doorways and lab stations.
+      const middle = lxOf(W / 2);
+      for (let i = 0; i < 20; i++) {
+        furn.add(mesh(box(W - .51, .01, .46), tone(pal.wood, .88 + rng() * .36),
+          { x: middle, y: fy + .005, z: lzOf(.54 + i * .47) }));
+      }
+      for (const v of [1, 5, 9]) {
+        furn.add(mesh(box(W - .48, .18, .24), pal.woodDark, { x: middle, y: fy + 3.55, z: lzOf(v) }));
+        for (const u of [.36, W - .36]) {
+          furn.add(mesh(box(.24, .52, .28), pal.woodDark, { x: lxOf(u), y: fy + 3.3, z: lzOf(v) }));
+          furn.add(mesh(box(.26, .055, .31), 0xe8b150, { x: lxOf(u), y: fy + 3.13, z: lzOf(v) }));
+        }
+      }
+      for (const y of [.12, .86]) furn.add(mesh(box(W - .48, .09, .095), pal.woodDark,
+        { x: middle, y: fy + y, z: lzOf(D - .29) }));
+      for (const u of [2.25, 6.15]) {
+        furn.add(mesh(box(.055, .012, 4.64), 0xe7ba63, { x: lxOf(u), y: fy + .035, z: lzOf(5) }));
+        for (const v of [2.9, 7.1]) furn.add(mesh(box(.21,.014,.21), 0xe7ba63,
+          { x: lxOf(u), y: fy + .038, z: lzOf(v), ry: Math.PI / 4 }));
+      }
+      for (const u of [.2, W - .2]) shell.add(mesh(box(.24, 3.7, .25), pal.woodDark,
+        { x: lxOf(u), y: fy + 1.85, z: zFront + .26 }));
+      for (const v of [1, 4, 7, 9]) shell.add(mesh(box(.19, 3.7, .22), pal.woodDark,
+        { x: lxOf(.13), y: fy + 1.85, z: lzOf(v) }));
+      shell.add(mesh(box(W, .24, .24), pal.woodDark, { x: middle, y: fy + 3.56, z: zFront + .29 }));
+    }
+
     // the board on the wall the desks face: made when the hall is first seen from near (a canvas apiece is not small)
     let board = null;
     const ensureBoard = () => {
@@ -904,7 +956,12 @@ export function raiseHall(P, hall, placement, style = {}) {
       live.add(board.group);
       return board;
     };
-    boards.push({ ensure: ensureBoard, get: () => board, box: R.box });
+    boards.push({ ensure: ensureBoard, get: () => board, box: R.box, release() {
+      if (!board) return;
+      live.remove(board.group);
+      disposeBoard(board);
+      board = null;
+    } });
 
     const c = { id: def.id, name: R.name, floor: r.floor, y, seats, teacher, stations, box: R.box, hall: hall.id, lamp: { ...at(W / 2, D / 2), y: y + 2.9 } };
     Object.defineProperty(c, 'board', { get: ensureBoard, enumerable: true });
@@ -980,24 +1037,39 @@ export function raiseHall(P, hall, placement, style = {}) {
     update(dt, playerPos) {
       const dx = Math.max(bounds.minX - playerPos.x, 0, playerPos.x - bounds.maxX);
       const dz = Math.max(bounds.minZ - playerPos.z, 0, playerPos.z - bounds.maxZ);
-      const nearNow = dx * dx + dz * dz < HALL.furnishSeen * HALL.furnishSeen;
-      if (nearNow && !seen) {
-        for (const b of boards) b.ensure();
-        ensureCatalogue();
+      const dy = Math.max(Y - (playerPos.y ?? Y), 0, (playerPos.y ?? Y) - Y - C1);
+      const distSq = dx * dx + dz * dz + dy * dy;
+      if (distant) {
+        const cutoff = distant.visible ? 80 : 90;
+        distant.visible = distSq > cutoff * cutoff;
+        shell.visible = !distant.visible;
+        if (distant.visible && seen) {
+          // A full tour passes 120 large chalkboard canvases. Keep only
+          // nearby boards, with a buffer to avoid churn at a doorway.
+          for (const b of boards) b.release();
+          live.remove(catalogueBoard.group);
+          disposeBoard(catalogueBoard);
+          catalogueBoard = null;
+          seen = false;
+        }
       }
-      seen = seen || nearNow;
+      const nearNow = distSq < HALL.furnishSeen * HALL.furnishSeen;
+      if (nearNow && !seen) {
+        ensureCatalogue();
+        seen = true;
+      }
       furn.visible = nearNow;
       live.visible = nearNow;
       if (nearNow) {
         // a room's board is drawn only from about the room itself (in it, at its door or windows): a hall of
         // eight rooms would otherwise draw eight boards from the yard, where none can be read
         for (const b of boards) {
-          const board = b.get();
-          if (!board) continue;
           const bx = Math.max(b.box.minX - playerPos.x, 0, playerPos.x - b.box.maxX);
           const bz = Math.max(b.box.minZ - playerPos.z, 0, playerPos.z - b.box.maxZ);
-          board.group.visible = bx * bx + bz * bz < BOARD_SEEN * BOARD_SEEN && Math.abs((playerPos.y ?? b.box.minY) - b.box.minY) < 3.5;
-          if (board.group.visible) board.update(dt);
+          const visible = bx * bx + bz * bz < BOARD_SEEN * BOARD_SEEN && Math.abs((playerPos.y ?? b.box.minY) - b.box.minY) < 3.5;
+          const board = visible ? b.ensure() : b.get();
+          if (board) board.group.visible = visible;
+          if (visible) board.update(dt);
         }
       }
       return nearNow;

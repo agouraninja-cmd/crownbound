@@ -1,0 +1,58 @@
+dialog.room-editor {
+  width: min(900px, 96vw);
+  max-width: none;
+  padding: clamp(16px, 2vw, 26px);
+  max-height: 96dvh;
+  overflow-y: auto;
+}
+.room-editor .room-layout {
+  display: grid;
+  grid-template-columns: minmax(142px, 22%) 1fr;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0;
+}
+.room-editor .room-tools { border-right: 1px solid #bd9b66; padding-right: 12px; }
+.room-editor .room-items { display: grid; gap: 3px; margin-top: 6px; }
+.room-editor button { font-size: 16px; padding: 4px 10px; border-radius: 3px; }
+.room-editor .room-items button::before { content: '+ '; color: #976a34; }
+.room-editor .room-colours, .room-editor .room-actions, .room-editor footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+.room-editor .room-colours i {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border-radius: 50%;
+  border: 1px solid #4c2d22a1;
+}
+.room-editor button:is([aria-pressed=true],[data-act=save]) { color: #fff7da; background: #194e47; }
+.room-editor svg {
+  width: auto;
+  max-width: 100%;
+  height: min(43dvh, 450px);
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  touch-action: none;
+  filter: drop-shadow(0 4px 4px #603d234f);
+}
+.room-editor svg:focus { outline: none; }
+.room-editor [data-index] { cursor: grab; }
+.room-editor [data-index]:active { cursor: grabbing; }
+.room-editor .room-status { font-size: 16px; min-height: 1.5em; color: #753427; margin: 9px 0; }
+.room-editor p { font-size: 15px; margin: 8px 0; }
+.room-editor footer button { padding: 6px 20px; }
+@media (max-width: 650px) {
+  .room-editor .room-layout { display: flex; flex-direction: column-reverse; gap: 8px; }
+  .room-editor .room-tools { padding: 0; border: none; }
+  .room-editor .room-items { display: flex; flex-wrap: wrap; justify-content: center; }
+  .room-editor button { padding: 4px 6px; font-size: 14px; }
+  .room-editor svg { height: auto; max-height: 36dvh; width: 80vw; }
+}

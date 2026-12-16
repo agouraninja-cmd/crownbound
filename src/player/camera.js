@@ -282,7 +282,10 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     if (here) room = here;
     roomTo = Math.min(1, roomTo + dt / ROOM_EASE);
     const easing = roomWas && roomTo < 1 ? roomTo * roomTo * (3 - 2 * roomTo) : 1; // 1: in this room's box alone
-    indoor01 += ((here ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
+    // A residence scan or console trip also snaps the room constraints.
+    // Easing from outside would place the first few frames behind a wall.
+    if (!pivotSnapped) indoor01 = here ? 1 : 0;
+    else indoor01 += ((here ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
 
     if (!pivotSnapped) {
       pivot.copy(target);

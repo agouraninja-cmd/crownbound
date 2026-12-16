@@ -62,8 +62,9 @@ import * as CATALOGUE from './school/catalogue.js';
 import { routeTo, inRoom } from './school/roomway.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay, lessonsDone, boardOf, keepBoard } from './state/state.js';
-import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakName, peakPlain } from './ui/peaksmap.js';
+import { whereAmI, setWhereAmI, wherePeak, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, dayRoom, dayFullWords, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay, lessonsDone, boardOf, keepBoard } from './state/state.js';
+import { chooseConsole, peakName, peakPlain } from './ui/peaksmap.js';
+import { districtAt, wayToHall } from './scene/campus/plan.js';
 
 const { messages: bootMessages } = loadState();
 initMirror(); // dev-only: shadow the save to saves/crownbound-save.json (adopts it on an empty boot; never in the test world)
@@ -161,7 +162,7 @@ player.tire = (n) => {
 };
 // Highstrand is a place of peace (the owner: "a no combat zone"): his stick
 // rides slung on his back there and a swing is refused (player.peaceful)
-const PEACE_LINE = 'No fighting at Highstrand — your stick stays on your back.';
+const PEACE_LINE = 'Sparring is only allowed in signed bouts at the Student Center.';
 player.onUnarmed = (why) =>
   toast(why === 'peace' ? PEACE_LINE : `Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, why === 'peace' ? '' : 'grim');
 player.onActionBlocked = (why) =>
@@ -256,7 +257,7 @@ let place = 'village'; // where he is: 'village' (Brackenley, the east road and 
 let stageEl = null; // the strip that writes up what is said on the Great Theater's stage (stepStage), made when first needed
 let stageSaid = null; // …and what it last wrote
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
-let peak = null; // at the university, which of its ten summits he is on (a CAMPUSES id: 'commons', 'tech', …); null in the village
+let peak = null; // at the university, which college he is visiting (a CAMPUSES id: 'commons', 'tech', …); null in the village
 const abed = () => resting || homeward || spentPending;
 // the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road,
 // or the class has them (a test, or his hands on a note, the question box, the slate: classHoldsKeys — in class
@@ -617,20 +618,22 @@ function greet() {
 const COLD_FIRE = 'The fire is cold. Only a finished deed will light it — press Esc, open your Journal and set one.';
 const WAYMARKS = {
   door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
-  // at Highstrand: the way to a hall (his major's, or one the counselor pointed out) — on the
-  // peak he is on, to its door (the place's `halls`); on another peak, to this peak's dock, with
-  // the far peak's name ("Coppercrown · by blimp or bridge"). A CLASS she named (hallWay.room) is
-  // led to on foot, into its very room ("MATH 201 · The Lantern Room"): roomMark, below
+  // Farther away the marker points at a console. Up close it follows the
+  // hall's real door, gallery and stairs (or the rope on the south rim).
   hall: {
     get label() {
       const C = hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
-      if (hallWay.campus && hallWay.campus !== peak) return `${C ? `${C.code} on ` : ''}${peakName(hallWay.campus)} · by blimp or bridge`;
+      if (hallWay.label) return hallWay.label;
+      if (viaConsole()) return 'Console → ' + peakName(hallWay.campus);
+      if (!hallWay.hall) return peakName(hallWay.campus);
+      if (viaSwing()) return 'Swing to ' + CATALOGUE.HALLS[hallWay.hall].name;
       const room = C && hallWay.room ? CATALOGUE.ROOMS?.[hallWay.room] : null;
       const name = room ? `${C.code} · ${room.name.charAt(0).toUpperCase()}${room.name.slice(1)}` : CATALOGUE.HALLS?.[hallWay.hall]?.name ?? 'your hall';
       return name.charAt(0).toUpperCase() + name.slice(1);
     },
-    at: () => (hallWay.campus && hallWay.campus !== peak ? away?.dock ?? null : roomMark()?.at ?? away?.halls?.[hallWay.hall]?.door ?? null),
-    paces: () => (hallWay.campus && hallWay.campus !== peak ? null : roomMark()?.paces ?? null),
+    at: () => hallWay.point ?? viaConsole() ?? viaSwing() ?? roomMark()?.at ??
+      away?.halls?.[hallWay.hall]?.door ?? away?.consoles.arrivals[hallWay.campus],
+    paces: () => (viaConsole() || viaSwing() ? null : roomMark()?.paces ?? null),
     raise: 3.2,
     where: 'campus',
   },
@@ -645,19 +648,42 @@ const WAYMARKS = {
     where: 'campus',
   },
 };
-// where the waymark leads at the university: { campus, hall } — a hall (HALLS' key) on a peak (CAMPUSES'
-// key), his major's or one the counselor pointed out; hall null: the peak itself (she pointed him there)
-let hallWay = { campus: 'commons', hall: 'en' }; // (+ room, cls: a class she named — its room is led to)
+let hallWay = { campus: 'commons', hall: 'en' };
+function viaSwing() {
+  const rope = away?.swings[hallWay.hall];
+  return rope && player.pos.z < 39 ? rope.launch : null;
+}
+function viaConsole() {
+  if (!away || hallWay.point || !hallWay.campus || hallWay.campus === peak) return null;
+  const goal = away.halls[hallWay.hall]?.door ?? away.consoles.arrivals[hallWay.campus];
+  if (!goal || Math.hypot(goal.x - player.pos.x, goal.z - player.pos.z) < 60) return null;
+  return closestStation();
+}
+function closestStation() {
+  const p = player.pos;
+  const distance = s => Math.hypot(s.x - p.x, s.z - p.z, 3 * (s.y - p.y));
+  return away.stations.reduce((a, b) => distance(a) <= distance(b) ? a : b);
+}
+function mark(point, label) {
+  hallWay = { point, label };
+  waymark = 'hall';
+}
+function guide(hall) {
+  if (!away?.halls[hall]) return;
+  hallWay = { hall, campus: CATALOGUE.campusOfHall(hall) };
+  waymark = 'hall';
+  toast(away.halls[hall].name + ' · ' + peakName(hallWay.campus) + ' · Follow the mark.', 'gold');
+}
 
 // The way on foot into the room of the class the counselor named (school/roomway.js): a few paces on from where he
 // stands, and how far the whole way is — asked four times a second, not every frame. Null with no room named, on
 // another peak, or off the walking map about the hall (then the mark is the hall's door, as before).
 let roomMarkKept = null; // { t, room, mark }
 function roomMark() {
-  if (place !== 'campus' || !hallWay.room || hallWay.campus !== (peak ?? 'commons')) return null;
+  if (place !== 'campus' || !hallWay.room) return null;
   const room = away?.classrooms?.[hallWay.room];
   const door = away?.halls?.[hallWay.hall]?.door;
-  if (!room?.box || !door) return null;
+  if (!room?.box || !door || Math.hypot(door.x - player.pos.x, door.z - player.pos.z) > 55) return null;
   const now = performance.now();
   if (roomMarkKept?.room === room && now - roomMarkKept.t < 250) return roomMarkKept.mark;
   let mark = null;
@@ -909,7 +935,7 @@ function waymarkPlace() {
   const w = WAYMARKS[id] ?? ascent.waymark();
   if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === (w.id ?? id)) return null;
   const at = w.at();
-  if (!at) return null; // (nowhere to point on this peak: a hall not built, a peak with no dock)
+  if (!at) return null; // (nowhere to point on this peak: a hall not built, a missing destination)
   const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
   promptV.set(at.x, y, at.z).project(camera);
@@ -2081,8 +2107,7 @@ function horseAfterJourney(from) {
 const villageGround = player.groundAt; // the land, with the miller's ridges stood up on it
 const noWater = player.waterAt; // Brackenley has no water to swim in (player.js's own default, kept so the village skips the water checks)
 const VILLAGE_BOUND = REALM_BOUND;
-const built = {}; // the peaks of Highstrand, once built: { [CAMPUSES id]: place } — at most CONFIG.travel.keepPeaks of them
-const builtOrder = []; // their ids, the one used longest ago first
+const built = {}; // one shared mountain, built on first visit
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
@@ -2094,7 +2119,7 @@ let librarianSpeaking = false;
 let tutorSpeaking = null; // the Quiet Rooms' tutor whose lips move in a talk ('ines' | 'theo' | 'hana'), or null
 const tray = []; // per printer: the ids of the papers printed there, in the order their sheets come out
 let arrivedAt = null; // where he was set down in this place (the way back is offered once he has walked off it)
-let gatesHeld = new Set(); // the sky gates (by the peak each leads to) he has not yet walked out of since he was set down
+let currentAdvisor = null;
 
 // the ground under (x, z) in the place he is in
 function groundHere(x, z) {
@@ -2105,44 +2130,16 @@ function groundHere(x, z) {
 let schoolUi = null;
 const loadSchool = async () => (schoolUi ??= await import('./school/ui.js'));
 
-// The ten peaks of Highstrand (RUNTIME §3): the Commons is scene/campus/campus.js, the
-// other nine are raised by the peak kit (scene/peaks/index.js PEAKS[id]()). A peak is
-// built the first time it is wanted and kept while it is near in use: at most
-// CONFIG.travel.keepPeaks stay built — the one he is on and the most recent others;
-// the rest are let go (place.dispose(), where the place offers one) and built again
-// when next wanted. `place` stays 'campus' on every peak; `peak` says which.
-//   buildPeak(id, { ready }) → Promise<place>   ready: awaited after the files are
-//   loaded and before the (heavy, synchronous) build, so a caller can first put
-//   something on the screen (the blimp's flight) for the build to happen behind
-let peakKit = null; // scene/peaks/index.js, once loaded
-let failNextPeak = null; // the smoke suite's (places.failNext): the next build of this peak fails
-async function buildPeak(id, { ready = null } = {}) {
-  if (!CATALOGUE.CAMPUSES?.[id]) throw new Error(`[peaks] no peak "${id}"`);
-  if (built[id]) {
-    touchPeak(id);
-    return built[id];
-  }
-  if (failNextPeak === id) {
-    failNextPeak = null; // (the smoke suite's: a peak that will not build, to try the ways back)
-    throw new Error(`[peaks] ${id} was told not to build (a test)`);
-  }
-  await loadSchool();
-  let make;
-  if (id === 'commons') {
-    const [{ buildCampus }, horseMod] = await Promise.all([import('./scene/campus/campus.js'), import('./scene/horse.js').catch(() => null)]);
-    // (sound: the game's sounds by name — the Quiet Rooms' doors creak open and shut)
-    make = () => buildCampus({ clock: skyClock, horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null, sound: (n, v) => sfx[n]?.(v) });
-  } else {
-    peakKit ??= await import('./scene/peaks/index.js');
-    const mod = await peakKit.PEAKS[id]();
-    make = () => mod.buildPeak({ clock: skyClock });
-  }
-  if (ready) await ready();
-  if (built[id]) return built[id]; // (built meanwhile by another call)
-  const p = make();
-  p.peak ??= id; // (the Commons' place does not name itself)
-  built[id] = p;
-  touchPeak(id);
+// College IDs still identify courses and older saves, but all teaching now
+// happens in one scene. Build and compile it once, behind the journey.
+async function loadMountain() {
+  if (built.commons) return built.commons;
+  const [{ buildCampus }, horseMod] = await Promise.all([
+    import('./scene/campus/campus.js'), import('./scene/horse.js').catch(() => null), loadSchool(),
+  ]);
+  if (built.commons) return built.commons;
+  const p = buildCampus({ clock: skyClock, getState,
+    horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null, sound: (n, v) => sfx[n]?.(v) });
   // the study rooms' whiteboards show what he left on them (the save), and again once the page's fonts are in
   // (the typed words are drawn in the board's own hand, which may still be loading at the first paint)
   if (p.library?.studyRooms?.length) {
@@ -2150,7 +2147,6 @@ async function buildPeak(id, { ready = null } = {}) {
     document.fonts?.ready?.then(() => paintBoards(p)).catch(() => {});
   }
   // the shaders made now, behind the fade, not on the first frame there — his own body's among them
-  // (each peak has its own count of lights, and a material's program is made for the lights it is lit by)
   const body = player.mesh.group;
   const was = body.parent;
   p.scene.add(body);
@@ -2160,37 +2156,8 @@ async function buildPeak(id, { ready = null } = {}) {
     if (was) was.add(body);
     else p.scene.remove(body);
   }
-  letGoOfPeaks();
+  built.commons = p;
   return p;
-}
-// the old name, for the Commons: the road up from the village arrives there
-const buildPlace = (id) => buildPeak(id === 'campus' ? 'commons' : id);
-function touchPeak(id) {
-  const i = builtOrder.indexOf(id);
-  if (i >= 0) builtOrder.splice(i, 1);
-  builtOrder.push(id);
-}
-// more peaks built than are kept: the one used longest ago goes (never the one he is on)
-function letGoOfPeaks() {
-  const keep = CONFIG.travel.keepPeaks ?? 3;
-  for (let i = 0; builtOrder.length > keep && i < builtOrder.length; ) {
-    const id = builtOrder[i];
-    const p = built[id];
-    // (kept: he is there; or it cannot be let go whole — the Commons, whose dispose() frees only its
-    // new halls and theater: the jungle, the two old halls, the library and the water would stay with
-    // the renderer, built again beside them each time it came back. The hub is kept instead.)
-    if (id === peak || p === away || id === 'commons' || typeof p?.dispose !== 'function') {
-      i++;
-      continue;
-    }
-    try {
-      p.dispose();
-    } catch (e) {
-      console.error('[peaks] could not let go of', id, e);
-    }
-    delete built[id];
-    builtOrder.splice(i, 1);
-  }
 }
 // what a peak is called, with what it is: "Coppercrown — the Tech Campus"
 const peakWords = (id) => `${peakName(id)} — ${peakPlain(id)}`;
@@ -2198,14 +2165,12 @@ const peakWords = (id) => `${peakName(id)} — ${peakPlain(id)}`;
 // Set him down in a place: its scene, its ground, its walls, its camera's rooms.
 // from: where he has come from (the village takes him in on the east road, as from Hollin Cross)
 // setDown: in the village, { x, z, facing } — where in its world to set him down instead (Hollin
-// Cross's north road); at a peak, the ARRIVAL: 'gate' (the road up from the village: the Commons),
-// 'dock' (off the blimp), 'bridge:<the peak he came from>' — p.arrivals[key], else p.spawn
+// Cross's north road). On campus an old college id resolves to that garden's console.
 function enterPlace(id, p, from = null, setDown = null) {
   const hp = player.hp;
   place = id;
   away = p;
-  peak = p ? p.peak ?? 'commons' : null;
-  if (p) touchPeak(peak);
+  peak = p ? districtAt(p.arrivals?.[setDown] ?? p.spawn) : null;
   promptFor = null; // (a spot of the place he has left must not be acted on before the first step here)
   hushStage(); // (and the stage's words stay in the theater)
   seatedRoom = null;
@@ -2216,7 +2181,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   if (p) {
     player.groundAt = p.groundAt;
     player.stepAt = p.floors?.stepAt ?? null; // (a stair's treads, for his feet: playerAnim.js)
-    player.waterAt = p.waterAt ?? noWater; // the pond and the stream at Highstrand: he wades, swims, dives (player.js)
+    player.waterAt = p.waterAt ?? noWater; // the lake and stream at Highstrand: he wades, swims, dives (player.js)
     orbitCam.setWater(p.waterAt ?? null);
     player.bound = p.bound;
     player.ledges = true;
@@ -2229,8 +2194,6 @@ function enterPlace(id, p, from = null, setDown = null) {
     player.respawn(s.x, s.z, (s.y ?? 0) + 0.5); // (the campus is built on several levels: the spawn says which)
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
-    // a sky gate he is set down within must be left once before it can take him over again
-    gatesHeld = new Set((p.bridges ?? []).filter((b) => Math.hypot(s.x - b.gate.x, s.z - b.gate.z) < (b.radius ?? 2.4) + 0.5).map((b) => b.to));
     if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) {
       hallWay = hallOfMajor();
       waymark = 'hall';
@@ -2243,12 +2206,9 @@ function enterPlace(id, p, from = null, setDown = null) {
       toldWhereMajor = true;
       hallWay = there;
       waymark = 'hall';
-      // (he met a professor of that hall here, before it moved: "has moved")
-      const moved = Object.keys(school()?.met ?? {}).some((r) => CATALOGUE.ROOMS?.[r]?.hall === there.hall);
-      const long = `${mine.name} ${moved ? 'has moved: it’s taught' : 'is taught'} on ${peakName(there.campus)} now. The blimp from the dock will take you, or the bridges.`;
-      const line = long.length <= 118 ? long : `Your major is taught on ${peakName(there.campus)}: the blimp from the dock will take you, or the bridges.`;
+      const line = `Your major is taught at ${peakName(there.campus)}. Try the glowing console here at the gate.`;
       setTimeout(() => {
-        if (place === 'campus' && peak === 'commons' && !visiting) callOut(COUNSELOR.name, line, { hint: 'Follow the mark to the dock', seconds: 12 });
+        if (place === 'campus' && peak === 'commons' && !visiting) callOut(COUNSELOR.name, line, { hint: 'Press E by the crystal', seconds: 12 });
       }, 1500);
     }
   } else {
@@ -2298,34 +2258,25 @@ function stepRegion(dt) {
   if (at !== whereAmI() && !travelling) setWhereAmI(at);
 }
 
-// Where he may go from here, for the map's roads row: from home or Hollin Cross
-// only Highstrand (the east road between them is walked); from the Commons, home or
-// Hollin Cross — the road down the mountain leaves from the Commons alone; from any
-// other peak no road (a word of the bridges and the blimp instead)
+// The road home serves the whole university.
 function roadsFromHere() {
   const NAMES = { village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' };
   const here = regionHere();
   const onPeak = place === 'campus' ? peak ?? 'commons' : null;
-  const list = !onPeak ? ['campus'] : onPeak === 'commons' ? ['village', 'hollin'] : [];
+  const list = !onPeak ? ['campus'] : ['village', 'hollin'];
   return {
     at: here,
     peak: onPeak,
+    nearest: onPeak ? closestStation() : null,
+    stations: away?.stations,
+    home: onPeak ? homeStation() : null,
     horse: ownsHorse(),
     horseName: horseName(),
     destinations: list.map((id) => ({ id, name: NAMES[id], walk: Math.round(secondsFor(here, id, 'walk')), ride: Math.round(secondsFor(here, id, 'ride')) })),
-    note: onPeak ? peakRoadsWords(onPeak) : '',
+    note: onPeak ? 'Use E beside a floating crystal to travel between consoles.' : '',
     go: (to, how) => travelTo(to, how),
   };
 }
-// the ways off a peak, in words: the bridges either side and the blimp
-function peakRoadsWords(id) {
-  const [west, east] = CATALOGUE.CAMPUSES?.[id]?.neighbors ?? [];
-  const bridges = west && east ? `Bridges: ← ${peakName(west)} · ${peakName(east)} →.` : '';
-  const blimp = `The blimp flies to any peak for ${CONFIG.travel.blimp.fare} coins.`;
-  if (id === 'commons') return `${bridges} ${blimp}`.trim();
-  return `The road down the mountain leaves from the Commons. ${bridges} ${blimp}`.replace(/\s+/g, ' ');
-}
-
 // The road: the screen fades, the place ahead is built behind it, the journey is
 // told on the map, and he is set down there.
 // to: 'campus' (the Commons, at its gate), or from the Commons 'village' (set down on the
@@ -2335,10 +2286,7 @@ async function travelTo(to, how = 'walk') {
   if (travelling || abed() || sleeping || introPlaying()) return;
   if (player.hp <= 0) return; // (felled this moment, the cot a second away: no road is taken by a man who is down)
   if (place === 'campus' ? to === 'campus' : to !== 'campus') return;
-  if (place === 'campus' && peak && peak !== 'commons') {
-    toast(`The road down the mountain leaves from the Commons. Cross the bridges, or take the blimp (${CONFIG.travel.blimp.fare} coins).`, '');
-    return;
-  }
+  if (player.ropeSwing || visiting) return;
   if (how === 'ride' && !ownsHorse()) how = 'walk';
   travelling = true;
   if (isPanelOpen()) closePanel();
@@ -2357,7 +2305,7 @@ async function travelTo(to, how = 'walk') {
   const from = regionHere();
   try {
     await wait(750);
-    const p = to === 'campus' ? await buildPeak('commons') : null;
+    const p = to === 'campus' ? await loadMountain() : null;
     await journey(from, to, how);
     enterPlace(p ? to : 'village', p, from, to === 'hollin' ? world.hollin.marks.northRoad : p ? 'gate' : null);
     await wait(120);
@@ -2416,7 +2364,7 @@ function stepEdge(dt) {
 // the road an edge leads to, or null for no road
 function edgeRoad() {
   const { x, z } = player.pos;
-  if (place === 'campus') return (peak ?? 'commons') === 'commons' && !onDeck(x, z) ? 'village' : null;
+  if (place === 'campus') return Math.abs(x) < 3 && z > 60 && z < 65 ? 'village' : null;
   const at = regionAt(x, z);
   if (at === 'village') {
     const r = Math.hypot(x, z) || 1;
@@ -2429,15 +2377,8 @@ function edgeRoad() {
   }
   return null;
 }
-// on a deck out over the drop — the sky dock, a bridge (a rect of the place's bound that holds the dock
-// or a sky gate): its end and the gangway's gap are a long drop, never the road down the mountain
-function onDeck(x, z) {
-  const marks = [away?.dock, ...(away?.bridges ?? []).map((b) => b.gate)].filter(Boolean);
-  const holds = (r, p, m = 0) => p.x >= r.minX - m && p.x <= r.maxX + m && p.z >= r.minZ - m && p.z <= r.maxZ + m;
-  return (away?.bound?.rects ?? []).some((r) => marks.some((k) => holds(r, k)) && holds(r, { x, z }, 0.5));
-}
 function edgeWords() {
-  if (place === 'campus') return `The edge of ${peakName(peak ?? 'commons')}: a long drop. ${peakRoadsWords(peak ?? 'commons')}`;
+  if (place === 'campus') return 'The path ends here. Use the map to take the road home.';
   const at = regionAt(player.pos.x, player.pos.z);
   if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the green; walk out to the north for the long road to Highstrand.`;
   if (at === 'hollin') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
@@ -2447,7 +2388,7 @@ function edgeWords() {
 
 // the test world's "go": the same as the road, but with no journey told on the map
 // ('hollin' sets him down in its yard, in the one world). to: 'village' | 'hollin' |
-// 'campus' (the Commons) | a peak's id — set down at its gate (the Commons) or its dock
+// 'campus' (the Commons) | a peak's id — set down at its gate (the Commons) or its console
 async function goAtOnce(to, arrival = null) {
   const toPeak = to === 'campus' ? 'commons' : CATALOGUE.CAMPUSES?.[to] ? to : null;
   if (travelling) return;
@@ -2460,8 +2401,8 @@ async function goAtOnce(to, arrival = null) {
   let failed = null;
   try {
     if (toPeak) {
-      const p = await buildPeak(toPeak);
-      enterPlace('campus', p, from, arrival ?? (toPeak === 'commons' ? 'gate' : 'dock'));
+      const p = await loadMountain();
+      enterPlace('campus', p, from, arrival ?? (toPeak === 'commons' ? 'gate' : toPeak));
     } else {
       enterPlace('village', null, from, to === 'hollin' ? world.hollin.marks.spawn : to === 'village' && place !== 'campus' ? { x: LAYOUT.playerSpawn.x, z: LAYOUT.playerSpawn.z, facing: 0 } : null);
     }
@@ -2478,7 +2419,7 @@ async function goAtOnce(to, arrival = null) {
 }
 
 // Set down on a peak: the counselor's welcome at the Commons the first time, else the peak named;
-// on the other peaks the peak named and, the first time, its counselor calls to him from the dock
+// on the other peaks the peak named and, the first time, its counselor calls to him from the garden
 function arriveAtPeak() {
   const here = peak ?? 'commons';
   if (here === 'commons') {
@@ -2506,7 +2447,12 @@ function stepAway(dt) {
     seatedAt = null;
   }
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
-  if (waymark === 'hall' && hallWay.campus === (peak ?? 'commons')) {
+  const district = districtAt(player.pos);
+  if (peak !== district) {
+    peak = district;
+    setWhereAmI('campus', district);
+  }
+  if (waymark === 'hall' && !viaConsole() && !viaSwing()) {
     const room = hallWay.room ? away?.classrooms?.[hallWay.room] : null;
     if (room?.box) {
       // a class's room: found once he is in it (the mark leads on past the hall's door, up any stair)
@@ -2517,18 +2463,18 @@ function stepAway(dt) {
         if (C && name) toast(`This is ${name}: ${C.code}, ${C.title}, meets here.`, '');
       }
     } else {
-      // at its door, or in one of its classrooms: found (on another peak the mark is the dock's, and stays)
+      // A hall marker expires at the door or in any of its classrooms.
       const d = WAYMARKS.hall.at();
       const atDoor = d && Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
-      if (atDoor || inHall(hallWay.hall) || !hallWay.hall) waymark = null; // (no hall: the peak itself was the goal)
+      if (atDoor || (hallWay.hall && inHall(hallWay.hall))) waymark = null;
     }
   }
   stepClass();
   if (!isUiOpen()) {
     stepSpent(dt);
+    stepSwing(dt);
     player.update(dt, orbitCam.getYaw(), away.colliders);
     stepEdge(dt);
-    stepBridges();
     promptFor = player.isEnabled() && !visiting && !player.swimming ? nearestAway() : null; // (a man swimming is offered nothing to do but swim)
     showPrompt(promptFor ? `Press <b>E</b> — ${promptFor.label}` : null);
   }
@@ -2590,132 +2536,54 @@ function inHall(hall) {
   return false;
 }
 
-// The bridges (RUNTIME §3): walked to the sky gate at a bridge's far end, on his own feet with the
-// keys his, he crosses — a card over the fade, the next peak built behind it, and he is set down at
-// that peak's own bridge head (arrivals['bridge:<the peak he left>']). A gate he was set down within
-// is held till he has walked out of it, so arriving is never a crossing back.
-function stepBridges() {
-  const list = away?.bridges;
-  if (!list?.length) return;
-  for (const b of list) {
-    const d = Math.hypot(player.pos.x - b.gate.x, player.pos.z - b.gate.z);
-    const within = d < (b.radius ?? 2.4) && Math.abs(player.pos.y - (b.gate.y ?? player.pos.y)) < 2;
-    if (gatesHeld.has(b.to)) {
-      if (!within && d > (b.radius ?? 2.4) + 0.4) gatesHeld.delete(b.to);
+function moveOnCampus({ x, y, z, facing = Math.PI }) {
+  player.leaveDesk?.();
+  player.route = seatedAt = seatedRoom = promptFor = null;
+  player.pos.set(x, away.groundAt(x, z, y + .1), z);
+  player.vel.set(0, 0);
+  player.vy = player.jumpIn = 0;
+  player.airborne = false;
+  player.faceYaw(facing);
+  orbitCam.snap();
+  orbitCam.setView(facing + Math.PI, .28, 4.6);
+}
+
+function homeStation() {
+  const home = away.housing.home(school()?.major);
+  return home.district === 'commons' ? 'residence' : home.district;
+}
+async function transit(from) {
+  const net = away.consoles;
+  const to = await chooseConsole(from, net.destinations(), homeStation());
+  if (!to || away?.consoles !== net) return;
+  const point = net.resolve(from, to, player.pos);
+  if (!point) return toast('Both consoles must be within the network. Step closer and try again.', '');
+  sfx.page();
+  fadeEl.classList.add('show');
+  try {
+    await wait(240);
+    moveOnCampus(point);
+    toast(away.stations.find(s => s.id === to).name, 'gold');
+  } finally {
+    fadeEl.classList.remove('show');
+  }
+}
+
+function stepSwing(dt) {
+  const ride = player.ropeSwing;
+  for (const [hall, rope] of Object.entries(away.swings)) {
+    if (ride?.hall !== hall) {
+      rope.idle(player.pos);
       continue;
     }
-    if (!within) continue;
-    if (!player.isEnabled() || visiting || travelling || player.route || player.mode !== 'normal' || player.swimming || inClass() || talking()) continue; // (a talk or a class in hand is left first: no crossing out of it)
-    crossBridge(b.to);
-    return;
-  }
-}
-
-async function crossBridge(to) {
-  if (travelling || visiting || !CATALOGUE.CAMPUSES?.[to]) return;
-  const from = peak ?? 'commons';
-  travelling = true;
-  gatesHeld.add(to); // (should the far peak fail, he is not crossed again till he walks off the gate)
-  player.setEnabled(false);
-  player.route = null;
-  showPrompt(null);
-  orbitCam.unlock();
-  hush();
-  fadeEl.classList.add('show');
-  const card = crossingCard(`You cross the long bridge to ${peakWords(to)}.`);
-  const shown = wait(CONFIG.travel.bridge.crossing * 1000);
-  let p = null;
-  try {
-    await wait(350); // (the card painted before the build takes the thread)
-    p = await buildPeak(to);
-    await shown;
-    enterPlace('campus', p, 'campus', `bridge:${from}`);
-    await wait(120);
-  } catch (e) {
-    console.error('[peaks] the bridge failed:', e);
-    p = null;
-  } finally {
-    card.close();
-    fadeEl.classList.remove('show');
-    travelling = false;
-    player.setEnabled(!isPanelOpen() && !keysWithheld());
-  }
-  if (!p) {
-    toast(`The far end of the bridge to ${peakName(to)} is closed for now. Try again in a moment, or take the blimp.`, 'grim');
-    return;
-  }
-  arriveAtPeak();
-}
-
-// The blimp (RUNTIME §3): E at a dock's boarding spot opens the chooser — the peaks of
-// Highstrand, this one marked, the fare. Chosen: the fare is taken (the purse short, a word
-// and nothing happens), the flight is told on the peaks map while the far peak is built
-// behind it, and he steps off at its dock. Comfort and speed, never virtue: no history,
-// no XP. Should the far peak fail to build, the fare is given back and he stays.
-// to: a peak chosen already (the test world's "blimp <peak>"), else he chooses
-async function boardBlimp(to = null) {
-  if (travelling || visiting || chooserShown()) return false;
-  if (inClass()) {
-    toast('Finish the class first — or step out of the room to leave it — then take the blimp.', '');
-    return false;
-  }
-  if (talking()) return false;
-  const here = peak ?? 'commons';
-  const fare = CONFIG.travel.blimp.fare;
-  hush();
-  if (!to) {
-    visiting = true;
-    player.setEnabled(false);
-    showPrompt(null);
-    orbitCam.unlock();
-    try {
-      to = await chooseByBlimp({ here, coins: getState().coins });
-    } finally {
-      visiting = false;
-      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    ride.progress = Math.min(1, ride.progress + dt / 2.4);
+    rope.ride(player, ride.z, ride.progress);
+    if (ride.progress === 1) {
+      player.ropeSwing = null;
+      player.setEnabled(!keysWithheld());
+      sfx.land(.5);
     }
   }
-  if (!to || to === here || !CATALOGUE.CAMPUSES?.[to]) return false;
-  const paid = spendCoins(fare);
-  if (!paid.ok) {
-    const [west, east] = CATALOGUE.CAMPUSES?.[here]?.neighbors ?? [];
-    toast(`The blimp is ${fare} coins a ride. You have ${paid.have}. The bridges are free${west && east ? `: ← ${peakName(west)} · ${peakName(east)} →` : ''}.`, 'grim');
-    return false;
-  }
-  travelling = true;
-  // the fare is paid (and saved): the save says he is bound for the far peak, so a reload in mid-air
-  // sets him down at its dock rather than keep his coins and leave him where he was
-  setWhereAmI('campus', to);
-  player.setEnabled(false);
-  player.route = null;
-  showPrompt(null);
-  orbitCam.unlock();
-  fadeEl.classList.add('show');
-  let fl = null;
-  let p = null;
-  try {
-    fl = blimpFlight(here, to, CONFIG.travel.blimp.seconds);
-    p = await buildPeak(to, { ready: () => fl.painted });
-    await fl.done;
-    enterPlace('campus', p, 'campus', 'dock');
-    await wait(120);
-  } catch (e) {
-    console.error('[peaks] the blimp could not land:', e);
-    fl?.abort();
-    if (place === 'campus' && (peak ?? 'commons') === here) setWhereAmI('campus', here); // (not flown: the save keeps him where he stands)
-    p = null;
-  } finally {
-    fadeEl.classList.remove('show');
-    travelling = false;
-    player.setEnabled(!isPanelOpen() && !keysWithheld());
-  }
-  if (!p) {
-    addCoins(fare);
-    toast(`The blimp can’t land at ${peakName(to)} today. Your ${fare} coins are given back.`, 'grim');
-    return false;
-  }
-  arriveAtPeak();
-  return true;
 }
 
 // A seat that is not a class desk (a theater seat, a bench): he sits, turned as the seat is;
@@ -2781,7 +2649,7 @@ function stepScholars(dt) {
   const near = (s, r) => Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < r && Math.abs(s.y - player.pos.y) < 2;
   // only those within SCHOLARS_NEAR of him are stepped (a peak holds many; the far ones keep still)
   const inReach = (s) => s && Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < SCHOLARS_NEAR;
-  const C = away.counselor;
+  const C = currentAdvisor ?? away.counselor;
   if (inReach(C)) C.update(dt, { gaze: near(C, 8) ? headAt : null, speak: counselorSpeaking });
   for (const [room, t] of Object.entries(away.teachers ?? {})) if (inReach(t)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
   const L = away.library?.librarian;
@@ -2863,9 +2731,7 @@ function nearestAway() {
 
 function spotLabel(s) {
   if (s.kind === 'desk' && classRoom() === s.room) return 'sit back down';
-  if (s.id === 'counselor') return counselorLabel();
-  if (s.kind === 'blimp') return `board the blimp <span class="muted">(${CONFIG.travel.blimp.fare} coins)</span>`;
-  if (s.kind === 'peak-map' || s.id === 'peak-map') return 'the map of the peaks';
+  if (s.id === 'counselor') return metProfessor('counselor') ? 'talk with ' + COUNSELOR.name : 'talk with the counselor';
   if (s.kind === 'sit') return s.label ?? 'sit down';
   if (s.kind === 'playbill') return s.label ?? 'the playbill';
   if (s.kind === 'teacher') return `talk with ${teacherName(s.room)}`;
@@ -2884,13 +2750,6 @@ function spotLabel(s) {
 }
 // a classroom's professor, by the catalogue (every hall's rooms are in ROOMS)
 const teacherName = (room) => CATALOGUE.ROOMS?.[room]?.teacher?.short ?? 'the professor';
-// the counselor of the peak he is on: Maren at the Commons, each peak's advisor elsewhere (met: school.met['advisor:<peak>'])
-function counselorLabel() {
-  const here = peak ?? 'commons';
-  if (here === 'commons') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
-  const A = CATALOGUE.CAMPUSES?.[here]?.advisor;
-  return metProfessor(`advisor:${here}`) && A ? `talk with ${A.short ?? A.name}` : 'talk with the counselor';
-}
 const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function actAway(a) {
@@ -2900,13 +2759,28 @@ function actAway(a) {
     if (a.act(player) === 'in-the-way') toast(a.refused ?? 'Step clear of it first.', '');
     return;
   }
+  if (['housing','social','center','coffee','console','swing','advisor'].includes(a.kind)) {
+    if (inClass()) return toast('Finish or leave the lesson first.', '');
+    if (player.mode !== 'normal' || player.airborne || player.swimming || visiting) return;
+    if (a.kind === 'advisor') return talkWithCounselor(a.district, a.person);
+    if (a.kind === 'console') return overlay(() => transit(a.station));
+    if (a.kind === 'coffee') return overlay(() => away.library.coffee());
+    if (a.kind === 'swing') {
+      player.ropeSwing = { hall: a.hall, z: a.z, progress: 0 };
+      player.setEnabled(false);
+      showPrompt(null);
+      sfx.swing();
+      return;
+    }
+    return overlay(() => away[a.kind].act(a, { move: moveOnCampus, toast, player, mark, guide, onPrize: applyPurchases }));
+  }
   if (a.id === 'counselor') talkWithCounselor();
   else if (a.kind === 'teacher') talkWithProfessor(a.room);
   else if (a.kind === 'desk') sitForClass(a);
   else if (a.id === 'desk-again') runClass(seatedRoom);
   else if (a.id === 'catalogue' || a.kind === 'catalogue') overlay(() => schoolUi.openCatalogue(a.hall ? { hall: a.hall } : {})); // a hall's own catalogue opens on its hall; the library's on his
   else if (a.id === 'reading-desk') overlay(() => schoolUi.openNotebook());
-  else if (a.id === 'campus-map' || a.id === 'peak-map' || a.kind === 'peak-map') {
+  else if (a.id === 'campus-map') {
     orbitCam.unlock();
     openPanel('map');
   } else if (a.id === 'horse' || a.id === 'gate') chooseRoad(a.id);
@@ -2922,7 +2796,6 @@ function actAway(a) {
   else if (a.id === 'lab-go') walkToStation();
   else if (a.kind === 'exhibit') readExhibit(a);
   else if (a.kind === 'person') talkWithPerson(a);
-  else if (a.kind === 'blimp') boardBlimp();
   else if (a.kind === 'sit') sitOnSeat(a);
   else if (a.kind === 'playbill') readPlaybill(a);
   // (a kind not known here does nothing)
@@ -3103,6 +2976,7 @@ function paintBoards(p = away) {
 // (the owner: "a lot of places to admire the view of Aldermere"). Nothing is
 // taken from him: the keys stay his, and walking on is the way out of it.
 function lookOut(spot) {
+  spot.view?.onLook?.(player.pos);
   const [x, y, z] = spot.view?.at ?? [];
   if (x === undefined) return;
   const facing = Math.atan2(x - player.pos.x, z - player.pos.z);
@@ -3165,14 +3039,14 @@ async function talkTo(npc, script) {
   }
 }
 
-async function talkWithCounselor() {
-  // the counselor of the peak he is on (Maren at the Commons; each peak's advisor elsewhere: counselorTalk.js)
-  const here = peak ?? 'commons';
+async function talkWithCounselor(here = 'commons', advisor = away.counselor) {
+  currentAdvisor = advisor;
   let toHall = null;
-  const point = await talkTo(away.counselor, () =>
+  const point = await talkTo(advisor, () =>
     schoolUi.counsel({ campus: here, onVoice: (who, on) => (counselorSpeaking = on), onHall: (hall, campus, pt) => (toHall = { campus: campus ?? CATALOGUE.campusOfHall(hall) ?? here, hall, room: pt?.room ?? null, cls: pt?.cls ?? null }) })
   );
   counselorSpeaking = false;
+  currentAdvisor = null;
   // she points the way: to a hall ({ point: 'hall', campus, hall }; 'hall', older) or to another peak ({ point: 'peak', campus })
   if (point === 'hall' || point?.point === 'hall') {
     hallWay = toHall ?? (point?.hall ? { campus: point.campus ?? CATALOGUE.campusOfHall(point.hall) ?? here, hall: point.hall } : hallOfMajor());
@@ -3184,11 +3058,11 @@ async function talkWithCounselor() {
   const C = hallWay.room && hallWay.cls ? CATALOGUE.classById(hallWay.cls) : null;
   const line =
     hallWay.campus !== here
-      ? `${peakName(hallWay.campus)}${H ? ` (${H.name})` : ''}: by blimp from the dock, or on foot over the bridges.`
+      ? `${peakName(hallWay.campus)}${H ? ` (${H.name})` : ''} · Follow the mark or use a console.`
       : C
         ? `${C.code} meets ${schoolUi.placeOf(C.id, here)}. Follow the mark.`
         : H
-          ? `${WAYMARKS.hall.label}: ${H.where}.`
+          ? `${WAYMARKS.hall.label} · ${wayToHall(hallWay.hall, CATALOGUE.HALLS)}.`
           : 'Your hall is marked on the way.';
   setTimeout(() => toast(line, 'gold'), 400);
 }
@@ -3348,11 +3222,7 @@ async function chooseRoad(where) {
   const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(here, to, how))}s`;
   const options = [];
   // (at home's end of the world only the signpost asks: the road north; on the mountain the road down leaves from the Commons only)
-  const dests = place === 'campus' ? ((peak ?? 'commons') === 'commons' ? ['village', 'hollin'] : []) : ['campus'];
-  if (!dests.length) {
-    toast(peakRoadsWords(peak), '');
-    return;
-  }
+  const dests = place === 'campus' ? ['village', 'hollin'] : ['campus'];
   for (const to of dests) {
     if (horse) options.push({ to, how: 'ride' });
     options.push({ to, how: 'walk' });
@@ -3405,15 +3275,9 @@ if (whereAmI() === 'hollin') {
     travelling = true;
     player.setEnabled(false);
     fadeEl.classList.add('show');
-    // on the peak he left: at its dock (the Commons: its gate); a peak that will not build → the Commons, with a word
-    const left = wherePeak() ?? 'commons';
-    const begin = (id) => buildPeak(id).then((p) => enterPlace('campus', p, null, id === 'commons' ? 'gate' : 'dock'));
-    begin(left)
-      .catch((e) => {
-        console.error('[travel] could not rebuild', at, left, e);
-        if (left === 'commons') throw e;
-        return begin('commons').then(() => setTimeout(() => toast(CATALOGUE.CAMPUSES?.[left] ? `${peakName(left)} can’t be reached just now, so you begin on the Commons. The blimp and the bridges will take you there.` : 'The peak you were on can’t be reached just now, so you begin on the Commons.', 'grim'), 1200));
-      })
+    const left = wherePeak();
+    loadMountain()
+      .then(p => enterPlace('campus', p, null, left !== 'commons' && CATALOGUE.CAMPUSES[left] ? left : 'gate'))
       .catch((e) => {
         console.error('[travel] could not rebuild the Commons', e);
         setWhereAmI('village');
@@ -3578,7 +3442,7 @@ if (PROVING) {
       player.setEnabled(!on && !isPanelOpen() && !keysWithheld());
       if (on) orbitCam.unlock();
     },
-    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || chooserShown() || classHoldsKeys(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road, or while the class holds the keys (a test, a note)
+    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || !!player.ropeSwing || classHoldsKeys(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road, or while the class holds the keys (a test, a note)
     // the classroom's: "school test <class>" (seated at a desk of its room) and "school lab"
     classroom: {
       test(id) {
@@ -3598,10 +3462,9 @@ if (PROVING) {
     places: () => away?.places ?? {}, // the place's named spots ({ x, y, z, facing }), for "at"
     face: (x, z) => player.faceToward(x, z),
     go: (to) => goAtOnce(to),
-    // the peaks: which he is on (null off the mountain), the blimp's real ride, and what is built
+    // the peaks: which he is on (null off the mountain), what is built
     peak: () => (place === 'campus' ? peak ?? 'commons' : null),
-    blimp: (to) => boardBlimp(to),
-    peaks: () => ({ here: place === 'campus' ? peak ?? 'commons' : null, built: builtOrder.map((id) => ({ id, triangles: built[id]?.stats?.triangles ?? null })) }),
+    peaks: () => ({ here: place === 'campus' ? peak ?? 'commons' : null, built: Object.keys(built).map((id) => ({ id, triangles: built[id]?.stats?.triangles ?? null })) }),
     shows: () => away?.theater?.shows ?? null, // the Great Theater's programme, on the Commons (show <id>)
     // the library's Quiet Rooms (the Commons, kept built once built): its whiteboards painted again from the save ("board clear")
     boards: () => (built.commons ? (paintBoards(built.commons), true) : false),
@@ -3630,16 +3493,10 @@ if (window.__game) {
     // the library: its printers, and the Quiet Rooms (the tutors, the doors, the study rooms; the boards painted
     // from the save; the tutor who speaks, and the keys held from a tutor's E till the sheet is shut)
     library: { printPaper, collectPaper, tutors: () => away?.library?.tutors ?? [], doors: () => away?.library?.doors ?? [], studyRooms: () => away?.library?.studyRooms ?? [], paintBoards: () => paintBoards(), tutorSpeaking: () => tutorSpeaking, tutorHeld: () => tutorHeld },
-    // the peaks (RUNTIME §3): the one he is on, those built (oldest use first), set down on one at an arrival
-    // ('gate' | 'dock' | 'bridge:<from>'), the blimp (to: a peak, or he chooses), a bridge crossed, the roads row
+    // The current college, plus a test arrival in the same shared scene.
     peak: () => (place === 'campus' ? peak ?? 'commons' : null),
-    builtPeaks: () => [...builtOrder],
+    builtPeaks: () => Object.keys(built),
     enter: (id, arrival = null) => goAtOnce(id, arrival),
-    blimp: (to) => boardBlimp(to),
-    chooserShown,
-    crossBridge,
-    gatesHeld: () => [...gatesHeld],
-    failNext: (id) => (failNextPeak = id),
     roads: roadsFromHere,
     hallWay: () => hallWay,
     roomMark: () => roomMark(),

@@ -17,6 +17,11 @@ import { buildCrag, faceOpenings } from './crag.js';
 import { buildWater } from './water.js';
 import { buildView } from './view.js';
 import { buildJungle, plantOn } from './jungle.js';
+import { buildSummit } from './summit.js';
+import { buildConsoles } from './consoles.js';
+import { buildSocial } from './social.js';
+import { buildHousing } from './housing.js';
+import { buildCenter } from './center.js';
 import { buildTrail } from './trail.js';
 import { signpost, createSign, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
 import * as CAT from '../../school/catalogue.js';
@@ -25,43 +30,13 @@ import {
   SAND, SAND_LIGHT, SAND_DARK, OAK, OAK_DARK, WATER, CLOTH_GOLD, stoneTone,
 } from './stone.js';
 
-// Highstrand University, on the summit of the Grimfells: a place of its own,
-// with its own scene and its own sky, which the player travels to (main.js
-// moves him between places).
+// Highstrand shares one scene, sky, floor plan and interaction list. The old
+// stone Commons and its stairs link the east and west college gardens, the
+// Student Center, House Row and the waterfall. The trail forks for the lake
+// and the Crown. Swimming across the lake leads directly into the library.
 //
-// The campus is built into the mountain top and mixed with its jungle (the
-// owner, 2026-12-02: "the buildings and stuff should be close together but not
-// all attached … built in and mixed with the nature … a jungly vibe with
-// trees"). Every hall stands on a pad of its own, close to the next but not
-// joined to it, with jungle between (terrain.js has the plan, jungle.js the
-// trees): the road comes up from the south to the gate on its terrace (y -6);
-// the grand stair climbs from it in two flights to the avenue and the Great
-// Lawn with its fountain (y 0), with signs at its foot and on its landing,
-// where walks at y -3 go off west to General Studies and Commerce and east to
-// the Greenhouse (all three still being built). East of the lawn the Hall of
-// Computer Science stands on its sandstone terrace (cshall.js), carried out
-// over the drop on its east side on arched piers, and from its upstairs an
-// ivy-hung bridge crosses to the Belvedere, a lookout tower on a bastion of
-// its own. West of the lawn, up a flight of steps, the Scriptorium — the Hall
-// of English (enghall.js) — stands on a platform at y 3. North of the Hall a
-// viaduct climbs over a gorge to the Observatory's knob of rock. And from
-// behind the Hall the Waterfall Trail goes up into the jungle (trail.js): five
-// switchbacks up a hill to a fork under the crag, where a stair cut in the
-// rock climbs to the top of the falls — stand at the lip and jump — and the
-// trail comes down into the secluded glade where the falls drop twenty paces
-// into the pond. The library is in the crag behind the falls, reached through
-// the falls, under them, or by the door cut in the rock to their right. The
-// pond spills west into a stream that crosses its meadow under two footbridges
-// and goes over the mountain's edge. At eight places a bench and a brass
-// view-finder look out over Aldermere.
-//
-//   buildCampus({ clock, horse }) → {
-//     scene, sky, spawn, bound, groundAt, floors, colliders, spots, rooms(x, y, z), sight,
-//     hall, classrooms (both halls' rooms, by room id), teachers (likewise), counselor, campusMap,
-//     halls: { cs: { door }, en: { door } }, trail: [{ x, z }], trailBranch, setHorse,
-//     update(dt, playerPos, camera), waterAt(x, z), splash(x, y, z, size), ripple(x, y, z, size),
-//     inFalls(x, y, z), places, library
-//   }
+// Both the school and the player's map use the same hall and classroom IDs
+// as the catalogue. Console arrivals and rope endpoints have physical prompts.
 //   horse: optional — () => { group, update(dt) } (horse.js), stood tethered inside the gate
 //   sound: optional — (name, vol) => …, the game's sounds by name (main.js: sfx[name]?.(vol)): the library's
 //          doors (the Quiet Rooms') creak open and shut by it
@@ -137,7 +112,7 @@ function viewpoints() {
   return [
     { id: 'east', label: 'look out over the sea', x: 58.4, y: 0, z: -6, bench: [56.2, -6.6], finder: [59.0, -4.4], at: [900, -205, -60], pitch: 0.1, line: 'The Whale’s Road, the gray sea, running out to the edge of the sky.' },
     { id: 'belvedere', label: 'look out from the Belvedere', x: 42.8, y: 10.0, z: 31.4, bench: [40.4, 35.6], finder: [43.9, 30.4], at: [250, -205, 250], pitch: 0.24, line: `${R.lake} far below to the south-east, and on its far shore the walls of Kingsholt.` },
-    { id: 'falls', label: 'look out from the top of the falls', x: -25.4, y: FALLS_TOP.y, z: -45.0, bench: [-26.0, -47.1], finder: [-24.3, -44.6], at: [180, -205, 240], pitch: 0.3, line: `The pond far below you, the roofs of Highstrand in the trees, and ${R.lake} shining past it all.` },
+    { id: 'falls', label: 'look out from the top of the falls', x: -25.4, y: FALLS_TOP.y, z: -45.0, bench: [-26.0, -47.1], finder: [-24.3, -44.6], at: [180, -205, 240], pitch: 0.3, line: `The lake far below you, the roofs of Highstrand in the trees, and ${R.lake} shining past it all.` },
     { id: 'gate', label: 'look down the road', x: 11.6, y: GATE_Y, z: 61.6, bench: [12.4, 58.2], finder: [13.9, 62.2], at: [30, -205, 420], pitch: 0.26, line: 'The road winding down the fells and away south along the lake toward Hollin Cross.' },
     { id: 'west', label: 'look down the river', x: -58.2, y: 0, z: -20.4, bench: [-55.4, -19.1], finder: [-59.5, -20.6], at: [-190, -205, 120], pitch: 0.3, line: `The stream leaps off the edge and comes down the mountain as a river, winding south to ${R.lake}.` },
     { id: 'observatory', label: 'look out to the east', x: 57.2, y: 8, z: -33.9, bench: [54.0, -33.8], finder: [59.4, -34.0], at: [520, -150, -160], pitch: 0.08, line: 'The Grimfells running away east from the Atheneum’s knob, bare and high, and the gray sea past them.' },
@@ -148,7 +123,7 @@ function viewpoints() {
 
 // ---------- the campus ----------
 
-export function buildCampus({ clock, horse = null, theater = null, sound = null } = {}) {
+export function buildCampus({ clock, horse = null, theater = null, sound = null, getState = null } = {}) {
   const rng = makeRng(1250);
   const scene = new THREE.Scene();
   // the campus is laid out with north along −z (the crag and its falls to the north, the lake to
@@ -210,7 +185,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   spots.push(...library.spots);
   if (library.vines) vineStrands.push(...library.vines);
 
-  // ---------- Highstrand Commons: the new halls, the Great Theater, the sky dock, the bridges ----------
+  // ---------- Highstrand Commons and its east and west gardens ----------
   // (commons.js, with its own stream of chance; the halls are raised with the peak kit)
   const commonsRooms = [];
   const commons = buildCommons({ scene, floors, colliders, boxes, spots, signs, rooms: commonsRooms, g, vines: vineStrands, plant: (kind, x, y, z, opts) => vineStrands.push(...plantOn(garden, kind, x, y, z, opts)), theater: theater ?? THEATER, clock });
@@ -230,15 +205,14 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   // rooms keep the eye under 3.5)
   const QA = LIBRARY_ANNEX;
   boxes.push(
-    { minX: -68, maxX: -46, minY: -8, maxY: 40, minZ: -100, maxZ: -42.3 },
-    { minX: -46, maxX: QA.x1, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -48.3 }, // (the hall's and the wing's)
-    { minX: -46, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: QA.z0 },
-    { minX: QA.x1, maxX: 14, minY: -8, maxY: 40, minZ: QA.z0, maxZ: -49.3 },
+    { minX: -68, maxX: QA.x1, minY: -8, maxY: 40, minZ: -100, maxZ: -48.3 },
+    { minX: -68, maxX: -46, minY: -8, maxY: 40, minZ: -48.3, maxZ: -42.3 },
+    { minX: QA.x1, maxX: 14, minY: -8, maxY: 40, minZ: -100, maxZ: -49.3 },
     { minX: QA.x0, maxX: QA.x1, minY: QA.ceil - 0.2, maxY: 40, minZ: QA.z0, maxZ: QA.z1 }, // (over the wing's ceiling)
     { minX: -46, maxX: FALLS_TOP.x0 - 0.3, minY: -8, maxY: 40, minZ: -48.3, maxZ: -44.3 },
     { minX: FALLS_TOP.x0 - 0.3, maxX: FALLS_TOP.x1 + 0.3, minY: 4.9, maxY: FALLS_TOP.y - 0.3, minZ: -48.3, maxZ: -44.3 },
   );
-  const crag = buildCrag({ g, rock, floors, colliders, boxes, rng, signs });
+  const crag = buildCrag({ g, rock, floors, colliders, boxes, rng, signs, garden, vineStrands });
   lights.push(...crag.lights);
 
   // the footbridges over the stream
@@ -328,7 +302,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   {
     campusMap.group.position.set(-6.2, Y + 1.85, 49.5);
     campusMap.group.rotation.y = Math.PI / 2 + 0.5;
-    campusMap.write({ title: 'Highstrand Commons', lines: ['Great Theater — west of this plaza', 'Agora, Herald House — west terrace', 'Math & Physics — east of the Lawn', 'Scriptorium — west of the Lawn', 'Alembic, sky dock — east terrace', 'Atheneum — up the viaduct', 'Library — behind the falls'] }, { atOnce: true });
+    campusMap.write({ title: 'Highstrand Commons', lines: ['Student Center — west of this plaza', 'Agora, Herald House — west terrace', 'Math & Physics — east of the Lawn', 'Scriptorium — west of the Lawn', 'Alembic, House Row — east terrace', 'Atheneum — up the viaduct', 'Library — behind the falls'] }, { atOnce: true });
     signs.push(campusMap);
     for (const dz of [-1.2, 1.2]) g.add(mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), OAK_DARK, { x: -6.2, y: Y + 1.4, z: 49.5 + dz }));
     colliders.push({ x: -6.2, z: 49.5, r: 0.9, y0: Y - 1, y1: Y + 3 });
@@ -356,7 +330,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   });
   sign({
     x: 6.0, y: -3, z: 34.0, ry: 0, width: 2.5, title: 'The Landing',
-    lines: ['Up: the Lawn, Math, the Scriptorium', 'West: the Agora · the Herald House', 'East: the Alembic · the sky dock', 'Down: the gate · the Great Theater'],
+    lines: ['Up: the Lawn, Math, the Scriptorium', 'West: the Agora · the Herald House', 'East: the Alembic · House Row', 'Down: the gate · Student Center'],
   });
   {
     for (const [x, z] of [[-7.2, 36.2], [7.2, 36.2]]) {
@@ -437,8 +411,8 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     colliders.push({ x, z, r: 0.55, y0: -0.5, y1: 2 });
   }
   for (const z of [-5.4, 3.4]) padPalm(20.6, z, 0, 1.15);
-  sign({ x: 20.0, y: 0, z: -10.6, ry: -Math.PI / 2, width: 2.3, title: 'The Waterfall Trail', lines: ['Round the north side of the Hall', 'To the pond and the Library'] });
-  sign({ x: 29.2, y: 0, z: 24.6, ry: -Math.PI / 2, width: 2.6, title: 'The Belvedere', lines: ['The Graduate College: the Round Room', 'Over the bridge from the Math hall,', 'or up the steps from the sky dock'] });
+  sign({ x: 20.0, y: 0, z: -10.6, ry: -Math.PI / 2, width: 2.3, title: 'The Waterfall Trail', lines: ['Round the north side of the Hall', 'To the lake and the Library'] });
+  sign({ x: 29.2, y: 0, z: 24.6, ry: -Math.PI / 2, width: 2.6, title: 'The Belvedere', lines: ['The Graduate College: the Round Room', 'Over the bridge from the Math hall,', 'or up the steps from House Row'] });
   // round the Belvedere's foot
   for (const [x, z] of [[33.0, 39.6], [33.4, 27.6]]) {
     flowerPot(g, { x, y: 0, z, r: 0.5, rng, bloom: rng() < 0.5 ? 0xe0679a : 0xf4efe2 });
@@ -453,8 +427,8 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   const trail = buildTrail({ colliders, rng });
   scene.add(trail.mesh);
   const paces = Math.round(trail.length / 10) * 10;
-  sign({ x: 29.4, y: 0, z: -19.55, ry: 0, width: 2.6, title: 'The Waterfall Trail', lines: ['To the pond, the falls and the Library', `About ${paces} paces through the jungle`, 'Uphill at first. Stay on the path.'] });
-  sign({ x: FORK.x0 + 0.9, y: FORK.y, z: -47.25, ry: Math.PI / 2, width: 1.5, title: 'The Fork', lines: ['Up the steps: the top of the falls', 'Down: the pond and the Library'] });
+  sign({ x: 29.4, y: 0, z: -19.55, ry: 0, width: 2.6, title: 'The Waterfall Trail', lines: ['To the lake, the falls and the Library', `About ${paces} paces through the jungle`, 'Uphill at first. Stay on the path.'] });
+  sign({ x: FORK.x0 + 0.9, y: FORK.y, z: -47.25, ry: Math.PI / 2, width: 1.5, title: 'The Fork', lines: ['Up the steps · falls and Summit Trail', 'Down: the lake and the Library'] });
   {
     // the trailhead: a pair of carved posts, a lantern on each
     for (const x of [30.7, 33.3]) {
@@ -466,8 +440,8 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
 
   // ---------- the glade: the beach, benches looking at the falls ----------
   {
-    for (const [x, z, t] of [[-7.2, -23.2, 1.2], [-8.0, -35.0, 1.0], [-25.2, -21.8, 1.1], [-31.6, -33.6, 1.3]]) padPalm(x, z, 0, t);
-    for (const [x, z] of [[-14.8, -43.0], [-26.6, -43.0], [-31.8, -38.8]]) {
+    for (const [x, z, t] of [[-7.2, -23.2, 1.2], [-8.0, -35.0, 1.0], [-25.2, -21.8, 1.1], [-47.5, -30.6, 1.3]]) padPalm(x, z, 0, t);
+    for (const [x, z] of [[-14.8, -43.0], [-26.6, -43.0], [-46.8, -40.6]]) {
       plant('treefern', x, 0, z, { s: 1.1 });
       colliders.push({ x, z, r: 0.25, y0: -0.5, y1: 3 });
     }
@@ -479,11 +453,11 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     lampPost(g, -8.0, -42.4);
     lampPost(g, -21.4, -21.6);
     // the meadow along the stream
-    for (const [x, z] of [[-52.4, -19.6], [-38.4, -19.6], [-44.0, -30.6]]) {
+    for (const [x, z] of [[-52.4, -19.6], [-38.4, -19.6], [-44.0, -28.2]]) {
       plant('shrub', x, 0, z, { bloom: rng() < 0.5 ? 0xf4efe2 : 0xd9468c, size: 1.2 });
       colliders.push({ x, z, r: 0.7, y0: -0.5, y1: 2 });
     }
-    for (const [x, z] of [[-56.6, -30.6], [-35.4, -30.8]]) padPalm(x, z, 0, 1.2);
+    for (const [x, z] of [[-56.6, -30.6], [-35.4, -28.8]]) padPalm(x, z, 0, 1.2);
     lampPost(g, -45.2, -20.4);
   }
 
@@ -504,6 +478,17 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   for (const m of jungle.meshes) scene.add(m);
   colliders.push(...jungle.colliders); // the hedge under the Scriptorium's north wall
   vineStrands.push(...jungle.strands);
+
+  // ---------- campus life ----------
+  const shared = { scene, g, floors, colliders, boxes, spots, signs, places: commons.places,
+    rooms: commonsRooms, stations: commons.stations, getState };
+  const summit = buildSummit(shared);
+  const housing = buildHousing({ ...shared, lots: commons.lots });
+  const center = buildCenter({ ...shared, theater: commons.theater });
+  const consoles = buildConsoles(shared);
+  const social = buildSocial(shared);
+  Object.assign(commons.places, summit.places);
+
 
   // ---------- baked ----------
   for (const l of lights) g.add(l);
@@ -558,7 +543,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   roomLight.name = 'room-light';
   scene.add(roomLight);
   // (and the library's Quiet Rooms — the passage, the two study rooms, the tutors' room — which are not classrooms)
-  const classroomList = [...Object.values(classrooms), ...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter((c) => c?.box);
+  const classroomList = [housing.lamp, ...(social.lamps ?? []), ...Object.values(classrooms), ...(library.studyRooms ?? []), library.tutorsRoom, library.passage].filter((c) => c?.box);
   const lampOf = (c) => c.lamp ?? { x: (c.box.minX + c.box.maxX) / 2, y: c.box.minY + 3.0, z: (c.box.minZ + c.box.maxZ) / 2 };
   const classroomAt = (p) => classroomList.find((c) => p.x > c.box.minX && p.x < c.box.maxX && p.z > c.box.minZ && p.z < c.box.maxZ && p.y + 1 > c.box.minY && p.y + 1 < c.box.maxY) ?? null;
   let litRoom = null;
@@ -616,6 +601,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     'trail-mid': P(mid.x, campusLand(mid.x, mid.z), mid.z, Math.PI / 2),
     fork: P(4.4, FORK.y, -45.4, -Math.PI / 2),
     'falls-top': P(-19.5, FALLS_TOP.y, -44.6, 0),
+    lake: P(-13.5, 0, -22.2, Math.PI),
     pond: P(-13.5, 0, -22.2, Math.PI),
     beach: P(-11.6, 0, -24.6, -Math.PI * 0.75),
     falls: P(-20, WATER_Y, -39.4, Math.PI, { water: true }),
@@ -625,7 +611,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     tunnel: P(-11, 0.05, -45.5, Math.PI),
     stream: P(-44, 0, -22.4, Math.PI),
     'west-fall': P(-57.6, 0, -20.6, -Math.PI / 2),
-    // the Commons' terraces and halls (and, from commons.js: dock, blimp, gate:west, gate:east, glasshouse, hall:<id>)
+    // the Commons' terraces and halls (and, from commons.js: glasshouse, hall:<id>)
     west: P(-10.4, -3, 33, -Math.PI / 2),
     agora: P(-32.25, -3, 38.2, Math.PI),
     herald: P(-46.2, -3, 26, -Math.PI / 2),
@@ -640,13 +626,14 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   };
   // the library's (library, and the Quiet Rooms': quiet, study-1, study-2, tutors) — a name the campus has keeps its own
   for (const [k, p] of Object.entries(library.places ?? {})) places[k] ??= p;
-  // the Commons' own (dock, blimp, gate:west, gate:east, glasshouse, hall:<id>, and the Great Theater's): a name the
+  // the Commons' own (glasshouse, hall:<id>, and the Great Theater's): a name the
   // campus already has keeps the campus's meaning, and the theater's is kept beside it as theater-<name> (its
   // inner `landing` is the theater's landing, not the grand stair's)
   for (const [k, p] of Object.entries(commons.places)) places[k in places ? `theater-${k}` : k] = p;
   places.theater ??= P(-12, GATE_Y, 52, -Math.PI / 2); // before the theater's doors (the theater names its own when it is built)
 
   // ---------- what the game asks of a place ----------
+  floors.indexStatic();
   const sight = boxSight(boxes);
   const rooms = [...hall.rooms, ...(english.rooms ?? []), ...(library.rooms ?? []), ...crag.rooms, ...commonsRooms];
   const roomAt = (x, y, z) => rooms.find((r) => holdsAt(r, x, y, z)) ?? null;
@@ -655,16 +642,21 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   function update(dt, playerPos, camera) {
     t += dt;
     windTime.value += dt;
+    summit.update(dt, playerPos, camera);
     sky.update(dt, playerPos, camera);
     hall.update(dt);
     english.update(dt, playerPos); // (its furnishing is left undrawn while he is far off)
     library.update(dt, playerPos);
     water.update(dt, playerPos);
     commons.update(dt, playerPos);
+    housing.update(dt, playerPos);
+    social.update(dt, playerPos);
+    consoles.update(dt);
+    center.update(dt, playerPos, camera);
     if (steed?.group.visible) steed.update(dt);
     // the light of the classroom he is in
     const c = classroomAt(playerPos);
-    if (c && c !== litRoom) {
+    if (c && (c !== litRoom || c === housing.lamp)) {
       const l = lampOf(c);
       lampTo.set(l.x, l.y, l.z);
       gliding = wingRooms.has(c) && wingRooms.has(litRoom) && roomLight.intensity > 0.5;
@@ -681,8 +673,8 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < 40;
   }
 
-  // the walkable land: the summit's round, and the decks out over the drop (the dock, the bridges)
-  const bound = campusBound([...commons.rects, { minX: 30, maxX: 61, minZ: -51, maxZ: -33 }]); // (the knob's east end is past the round)
+  // The central ridge, college gardens, trail, archive and residences share one outer boundary.
+  const bound = campusBound([...commons.rects, ...summit.rects, ...housing.rects, { minX: -66, maxX: 10, minZ: -100, maxZ: -48 }, { minX: 30, maxX: 61, minZ: -51, maxZ: -33 }]); // (the knob's east end is past the round)
 
   return {
     id: 'campus',
@@ -691,7 +683,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
     peak: 'commons',
     name: CAT.CAMPUSES?.commons?.name ?? 'Highstrand Commons',
     spawn: CAMPUS.spawn,
-    arrivals: { gate: { ...CAMPUS.spawn }, ...commons.arrivals },
+    arrivals: { ...consoles.arrivals, gate: { ...CAMPUS.spawn } },
     bound,
     groundAt: floors.groundAt,
     floors,
@@ -712,8 +704,9 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
       ...commons.halls,
     },
     people: commons.allPeople.filter((e) => !e.staff).map((e) => e.face),
-    dock: commons.dock,
-    bridges: commons.bridges.map(({ to, gate, radius }) => ({ to, gate, radius })),
+    consoles, social, housing, center, summit,
+    stations: commons.stations,
+    swings: commons.swings,
     theater: commons.theater,
     dispose() {
       commons.dispose();

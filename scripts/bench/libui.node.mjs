@@ -27,6 +27,7 @@ const ok = (name, cond, extra = '') => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ` — ${extra}` : ''}`);
 };
 
+const { CONFIG } = await import(`${W}/state/config.js`);
 const cat = await import(`${W}/school/catalogue.js`);
 const { CLASSES } = cat;
 const { lessonsOf, lessonCount, lessonIds, loadAll, loadLessons, lessonById } = await import(`${W}/school/lessons/index.js`);
@@ -276,8 +277,8 @@ ok(`menu lines fit the box (longest ${longest(t2.said)})`, !tooLong(t2.said).len
 S.finishLesson('cs101-1');
 S.finishLesson('cs101-2');
 const rn = await L.readNext();
-// (CS 101 is on Coppercrown since the Ten Peaks: its book in that peak's bookcase, and he says so)
-ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'campus:tech' && rn.lines.some((l) => /bookcase on Coppercrown/.test(l)) && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
+ok('the library stocks every class', CLASSES.every((c) => L.onOurShelves(c.id)) && !L.onOurShelves('no-such-class'));
+ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'campus:tech' && rn.lines.some((l) => /Coppercrown bookcase on the middle floor/.test(l)) && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
 const longLines = [];
 for (const c of CLASSES) for (let i = 0; i < c.lessons; i++) {
   const done = [...CLASSES.slice(0, CLASSES.indexOf(c)).flatMap((x) => lessonsOf(x.id).map((l) => l.id)), ...lessonsOf(c.id).slice(0, i).map((l) => l.id)];
@@ -325,18 +326,18 @@ ok('…and an empty one leaves the save', S.pathTicks('professor').length === 0 
 S.dropMinor();
 S.leavePhd();
 ok('dropMinor and leavePhd', !S.school().minor && !S.school().phd);
-ok('the save keeps its version (optional fields only)', JSON.parse(store.get('crownbound_save')).saveVersion === 14);
-// the librarian, for a book kept on another peak
+ok('the save keeps its version (optional fields only)', JSON.parse(store.get('crownbound_save')).saveVersion === CONFIG.saveVersion);
+// the librarian, for a book kept in the archive
 S.setMajor('spanish');
 const far = await L.readNext({ done: [], book: S.school() });
-ok('read next, a class shelved on another peak: he names its bookcase', far.point === 'campus:languages' && far.lines.some((l) => /bookcase on/.test(l)) && far.lines.every((l) => l.length <= MAX), far.lines.join(' / '));
+ok('read next, a class shelved in the archive: he names its bookcase', far.point === 'campus:languages' && far.lines.some((l) => /bookcase on/.test(l)) && far.lines.every((l) => l.length <= MAX), far.lines.join(' / '));
 for (const l of lessonsOf('cs101')) S.finishLesson(l.id); // (CS 101 begun above: heard to its end, so his plan leads)
 const t3 = stubT([0, 0, 4]);
 const p3 = await L.librarianTalk(t3);
-ok('"Where do I find…" the book for SPAN 101: the languages peak’s bookcase', p3 === 'campus:languages' && /SPAN 101 book[^|]*bookcase on Manytongues/.test(t3.said.map((s) => s.text).join(' ')) && !tooLong(t3.said).length, tooLong(t3.said).map((s) => s.text).join(' | '));
+ok('"Where do I find…" the book for SPAN 101: the languages bookcase', p3 === 'campus:languages' && /SPAN 101 book[^|]*Manytongues bookcase on the ground floor/.test(t3.said.map((s) => s.text).join(' ')) && !tooLong(t3.said).length, tooLong(t3.said).map((s) => s.text).join(' | '));
 const t4 = stubT([0, 1, 4]);
 await L.librarianTalk(t4);
-ok('"Another peak’s books": each peak keeps its own', t4.said.some((s) => /Each peak keeps its own/.test(s.text)) && !tooLong(t4.said).length);
+ok('"The archive and café": directions from the reading hall', t4.said.some((s) => /far left arch/.test(s.text)) && t4.said.some((s) => /Lantern Café/.test(s.text)) && !tooLong(t4.said).length);
 const farLines = [];
 for (const c of CLASSES.filter((x) => x.lessons)) {
   for (const line of (await L.readNext({ done: [], book: { major: null, minor: null, phd: null, track: null, resume: { lesson: `${c.id}-1` } } })).lines) if (line.length > MAX) farLines.push(line);

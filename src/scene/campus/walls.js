@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mesh, hash2, fbm2, tintFaces } from '../meshUtils.js';
-import { landInfo, FLANK, STAIRS, WATER_Y, waterAt } from './terrain.js';
+import { landInfo, FLANK, STAIRS, SUMMIT_STAIR, WATER_Y, waterAt } from './terrain.js';
 
 // (2026-12-02, the jungle) The ground that belongs to no pad — the jungle floor, the trail
 // through it, the mountainside — is one piece (terrain.js WILD, WILD_TRAIL, FLANK: pad.wild).
@@ -28,10 +28,11 @@ const SCAN = { x0: -62, x1: 62, z0: -60, z1: 66 };
 // falls, where a man may jump from their top into the pond, and where the hall's
 // terrace runs on out onto the platform over the drop. { x | z: the line, a0, a1: the span along it }
 export const OPEN = [
+  { z: SUMMIT_STAIR.z1, a0: SUMMIT_STAIR.x0, a1: SUMMIT_STAIR.x1 }, // the Crown Trail, above the library
   { z: -44, a0: -22, a1: -17 }, // the lip of the falls
   { x: 48, a0: -20, a1: 18 }, // the hall's terrace, onto the east platform
   { x: -60, a0: 7, a1: 11 }, // the Scriptorium's west terrace, onto the west bridge (commons.js BRIDGE_AT)
-  { z: 60, a0: 34, a1: 46 }, // the south-east terrace, onto the sky dock (commons.js DOCK_AT)
+  { z: 60, a0: 34, a1: 46 }, // the south-east terrace to House Row and South Lodge
 ];
 const isOpen = (axis, at, a) => OPEN.some((o) => (axis === 'z' ? o.x === at : o.z === at) && a >= o.a0 - 1e-6 && a <= o.a1 + 1e-6);
 

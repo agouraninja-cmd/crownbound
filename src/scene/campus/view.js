@@ -67,6 +67,38 @@ export function buildView() {
   g.name = 'far-view';
   const batch = makeBatch();
 
+  // From the Crown, the eye clears the near fells. Two broken ridgelines
+  // recede into the haze beyond them, parting for the sea to the east.
+  for (const [radius, height, seed] of [[770, 328, 31], [640, 212, 78]]) {
+    const pos = [];
+    const ridge = (i) => {
+      const a = 2 * Math.PI * i / 180;
+      const s = Math.sin(a), c = Math.cos(a);
+      const n = fbm2(24 * s + seed, 24 * c);
+      const coast = Math.max(0, Math.min(1, (0.96 - s) * 4));
+      const h = (height * (0.56 + n * 0.67) + 26 * Math.sin(7 * a)) * coast;
+      const r = radius + Math.sin(11 * a) * 26 + n * 42;
+      return [0, 0.45, 0.78, 1].map(t => {
+        const d = r - (1 - t) * (radius * 0.16 + 15 * Math.cos(21 * a));
+        return [s * d, PLAIN - 8 + h * t, c * d - 90];
+      });
+    };
+    let prev = ridge(0);
+    for (let i = 1; i <= 180; i++) {
+      const next = ridge(i);
+      for (let j = 0; j < 3; j++) pos.push(...prev[j], ...prev[j + 1], ...next[j], ...next[j], ...prev[j + 1], ...next[j + 1]);
+      prev = next;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    tintFaces(geo, (x, y, z, ny, c) => {
+      const snow = y > 25 + 23 * Math.sin(x + z);
+      c.setHex(snow ? 0xc5d9df : y > -85 ? 0x596485 : 0x335454);
+      c.multiplyScalar(0.73 + 0.5 * ny);
+    });
+    batch.add(geo);
+  }
+
   // (the rest of the Grimfells — west along the chain, north behind it — are part of the
   // ground itself: terrain.js FAR.fells, raised in base())
 

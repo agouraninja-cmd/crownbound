@@ -1,5 +1,4 @@
-// Highstrand University as a whole: its name, its ten peaks and the ring of
-// bridges between them, general education, the doctorate, and the counselors'
+// Highstrand University as a whole: its name, its ten colleges, general education, the doctorate, and the counselors'
 // help in choosing a major and in finding work — words only (it loads in plain
 // node). The halls, rooms, classes and majors of each peak are in the data
 // files beside this one; ../catalogue.js joins them all, and is the one file
@@ -9,7 +8,7 @@ export const UNIVERSITY = {
   name: 'Highstrand University',
   short: 'Highstrand',
   // where it stands, for the map and the counselor
-  seat: 'the summit of the Grimfells',
+  seat: 'the jungle slopes of the Grimfells',
 };
 
 // the counselor at the gate of the Commons, where the road from the village
@@ -24,13 +23,7 @@ export const LEVELS = [
   { id: 'advanced', name: 'Advanced', floor: 'upstairs' },
 ];
 
-// The ten peaks (the owner, 2026-12-03: "I want Highstrand to be finished …
-// the campuses need to be designed with thought and care based on the
-// specialty of the category that mountain is teaching"), in the order the
-// bridges join them: each is bridged to the one before it and the one after
-// it, and the last back to the first. The bridges are free; the blimp flies
-// between any two peaks for a fare. The road from the village and Hollin Cross
-// still arrives at the Commons' gate.
+// Stable college IDs and catalogue order, also used to read older saves.
 export const RING = ['commons', 'languages', 'law', 'business', 'construction', 'engineering', 'tech', 'health', 'sports', 'farming'];
 
 // What each peak is. `plain` is always shown with the name: a newcomer cannot

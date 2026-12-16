@@ -965,19 +965,19 @@ export const COMMANDS = [
   {
     name: 'go',
     group: 'The roads & Highstrand',
-    usage: 'go village | hollin | campus | <peak>',
-    about: `Be somewhere else at once — home, Hollin Cross (the same world, out along the east road: “tp hollin” does the same), Highstrand University (the Commons, at its gate), or any of its peaks by id or name (${Object.keys(CAMPUSES).join(', ')}; or Coppercrown, Ironhold…), set down at its dock — with no walk, journey or fare. (The east road, the Map’s roads, the bridges and the blimp are the real ways.)`,
+    usage: 'go village | hollin | campus | <college>',
+    about: `Go straight to the village, Hollin Cross, Highstrand or a college console (${Object.keys(CAMPUSES).join(', ')}).`,
     run([word, ...rest], game) {
       const said = [word, ...rest].join(' ').trim().toLowerCase();
       const to = { village: 'village', home: 'village', brackenley: 'village', hollin: 'hollin', town: 'hollin', campus: 'campus', university: 'campus', highstrand: 'campus' }[said] ?? peakOf(said);
-      if (!to) fail(`go village, go hollin, go campus, or go <peak> (${Object.keys(CAMPUSES).join(', ')}).`);
+      if (!to) fail(`go village, go hollin, go campus, or go <college> (${Object.keys(CAMPUSES).join(', ')}).`);
       if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
       const peak = to === 'campus' ? 'commons' : CAMPUSES[to] ? to : null;
       if (peak ? game.peak?.() === peak : game.place() === to) fail('He is already there.');
       const going = game.go(peak ?? to);
       if (peak) {
         going?.catch?.((e) => console.error('[proving] go', peak, e));
-        return `To ${CAMPUSES[peak].name} — ${CAMPUSES[peak].plain}${peak === 'commons' ? '' : ' (at its dock)'}.`;
+        return `To ${CAMPUSES[peak].name} — ${CAMPUSES[peak].plain}${peak === 'commons' ? '' : ' (at its console)'}.`;
       }
       return { village: 'Home to Brackenley.', hollin: 'To Hollin Cross.' }[to];
     },
@@ -986,13 +986,13 @@ export const COMMANDS = [
     name: 'at',
     group: 'The roads & Highstrand',
     usage: 'at <spot>',
-    about: 'At the university — on whichever peak he is on — stand somewhere the peak names: on the Commons the gate, the lawn, the halls and their rooms, the bridge, the pond, the falls, the grotto, the library, the trailhead…; on another peak its dock, its gates (gate:west, gate:east), its advisor, its look-outs and its rooms. “at” alone lists them all.',
+    about: 'Stand at a named place on Highstrand. Use “at” alone for a list.',
     run([word], game) {
-      if (game.place() !== 'campus') fail('That’s for the university. “go campus” (or go <peak>) first.');
+      if (game.place() !== 'campus') fail('That’s for the university. “go campus” (or go <college>) first.');
       // the peak names its own places (campus.js / the peak kit `places`: { x, y, z, facing })
       const SPOTS = game.places();
       const names = Object.keys(SPOTS);
-      if (!word) return `Places on ${CAMPUSES[game.peak?.() ?? 'commons']?.name ?? 'this peak'}: ${names.join(', ')}.`;
+      if (!word) return `Places on ${CAMPUSES[game.peak?.() ?? 'commons']?.name ?? 'this college'}: ${names.join(', ')}.`;
       const key = names.find((n) => n.toLowerCase() === word.toLowerCase());
       const at = key && SPOTS[key];
       if (!at) fail(`Where? ${names.join(', ')}.`);
@@ -1002,30 +1002,14 @@ export const COMMANDS = [
     },
   },
   {
-    name: 'blimp',
-    group: 'The roads & Highstrand',
-    usage: 'blimp <peak>',
-    about: `The blimp to another peak — the real ride, from wherever he stands on a peak: the fare taken (${CONFIG.travel.blimp.fare} coins; refused if he is short), the flight shown, set down at its dock.`,
-    run(words, game) {
-      if (game.place() !== 'campus') fail('The blimp flies between the peaks of Highstrand. “go campus” first.');
-      const to = peakOf(words.join(' ').trim().toLowerCase());
-      if (!to) fail(`Which peak? ${Object.keys(CAMPUSES).join(', ')}.`);
-      if (to === (game.peak?.() ?? 'commons')) fail('He is on that peak already.');
-      const { coins } = getState();
-      game.blimp(to); // (the real ride: short of the fare, the blimp itself refuses him, with its own word)
-      if (coins < CONFIG.travel.blimp.fare) return `Not aboard: the fare is ${CONFIG.travel.blimp.fare} coins and he has ${coins}.`;
-      return `Aboard for ${CAMPUSES[to].name}.`;
-    },
-  },
-  {
     name: 'peaks',
     group: 'The roads & Highstrand',
     usage: 'peaks',
-    about: `The peaks of Highstrand: which he is on, and which are built now (at most ${CONFIG.travel.keepPeaks} are kept), with their size.`,
+    about: 'Show the current college and the loaded campus.',
     run(_, game) {
       const info = game.peaks();
       const built = info.built.length ? info.built.map((b) => `${CAMPUSES[b.id]?.name ?? b.id}${b.triangles ? ` (${Math.round(b.triangles / 1000)}k triangles)` : ''}`).join(', ') : 'none';
-      return `On: ${info.here ? CAMPUSES[info.here]?.name ?? info.here : 'no peak'}. Built: ${built}.`;
+      return `On: ${info.here ? CAMPUSES[info.here]?.name ?? info.here : 'no college'}. Built: ${built}.`;
     },
   },
   {

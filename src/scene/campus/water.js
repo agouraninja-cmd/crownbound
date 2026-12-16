@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createPuffs } from '../particles.js';
 import { daylight } from '../daylight.js';
-import { makeRng } from '../meshUtils.js';
+import { makeRng, bakeDeep, mesh } from '../meshUtils.js';
 import { POND, GROTTO, FALLS, STREAM, WATER_Y, LIBRARY_BOX, streamSurface, visualLand } from './terrain.js';
 
 // The water of Highstrand: the falls coming down out of the crag's cleft into
@@ -237,6 +237,69 @@ function sheet(path, { cols, rows, map, opacity = 1, repeat = [1, 1], order = 1 
   return { mesh, set, map };
 }
 
+// The western arm is sheltered by the old footpath. Water lilies collect
+// on its banks, leaving the middle open to swimmers. One instanced shoal
+// turns under the pads, darting away from anyone approaching in the water.
+function inletLife(group) {
+  const pads = new THREE.Group();
+  const rng = makeRng(403);
+  for (const [cx, cz] of [[-38, -40.6], [-43, -40], [-45, -35], [-42, -30.9], [-35, -31.7], [-12.4, -35.5], [-27, -27]]) {
+    for (let i = 0; i < 10; i++) {
+      const angle = i * 2.4;
+      const x = cx + Math.sin(angle) * Math.sqrt(i) * 0.48;
+      const z = cz + Math.cos(angle) * Math.sqrt(i) * 0.33;
+      if (visualLand(x, z) > WATER_Y - 0.18) continue;
+      const r = 0.15 + 0.22 * rng();
+      pads.add(mesh(new THREE.CylinderGeometry(r, r, 0.018, 10, 1, false, 0, 5.81), rng() > 0.4 ? 0x538642 : 0x7b9e40, { x, y: WATER_Y + 0.025 + i * 0.002, z, ry: angle }));
+      if (i % 4) continue;
+      for (let j = 0; j < 8; j++) {
+        const a = j * Math.PI / 4;
+        const petal = new THREE.OctahedronGeometry(0.1).scale(0.54, 1, 0.45);
+        pads.add(mesh(petal, j % 2 ? 0xfddde4 : 0xeb6fac, { x: x + 0.065 * Math.sin(a), y: WATER_Y + 0.1, z: z + 0.065 * Math.cos(a), ry: a, rx: 0.75 }));
+      }
+      pads.add(mesh(new THREE.IcosahedronGeometry(0.048, 0), 0xffd364, { x, y: WATER_Y + 0.14, z }));
+    }
+  }
+  bakeDeep(pads);
+  group.add(pads);
+  const n = 11;
+  const shoal = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ flatShading: true }), n * 2);
+  shoal.position.set(-39.4, WATER_Y, -35.6);
+  shoal.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 7);
+  const m = new THREE.Object3D();
+  const colour = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    shoal.setColorAt(2 * i, colour.setHex([0xff8e28, 0xffd472, 0xffeacb][i % 3]));
+    shoal.setColorAt(2 * i + 1, colour.setHex(0xf65e2d));
+  }
+  group.add(shoal);
+  let phase = 0;
+  return (dt, pos) => {
+    if (pos && Math.hypot(pos.x + 39, pos.z + 36) > 40) return;
+    const startled = pos && pos.y < 0 && Math.hypot(pos.x + 39, pos.z + 36) < 5;
+    phase += dt * (startled ? 0.8 : 0.28);
+    for (let i = 0; i < n; i++) {
+      const a = phase * (1 + i / 26) + i * 2.4;
+      const x = 4.3 * Math.sin(a);
+      const z = (1.7 + i * 0.12) * Math.cos(a);
+      const yaw = Math.atan2(4.3 * Math.cos(a), -(1.7 + i * 0.12) * Math.sin(a));
+      const wag = Math.sin(phase * 31 + i);
+      m.position.set(x, -0.29 - 0.1 * Math.sin(a + i), z);
+      m.scale.set(0.094, 0.114, 0.29);
+      m.rotation.y = yaw + 0.12 * wag;
+      m.updateMatrix();
+      shoal.setMatrixAt(2 * i, m.matrix);
+      m.position.x -= 0.28 * Math.sin(m.rotation.y);
+      m.position.z -= 0.28 * Math.cos(m.rotation.y);
+      m.rotation.y += 0.5 * wag;
+      m.scale.set(0.026, 0.104, 0.13);
+      m.updateMatrix();
+      shoal.setMatrixAt(2 * i + 1, m.matrix);
+    }
+    shoal.instanceMatrix.needsUpdate = true;
+  };
+}
+
 export function buildWater() {
   const group = new THREE.Group();
   group.name = 'water';
@@ -255,6 +318,7 @@ export function buildWater() {
   pond.position.y = WATER_Y;
   pond.renderOrder = 1;
   group.add(pond);
+  const shoal = inletLife(group);
   const G = GROTTO.pool;
   const poolGeo = new THREE.PlaneGeometry(G.x1 - G.x0 + 0.2, G.z1 - G.z0 + 0.05);
   poolGeo.rotateX(-Math.PI / 2);
@@ -429,6 +493,7 @@ export function buildWater() {
   let edgeMist = 0;
   function update(dt, playerPos) {
     time += dt;
+    shoal(dt, playerPos);
     // the water moving
     tex1.offset.y += dt * 1.35;
     tex2.offset.y += dt * 2.1;

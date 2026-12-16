@@ -25,7 +25,7 @@ function peaksList() {
 // peaks, …" (one sentence cannot list them all any more: the counselors do)
 function howMuchIsTaught() {
   const open = MAJORS.filter((m) => m.open).length;
-  return `${open} majors and ${CLASSES.length} classes are taught across the peaks, and the counselor on each peak knows that peak's majors.`;
+  return `${open} majors and ${CLASSES.length} classes are taught across campus.`;
 }
 
 const FIRE_LINES = {
@@ -220,7 +220,7 @@ export function keysHtml() {
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the gardens too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
     ['Esc', 'these settings, your Character page and your Journal (your deeds, your sleep plan, your vow) — or close whatever is open'],
@@ -518,16 +518,20 @@ export function rulesHtml() {
       Grimfells. Take the road north at the signpost past Hollin Cross's yard, walk off the north edge of
       ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
-      <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
-      The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long
-      bridges join each peak to the next round the ring — walk to the gate at a bridge's far end and you cross,
-      for free. Or take the <b>blimp</b> from any peak's dock to any other: ${CONFIG.travel.blimp.fare} coins a ride,
-      paid when you choose where to go. Like the horse, it buys time, never virtue. Press M on a peak for the map
-      of the peaks; every peak has a counselor by its dock.</p>
-      <p class="muted">The counselor at the Commons' gate helps you choose a major, and knows every peak.
+      <p class="muted">Ten colleges share the mountain. ${peaksList()}.
+      Follow the gardens east past Mathematics or west past the Scriptorium.
+      At the west rim, press E under the ropes to cross to the Mill and the Clubhouse.
+      Press M for the campus map. Press E at a glowing <b>crystal console</b> to travel to another one for free.</p>
+      <p class="muted">Take the Waterfall Trail behind Mathematics. Swim through the falls to the library,
+      café and private rooms, or climb the Crown Trail to the lookout. Allow five minutes for the hike.
+      Find your residence on the map, look into its scanner and press E to enter. The dorms follow your major.
+      South of the glasshouse, visit House Row for ten student societies.</p>
+      <p class="muted">Visit the <b>Student Center</b> in the Great Theater for orientation.
+      Only registered bouts on the stage allow combat. A Dragonborn knight can point you to a hall.</p>
+      <p class="muted">The counselor at the Commons' gate helps you choose a major, and knows every college.
       ${howMuchIsTaught()} Every major also takes <b>general education</b>: ${genEdCodes()}, ${GEN_ED.where}.
       You may add a <b>minor</b> (five classes of any other major), and go on to a <b>doctorate</b> in any field:
-      that field's degree, then the Graduate College's four classes on the Commons. Each peak's counselor also has
+      that field's degree, then the Graduate College's four classes on the Commons. Each college's counselor also has
       road maps to its professions — how to become a doctor, a lawyer, a nurse, an engineer and more
       (${PATHS.length} in all) — and will help you look for an internship or a job. Looking for a class? Ask any
       counselor "Where do I find…?", give its code or its name, and she will tell you where it meets and mark the way. The course catalogue's Degrees

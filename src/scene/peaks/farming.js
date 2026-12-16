@@ -1317,3 +1317,8 @@ const LABS = {
   },
 };
 LABS.livestock = LABS.brannock;
+
+// Shared with the halls on the mountain's west terrace.
+export function furnishAgriculture(room, rng) {
+  (LABS[room.id] ?? LABS[room.lab])?.(room, rng);
+}

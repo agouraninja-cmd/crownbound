@@ -39,7 +39,7 @@ export const HALLS = {
   herald: { name: 'The Herald House', short: 'Communication', sub: 'Speaking · Journalism · Media' },
   atheneum: { name: 'The Atheneum', short: 'Humanities', sub: 'History · Philosophy · Religion' },
   theater: { name: 'The Great Theater', short: 'The Arts', sub: 'Art · Music · Theater' },
-  // (the Hall of Computer Science is on its own peak now: the kit signs it there)
+  // (Computer Science has its own signs at Coppercrown)
   cs: { name: 'Hall of Computer Science', short: 'Computer Science', sub: 'Computer Science · Software Engineering' },
 };
 
@@ -94,7 +94,7 @@ export function hallLines(hall, { only = null } = {}) {
 
 // ---------- a sign's board ----------
 
-const PX = 1024; // the canvas's width; its height keeps the board's proportions
+const PX = 640; // the canvas's width; its height keeps the board's proportions
 const PAINT = '#2c4639'; // the board's ground: a deep green, painted on oak planks
 const CREAM = '#f4ecd6'; // the words
 const GILT = '#ecc66e'; // the title, and the line inset round the edge

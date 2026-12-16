@@ -20,6 +20,8 @@ import { skinFigure } from '../../folk/skin.js';
 //   scholar.group, .x, .y, .z, .facing
 
 export const LOOKS = {
+  // Pia, the Lantern Café barista, in a linen apron and a copper fillet.
+  pia: { woman: true, look: { gown: 0x1d6060, smock: 0xffedc7, linen: 0xf8e2b6, hair: 0x26161a, skin: 0x8e553b, apron: true, purse: false, plait: 'two', headdress: 'maiden', fillet: 0xd68646, tie: 0xe7ba64 } },
   counselor: { woman: true, look: { gown: 0xc9774f, smock: 0xf2ead6, linen: 0x2f7f7a, hair: 0x2e1c12, skin: 0xc58d63, apron: false, purse: false, plait: true, headdress: 'kerchief', tie: 0xd7a83f } },
   wren: { woman: true, look: { gown: 0x2b4a66, smock: 0xece4cf, linen: 0xd7a83f, hair: 0x7a4a26, skin: 0xe0b48c, apron: false, purse: true, plait: true, headdress: 'kerchief', belt: 0x3a2a1e } },
   hale: { woman: false, look: { tunic: 0x3a4258, hood: 0x2f7f7a, head: 'cap', chin: 'short', beard: 0x5a4a3a, hair: 0x4a3a2a, skin: 0xc99670, pads: false, palm: false, cape: true, sleeves: 'long', belt: 0x2a1f18 } },

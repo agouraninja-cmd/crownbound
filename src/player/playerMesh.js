@@ -132,10 +132,13 @@ export const RIG = {
 // The wrist's reach either side of a straight hold (rad, the grip pivot's
 // turn): cocked back toward the thumb, or snapped through toward the little
 // finger. Every stick pose keeps inside it.
-// The realistic hero (heroLook.js — a test): a real man's measures, laid over
+// The realistic hero (heroLook.js): a real man's measures, laid over
 // RIG before anything reads it (playerAnim.js and armor.js take some of RIG
 // into constants as they load, after this module).
-if (REAL_HERO) Object.assign(RIG, REAL_RIG);
+if (REAL_HERO) Object.assign(RIG, REAL_RIG, {
+  // The slimmer torso keeps the sling close against the back of the hood.
+  back: { ...RIG.back, y: 0.20, z: -0.158 },
+});
 
 export const WRIST = { back: -0.35, snap: 0.6 };
 
@@ -184,9 +187,11 @@ export function buildPlayerMesh() {
 
     const shin = new THREE.Group();
     shin.position.y = -RIG.thigh;
-    shin.add(mesh(cyl(0.086, 0.078, 0.15), HOSE, { y: -0.075 }));
-    shin.add(mesh(cyl(0.086, 0.082, 0.14), BOOT, { y: -0.19 }));
-    shin.add(mesh(cyl(0.096, 0.09, 0.045), LEATHER, { y: -0.125 })); // the boot's cuff
+    // Keep the procedural figure whole on the longer rig while the skin loads.
+    const hose = RIG.shin - 0.105;
+    shin.add(mesh(cyl(0.086, 0.078, hose), HOSE, { y: -hose / 2 }));
+    shin.add(mesh(cyl(0.086, 0.082, 0.14), BOOT, { y: 0.065 - RIG.shin }));
+    shin.add(mesh(cyl(0.096, 0.09, 0.045), LEATHER, { y: 0.13 - RIG.shin })); // the boot's cuff
     thigh.add(shin);
 
     const foot = new THREE.Group();
@@ -313,12 +318,26 @@ export function buildPlayerMesh() {
   // Where the weapon rides when it is not in his hand and not laid down: slung
   // across his back, the grip up over the stick-hand shoulder (player.js
   // moves the weapon mesh here — where swinging is not allowed, and in the
-  // water). Nothing of its own: no strap (a straight band across a round
-  // chest reads as a stick through his stomach). RIG.back is its place.
+  // water). A padded leather sling fastens it to the fitted tunic.
   const back = new THREE.Group();
   back.position.set(0, RIG.back.y, RIG.back.z);
   back.rotation.set(RIG.back.lean, 0, RIG.back.tilt);
   chest.add(back);
+  const sling = REAL_HERO ? new THREE.Group() : null;
+  if (sling) {
+    const pad = mesh(new THREE.SphereGeometry(1, 16, 10), LEATHER, { z: 0.047 });
+    pad.scale.set(0.106, 0.147, 0.067);
+    sling.add(pad);
+    for (const y of [-0.069, 0.069]) {
+      sling.add(mesh(cyl(0.059, 0.059, 0.036, 16), tone(LEATHER, 1.2), { y, z: -0.045 }));
+      for (const side of [-1, 1]) {
+        sling.add(mesh(cyl(0.06, 0.06, 0.004, 16), 0xcc9842, { y: y + side * 0.014, z: -0.045 }));
+        sling.add(mesh(ball(0.009), 0xc8843d, { x: side * 0.075, y }));
+      }
+    }
+    sling.visible = false;
+    back.add(sling);
+  }
 
   // head: a faceted skull under a thatch of dark hair
   const head = new THREE.Group();
@@ -342,7 +361,7 @@ export function buildPlayerMesh() {
   dressHead(hairdo, lookFor(CONFIG.hero.looks));
 
   bake(group);
-  return { group, roller, hips, chest, head, hairdo, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, hairdo, legs, arms, grip, hold, slot, back, sling, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
 }
 
 // ---------- his height and his age (CONFIG.hero; the save's `looks`) ----------
@@ -441,5 +460,6 @@ export function applyLooks(m, looks) {
   m.head.scale.setScalar(look.head);
   dressHead(m.hairdo, look);
   m.look = look;
+  m.real?.setLook(look);
   return look;
 }

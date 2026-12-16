@@ -596,9 +596,8 @@ export function addCoins(n) {
   emit('coins');
 }
 
-// Coins paid for something that is not a ware (the blimp's fare): taken only
-// if the purse holds them, never below nothing. No history entry — a fare is a
-// ride, not a purchase. → { ok: true } | { ok: false, why: 'coins', have }
+// Consumables such as café drinks cost coins without adding an inventory
+// entry. Leave the balance untouched if the player cannot cover the price.
 export function spendCoins(n) {
   const price = Math.max(0, Math.round(Number(n) || 0)); // (never NaN: a NaN fare would empty the purse into NaN)
   if (state.coins < price) return { ok: false, why: 'coins', have: state.coins };
@@ -2508,7 +2507,7 @@ export function recordRatKill() {
 // All of it optional (absent = none — no saveVersion bump), as the folk's are:
 //   travel   { at: 'hollin' | 'campus', peak? } — where he was when the game was left;
 //            absent: at home in Brackenley. A load begins him where he was.
-//            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
+//            peak: at the university, which college (a CAMPUSES id; absent = 'commons')
 //   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
@@ -2521,8 +2520,8 @@ export function whereAmI() {
   return state.travel?.at ?? 'village';
 }
 
-// peak: at the university, which of its ten summits (CAMPUSES' key) — kept only
-// for a peak other than the Commons, so an older save (no `peak`) is the Commons
+// peak: at the university, which of its ten colleges (CAMPUSES' key) — kept only
+// for a college other than the Commons, so an older save (no `peak`) is the Commons
 export function setWhereAmI(at, peak = null) {
   if (at === 'village') delete state.travel;
   else state.travel = at === 'campus' && peak && peak !== 'commons' ? { at, peak } : { at };
@@ -2530,7 +2529,7 @@ export function setWhereAmI(at, peak = null) {
   emit('travel');
 }
 
-// the peak he was on at the university ('commons' when the save names none)
+// the college last visited at the university ('commons' when the save names none)
 export function wherePeak() {
   return state.travel?.at === 'campus' ? state.travel.peak ?? 'commons' : null;
 }

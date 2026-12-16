@@ -1012,3 +1012,8 @@ function crystalSpire(P, L) {
   g.position.set(c.x, top - 0.2, c.z);
   P.g.add(g);
 }
+
+// Shared with the halls on the mountain's east terrace.
+export function furnishComputing(room, rng) {
+  (LABS[room.lab] ?? slateRoom)(room, rng);
+}

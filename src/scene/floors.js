@@ -55,10 +55,36 @@ export function createFloors(land) {
     return s;
   }
 
+  // The whole mountain has hundreds of slabs. Index the permanent ones
+  // after construction. Temporary room floors stay live in the tail.
+  const cells = new Map();
+  const cell = n => Math.floor(n / 12);
+  const key = (i, j) => i * 65536 + j;
+  const empty = [];
+  let fixed = 0;
+  function indexStatic() {
+    cells.clear();
+    fixed = surfaces.length;
+    for (const s of surfaces) {
+      for (let i = cell(s.minX); i <= cell(s.maxX); i++) {
+        for (let j = cell(s.minZ); j <= cell(s.maxZ); j++) {
+          const k = key(i, j);
+          if (!cells.has(k)) cells.set(k, []);
+          cells.get(k).push(s);
+        }
+      }
+    }
+  }
+  function nearby(x, z) {
+    if (!fixed) return surfaces;
+    const rows = cells.get(key(cell(x), cell(z))) ?? empty;
+    return fixed === surfaces.length ? rows : rows.concat(surfaces.slice(fixed));
+  }
+
   function groundAt(x, z, fromY = Infinity) {
     let best = land(x, z);
     const reach = fromY + STEP;
-    for (const s of surfaces) {
+    for (const s of nearby(x, z)) {
       if (x < s.minX || x > s.maxX || z < s.minZ || z > s.maxZ) continue;
       const h = s.at(x, z);
       if (h <= reach && h > best) best = h;
@@ -71,7 +97,7 @@ export function createFloors(land) {
     let best = land(x, z);
     let up = null;
     const reach = fromY + STEP;
-    for (const s of surfaces) {
+    for (const s of nearby(x, z)) {
       if (x < s.minX || x > s.maxX || z < s.minZ || z > s.maxZ) continue;
       const h = s.at(x, z);
       if (h <= reach && h > best) {
@@ -83,7 +109,7 @@ export function createFloors(land) {
   }
 
   // the floor a point stands over, from where it is (for the prompt's height and the camera's floor)
-  return { surfaces, slab, ramp, groundAt, stepAt, STEP };
+  return { surfaces, indexStatic, slab, ramp, groundAt, stepAt, STEP };
 }
 
 // A collider is felt only by a man whose body reaches its height: from his
@@ -102,7 +128,14 @@ export function reaches(c, feetY) {
 export function boxSight(boxes) {
   return function sight(x, y, z, dx, dy, dz, length) {
     let clear = length;
+    // Most of the boxes on a shared campus are far outside a camera boom.
+    // Reject them before allocating the three axis tests. Moving doors and
+    // temporary suite walls still participate with their current bounds.
+    const endX = x + length * dx, endZ = z + length * dz;
+    const x0 = Math.min(x, endX), x1 = Math.max(x, endX);
+    const z0 = Math.min(z, endZ), z1 = Math.max(z, endZ);
     for (const b of boxes) {
+      if (b.maxX < x0 || b.minX > x1 || b.maxZ < z0 || b.minZ > z1) continue;
       let t0 = 0;
       let t1 = clear;
       let hit = true;

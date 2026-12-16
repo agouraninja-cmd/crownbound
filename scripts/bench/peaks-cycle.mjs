@@ -1,18 +1,14 @@
-// The peaks let go and built again (a dev tool, not the game): walks the test world's
-// "go" round more peaks than are kept, and checks that at most CONFIG.travel.keepPeaks
-// stay built, that the Commons is always one of them once built, that a peak let go is
-// emptied (its scene cleared) and comes back whole, that his body is always in the scene
-// he is in, that the renderer's count of geometries and textures settles rather than
-// climbing lap after lap — and that a save naming a peak that is no more, or a place the
-// game does not know, begins him where it should.
+// Legacy college locations now share one Highstrand scene. Check arrivals,
+// save recovery, body attachment and renderer allocations on repeated visits.
 //   npx vite build --outDir <dir> --emptyOutDir
 //   SMOKE_BROWSER=/opt/pw-browsers/chromium BENCH_OUT=<dir> BENCH_PORT=5243 node scripts/bench/peaks-cycle.mjs
+import { RING } from '../../src/school/catalogue/university.js';
 import { spawn } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 
 const PORT = Number(process.env.BENCH_PORT) || 5243;
 const OUT = process.env.BENCH_OUT ? ['--outDir', process.env.BENCH_OUT] : [];
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', ...OUT], { shell: true, stdio: 'ignore', detached: true });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', ...OUT], { stdio: 'ignore', detached: true });
 const kill = () => {
   try {
     process.kill(-server.pid, 'SIGTERM');
@@ -25,6 +21,7 @@ const want = (ok, what) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
 };
 
+let browser;
 try {
   for (let i = 0; i < 80; i++) {
     try {
@@ -32,102 +29,105 @@ try {
     } catch {}
     await wait(400);
   }
-  const browser = await puppeteer.launch({ executablePath: process.env.SMOKE_BROWSER, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--window-size=1000,640'], defaultViewport: { width: 1000, height: 640 } });
+  browser = await puppeteer.launch({ executablePath: process.env.SMOKE_BROWSER, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--window-size=640,360'], defaultViewport: { width: 640, height: 360 } });
   const page = await browser.newPage();
+  // Building a full campus on software WebGL can exceed the default 30 s.
+  page.setDefaultNavigationTimeout(300000);
   const errors = [];
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.evaluateOnNewDocument(() => {
-    window.__toasts = [];
-    new MutationObserver((ms) => {
-      for (const m of ms) if (m.target.id === 'toasts') for (const n of m.addedNodes) window.__toasts.push(n.textContent);
-    }).observe(document, { subtree: true, childList: true });
-    localStorage.setItem('crownbound_ai', 'off');
+  const error = message => { errors.push(message); console.error(message); };
+  // Use the local fallback font in an offline build. No external resources
+  // are needed to exercise travel and all game assets still load normally.
+  await page.setRequestInterception(true);
+  page.on('request', req => req.url().startsWith('https://fonts.googleapis.com/')
+    ? req.respond({ status: 200, contentType: 'text/css', body: '' })
+    : req.continue());
+  page.on('console', m => m.type() === 'error' && error(m.text()));
+  page.on('pageerror', e => error(e.message));
+  await page.evaluateOnNewDocument(() => localStorage.setItem('crownbound_ai', 'off'));
+  const ready = () => page.waitForFunction(() => window.__game?.places && !window.__game.places.travelling(),
+    { timeout: 300000, polling: 500 });
+  const restore = async travel => {
+    console.log('Loading save', travel);
+    await page.evaluate(travel => {
+      const save = { ...window.__game.getState(), travel };
+      localStorage.setItem('crownbound_save', JSON.stringify(save));
+    }, travel);
+    await page.reload({ waitUntil: 'load' });
+    await ready();
+  };
+  const snapshot = () => page.evaluate(async () => {
+    // Let the renderer upload what is visible from this college.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const { places, player, renderer, scene, getState } = window.__game;
+    const mountain = places.away();
+    const college = places.peak();
+    const landing = mountain?.arrivals[college === 'commons' ? 'gate' : college];
+    return {
+      place: places.place(), region: places.region(), college, travel: getState().travel ?? null,
+      built: places.builtPeaks(), scene: mountain?.scene.uuid,
+      body: player.mesh.group.parent === (mountain?.scene ?? scene),
+      peaceful: player.peaceful,
+      atLanding: !!landing && player.pos.distanceTo(landing) < 0.3,
+      geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
+    };
   });
-  const URL = `http://localhost:${PORT}/?smoke=1&hour=13&intro=0&flaxwife=in&clerkwife=in&farmer=in&village=in`;
-  await page.goto(URL, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game?.places, { timeout: 120000 });
-  const g = (fn, arg) => page.evaluate(fn, arg);
-  const go = async (id) => {
-    const t = Date.now();
-    await g((id) => window.__game.places.enter(id).catch((e) => console.error('[bench] enter', id, e?.message)), id);
-    await page.waitForFunction((id) => (id === 'village' ? window.__game.places.place() === 'village' : window.__game.places.peak() === id) && !window.__game.places.travelling(), { timeout: 300000, polling: 500 }, id);
-    await wait(1200); // (a few frames there)
-    const s = await g(() => {
-      const P = window.__game.places;
-      const a = P.away();
-      const R = window.__game.renderer;
-      return {
-        built: P.builtPeaks(),
-        bodyHere: window.__game.player.mesh.group.parent === (a ? a.scene : window.__game.scene),
-        geometries: R.info.memory.geometries,
-        textures: R.info.memory.textures,
-        programs: R.info.programs?.length ?? null,
-      };
-    });
-    console.log(`${id.padEnd(12)} ${String(Math.round((Date.now() - t) / 1000)).padStart(4)} s  built [${s.built.join(', ')}]  geometries ${s.geometries}  textures ${s.textures}  programs ${s.programs}`);
-    want(s.bodyHere, `${id}: his body is in the scene he is in`);
-    want(s.built.length <= 3, `${id}: at most three peaks built (${s.built.length})`);
-    return s;
+  const checkCollege = (s, id) => {
+    const saved = s.travel?.at === 'campus' && (s.travel.peak ?? 'commons') === id;
+    want(s.place === 'campus' && s.college === id && s.atLanding && saved && s.peaceful,
+      `${id}: arrived at the correct landing, peaceful, location saved`);
+    want(s.body && s.built.length === 1 && s.built[0] === 'commons',
+      `${id}: one mountain with the player in its scene`);
   };
 
-  // lap one: the Commons first, then four more — the Commons is kept, the rest turn over
-  const kept = {};
-  for (const id of ['commons', 'tech', 'languages', 'law']) kept[id] = await go(id);
-  const techScene = await g(() => window.__game.places.built.tech?.scene ?? null);
-  want(kept.law.built.includes('commons') && !kept.law.built.includes('tech'), `the Commons kept, Coppercrown let go (${kept.law.built})`);
-  const techGone = await g(() => !window.__game.places.built.tech);
-  want(techGone && techScene === null, 'Coppercrown let go of: no longer in `built`');
-  // laps: round the same four peaks again, twice; the renderer's counts must settle
+  await page.goto(`http://localhost:${PORT}/?smoke=1&hour=13&intro=0&flaxwife=in&clerkwife=in&farmer=in&village=in`);
+  await ready();
+  // Load an old save at a non-Commons college, then visit every legacy id
+  // using the game's own arrival path. Compare actual scene identity as
+  // well as the cache keys, so a hidden rebuild fails this check.
+  await restore({ at: 'campus', peak: 'tech' });
+  const first = await snapshot();
+  checkCollege(first, 'tech');
+  const go = async id => {
+    await page.evaluate(id => window.__game.places.enter(id), id);
+    return snapshot();
+  };
   const laps = [];
   for (let lap = 0; lap < 2; lap++) {
-    let last = null;
-    for (const id of ['tech', 'languages', 'law', 'commons']) last = await go(id);
+    let last;
+    for (const id of RING) {
+      last = await go(id);
+      checkCollege(last, id);
+      want(last.scene === first.scene, `${id}: original campus scene retained`);
+    }
     laps.push(last);
   }
-  console.log('laps (on the Commons):', JSON.stringify(laps.map((l) => ({ g: l.geometries, t: l.textures }))));
-  want(laps[1].geometries <= laps[0].geometries * 1.05 + 50, `geometries settle lap to lap (${laps[0].geometries} → ${laps[1].geometries})`);
-  want(laps[1].textures <= laps[0].textures + 4, `textures settle lap to lap (${laps[0].textures} → ${laps[1].textures})`);
+  const [a, b] = laps;
+  want(b.geometries <= a.geometries * 1.05 + 50, `geometry count settles (${a.geometries} → ${b.geometries})`);
+  want(b.textures <= a.textures + 4, `texture count settles (${a.textures} → ${b.textures})`);
 
-  // home from the Commons: the village as it was, nothing of the mountain left in hand
   const home = await go('village');
-  const village = await g(() => ({ away: window.__game.places.away(), peak: window.__game.places.peak(), region: window.__game.places.region(), travel: window.__game.getState().travel ?? null, peaceful: window.__game.player.peaceful }));
-  want(village.away === null && village.peak === null && village.region === 'village' && village.travel === null && !village.peaceful, `home in the village, nothing of the peaks held (${JSON.stringify(village)})`);
-  void home;
+  want(home.body && !home.scene && !home.college && home.region === 'village' && !home.travel && !home.peaceful,
+    'the player returns to the village scene with campus travel cleared');
+  const again = await go('commons');
+  checkCollege(again, 'commons');
+  want(again.scene === first.scene, 'returning to university reuses the mountain');
 
-  // a save naming a peak that is no more: he begins on the Commons, with a word
-  await g(() => {
-    const s = JSON.parse(localStorage.getItem('crownbound_save'));
-    s.travel = { at: 'campus', peak: 'nowhere' };
-    localStorage.setItem('crownbound_save', JSON.stringify(s));
-  });
-  const before = errors.length;
-  await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game?.places?.peak() === 'commons' && !window.__game.places.travelling(), { timeout: 300000, polling: 500 });
-  await wait(2500);
-  const fell = await g(() => ({ toasts: window.__toasts.join(' | '), travel: window.__game.getState().travel }));
-  console.log('a peak that is no more:', JSON.stringify(fell));
-  want(/can’t be reached just now/.test(fell.toasts) && fell.travel?.at === 'campus' && !fell.travel.peak, 'a save naming an unknown peak begins him on the Commons, with a word');
-  errors.splice(before, errors.length - before, ...errors.slice(before).filter((e) => !/could not rebuild|no peak "nowhere"/.test(e)));
+  await restore({ at: 'campus', peak: 'nowhere' });
+  const fallback = await snapshot();
+  checkCollege(fallback, 'commons');
+  want(!fallback.travel?.peak, 'unknown college resolves to the gate and clears the stale id');
 
-  // a save naming a place the game does not know: he begins at home, as he always did
-  await g(() => {
-    const s = JSON.parse(localStorage.getItem('crownbound_save'));
-    s.travel = { at: 'elsewhere' };
-    localStorage.setItem('crownbound_save', JSON.stringify(s));
-  });
-  await page.reload({ waitUntil: 'load' });
-  await page.waitForFunction(() => window.__game?.places && !window.__game.places.travelling(), { timeout: 120000, polling: 500 });
-  await wait(2500);
-  const unknown = await g(() => ({ place: window.__game.places.place(), travel: window.__game.getState().travel ?? null, built: window.__game.places.builtPeaks() }));
-  want(unknown.place === 'village' && unknown.travel === null && unknown.built.length === 0, `an unknown place begins him at home (${JSON.stringify(unknown)})`);
+  await restore({ at: 'elsewhere' });
+  const unknown = await snapshot();
+  want(unknown.body && unknown.place === 'village' && !unknown.travel && !unknown.built.length,
+    'unknown place starts at home without loading the campus');
 
   want(errors.length === 0, `no console errors (${errors.slice(0, 5).join(' / ')})`);
-  await browser.close();
 } catch (e) {
   problems.push(`harness: ${e.message}`);
   console.error(e);
 } finally {
+  await browser?.close();
   kill();
 }
 console.log(problems.length ? `PEAKS CYCLE: ${problems.length} problem(s)` : 'PEAKS CYCLE OK');

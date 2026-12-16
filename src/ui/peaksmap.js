@@ -1,45 +1,13 @@
-// The Peaks of Highstrand: the ten summits of the university round their ring,
-// drawn as an ink-and-wash sheet in the Map's own style (SVG built here, as
-// map.js builds the realm). One picture, used three ways:
-//   - beside the realm on the Map (M) while he is at the university, and at the
-//     map boards on the docks (spot 'peak-map' opens the Map): peaksSvg()
-//   - as the blimp's chooser — the peaks are buttons; ← → (or ↑ ↓) go round the
-//     ring, a digit picks a peak by its number (0 is the tenth), Enter flies,
-//     Esc stays: chooseByBlimp()
-//   - as the flight itself, the little blimp crossing from peak to peak: flight()
-// …and a short card over the fade for a bridge crossed: crossingCard().
-//
-// Each peak is a little mountain with its college's emblem on its face (drawn
-// in code), its name and its plain name; the bridges join each to the one
-// before and the one after round the ring (walking east goes forward); the
-// blimp's lines run from where he is to every other peak. What is taught on a
-// peak — CAMPUSES[id].about and its majors' names — is said on hover or focus
-// (peakNote).
-import { CONFIG } from '../state/config.js';
-import { CAMPUSES, RING, majorsOfCampus } from '../school/catalogue.js';
-import { sfx } from './audio.js';
+// A north-up wayfinding diagram shared by M and the consoles. Distances
+// are compressed so the waterfall and the five-minute trail both fit.
+import { CAMPUSES, majorsOfCampus } from '../school/catalogue.js';
+import { LANDMARKS, COURTS } from '../scene/campus/plan.js';
 
 const INK = '#2b2014';
-const FADED = '#5a4a33';
 const WAX = '#8a2418';
 const PAPER = '#ead9b0';
-const W = 760;
-const H = 640;
-const CX = W / 2;
-const CY = H / 2 + 12;
-const RX = 282;
-const RY = 228;
-
 const f1 = (n) => Math.round(n * 10) / 10;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-// where each peak stands on the sheet: the Commons at the foot (the road from the
-// village comes up from the south), the next peak east of it, and so round
-export function peakAt(id) {
-  const i = Math.max(0, RING.indexOf(id));
-  const a = Math.PI / 2 - (i * Math.PI * 2) / RING.length;
-  return [CX + Math.cos(a) * RX, CY + Math.sin(a) * RY];
-}
 
 // a peak's name and what it is
 export const peakName = (id) => CAMPUSES[id]?.name ?? id;
@@ -49,7 +17,7 @@ export const peakFull = (id) => `${peakName(id)} — ${peakPlain(id)}`;
 // what is taught there: its about, and its majors (the peak's own)
 export function peakNote(id) {
   const c = CAMPUSES[id];
-  if (!c) return '';
+  if (!c) return LANDMARKS.find(s => s.id === id)?.hint ?? '';
   const majors = majorsOfCampus(id, { cross: false }).map((m) => m.name);
   const list = majors.length > 8 ? `${majors.slice(0, 8).join(', ')} and ${majors.length - 8} more` : majors.join(', ');
   return `${c.name} — ${c.plain}. ${c.about}${list ? ` Majors: ${list}.` : ''}`;
@@ -95,285 +63,100 @@ const EMBLEMS = {
     .join('')}`,
 };
 
-// the plain name in at most two short lines (it is written under the mountain)
-function twoLines(text, max = 22) {
-  const words = String(text).split(' ');
-  const lines = [''];
-  for (const w of words) {
-    const cur = lines[lines.length - 1];
-    if (cur && (cur + ' ' + w).length > max && lines.length < 2) lines.push(w);
-    else lines[lines.length - 1] = cur ? `${cur} ${w}` : w;
-  }
-  return lines;
+
+const mapPosition = {
+  summit: [488, 55], lake: [442, 154], commons: [488, 260], gate: [495, 372],
+  center: [302, 393], residence: [392, 491], row: [605, 491],
+  law: [103, 145], health: [273, 166], sports: [268, 273], farming: [98, 257],
+  languages: [749, 135], tech: [673, 244], engineering: [857, 244],
+  business: [683, 351], construction: [861, 351],
+};
+const defaults = [...LANDMARKS, ...COURTS.map(c => ({ ...c, name: peakName(c.id), hint: peakPlain(c.id) }))];
+const label = {
+  summit: 'Crown Trail', commons: 'General studies', center: 'Orientation & bouts', gate: 'Counselor Maren',
+  row: 'Student societies', lake: 'Library & café', residence: 'Student housing',
+  languages: 'Languages', tech: 'Technology', farming: 'Agriculture', construction: 'Real estate & building',
+  sports: 'Sport', law: 'Law', health: 'Health', business: 'Business', engineering: 'Engineering',
+};
+
+export function peaksSvg(here, { stations = defaults, buttons = false, home = null } = {}) {
+  const color = '#16665b';
+  const nodes = stations.map(({ id, name }) => {
+    const [x,y] = mapPosition[id];
+    const active = id === here;
+    const title = id === 'commons' ? 'Great Lawn' : name;
+    const ink = active ? WAX : color;
+    return `<g transform="translate(${x} ${y})" class="pk-node${active ? ' here' : ''}" data-peak="${id}"
+      role="${buttons ? 'button' : 'img'}" tabindex="${buttons && active ? -1 : 0}" aria-label="${esc(title)} · ${label[id]}${active ? ', current stop' : ''}">
+      <rect class="wash" x="-81" y="-38" width="162" height="86" rx="10"/>
+      <g transform="translate(0 -14)">
+      <circle r="17" fill="#faecca" stroke="${ink}" stroke-width="${active ? 4 : 2}"/>
+      ${EMBLEMS[id] ?? '<path d="M0 -10L7 0 0 10 -7 0Z" fill="' + ink + '"/>'}
+      </g>
+      <text y="22" fill="${ink}" font-size="18" font-weight="bold">${esc(title)}</text>
+      <text y="40" fill="#5e4330" font-size="15">${label[id]}</text>
+      ${home === id ? '<text x="43" y="-10" fill="#763b1f" font-size="15" font-weight="bold">Home</text>' : ''}
+    </g>`;
+  }).join('');
+  const island = 'M33 209 Q10 90 130 88 T365 85 Q495 -75 572 48 T798 71 Q960 80 949 270 T753 422 Q668 438 648 517 Q475 586 335 528 L193 430 Q193 360 109 340 T33 209Z';
+  const contours = Array.from({length: 10}, (_,i) =>
+    `<path transform="translate(490 245) scale(${1 - i * .045}) translate(-490 -245)" d="${island}" stroke="#907443" stroke-opacity=".25" fill="${i === 0 ? '#ddce98' : 'none'}"/>`).join('');
+  const lines = 'M103 145L273 166 268 273 98 257 103 145 M268 273L488 260 673 244 857 244 861 351 683 351 673 244 749 135 857 244 M488 260L495 372 302 393 M495 372L605 491 392 491 M488 260L442 154';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 548" class="pk-svg" aria-label="Highstrand campus">
+    ${contours}
+    <path d="M450 199Q373 193 392 151Q368 121 415 115Q478 99 492 140Q522 171 450 199" fill="#9dcac0" stroke="#4f9080"/>
+    <path d="M442 154C564 117 390 151 480 111S386 100 488 55" fill="none" stroke="#806436" stroke-dasharray="5 5" stroke-width="3"/>
+    <path d="${lines}" stroke="#b38d52" stroke-width="9" fill="none" stroke-linejoin="round"/>
+    <path d="${lines}" stroke="#f9ecc6" stroke-width="6" fill="none" stroke-linejoin="round"/>
+    <g transform="translate(62 457)" fill="#855432"><text y="-28" font-size="17">N</text>
+      <path d="M0 -20L7 -6 25 0 7 5 0 21 -7 5 -25 0 -7 -6Z"/><path d="M0 -16V14L5 1Z" fill="#ffecbf"/></g>
+    ${nodes}</svg>`;
 }
 
-// a little mountain at (x, y): its ridge, its shaded flank, a cap of snow, the emblem on its face
-function mountain(id, x, y) {
-  const c = CAMPUSES[id];
-  const plain = twoLines(c?.plain ?? '');
-  return `
-    <path d="M${f1(x - 40)},${f1(y + 18)}L${f1(x - 15)},${f1(y - 16)}L${f1(x - 6)},${f1(y - 9)}L${f1(x + 4)},${f1(y - 28)}L${f1(x + 40)},${f1(y + 18)}Z" fill="#c9b689" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M${f1(x + 4)},${f1(y - 28)}L${f1(x + 40)},${f1(y + 18)}L${f1(x + 12)},${f1(y + 18)}L${f1(x + 9)},${f1(y - 4)}Z" fill="${FADED}" opacity="0.28"/>
-    <path d="M${f1(x - 3)},${f1(y - 18)}L${f1(x + 4)},${f1(y - 28)}L${f1(x + 11)},${f1(y - 18)}L${f1(x + 7)},${f1(y - 20)}L${f1(x + 4)},${f1(y - 16)}L${f1(x + 1)},${f1(y - 20)}Z" fill="#f6efdc" stroke="${INK}" stroke-width="0.8"/>
-    <g transform="translate(${f1(x)} ${f1(y + 4)})"><circle r="11.5" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/>${EMBLEMS[id] ?? ''}</g>
-    <text x="${f1(x)}" y="${f1(y + 36)}" class="pk-name">${esc(c?.name ?? id)}</text>
-    ${plain.map((l, i) => `<text x="${f1(x)}" y="${f1(y + 50 + i * 12)}" class="pk-plain">${esc(l)}</text>`).join('')}`;
-}
-
-// a bridge between two neighbours round the ring: two inked rails, the deck's planks between
-function bridgeBetween(a, b) {
-  const [x1, y1] = peakAt(a);
-  const [x2, y2] = peakAt(b);
-  // bowed a little outward, away from the ring's middle
-  const mx = (x1 + x2) / 2;
-  const my = (y1 + y2) / 2;
-  const ox = mx - CX;
-  const oy = my - CY;
-  const ol = Math.hypot(ox, oy) || 1;
-  const cx = mx + (ox / ol) * 22;
-  const cy = my + (oy / ol) * 22;
-  const d = `M${f1(x1)},${f1(y1 - 4)}Q${f1(cx)},${f1(cy - 4)} ${f1(x2)},${f1(y2 - 4)}`;
-  return `<path d="${d}" fill="none" stroke="${FADED}" stroke-width="6" opacity="0.35" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="2 4"/>`;
-}
-
-// The sheet. here: the peak he is on (or null); opts.lines: draw the blimp's
-// lines from here; opts.buttons: each peak focusable (the chooser)
-export function peaksSvg(here = null, { lines = false, buttons = false, id = 'pk-sheet' } = {}) {
-  const out = [];
-  out.push(`<svg viewBox="0 0 ${W} ${H}" class="pk-svg" id="${id}" role="group" aria-label="The Peaks of Highstrand">`); // (a group, not an img: an img hides the peaks inside it, which are buttons)
-  out.push(`<rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`);
-  // the wash: haze between the peaks, a cloud or two
-  out.push(`<ellipse cx="${CX}" cy="${CY}" rx="${RX - 40}" ry="${RY - 46}" fill="#b9c4c2" opacity="0.18"/>`);
-  for (const [x, y, s] of [[150, 120, 1], [610, 140, 0.8], [140, 560, 0.9], [600, 575, 1.1], [CX, CY + 60, 0.7]]) {
-    out.push(`<path d="M${x - 30 * s},${y}q${10 * s},-14 ${24 * s},-6q${8 * s},-12 ${22 * s},-2q${14 * s},-4 ${16 * s},8z" fill="#f3ead2" stroke="${FADED}" stroke-width="0.8" opacity="0.8"/>`);
-  }
-  out.push(`<text x="${CX}" y="38" class="pk-title">The Peaks of Highstrand</text>`);
-  out.push(`<text x="${CX}" y="${CY - 22}" class="pk-mid">Bridges join each peak to the next — free.</text>`);
-  out.push(`<text x="${CX}" y="${CY - 4}" class="pk-mid">The blimp flies to any peak: ${CONFIG.travel.blimp.fare} coins.</text>`);
-  out.push(`<text x="${CX}" y="${CY + 14}" class="pk-mid">The road down the mountain leaves from the Commons.</text>`);
-  // the bridges round the ring
-  for (let i = 0; i < RING.length; i++) out.push(bridgeBetween(RING[i], RING[(i + 1) % RING.length]));
-  // the blimp's lines from here
-  if (lines && here) {
-    const [hx, hy] = peakAt(here);
-    for (const id of RING) {
-      if (id === here) continue;
-      const [x, y] = peakAt(id);
-      out.push(`<path d="M${f1(hx)},${f1(hy - 30)}L${f1(x)},${f1(y - 30)}" class="pk-line" data-to="${id}"/>`);
+// Enter/Space on a stop and an ordinary click share one route. The menu
+// returns an ID, never a target position. The caller rechecks both consoles.
+export function chooseConsole(here, stations, home) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'highstrand-menu transit-map';
+  const source = stations.find(s => s.id === here);
+  if (!source) return Promise.resolve(null);
+  dlg.innerHTML = `<small>Highstrand University · Teleport console</small>
+    <h2>Travel from ${esc(source.name)}</h2>
+    <div class="transit-sheet">${peaksSvg(here, { stations, buttons: true, home })}</div>
+    <p aria-live="polite">Choose a green stop. Your current console is marked in red.</p>
+    <button class="highstrand-close">Stay here</button>`;
+  document.body.append(dlg);
+  return new Promise(resolve => {
+    const done = id => {
+      dlg.close();
+      dlg.remove();
+      resolve(id);
+    };
+    const nodes = [...dlg.querySelectorAll('[data-peak]:not(.here)')];
+    for (const node of nodes) {
+      const id = node.dataset.peak;
+      const hover = () => {
+        const s = stations.find(p => p.id === id);
+        dlg.querySelector('p').textContent = s.name + '  ·  ' + s.hint;
+      };
+      node.onfocus = node.onmouseenter = hover;
+      node.onclick = () => done(id);
     }
-  }
-  // a compass rose: east is the way on round the ring
-  out.push(`<g transform="translate(${W - 46} 64)"><path d="M0,-16L5,0L0,-4L-5,0Z" fill="${INK}"/><path d="M0,16L5,0L0,4L-5,0Z" fill="none" stroke="${INK}"/><text y="-20" class="pk-small">N</text><text x="22" y="4" class="pk-small">E</text></g>`);
-  // the peaks
-  RING.forEach((pid, i) => {
-    const [x, y] = peakAt(pid);
-    const isHere = pid === here;
-    const attrs = buttons
-      ? ` tabindex="${isHere ? -1 : 0}" role="button" aria-disabled="${isHere}" aria-label="${esc(`${i + 1}. ${peakFull(pid)}${isHere ? ' (you are here)' : ''}`)}"`
-      : ` tabindex="0" aria-label="${esc(peakFull(pid))}"`;
-    out.push(`<g class="pk-peak${isHere ? ' here' : ''}" data-peak="${pid}"${attrs}>`);
-    out.push(`<ellipse cx="${f1(x)}" cy="${f1(y + 10)}" rx="64" ry="58" class="pk-hit"/>`);
-    out.push(mountain(pid, x, y));
-    out.push(`<text x="${f1(x - 44)}" y="${f1(y - 18)}" class="pk-num">${i + 1}</text>`);
-    if (isHere) out.push(`<ellipse cx="${f1(x)}" cy="${f1(y + 2)}" rx="50" ry="40" fill="none" stroke="${WAX}" stroke-width="2.2" class="pk-here-ring"/><text x="${f1(x)}" y="${f1(y - 38)}" class="pk-here">you are here</text>`);
-    out.push('</g>');
-  });
-  out.push('</svg>');
-  return out.join('');
-}
-
-// ---------- the blimp's chooser ----------
-
-let chooserOpen = false;
-export const chooserShown = () => chooserOpen;
-
-// → Promise<peak id | null>. here: the peak he is on; coins: what he has. The
-// fare is not taken here — main.js takes it (spendCoins) when a peak is chosen.
-export function chooseByBlimp({ here, coins = 0 }) {
-  const fare = CONFIG.travel.blimp.fare;
-  const root = document.createElement('div');
-  root.id = 'peaks-chooser';
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-label', 'The blimp: choose a peak');
-  root.setAttribute('aria-modal', 'true');
-  root.innerHTML = `
-    <div class="pk-card">
-      <div class="pk-head"><h2>The Blimp</h2><p class="pk-fare">${fare} coins a ride, to any peak. You have ${coins} coin${coins === 1 ? '' : 's'}.</p></div>
-      <div class="pk-body">
-        <div class="pk-map">${peaksSvg(here, { lines: true, buttons: true, id: 'pk-choose' })}</div>
-        <div class="pk-side">
-          <h3 class="pk-to"></h3>
-          <p class="pk-about"></p>
-          <button class="pk-fly" type="button"></button>
-          <button class="pk-stay" type="button" data-close>Stay here</button>
-          <p class="pk-keys">← → go round the ring · 1–9, 0 pick a peak · Enter flies · Esc stays</p>
-        </div>
-      </div>
-    </div>`;
-  document.body.appendChild(root);
-  chooserOpen = true;
-  const peaks = [...root.querySelectorAll('.pk-peak')];
-  const to = root.querySelector('.pk-to');
-  const about = root.querySelector('.pk-about');
-  const fly = root.querySelector('.pk-fly');
-  // the first choice offered: the next peak east of here
-  let sel = RING[(RING.indexOf(here) + 1) % RING.length];
-
-  return new Promise((resolve) => {
-    let done = false;
-    const finish = (pick) => {
-      if (done) return;
-      done = true;
-      window.removeEventListener('keydown', onKey, true);
-      root.remove();
-      chooserOpen = false;
-      resolve(pick);
-    };
-    const show = (id, focus = true) => {
-      if (!CAMPUSES[id] || id === here) return;
-      sel = id;
-      for (const g of peaks) g.classList.toggle('on', g.dataset.peak === id);
-      for (const l of root.querySelectorAll('.pk-line')) l.classList.toggle('on', l.dataset.to === id);
-      to.textContent = peakFull(id);
-      about.textContent = peakNote(id).replace(/^[^.]*\.\s*/, ''); // (its name is the heading)
-      fly.textContent = `Fly to ${peakName(id)} · ${fare} coins`;
-      if (focus) root.querySelector(`.pk-peak[data-peak="${id}"]`)?.focus({ preventScroll: true });
-    };
-    const step = (dir) => {
-      let i = RING.indexOf(sel);
-      do i = (i + dir + RING.length) % RING.length;
-      while (RING[i] === here);
-      show(RING[i]);
-    };
-    const onKey = (e) => {
-      if (done) return;
-      const k = e.key;
-      let used = true;
-      if (k === 'Escape') finish(null);
-      else if (k === 'ArrowRight' || k === 'ArrowDown') step(1);
-      else if (k === 'ArrowLeft' || k === 'ArrowUp') step(-1);
-      else if (k === 'Enter' || k === ' ') {
-        if (document.activeElement?.classList?.contains('pk-stay')) finish(null);
-        else finish(sel);
-      } else if (/^[0-9]$/.test(k)) {
-        const n = k === '0' ? 10 : Number(k);
-        if (RING[n - 1] && RING[n - 1] !== here) show(RING[n - 1]);
-      } else used = false;
-      if (used) {
+    dlg.onkeydown = e => {
+      e.stopPropagation();
+      const i = nodes.indexOf(e.target);
+      if (i >= 0 && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
-        e.stopPropagation();
-      } else if (!/^(Tab|Shift)/.test(k)) e.stopPropagation(); // the game's own keys wait while the chooser is open
+        done(e.target.dataset.peak);
+      } else if (e.key.startsWith('Arrow')) {
+        e.preventDefault();
+        const delta = ['ArrowLeft','ArrowUp'].includes(e.key) ? -1 : 1;
+        nodes[(i + nodes.length + delta) % nodes.length]?.focus();
+      }
     };
-    window.addEventListener('keydown', onKey, true);
-    for (const g of peaks) {
-      const id = g.dataset.peak;
-      if (id === here) continue;
-      g.addEventListener('click', () => (sel === id ? finish(id) : show(id)));
-      g.addEventListener('focus', () => show(id, false));
-      g.addEventListener('mouseenter', () => show(id, false));
-    }
-    fly.addEventListener('click', () => finish(sel));
-    root.querySelector('[data-close]').addEventListener('click', () => finish(null));
-    root.addEventListener('click', (e) => {
-      if (e.target === root) finish(null);
-    });
-    show(sel);
+    dlg.oncancel = e => { e.preventDefault(); done(null); };
+    dlg.querySelector('button').onclick = () => done(null);
+    dlg.showModal();
+    dlg.querySelector('.here')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
-}
-
-// ---------- the flight ----------
-
-// The little blimp crossing the sheet from one peak to another, over `seconds`.
-// → { painted: Promise (the card is on the screen), done: Promise (he has
-// landed), abort() }. main.js builds the far peak once `painted` is resolved,
-// so the build happens behind the flight, not behind a black screen.
-export function flight(from, to, seconds = CONFIG.travel.blimp.seconds) {
-  const root = document.createElement('div');
-  root.id = 'peaks-flight';
-  root.innerHTML = `
-    <div class="pk-card pk-flight">
-      <div class="pk-map">${peaksSvg(from, { id: 'pk-fly' })}</div>
-      <p class="pk-words" aria-live="polite"></p>
-      <p class="pk-how">By blimp — ${esc(peakName(from))} to ${esc(peakName(to))}</p>
-    </div>`;
-  document.body.appendChild(root);
-  const svg = root.querySelector('svg');
-  const words = root.querySelector('.pk-words');
-  const ns = 'http://www.w3.org/2000/svg';
-  const [x1, y1] = peakAt(from);
-  const [x2, y2] = peakAt(to);
-  // an arc above the straight line, the way a blimp rides the air
-  const cx = (x1 + x2) / 2;
-  const cy = Math.min(y1, y2) - 70;
-  const at = (k) => [(1 - k) ** 2 * x1 + 2 * (1 - k) * k * cx + k * k * x2, (1 - k) ** 2 * (y1 - 34) + 2 * (1 - k) * k * cy + k * k * (y2 - 34)];
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', `M${f1(x1)},${f1(y1 - 34)}Q${f1(cx)},${f1(cy)} ${f1(x2)},${f1(y2 - 34)}`);
-  path.setAttribute('class', 'pk-route');
-  svg.appendChild(path);
-  const ship = document.createElementNS(ns, 'g');
-  ship.innerHTML = `<ellipse rx="17" ry="7" fill="#d8c9a0" stroke="${INK}" stroke-width="1.4"/><path d="M-17,0H17M-12,-5Q0,-9 12,-5" stroke="${INK}" stroke-width="0.7" fill="none"/><path d="M15,-2L22,-7V7L15,2Z" fill="${WAX}" stroke="${INK}" stroke-width="0.8"/><rect x="-5" y="7" width="10" height="4" fill="${FADED}" stroke="${INK}" stroke-width="0.8"/><path d="M-4,6L-5,7M4,6L5,7" stroke="${INK}" stroke-width="0.7"/>`;
-  svg.appendChild(ship);
-  const lines = [
-    `The blimp casts off from ${peakName(from)}.`,
-    'Up over the rail, the summit falling away below.',
-    'Clouds between the peaks, and the wind in the ropes.',
-    `${peakName(to)} comes up out of the haze — ${peakPlain(to)}.`,
-    `Mooring at ${peakName(to)}’s dock.`,
-  ];
-  sfx.page();
-  let aborted = false;
-  let finish = () => {};
-  const done = new Promise((r) => (finish = r));
-  const painted = new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
-  const start = performance.now();
-  let shown = -1;
-  const tick = () => {
-    if (aborted) return;
-    const t = (performance.now() - start) / 1000;
-    const k = Math.min(1, t / seconds);
-    const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // eased: away slowly, in slowly
-    const [x, y] = at(e);
-    const [nx] = at(Math.min(1, e + 0.01));
-    ship.setAttribute('transform', `translate(${f1(x)} ${f1(y + Math.sin(t * 2.4) * 2)}) scale(${nx < x ? -1 : 1} 1)`);
-    const idx = Math.min(lines.length - 1, Math.floor(k * lines.length));
-    if (idx !== shown) {
-      shown = idx;
-      words.textContent = lines[idx];
-      words.classList.remove('pk-in');
-      void words.offsetWidth;
-      words.classList.add('pk-in');
-    }
-    if (k < 1) requestAnimationFrame(tick);
-    else
-      setTimeout(() => {
-        root.remove();
-        finish();
-      }, 500);
-  };
-  requestAnimationFrame(tick);
-  return {
-    painted,
-    done,
-    abort() {
-      aborted = true;
-      root.remove();
-      finish();
-    },
-  };
-}
-
-// ---------- a bridge crossed ----------
-
-// a line over the fade while he crosses (the scene behind is black): → { close() }
-export function crossingCard(text) {
-  const el = document.createElement('div');
-  el.id = 'peaks-crossing';
-  el.innerHTML = `<p>${esc(text)}</p>`;
-  document.body.appendChild(el);
-  return {
-    close() {
-      el.classList.add('out');
-      setTimeout(() => el.remove(), 500);
-    },
-  };
 }

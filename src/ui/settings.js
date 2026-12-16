@@ -161,13 +161,13 @@ function draw() {
       </div>
     </div>
     <div class="sheet-section">
-      <h2>Your Character's Look <span class="sub">a test</span></h2>
-      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in a wool tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
+      <h2>Your Character's Look</h2>
+      <p class="muted">Realistic gives you natural proportions, detailed clothing and facial movement. Classic uses the original low-poly figure and its full sets of armor. Choose either look to reload the game with your progress intact. This choice stays in this browser.</p>
       <div class="stat-pick">
         <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>
-        <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic (test)</button>
+        <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic</button>
       </div>
-      ${heroLookId() === 'real' ? `<p class="muted">The realistic body's outfit: mock-ups to compare. Changing it reloads the game.</p>
+      ${heroLookId() === 'real' ? `<p class="muted">Choose an outfit. Changing it reloads the game.</p>
       <div class="stat-pick">
         ${HERO_OUTFITS.map((o) => `<button data-hero-outfit="${o.id}"${heroOutfitId() === o.id ? ' class="chosen"' : ''}>${o.name}</button>`).join('')}
       </div>` : ''}
