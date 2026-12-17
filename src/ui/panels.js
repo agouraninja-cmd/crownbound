@@ -1561,7 +1561,7 @@ function renderTome() {
       }
     </div>
     <div class="sheet-section">
-      <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
+      <p class="muted tome-foot">Camera speed, save backups and the test world are in the settings — press Esc.</p>
     </div>`;
 
   bindLooks(tomeBody.querySelector('[data-tome-looks]'));

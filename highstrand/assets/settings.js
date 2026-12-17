@@ -6,7 +6,6 @@ const art = {
   controls: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>',
   voices: '<path d="M8 9l6-5v16l-6-5H3V9h5zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/>',
   guide: '<path d="M6 20H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v2h-5M5 2a3 3 0 0 1 3 3v11h14v2a4 4 0 0 1-4 4H5a3 3 0 0 0 3-3M18 2a3 3 0 0 0-2 3v11M10 7h3M10 11h3"/>',
-  sage: '<path d="M3 12q3-2 5-6l4-4 4 4q2 4 5 6l-2 6-7 4-7-4zM5 16q2-6 7-8 5 2 7 8M8 13l2 1M16 13l-2 1M9 18l3 2 3-2"/>',
   saves: '<path d="M3 21h17M6 17c1-10 6-15 16-15-.3 8-4 13-12 15H6zm0 0-3 3M7 16l10-9M15 11h4"/>',
   styles: '<path d="M3 2l5 2 12 14-2 2L4 7zM14 18l5-5M3 21l6-6M5 13l6 6M14 8l3-4 5-2-2 5-4 4"/>',
   virtues: '<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
@@ -32,7 +31,6 @@ const chapters = [
   ["controls", "Controls"],
   ["voices", "Voices"],
   ["guide", "How to play"],
-  ["sage", "The Sage"],
   ["saves", "Account & saves"],
 ];
 
@@ -111,16 +109,6 @@ function guidePage() {
   return `<label class="cb-search">${icon("search")}<input type="search" placeholder="Search the guide" aria-label="Search the guide"></label>
     <p role="status" class="cb-help" hidden>No matching topics. Try another word.</p>
     <div class="cb-rules" data-rules></div>`;
-}
-
-function sagePage(game) {
-  return `<p class="cb-intro">The Sage names the virtue of each deed, bounty and campaign.</p>
-    <section class="cb-group"><h3>Virtue judgments</h3>
-      <p data-sage-line>${game.sage ? "The Sage is available. If he can’t name a virtue, you can choose it yourself." : "The Sage is unavailable right now. Choose each virtue by hand until he returns."}</p>
-      ${game.sageCost()}
-    </section>
-    <section class="cb-group"><h3>Village conversations</h3>${game.neighbors()}</section>
-    <section class="cb-group"><h3>Library tutors</h3>${game.tutors()}</section>`;
 }
 
 function savesPage(game) {
@@ -429,7 +417,7 @@ export function renderCharacterMenu(root, render, openChronicle) {
 }
 
 export function renderCrownboundSettings(root, game) {
-  const pages = { display: displayPage, controls: controlsPage, voices: voicePage, guide: guidePage, sage: sagePage, saves: savesPage };
+  const pages = { display: displayPage, controls: controlsPage, voices: voicePage, guide: guidePage, saves: savesPage };
   root.innerHTML = cover("Settings", chapters) + `<div class="cb-book menu-width">
     ${chapters.map(([id, label]) => `<section class="cb-page${id === "display" ? "" : " menu-paper"}" id="cb-${id}" aria-label="${label}" hidden>
       ${id === "display" ? "" : `<div class="j-heading">${icon(id)}<h2>${label}</h2></div>`}

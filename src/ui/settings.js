@@ -2,11 +2,11 @@
 // is thy character. The realm waits while they are open, as under any panel.
 //   Return to the game · The Reins (how the camera answers)
 //   · The Keys (a fold) · How to Play (a fold: the rules of the realm, once the
-//   Village Charter) · The Sage (what he costs; nothing to set up) · The Scribe
+//   Village Charter) · The Scribe
 //   (a copy of the save) · The Proving Ground
 // Since v5 the panel has a second tab, Character (ui/character.js): his figure
 // in his path's outfit, his virtues, his arts and the Ascension's work.
-// The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
+// The Reins, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
 // The Quest Board was opened from here from 2026-12-09 until 2026-12-12, when it
 // became the journal's Deeds page. Since the same day's evening the journal is the
@@ -20,11 +20,6 @@ import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoices
 import { voicesSummary, sampleEmotions, sampleVoices, stopSpeaking } from './speech.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
-import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
-import { spentToday } from '../ai/voices.js';
-import { spentToday as tutorSpentToday, lastTutorCost } from '../ai/tutorLedger.js';
-import { aiReady } from '../ai/line.js';
-import { TUTORS } from '../school/tutors.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
 import { renderCharacter, disposeCharacter } from './character.js';
@@ -48,37 +43,6 @@ export const ESC_TABS = [
 const TABS = ESC_TABS.filter(([id]) => id !== 'journal'); // the two drawn here
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
-function sageCostLine() {
-  const last = lastJudgmentCost();
-  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
-    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
-  }</p>`;
-}
-
-// the neighbours' free talk, through the same server: the day's replies against the day's limit, and what they cost
-function voicesLine() {
-  const v = CONFIG.voices;
-  const s = spentToday();
-  return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.farmer.name} can also talk freely: visit one and choose “Talk about something else…”, then type
-    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
-      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
-    }.</p>`;
-}
-
-// the library's tutors, through the same server (src/ai/tutor.js): the day's answers on this device and the last one's cost
-function tutorLine() {
-  const t = CONFIG.tutor;
-  const s = tutorSpentToday();
-  const last = lastTutorCost();
-  const names = TUTORS.map((x) => x.short).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  return `<p class="muted" data-tutor-line>The tutors in the library’s Quiet Rooms (${names}) answer questions about
-    your lessons too — about a cent an answer, at most ${t.perDay} a day on this device${
-      aiReady() || s.replies ? ` — ${s.replies} so far today (${s.cents.toFixed(2)}¢)` : ''
-    }${last ? `; the last cost ${last.cents.toFixed(2)}¢` : ''}. Without the server they answer from the lesson’s own words.</p>`;
-}
 
 function fold(key, title, sub, inner) {
   return `<details class="set-fold" data-fold="${key}"${openFolds.has(key) ? ' open' : ''}>
@@ -181,20 +145,6 @@ function draw() {
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
-    </div>
-    <div class="sheet-section">
-      <h2>The Sage <span class="sub">names each deed&#8217;s virtue</span></h2>
-      <p class="muted" data-sage-line>${
-        sageEnabled()
-          ? `The sage is working for you — he names the virtue of each deed you set on the calendar
-              (its color there), and of each bounty and campaign you complete. Whenever he can’t, you
-              choose by hand.`
-          : `The sage can’t be reached just now, so you name each deed’s virtue by hand. He will be back
-              on a later visit.`
-      } Nothing to set up: the sage works for every player.</p>
-      ${sageCostLine()}
-      ${voicesLine()}
-      ${tutorLine()}
     </div>
     <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>

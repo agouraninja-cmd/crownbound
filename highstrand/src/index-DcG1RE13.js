@@ -44678,14 +44678,6 @@ function Upe(e) {
     );
   } catch {}
 }
-function T0e() {
-  try {
-    const e = JSON.parse(localStorage.getItem(VN));
-    return e && typeof e.cents == "number" ? e : null;
-  } catch {
-    return null;
-  }
-}
 function Kpe(e) {
   try {
     localStorage.setItem(VN, JSON.stringify({ ...e, at: new Date().toISOString() }));
@@ -46452,27 +46444,6 @@ const { setCharacterView: kie, renderCharacter: Hie, disposeCharacter: $$, chara
   createArts: Nue, createArtFx: Oue, buildFoe: l4
 });
 let Hp = "settings";
-function Wie() {
-  const e = HN();
-  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${G.sage.maxCents}¢ (${G.sage.model})${e ? ` — his last cost ${e.cents.toFixed(4)}¢ (${e.inTok} + ${e.outTok} tokens).` : "."}</p>`;
-}
-function Fie() {
-  const e = G.voices,
-    t = Vg();
-  return `<p class="muted" data-voices-line>${G.folk.flaxwife.name}, ${G.folk.clerkwife.name} and
-    ${G.folk.farmer.name} can also talk freely: visit one and choose “Talk about something else…”, then type
-    whatever you like. A reply costs about 0.03¢; they answer at most ${e.perDay} times a day${i2() ? ` — ${t.replies} so far today (${t.cents.toFixed(3)}¢)` : ""}.</p>`;
-}
-function qie() {
-  const e = G.tutor,
-    t = k$(),
-    o = T0e();
-  return `<p class="muted" data-tutor-line>The tutors in the library’s Quiet Rooms (${n1
-    .map((s) => s.short)
-    .join(", ")
-    .replace(/, ([^,]*)$/, " and $1")}) answer questions about
-    your lessons too — about a cent an answer, at most ${e.perDay} a day on this device${y1() || t.replies ? ` — ${t.replies} so far today (${t.cents.toFixed(2)}¢)` : ""}${o ? `; the last cost ${o.cents.toFixed(2)}¢` : ""}. Without the server they answer from the lesson’s own words.</p>`;
-}
 function stopPauseMedia() {
   Cg("sample");
   const stop = HH.querySelector("[data-stop]");
@@ -46508,10 +46479,6 @@ function renderPauseTab(tab) {
     sample: () => uae(Vie),
     emotions: hearEmotions,
     stopSample: () => Cg("sample"),
-    sage: i2(),
-    sageCost: Wie,
-    neighbors: Fie,
-    tutors: qie,
     hasVow: Yd(),
     exportSave: O_,
     saveDate: $t,
@@ -51577,7 +51544,7 @@ function H3() {
       ${e.chronicle.length ? `<div class="deed-list journal">${Oce(e.chronicle)}</div>` : `<p class="muted">${i2() ? "The chronicler has not written anything yet. He writes about each week once it has ended." : "The chronicler can’t be reached just now. Once he can, he will write about each week after it ends."}</p>`}
     </div>
     <div class="sheet-section">
-      <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
+      <p class="muted tome-foot">Camera speed, save backups and the test world are in the settings — press Esc.</p>
     </div>`),
     uC(Ah.querySelector("[data-tome-looks]")),
     (c = Ah.querySelector("[data-name-edit]")) == null ||

@@ -2652,7 +2652,7 @@ try {
         board: !body.querySelector('[data-board]') && !/Quest Board/.test(text),
         // How to Play sends him to the Journal tab, and no key of its own is named for it
         anywhere: /You keep a journal: press Esc and open the Journal tab/.test(rules) && !/\bJ\b/.test(text) && !/with nothing near/.test(text),
-        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
+        noSage: !body.querySelector('[data-sage-line], [data-sage-cost], [data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
         folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
@@ -2683,7 +2683,7 @@ try {
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
     want(!st.workshop, 'How to Play names the workshop (it is shown only to Master Gervase’s squire)');
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.noSage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
@@ -3586,13 +3586,9 @@ try {
     await page.click('[data-deed="2"]'); // taken down: the day holds five
     await page.click('[data-deed-detail="2"] [data-strike]');
 
-    // 1d) what he cost, in the Tome: the limit and the last judgment's true cost
-    await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 200));
-    await page.evaluate(() => window.__game.openPanel('settings'));
-    const costLine = await page.evaluate(() => document.querySelector('[data-sage-cost]')?.textContent.replace(/\s+/g, ' ') ?? '');
-    console.log('the Tome:', costLine);
-    if (!costLine.includes('under 0.005¢') || !costLine.includes('0.0022¢') || !costLine.includes('200 + 4 tokens')) errors.push(`sage: the cost line "${costLine}"`);
+    // 1d) the last judgment's true cost is tracked independently of Settings
+    const cost = await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_sage_cost')));
+    if (cost?.cents.toFixed(4) !== '0.0022' || cost.inTok !== 200 || cost.outTok !== 4) errors.push(`sage: unexpected cost ${JSON.stringify(cost)}`);
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
 
@@ -3668,11 +3664,10 @@ try {
     await page.evaluate(() => window.__game.openPanel('settings'));
     const tome = await page.evaluate(() => ({
       input: !!document.querySelector('[data-sage-key], input[type="password"]'),
-      line: document.querySelector('[data-sage-line]')?.textContent.replace(/\s+/g, ' ') ?? '',
       stored: localStorage.getItem('crownbound_sage_key'),
     }));
     console.log('the settings, keyless:', JSON.stringify(tome));
-    if (tome.input || !tome.line.includes('Nothing to set up') || tome.stored !== null) errors.push(`sage: the settings still ask for a key (${JSON.stringify(tome)})`);
+    if (tome.input || tome.stored !== null) errors.push(`sage: the settings still ask for a key (${JSON.stringify(tome)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -8114,15 +8109,10 @@ try {
     want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2 && !(await page.evaluate(() => window.__game.folk.talking())), 'her late answer was kept, or opened the box again');
     want((await purse()) === before, 'talking paid or cost something');
 
-    // 7) the day's replies counted on the device, and told in the Tome
+    // 7) the day's replies counted on the device
     const spent = await page.evaluate(() => window.__game.voices.spentToday());
     console.log('spent today:', JSON.stringify(spent));
     want(spent.replies === 3 && spent.cents > 0, `the day's replies ${JSON.stringify(spent)}`);
-    await page.evaluate(() => window.__game.openPanel('settings'));
-    const tomeLine = await page.evaluate(() => document.querySelector('[data-voices-line]')?.textContent ?? '');
-    want(/Talk about something else/.test(tomeLine) && /3 so far today/.test(tomeLine), `the Tome's line "${tomeLine.replace(/\s+/g, ' ')}"`);
-    await page.keyboard.press('Escape');
-    await wait(500);
 
     // 8) Agnes and Roger talk too, each as themself
     await page.evaluate(() => window.__game.clerkwife.pin('out', { atOnce: true }));
