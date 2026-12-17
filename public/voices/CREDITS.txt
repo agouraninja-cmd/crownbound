@@ -12,7 +12,8 @@ https://creativecommons.org/licenses/by/4.0/
 
 The model has been adapted for local playback in a browser. Large tensors
 use half-precision storage. Speaker vectors are stored separately and can
-be blended. The clips are synthetic performances of Crownbound dialogue.
+be blended. Two extra timing inputs shape stressed sounds and pauses
+before synthesis. The clips are synthetic performances of Crownbound dialogue.
 
 Phonemizer.js by Xenova, version 1.2.1, uses eSpeak NG for pronunciation.
 https://github.com/xenova/phonemizer.js

@@ -7333,8 +7333,9 @@ headlessly; everything else covered by the regression suite below.
   `CONFIG.speech`, prefs.js's voice slots, smoke scenario `speech`. Details: "The Voices" under Noted decisions.
 - [x] Expressive voices. The local neural cast keeps each person's identity across lines. In
   `t.say`, use the optional `emotion` field for scripted beats (happy, angry, scared, sad or neutral).
-  Other lines use the words and stage directions in `src/ui/expression.js`. The worker shapes pitch,
-  emphasis and timing for each phrase. Browser speech approximates one mood per line if the model fails.
+  Other lines use the words and stage directions in `src/ui/expression.js`. Short sentences with the
+  same mood can share a take. The model takes stress and pause controls from `src/ui/voiceModel.js`
+  before synthesis, and `src/ui/intonation.js` gently adjusts pitch and volume afterwards. Browser speech approximates one mood per line if the model fails.
   Settings → Voices → Hear Mabel’s moods plays the four examples in order. Rebuild the fixed clips
   with `node scripts/render-greetings.mjs` after tuning. Check `scripts/bench/cast.node.mjs`,
   `scripts/bench/emotion.node.mjs` and the `neural` and `speech` smoke scenarios.

@@ -2,8 +2,8 @@
 // audio clips, local neural speech and the browser fallback so subtitles,
 // skips, rehearsals and scene timing always follow the same line.
 import { playCharacter, hasCast, hasModel, warmVoices } from './characterAudio.js';
-import { moodSamples, performanceFor, styles } from './expression.js';
-import { characterVoice, hash, phrases } from './voiceCast.js';
+import { moodSamples, styles } from './expression.js';
+import { characterVoice, hash, readingFor } from './voiceCast.js';
 import { CONFIG } from '../state/config.js';
 import { voicesOn, voiceVolume } from '../state/prefs.js';
 
@@ -227,7 +227,7 @@ export function speakLine(who, text, { onEnd = null, tag = '', voiceAs = who, em
   const words = spokenText(text);
   if (!words) return false;
   const was = last;
-  const parts = performanceFor(phrases(words), emotion, aside);
+  const parts = readingFor(words, emotion, aside);
   const line = { id: ++serial, parts, who, text, tag, ended: false, endedAt: 0, ends: onEnd ? [onEnd] : [],
     afterCancel: !!was?.utterance && !was.ended };
   last = line;

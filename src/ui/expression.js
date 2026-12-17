@@ -1,11 +1,11 @@
 // Speed is a duration multiplier in Piper. Keep the speaker vector fixed.
 // Browser voices can only approximate the movement with a single pitch.
 export const styles = {
-  neutral: { length: 1, gap: 1, noise: 0.36, pitch: 1, volume: 1 },
-  happy:   { length: 0.99, gap: 0.78, noise: 0.42, pitch: 1.12, volume: 1 },
-  angry:   { length: 0.89, gap: 0.64, noise: 0.39, pitch: 1.05, volume: 1.12 },
-  scared:  { length: 0.92, gap: 1.35, noise: 0.46, pitch: 1.17, volume: 0.88 },
-  sad:     { length: 1.18, gap: 1.65, noise: 0.30, pitch: 0.90, volume: 0.74 },
+  neutral: { length: 1, gap: 1, noise: 0.50, pitch: 1, volume: 1 },
+  happy:   { length: 1.04, gap: 0.82, noise: 0.52, pitch: 1.12, volume: 1 },
+  angry:   { length: 0.96, gap: 0.73, noise: 0.48, pitch: 1.05, volume: 1.12 },
+  scared:  { length: 1.01, gap: 1.24, noise: 0.54, pitch: 1.17, volume: 0.88 },
+  sad:     { length: 1.13, gap: 1.48, noise: 0.43, pitch: 0.90, volume: 0.74 },
 };
 
 const normalized = text => text.toLowerCase().replace(/[’‘]/g, "'");

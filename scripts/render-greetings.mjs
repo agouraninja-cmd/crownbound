@@ -3,8 +3,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import * as ort from 'onnxruntime-web/wasm';
-import { characterVoice, delivery, greetingId, phrases } from '../src/ui/voiceCast.js';
-import { moodSamples, performanceFor } from '../src/ui/expression.js';
+import { characterVoice, delivery, greetingId, readingFor } from '../src/ui/voiceCast.js';
+import { moodSamples } from '../src/ui/expression.js';
 import { synthesize } from '../src/ui/voiceModel.js';
 import { WORDS } from '../src/folk/householdWords.js';
 import { HOUSEHOLDS } from '../src/folk/households.js';
@@ -47,7 +47,7 @@ for (const [key, words] of lines) {
   const old = ['farmer','sir warin','miller'].includes(key) || (spec?.stoop ?? 0) >= 0.15 || /\bold\b/i.test(spec?.title);
   const age = old ? 'old' : /\byoung\b|maid\b/i.test(spec?.title) ? 'young' : 'adult';
   const voice = characterVoice({ key, age, sex: spec?.sex ?? 'm' });
-  const reading = performanceFor(phrases(words));
+  const reading = readingFor(words);
   const id = greetingId(key, words, reading);
   manifest[id] = voice.a;
   if (process.argv.includes('--missing') && existsSync(dir + id + '.mp3')) continue;
@@ -59,6 +59,6 @@ for (const [key, words] of lines) {
   }
   parts.pop();
   console.log(key, id);
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', '-', '-b:a', '80k', dir + id + '.mp3'], { input: Buffer.concat(parts) });
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'f32le', '-ar', '22050', '-ac', '1', '-i', '-', '-b:a', '112k', dir + id + '.mp3'], { input: Buffer.concat(parts) });
 }
 writeFileSync('src/ui/greetings.json', JSON.stringify(manifest, null, 2) + '\n');

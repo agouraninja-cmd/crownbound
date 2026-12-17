@@ -40,6 +40,17 @@ for node in graph.node:
             node.input[i] = 'speaker'
 graph.node.remove(gather)
 
+# Adjust individual sounds before the model generates speech. Its predicted
+# durations are measured in 256-sample frames. Preserve its own timing, giving
+# stressed vowels more room and punctuation a minimum breath between thoughts.
+duration, = (node for node in graph.node if node.op_type == 'Ceil')
+at = list(graph.node).index(duration)
+for name in ('stretch', 'minimum'):
+    graph.input.append(helper.make_tensor_value_info(name, TensorProto.FLOAT, [1, 1, 'phones']))
+graph.node.insert(at, helper.make_node('Mul', [duration.input[0], 'stretch'], ['phrased']))
+graph.node.insert(at + 1, helper.make_node('Max', ['phrased', 'minimum'], ['timed']))
+duration.input[0] = 'timed'
+
 # Store large weights at half precision. ONNX Runtime folds the casts at load time,
 # keeping inference in float32 on devices that lack half-precision arithmetic.
 casts = []

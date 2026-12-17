@@ -7,7 +7,7 @@ ort.env.wasm.wasmPaths = { wasm: new URL(wasm, self.location.href).href };
 
 async function load(base) {
   async function asset(name) {
-    const response = await fetch(new URL(name, base), { cache: 'force-cache' });
+    const response = await fetch(new URL(name + '?v=2', base), { cache: 'force-cache' });
     if (!response.ok) throw new Error('Voice file unavailable');
     return response;
   }

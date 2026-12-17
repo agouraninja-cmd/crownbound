@@ -1,4 +1,4 @@
-import { styles } from './expression.js';
+import { performanceFor, styles } from './expression.js';
 
 // VCTK speaker numbers, grouped by the corpus metadata. The main cast each
 // have their own timbre. Pace and the pause between thoughts are independent.
@@ -76,16 +76,33 @@ export function phrases(words) {
   return parts;
 }
 
+// Plan the mood before joining short thoughts. The model can carry the
+// speaker's inflection across a turn, but a change of feeling needs a new take.
+export function readingFor(words, direction, aside) {
+  const reading = [];
+  for (const part of performanceFor(phrases(words), direction, aside)) {
+    const last = reading.at(-1);
+    // Let an exclamation land. Running it into the next phrase can swallow
+    // the first syllable of the reply.
+    if (last?.emotion === part.emotion && /[.?]$/.test(last.text) &&
+        last.text.length + part.text.length < 80 && !/[.!?] /.test(last.text)) {
+      last.text += ' ' + part.text;
+    } else reading.push(part);
+  }
+  return reading;
+}
+
 export function delivery(voice, phrase, emotion = 'neutral') {
   const style = styles[emotion];
   const question = phrase.endsWith('?');
   const emphatic = phrase.endsWith('!');
   const trailing = phrase.endsWith('…');
-  const scale = emphatic ? 0.95 : trailing ? 1.08 : question ? 0.98 : 1;
+  const scale = emphatic ? 0.99 : trailing ? 1.08 : question ? 1.02 : 1;
+  const beat = (hash(phrase) % 101 - 50) / 50;
   const pause = trailing ? 430 : /[,;:]$/.test(phrase) ? 95 : voice.pause + (question ? 45 : 0);
   return {
-    pace: voice.pace * scale * style.length,
-    pause: pause * style.gap,
+    pace: voice.pace * scale * style.length * (1 + 0.026 * beat),
+    pause: pause * style.gap * (1 - 0.16 * beat),
     noise: style.noise,
     variation: question || emphatic ? 0.67 : 0.53,
   };
@@ -94,5 +111,5 @@ export function delivery(voice, phrase, emotion = 'neutral') {
 // A directed reading must never pick up a cached take with a different mood.
 export function greetingId(key, words, parts) {
   const moods = parts.some(p => p.emotion !== 'neutral') ? '|' + parts.map(p => p.emotion).join(',') : '';
-  return hash(key + '|' + words + moods).toString(16);
+  return hash('v2|' + key + '|' + words + moods).toString(16);
 }

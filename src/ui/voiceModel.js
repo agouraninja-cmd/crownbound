@@ -37,14 +37,37 @@ export function embedding(voice, table, speakers) {
   return vector;
 }
 
+// Piper predicts a duration for every phone and blank before generating
+// audio. Lengthen accented syllables a little and leave space at internal
+// punctuation. Each model frame lasts 256 / 22050 seconds.
+export function rhythm(ids, symbols, pause, emotion) {
+  const stretch = new Float32Array(ids.length).fill(1);
+  const minimum = new Float32Array(ids.length);
+  const accent = emotion === 'angry' ? 1.38 : emotion === 'sad' ? 1.14 : 1.24;
+  const stops = ['.', '!', '?'].map(s => symbols[s][0]);
+  for (let i = 1; i < ids.length - 3; i++) {
+    if (ids[i] === symbols['ˈ'][0]) {
+      stretch.fill(accent, i, i + 4);
+    } else if (stops.includes(ids[i])) {
+      const frames = Math.round(Math.max(7, Math.min(23, pause * 22.05 / 256 - 4)));
+      minimum[i] = Math.ceil(frames / 2);
+      minimum[i + 1] = Math.floor(frames / 2);
+    }
+  }
+  return { stretch, minimum };
+}
+
 export async function synthesize(ort, model, voice, text, emotion = 'neutral') {
   const ids = await tokens(text, model.info);
-  const { pace, variation, noise } = delivery(voice, text, emotion);
+  const { pace, variation, noise, pause } = delivery(voice, text, emotion);
+  const { stretch, minimum } = rhythm(ids, model.info.symbols, pause, emotion);
   const speaker = embedding(voice, model.table, model.info.speakers);
   const { output } = await model.session.run({
     input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', [BigInt(ids.length)], [1]),
     scales: new ort.Tensor('float32', [noise, pace, variation], [3]),
+    stretch: new ort.Tensor('float32', stretch, [1, 1, ids.length]),
+    minimum: new ort.Tensor('float32', minimum, [1, 1, ids.length]),
     speaker: new ort.Tensor('float32', speaker, [1, 512]),
   });
   // Keep quieter speakers audible, leaving room for peaks and natural dynamics.
