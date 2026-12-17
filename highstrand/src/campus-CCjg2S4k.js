@@ -1,3 +1,4 @@
+import { foyerLilies } from "./foyerPlants.js";
 import { timberHouse, residence as createFacultyResidence } from "./treehouse.js";
 import { hallJoinery } from "./hallJoinery.js";
 const __vite__mapDeps = (
@@ -2818,10 +2819,12 @@ function Ru({ T: t, shell: o, houseLamps: a, slab: e, solid: n, sight: s }) {
   u.setIndex([...u.index.array.slice(0, 18), ...u.index.array.slice(24)]);
   const h = qo(0.4, 0.29, 0.045),
     z = (k, g, D) => {
+      // Align the stalls aisles with the two ground-floor doors.
+      const aisleAfter = k.startsWith("r") ? 12 : 10;
       let A = 0;
       for (let T = -18; T <= 18; T++) {
         if (T === 0) continue;
-        const Z = Math.sign(T) * (1.1 + (Math.abs(T) - 1) * 0.6 + (Math.abs(T) > 10 ? 1.25 : 0)),
+        const Z = Math.sign(T) * (1.1 + (Math.abs(T) - 1) * 0.6 + (Math.abs(T) > aisleAfter ? 1.25 : 0)),
           q = Na + Z,
           J = g + i(q),
           _ = Math.atan2(5.8 - J, -Z),
@@ -2893,7 +2896,28 @@ function Ru({ T: t, shell: o, houseLamps: a, slab: e, solid: n, sight: s }) {
         }),
         y(A, T, (q, J, _) => n(k + _, k + _ + 0.16, q, J, g, D)));
     };
-  w(m, 0, b + 0.72, r.z0, r.z1, x2);
+  // Broad steps follow the curve of the last row all the way down to the
+  // entry floor. Use the same offsets for the walkable treads and their mesh.
+  const steps = Math.ceil((b - t.F0) / 0.18);
+  const depth = 0.42;
+  for (let step = 0; step < steps; step++) {
+    const start = m + step * depth;
+    const top = b - (b - t.F0) * step / steps;
+    const bottom = b - (b - t.F0) * (step + 1) / steps;
+    qn(o, x2, r.z0, r.z1, (z) => {
+      const x = start + i(z);
+      return [[x, top], [x + depth, top], [x + depth, bottom]];
+    });
+    qn(o, pn, r.z0, r.z1, (z) => {
+      const edge = start + i(z) + depth + 0.006;
+      return [[edge - 0.035, top + 0.006], [edge, top + 0.006], [edge, top - 0.025]];
+    });
+    y(r.z0, r.z1, (z0, z1, offset) => e(start + offset, start + offset + depth + 0.001, z0, z1, top));
+    for (const z of [r.z0, r.z1]) {
+      const height = top - t.F0;
+      o.add(p(qo(depth, height, 0.04), x2, { x: start + i(z) + depth / 2, y: t.F0 + height / 2, z }));
+    }
+  }
   for (const [k, g] of t.balcony.entries()) {
     const D = k === t.balcony.length - 1,
       A = (T) => (D ? g.x1 : g.x1 + T);
@@ -3106,7 +3130,7 @@ const Ht = Math.PI / 2,
     south: 27.5,
     prosc: { x0: 8.75, x1: 9.25, z0: 4, z1: 16, top: 7.4 },
     apron: { x0: 9.25, x1: 10.5, z0: 3.2, z1: 16.8 },
-    rows: { n: 14, x0: 15.45, depth: 1.1, rise: 0.18, z0: -3, z1: 23, radius: 32 },
+    rows: { n: 14, x0: 15.45, depth: 1.1, rise: 0.06, z0: -3, z1: 23, radius: 32 },
     balcony: [
       { x0: 34.8, x1: 36.1, y: 3.9 },
       { x0: 36.1, x1: 37.4, y: 4.2 },
@@ -3989,9 +4013,7 @@ function ly({
     Y(ai({ w: 1.6, d: 0.6, seed: 5 }), 5.6, a0, 17.3, 0),
     T(4.75, 6.45, 16.95, 17.65, a0 - 0.3, a0 + 0.9),
     Y(Nd({ w: 1.6, with: "coats", seed: 21 }), 2, a0, 2.2, Ht),
-    T(1.8, 2.25, 1.35, 3.05, a0 - 0.3, a0 + 1.7),
-    Y(Bd({ w: 6.4, d: 2, seed: 3 }), 44, i0, 10 - 2.6, Ht),
-    Y(Bd({ w: 6.4, d: 2, seed: 4 }), 44, i0, 10 + 2.6, Ht));
+    T(1.8, 2.25, 1.35, 3.05, a0 - 0.3, a0 + 1.7));
   for (const [S, L] of [
     [42, 1.2],
     [46, 1.2],
@@ -4000,13 +4022,14 @@ function ly({
   ])
     (Y(Cu({ len: 1.8, back: !0, seed: 9 }), S, i0, L, L < 10 ? 0 : Math.PI),
       T(S - 0.95, S + 0.95, L - 0.3, L + 0.3, i0 - 0.3, i0 + 0.9));
+  const flowerRandom = po(317);
   for (const [S, L] of [
     [47.2, 1],
     [47.2, 19],
     [39.8, 7.6],
     [39.8, 12.4],
   ])
-    (Jn(u, { x: S, y: i0, z: L, r: 0.34, bloom: 14706586, rng: i }), Z(S, L, 0.36, i0 - 0.3, i0 + 1));
+    (Y(foyerLilies(p, flowerRandom), S, i0, L), Z(S, L, 0.36, i0 - 0.3, i0 + 1));
   for (const S of [4.5, 15.5]) {
     (v.add(new Qo(0.4, 0), 16769704, { x: 43.6, y: 3.35, z: S }),
       u.add(p(new Ut(0.75, 0.04, 4, 14), G0, { x: 43.6, y: 3.3, z: S, rx: Ht, shadow: !1 })));
@@ -8008,7 +8031,9 @@ function _h(t, o, a, e = {}) {
       B0 = 0.7,
       mt = w.pt(0, i === "none" ? d + lo / 2 + 0.07 : j + 0.36);
     if (
-      (tf(C, t.signs, [], {
+      // mt is in world coordinates. Keep the frame with its lettering so
+      // the hall transform doesn't send a blank copy into another building.
+      (tf(t.g, t.signs, [], {
         x: mt.x,
         y: M + q0 - 1.05 - B0 / 2,
         z: mt.z,
