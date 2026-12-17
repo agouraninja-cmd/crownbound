@@ -84,17 +84,20 @@ export function applyWalk(pose, feet, player, phase, weight, distance, forward, 
   pose.armYaw0 = free ? sample(16) * weight : 0;
   pose.armYaw1 = !free || carrying ? 0 : -sample(16, 1) * weight;
   for (let i = 0; i < 2; i++) {
+    // The clip stores arm 0's signed angle. Mirror it for arm 1 even
+    // when a carried stick changes the swing and wrist positions.
+    const spread = (i ? -1 : 1) * sample(11, i);
     // Preserve the short swing when carrying a tool.
     if (!i || !carrying) {
       pose['swing' + i] = mix(pose['swing' + i], sample(9, i) * scale, weight);
       pose['elbow' + i] = mix(pose['elbow' + i], sample(10, i), weight);
-      pose['spread' + i] = mix(pose['spread' + i], (i ? -1 : 1) * sample(11, i), weight);
+      pose['spread' + i] = mix(pose['spread' + i], spread, weight);
     } else if (!player.implement) {
       // A carried stick follows the forearm, with the wrist taking up
       // part of the swing so the tip stays steady above the ground.
       pose.swing1 = mix(pose.swing1, .095 + .64 * sample(9, i) * scale, weight);
       pose.elbow1 = mix(pose.elbow1, -.20 + .64 * sample(10, i), weight);
-      pose.spread1 = mix(pose.spread1, .04 + sample(11, i), weight);
+      pose.spread1 = mix(pose.spread1, .02 + spread, weight);
       pose.grip = mix(pose.grip, .38 - .32 * sample(9, i), weight);
       pose.twist = mix(pose.twist, .065 * Math.sin(phase * 2 * Math.PI - .7), weight);
     }
