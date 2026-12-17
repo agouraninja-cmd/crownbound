@@ -1,3 +1,4 @@
+import { saves } from "./account.js";
 import { bA as J } from "./index-DcG1RE13.js";
 import { C as N } from "./boardmodel-CgTGsn14.js";
 import { a4 as P, e as l, a5 as W, a6 as I } from "./notebook-CEtBbURh.js";
@@ -161,7 +162,7 @@ function O(n) {
 const F = (n) => `${J}_classic_${n}`;
 function q(n) {
   try {
-    const s = JSON.parse(localStorage.getItem(F(n)));
+    const s = JSON.parse(saves.getItem(F(n)));
     if (Number.isInteger(s == null ? void 0 : s.section) && s.section >= 0 && Number.isFinite(s.scroll)) return s;
   } catch {}
   return null;
@@ -368,7 +369,7 @@ function openClassics(mode) {
       if (!active) return;
       const bookmark = { section: active.index, scroll: progress };
       try {
-        localStorage.setItem(F(active.book.id), JSON.stringify(bookmark));
+        saves.setItem(F(active.book.id), JSON.stringify(bookmark));
       } catch {}
     }
     function displayPage(index) {

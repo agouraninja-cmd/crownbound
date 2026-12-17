@@ -1,3 +1,4 @@
+import { saves, mainSave, accountInfo } from "./account.js";
 import { gait as highstrandGait, contactReach, plantBoot, travelPose, tailor, drape } from "./tailor.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
@@ -1567,7 +1568,7 @@ const y4 = "crownbound_test_clock",
 let gg = 0;
 function Ry() {
   try {
-    const e = JSON.parse(localStorage.getItem(y4));
+    const e = JSON.parse(saves.getItem(y4));
     if (e && Number.isFinite(e.days) && Number.isFinite(e.ms)) return e;
   } catch {}
   return { days: 0, ms: 0 };
@@ -1592,7 +1593,7 @@ function wq() {
 }
 function yq(e) {
   const t = { days: Ry().days + e, ms: Ry().ms };
-  (localStorage.setItem(y4, JSON.stringify(t)), (gg = QL(t)));
+  (saves.setItem(y4, JSON.stringify(t)), (gg = QL(t)));
 }
 function Ok(e, t) {
   const o = new Date(),
@@ -1601,13 +1602,15 @@ function Ok(e, t) {
   const s = n.getTime() - o.getTime();
   gg += s;
   const a = Ry();
-  localStorage.setItem(y4, JSON.stringify({ days: a.days, ms: a.ms + s }));
+  saves.setItem(y4, JSON.stringify({ days: a.days, ms: a.ms + s }));
 }
 function Jg() {
-  localStorage.removeItem(y4);
+  saves.removeItem(y4);
 }
 const D8 = "crownbound_test_note";
-function Jc(e, t) {
+async function Jc(e, t) {
+  if (accountInfo) await saves.flush();
+  else sessionStorage.setItem("crownbound:action", "guest");
   (sessionStorage.setItem(D8, e), t ? (location.href = t) : location.reload());
 }
 function gq() {
@@ -33705,7 +33708,7 @@ function Ut(e) {
 }
 let R_ = !1;
 function Xt() {
-  R_ || localStorage.setItem(qm, JSON.stringify(he));
+  R_ || saves.setItem(qm, JSON.stringify(he));
 }
 function O_({ vow: e = !1 } = {}) {
   if (e || !he.vow) return JSON.stringify(he, null, 2);
@@ -33726,8 +33729,11 @@ function D4(e) {
   const t = ND(e);
   if (!t) return !1;
   !t.vow && he != null && he.vow && (t.vow = he.vow);
-  const o = localStorage.getItem(qm);
-  return (o && localStorage.setItem(qm + "_prev", o), localStorage.setItem(qm, JSON.stringify(t)), (R_ = !0), !0);
+  const o = saves.getItem(qm);
+  if (o && !accountInfo) localStorage.setItem(qm + "_prev", o);
+  saves.setItem(qm, JSON.stringify(t));
+  R_ = true;
+  return true;
 }
 function sA(e = new Date()) {
   const t = $t(e);
@@ -34023,7 +34029,7 @@ function FD() {
 const j_ =
   "WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
 function qD() {
-  const e = localStorage.getItem(qm);
+  const e = saves.getItem(qm);
   let t = [];
   if (!e)
     ((he = sA()),
@@ -34036,7 +34042,8 @@ function qD() {
   else
     try {
       ((he = yne(JSON.parse(e))), (t = FD()));
-    } catch {
+    } catch (error) {
+      if (accountInfo) throw error; // Never replace an unreadable account save.
       ((he = sA()), t.push({ text: "Your save could not be read, so a fresh one begins.", style: "grim" }));
     }
   return ((he.lastPlayedAt = new Date().toISOString()), Xt(), { messages: t });
@@ -36112,10 +36119,10 @@ function wn(...e) {
   t && Ut("title");
 }
 function FM() {
-  Kl && (localStorage.removeItem(qm), (R_ = !0));
+  Kl && (saves.removeItem(qm), (R_ = !0));
 }
 function dC() {
-  return Kl ? D4(localStorage.getItem(G.saveKey) ?? "") : !1;
+  return Kl ? D4((accountInfo ? mainSave : localStorage.getItem(G.saveKey)) ?? "") : !1;
 }
 const qpe = Object.freeze(
   Object.defineProperty(
@@ -51994,7 +52001,6 @@ function Hce(e, t) {
       n.target === vy && i1();
     }));
 }
-localStorage.getItem(G.saveKey);
 async function Yce() {}
 const Wce = "No deeds were recorded this week, so the Chronicler left the page blank.",
   Fce = () =>
@@ -60085,7 +60091,7 @@ const rg = [
       about: "Replace this test world with a copy of your true save. The true save itself is not touched.",
       run() {
         return (
-          dC() || mo("There is no true save in this browser to copy."),
+          dC() || mo("There is no main world save to copy."),
           Jg(),
           Jc("A copy of your true save. The original is untouched."),
           "Copying the true save…"

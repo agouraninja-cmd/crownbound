@@ -10,6 +10,14 @@ Run `npm ci`, `npm run build`, and `npm run check:highstrand` at the repository 
 
 The realistic body is the default for new browser profiles. Existing appearance preferences take precedence. Append `&hero=real` or `&hero=classic` to a test URL to try a body for one session.
 
+## Player accounts
+
+Use **Create account** or **Log in** on the opening screen or from **Esc → Settings → Account & saves**. Usernames use 3–24 letters, digits or underscores. Keep the password in a password manager. Passwords cannot be reset. Logging out ends the current session. A new tab may ask you to log in again.
+
+The storage keys above are for guest play. When an account has no save in the current world, you can copy the guest save, including the journal and any vow. The original stays in the browser. Repeat in the other world if needed. **Save now** flushes pending changes. Wait for **Saved to your account** before switching devices. If another session saved first, reload to choose which progress to keep.
+
+The GitHub Pages client uses the Crownbound Player Saves service. The password derives separate login and AES-GCM encryption keys in the browser. Only encrypted world data, including bookmarks and the test clock, is uploaded. Display preferences remain local. The service accepts browser requests from the GitHub Pages origin. Local development supports guest play.
+
 ## Editing the release
 
 The private Highstrand project was built from a hosted game. Its world and game loop are maintained as editable JavaScript modules under `highstrand/src`. Some modules retain generated names and short internal identifiers. Their companion assets are in `highstrand/assets`. Campus textures, library texts, fonts and the journal live under `public`, with credits and licenses alongside them.
