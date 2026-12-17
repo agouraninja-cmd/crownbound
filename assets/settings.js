@@ -1,3 +1,4 @@
+import { saves, accountInfo, logout } from "./account.js";
 // Settings owns its markup and draft display choices for one pause session.
 // The game supplies the current values, text, and original storage and audio functions.
 const art = {
@@ -32,7 +33,7 @@ const chapters = [
   ["voices", "Voices"],
   ["guide", "How to play"],
   ["sage", "The Sage"],
-  ["saves", "Saves & worlds"],
+  ["saves", "Account & saves"],
 ];
 
 function option(key, id, name, detail = "", image = "") {
@@ -116,7 +117,18 @@ function sagePage(game) {
 }
 
 function savesPage(game) {
-  return `<p class="cb-intro">You’re in the ${game.testWorld ? "test world" : "main world"}. Each world has its own save in this browser.</p>
+  return `<p class="cb-intro">You’re in the ${game.testWorld ? "test world" : "main world"}. Each world has its own save.</p>
+    <section class="cb-group">
+      ${accountInfo ? `<h3>Logged in as <span data-account-name></span></h3>
+        <p data-account-status role="status"></p>
+        <p class="cb-help">Progress, journal entries, vows and bookmarks save automatically. Display and audio settings stay on this device.</p>
+        <div class="cb-actions">
+          <button class="cb-solid" data-save-now>${icon("saves")}Save now</button>
+          <button data-logout>Log out</button>
+        </div>` : `<h3>Playing as a guest</h3>
+        <p>Your progress stays in this browser. Log in to continue across devices.</p>
+        <div class="cb-actions"><button class="cb-solid" data-auth="login">Log in</button><button data-auth="create">Create account</button></div>`}
+    </section>
     <section class="cb-group">
       <h3>Back up your save</h3>
       <p>Download a copy of your progress before switching browsers or clearing your data.</p>
@@ -148,6 +160,11 @@ function select(root, key, value) {
   }
 }
 
+async function beforeTravel() {
+  if (accountInfo) await saves.flush();
+  else sessionStorage.setItem("crownbound:action", "guest");
+}
+
 function bindDisplay(page, game) {
   const initial = game.display;
   const draft = { ...initial };
@@ -172,7 +189,8 @@ function bindDisplay(page, game) {
     sync();
     page.querySelector(".chosen").focus();
   };
-  applyBar.querySelector("[data-apply]").onclick = () => {
+  applyBar.querySelector("[data-apply]").onclick = async () => {
+    await beforeTravel();
     const url = new URL(location.href);
     if (draft.lighting !== initial.lighting) game.setLighting(draft.lighting);
     if (draft.look !== initial.look) {
@@ -278,13 +296,13 @@ function bindSaves(page, game) {
     clear();
     if (restored) {
       status.textContent = "Save restored. Reloading the game…";
-      setTimeout(() => location.reload(), 900);
+      beforeTravel().then(() => location.reload());
     } else {
       status.textContent = "This file could not be restored. Choose another copy.";
       picker.focus();
     }
   };
-  find("[data-world]").onclick = () => { location.href = game.worldURL(!game.testWorld); };
+  find("[data-world]").onclick = async () => { await beforeTravel(); location.href = game.worldURL(!game.testWorld); };
 }
 
 function setupGuide(page, rules) {
@@ -354,6 +372,23 @@ export function renderCrownboundSettings(root, game) {
   bindDisplay(find("#cb-display"), game);
   bindVoices(find("#cb-voices"), game);
   bindSaves(find("#cb-saves"), game);
+  if (accountInfo) {
+    find("[data-account-name]").textContent = accountInfo.player;
+    find("[data-account-status]").textContent = accountInfo.message;
+    find("[data-save-now]").onclick = () => saves.flush();
+    find("[data-logout]").onclick = async () => {
+      if (!await saves.flush() && !confirm("Progress hasn’t synced. Log out anyway?")) return;
+      await logout();
+      location.reload();
+    };
+  } else {
+    for (const button of book.querySelectorAll("[data-auth]")) {
+      button.onclick = () => {
+        sessionStorage.setItem("crownbound:action", button.dataset.auth);
+        location.reload();
+      };
+    }
+  }
   const sections = Array.from(book.querySelectorAll("[data-section]"));
   let active = "";
   function show(id) {
