@@ -1,3 +1,4 @@
+import { isLockedDeed, protectLockedDeed, updateJournalHint } from './deedJournal.js';
 import { looksHtml, bindLooks } from './looks.js';
 import {
   weaponHungUp,
@@ -798,7 +799,7 @@ function bindCalendar() {
     const t = deedTime(q);
     const label = box.querySelector('.cal-deed-time');
     box.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || isLockedDeed(q)) return;
       const resizing = !!e.target.closest('[data-cal-grip]');
       let at = t.at;
       let mins = t.mins;
@@ -923,6 +924,7 @@ function bindCalendar() {
   if (!detail) return;
   const i = Number(detail.dataset.deedDetail);
   const q = list[i];
+  protectLockedDeed(detail, q);
   const startSel = detail.querySelector('[data-move-start]');
   const lenSel = detail.querySelector('[data-move-len]');
   const whereIn = detail.querySelector('[data-move-where]');
@@ -1813,8 +1815,7 @@ function renderJournal() {
     b.classList.toggle('chosen', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   }
-  const hint = journalPanel.querySelector('.panel-hint');
-  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc to return to the game · the candle keeps burning' : 'Esc to return to the game';
+  updateJournalHint();
   journalPanel.scrollTop = 0;
   if (journalPage === 'sleep') renderSleep(journalBody);
   else if (journalPage === 'vow') renderVow(journalBody);

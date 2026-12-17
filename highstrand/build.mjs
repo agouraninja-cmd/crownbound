@@ -16,6 +16,7 @@ for (const name of ['bracken.js', 'livestock.js', 'wardrobe.js']) {
   await writeFile(out + name, source.replace("from 'three'", "from './shared-three.js'"));
 }
 await cp('src/ui/brackenwood.svg', out + 'brackenwood.svg');
+await cp('src/ui/deedJournal.js', out + 'deedJournal.js');
 await cp('src/ui/character.css', out + 'character.css');
 
 const engine = {

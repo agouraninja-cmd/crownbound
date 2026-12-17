@@ -30,6 +30,7 @@ import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
 import { keepChronicle } from './ai/chronicler.js';
 import { toast } from './ui/toasts.js';
 import { initRest, showRest, setRestVisible } from './ui/rest.js';
+import { showJournalOverLock } from './ui/deedJournal.js';
 import { initLock, showLock, setLockLine, tickLock, redrawLock, hideLock } from './ui/lock.js';
 import { notify, askNotify } from './ui/notify.js';
 import { motivate, writtenLine } from './ai/motivator.js';
@@ -486,6 +487,7 @@ initHud();
 initDamage();
 initPanels(
   (opened) => {
+    if (deedLock) showJournalOverLock(opened && openPanelId() === 'journal');
     player.setEnabled(!opened && !keysWithheld());
     if (resting) {
       if (opened) setRestVisible(false);
@@ -519,7 +521,7 @@ initPanels(
       travel: roadsFromHere(),
     }),
     settingsAllowed,
-    onResume: () => orbitCam.lock(), // "Return to the game" is a click: the mouse may be taken at once
+    onResume: () => !deedLock && orbitCam.lock(), // "Return to the game" is a click: the mouse may be taken at once
   }
 );
 
@@ -3802,8 +3804,8 @@ const todayKey = () => new Date().toDateString();
 function engageLock(due) {
   const first = !deedLock;
   deedLock = due;
+  if (isPanelOpen()) closePanel();
   if (first) {
-    if (isPanelOpen()) closePanel();
     if (talking()) leaveTalk();
     hush();
     player.setEnabled(false);
@@ -3847,6 +3849,7 @@ function checkDeedTime() {
 }
 
 initLock({
+  journal: () => openPanel('journal'),
   done(shown, picked) {
     if (!shown) return;
     const i = dailyDeeds().indexOf(shown.deed);

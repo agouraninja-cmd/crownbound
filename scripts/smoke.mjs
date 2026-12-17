@@ -9416,6 +9416,26 @@ try {
     want(p1.panel === null, 'the map opened under the lock');
     await page.screenshot({ path: 'scripts/smoke-lock.png' });
 
+    // Journal access doesn't grant movement, expose the other tabs, or dismiss the deed.
+    await page.click('[data-lock="journal"]');
+    sh = await sheet();
+    want(!sh.shown && sh.panel === 'journal' && !sh.enabled && sh.lock === 'Run two miles', 'journal did not keep the lock');
+    await page.click('[data-deed="0"]');
+    want(await page.evaluate(() => {
+      const detail = document.querySelector('[data-deed-detail]');
+      const otherTabs = document.querySelectorAll('#journal-top [data-tab]:not([data-tab="journal"]), #menu-bar [data-tab]:not([data-tab="journal"])');
+      return detail?.querySelector('[data-move-start]').disabled && detail.querySelector('[data-strike]').disabled
+        && otherTabs.length && [...otherTabs].every(tab => tab.disabled && !tab.getClientRects().length);
+    }), 'the active deed could be moved or removed, or other game tabs were available');
+    await page.click('[data-journal-page="sleep"]');
+    await page.keyboard.press('Escape');
+    sh = await sheet();
+    want(sh.shown && !sh.panel && !sh.enabled, 'Escape did not return to the deed');
+    await page.click('[data-lock="journal"]');
+    await page.click('#journal-top [data-resume], #menu-bar [data-resume]');
+    sh = await sheet();
+    want(sh.shown && !sh.panel && !sh.enabled, 'Back to task resumed play');
+
     // 3) its time over, not done: the sheet lifts, with a word
     await page.evaluate((at) => {
       const q = window.__game.getState().quests.daily.deeds[0];

@@ -4,6 +4,7 @@ import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
 import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
+import { setJournalLock, updateJournalHint, showJournalOverLock, isLockedDeed, protectLockedDeed } from "./deedJournal.js";
 import { bindGameMenu, selectGameTab, renderCrownboundSettings, renderCharacterMenu } from "./settings.js";
 const __vite__mapDeps = (
   i,
@@ -45101,7 +45102,8 @@ function H0e() {
       again as it starts, the game reminds you (and so does your phone or computer, if you allow
       reminders in your journal — while the game is open in a tab). While its time runs and it isn&#8217;t done,
       the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
-      by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
+      by the AI when it can be reached). Choose <b>Open Journal</b> to check your plans or schedule other deeds
+      while the game waits. Mark the deed done to play on, or wait until its time is over. The one
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
       To make up for the time the game waits, stamina is doubled: ${G.stamina.baseCap} a day, ${G.stamina.questCap}
       once the day&#8217;s first deed is done.</p>
@@ -50898,7 +50900,7 @@ function Ice() {
     const F = Tr(O),
       C = R.querySelector(".cal-deed-time");
     R.addEventListener("pointerdown", (I) => {
-      if (I.button !== 0) return;
+      if (I.button !== 0 || isLockedDeed(O)) return;
       const b = !!I.target.closest("[data-cal-grip]");
       let _ = F.at,
         j = F.mins;
@@ -51014,6 +51016,7 @@ function Ice() {
     h = d.querySelector("[data-move-len]"),
     w = d.querySelector("[data-move-where]"),
     x = d.querySelector("[data-deed-rename]");
+  protectLockedDeed(d, m);
   x == null ||
     x.addEventListener("click", () => {
       ((Xw = m), Qo());
@@ -51716,10 +51719,7 @@ function dY() {
     const o = t.dataset.journalPage === Lc;
     (t.classList.toggle("chosen", o), t.setAttribute("aria-selected", o ? "true" : "false"));
   }
-  const e = a1.querySelector(".panel-hint");
-  (e &&
-    (e.textContent =
-      Lc === "vow" ? "Esc to return to the game · the candle keeps burning" : "Esc to return to the game"),
+  (updateJournalHint(),
     (a1.scrollTop = 0),
     Lc === "sleep" ? OH(cr) : Lc === "vow" ? P$(cr) : Qo());
 }
@@ -51986,6 +51986,7 @@ function X$() {
       ${i}
       <div class="lock-actions">
         <button class="primary" data-lock="done" ${l ? "" : "disabled"}>Mark it done</button>
+        <button data-lock="journal">Open Journal</button>
         ${n ? "" : '<button data-lock="school" title="The game may be played at Highstrand University — study there instead">Go to Highstrand University</button>'}
         ${d}
       </div>
@@ -51998,6 +51999,7 @@ function ode({ deed: e, at: t, mins: o, abed: n = !1 }, s) {
     (ql = { deed: e, at: t, mins: o, abed: n }),
     s ? (tg = s) : a || (tg = { text: "", ai: !1 }),
     X$(),
+    setJournalLock(e),
     hl.classList.remove("hidden"),
     document.body.classList.add("deed-locked"));
 }
@@ -52017,6 +52019,7 @@ function ade() {
 function rde() {
   ((ql = null),
     (Tc = []),
+    setJournalLock(null),
     hl == null || hl.classList.add("hidden"),
     document.body.classList.remove("deed-locked"));
 }
@@ -72255,6 +72258,7 @@ xoe();
 poe();
 Hce(
   (e) => {
+    if (ya) showJournalOverLock(e && F$() === "journal");
     (U.setEnabled(!e && !Zs()),
       Gd && (e ? q$() : qW()),
       e ? (so.unlock(), fr(null), Ek()) : Ft.chest.isOpen && (Ft.chest.setOpen(!1), po.creak()));
@@ -72276,7 +72280,7 @@ Hce(
       travel: pF(),
     }),
     settingsAllowed: UW,
-    onResume: () => so.lock(),
+    onResume: () => !ya && so.lock(),
   },
 );
 window.addEventListener("keydown", (e) => {
@@ -75286,7 +75290,7 @@ function Ipe({ deed: e, kind: t, at: o, mins: n }) {
 const EL = () => new Date().toDateString();
 function Ape(e) {
   const t = !ya;
-  ((ya = e), t && ($n() && i1(), vk() && eh(), Xl(), U.setEnabled(!1), so.unlock()));
+  ((ya = e), $n() && i1(), t && (vk() && eh(), Xl(), U.setEnabled(!1), so.unlock()));
   const o = e.deed;
   (ode(
     { deed: o, at: e.at, mins: e.mins, abed: Fa() },
@@ -75319,6 +75323,7 @@ function u1() {
     : ya && IL(ya.deed.completed ? "done" : t ? "school" : "over");
 }
 tde({
+  journal: () => V0("journal"),
   done(e, t) {
     if (!e) return;
     const o = ws().indexOf(e.deed),

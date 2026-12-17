@@ -389,7 +389,8 @@ export function rulesHtml() {
       again as it starts, the game reminds you (and so does your phone or computer, if you allow
       reminders in your journal — while the game is open in a tab). While its time runs and it isn&#8217;t done,
       the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
-      by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
+      by the AI when it can be reached). Choose <b>Open Journal</b> to check your plans or schedule other deeds
+      while the game waits. Mark the deed done to play on, or wait until its time is over. The one
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
       To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
       once the day&#8217;s first deed is done.</p>
