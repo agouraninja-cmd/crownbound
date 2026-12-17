@@ -2,6 +2,7 @@ import { archiveCalendar, backupText, vetJournal } from "./journalHistory.js";
 import { renderDailyJournal, calendarViews } from "./dailyJournal.js";
 import { loadWardrobe, dress, fitAccessories, restingFace, tradesman } from "./wardrobe.js";
 import { saves, mainSave, accountInfo } from "./account.js";
+import { resumePoint, trackPosition } from "./position.js";
 import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
 import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
@@ -35273,7 +35274,8 @@ function Dg() {
   var e;
   return ((e = he.travel) == null ? void 0 : e.at) ?? "village";
 }
-function $f(e, t = null) {
+function $f(e, t = null, position) {
+  he.lastPosition = position;
   (e === "village"
     ? delete he.travel
     : (he.travel = e === "campus" && t && t !== "commons" ? { at: e, peak: t } : { at: e }),
@@ -46463,6 +46465,7 @@ function renderPauseTab(tab) {
   if (tab === "character") return renderCharacterMenu(characterBody, Hie, () => V0("tome"));
   // Keep unapplied display choices and the current section for this pause.
   if (HH.firstElementChild) return;
+  checkpoint();
   renderCrownboundSettings(HH, {
     display: { lighting: Y8(), look: u3(), outfit: Kz() },
     outfits: DR,
@@ -73611,9 +73614,10 @@ async function Gme() {
 }
 import { setCampusBag } from "./libraryItems.js";
 const kL = (e) => `${Bd(e)} — ${A$(e)}`;
-function mg(e, t, o = null, n = null) {
+function mg(e, t, o = null, n = null, position) {
   leaveTelescope();
-  var a, r, c, i, l, d;
+  var r, i, l, d;
+  const arrival = position ?? t?.arrivals?.[n] ?? t?.spawn;
   setCampusBag(
     e === "campus"
       ? {
@@ -73641,7 +73645,7 @@ function mg(e, t, o = null, n = null) {
   if (
     ((Nn = e),
     (zt = t),
-    (h0 = t ? mH(((a = t.arrivals) == null ? void 0 : a[n]) ?? t.spawn) : null),
+    (h0 = t ? mH(arrival) : null),
     (Pr = null),
     tpe(),
     (F0 = null),
@@ -73661,10 +73665,9 @@ function mg(e, t, o = null, n = null) {
       so.setGround(t.groundAt),
       so.setInterior(t.rooms ?? null),
       so.setGuard(t.sight ?? null));
-    const u = (typeof n == "string" && ((c = t.arrivals) == null ? void 0 : c[n])) || t.spawn;
-    ((nu = { x: u.x, z: u.z }),
-      U.respawn(u.x, u.z, (u.y ?? 0) + 0.5),
-      U.faceToward(u.x + Math.sin(u.facing), u.z + Math.cos(u.facing)),
+    ((nu = { x: arrival.x, z: arrival.z }),
+      U.respawn(arrival.x, arrival.z, position ? arrival.y : (arrival.y ?? 0) + 0.5),
+      U.faceYaw(arrival.facing),
       (i = t.setHorse) == null || i.call(t, e0()),
       e === "campus" &&
         Ia !== "hall" &&
@@ -73709,7 +73712,7 @@ function mg(e, t, o = null, n = null) {
     U.onHpChange(s, U.maxHp),
     so.snap(),
     so.setView(U.facing + Math.PI, 0.3, t ? 4.6 : 6),
-    $f(t ? e : Kd(), h0),
+    $f(t ? e : Kd(), h0, position),
     S8 == null || S8(o));
 }
 function Kd() {
@@ -74740,33 +74743,39 @@ async function kT() {
     (bL = !1),
     e0() && !Vme() && hF());
 }
-const PF = Kl && new URLSearchParams(location.search).get("test") === "campus",
-  P8 = PF ? "campus" : Dg();
-if (P8 === "hollin")
-  if (Yl() || cu) $f("village");
-  else {
-    const e = Ft.hollin.marks.spawn;
-    (U.respawn(e.x, e.z),
-      U.faceToward(e.x + Math.sin(e.facing), e.z + Math.cos(e.facing)),
-      so.snap(),
-      so.setView(U.facing + Math.PI, 0.3, 6));
+const startCampus = Kl && new URLSearchParams(location.search).get("test") === "campus";
+const destination = startCampus ? "campus" : Dg();
+if (Yl() || cu) {
+  if (he.travel || he.lastPosition) $f("village");
+} else if (destination === "campus") {
+  Sa = true;
+  U.setEnabled(false);
+  t0.classList.add("show");
+  const peak = Hj() ?? "commons";
+  bT()
+    .then((campus) => {
+      const point = Dg() === "campus" ? resumePoint(he.lastPosition, campus) : null;
+      mg("campus", campus, null, peak !== "commons" && fa[peak] ? peak : "gate", point);
+    })
+    .catch((error) => {
+      console.error("[travel] could not rebuild the Commons", error);
+      $f("village");
+    })
+    .finally(() => {
+      Sa = false;
+      t0.classList.remove("show");
+      U.setEnabled(!$n() && !Zs());
+    });
+} else if (destination === "village" || destination === "hollin") {
+  const point = resumePoint(he.lastPosition, U) ?? (destination === "hollin" ? Ft.hollin.marks.spawn : null);
+  if (point) {
+    U.respawn(point.x, point.z, point.y);
+    U.faceYaw(point.facing);
+    so.snap();
+    so.setView(U.facing + Math.PI, 0.3, 6);
   }
-else if (P8 !== "village") {
-  const e = P8;
-  if (Yl() || cu || e !== "campus") $f("village");
-  else {
-    ((Sa = !0), U.setEnabled(!1), t0.classList.add("show"));
-    const t = PF ? "commons" : Hj();
-    bT()
-      .then((o) => mg("campus", o, null, t !== "commons" && fa[t] ? t : "gate"))
-      .catch((o) => {
-        (console.error("[travel] could not rebuild the Commons", o), $f("village"));
-      })
-      .finally(() => {
-        ((Sa = !1), t0.classList.remove("show"), U.setEnabled(!$n() && !Zs()));
-      });
-  }
-}
+} else $f("village");
+const checkpoint = trackPosition(U, he, () => !Sa && !Yl() && !Zc() && !R_, Xt);
 e0() && (Ft.hollin.setSold(!0), l2(Dg() === "hollin" ? gT() : Iy));
 function LF() {
   if ((Ft.hollin.setSold(e0()), e0())) {

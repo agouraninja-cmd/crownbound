@@ -1,5 +1,6 @@
 import { PROVING } from './proving/proving.js'; // must stay first: the test world's clock is set before anything asks the time
 import * as THREE from 'three';
+import { resumePoint, trackPosition } from './state/position.js';
 import './ui/ui.css';
 import { loadWardrobe } from './folk/wardrobe.js';
 import { buildWorld } from './scene/world.js';
@@ -2208,7 +2209,7 @@ const peakWords = (id) => `${peakName(id)} — ${peakPlain(id)}`;
 // setDown: in the village, { x, z, facing } — where in its world to set him down instead (Hollin
 // Cross's north road); at a peak, the ARRIVAL: 'gate' (the road up from the village: the Commons),
 // 'dock' (off the blimp), 'bridge:<the peak he came from>' — p.arrivals[key], else p.spawn
-function enterPlace(id, p, from = null, setDown = null) {
+function enterPlace(id, p, from = null, setDown = null, position) {
   const hp = player.hp;
   place = id;
   away = p;
@@ -2232,9 +2233,9 @@ function enterPlace(id, p, from = null, setDown = null) {
     orbitCam.setGround(p.groundAt);
     orbitCam.setInterior(p.rooms ?? null);
     orbitCam.setGuard(p.sight ?? null);
-    const s = (typeof setDown === 'string' && p.arrivals?.[setDown]) || p.spawn;
+    const s = position ?? p.arrivals?.[setDown] ?? p.spawn;
     arrivedAt = { x: s.x, z: s.z };
-    player.respawn(s.x, s.z, (s.y ?? 0) + 0.5); // (the campus is built on several levels: the spawn says which)
+    player.respawn(s.x, s.z, position ? s.y : (s.y ?? 0) + 0.5);
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
     // a sky gate he is set down within must be left once before it can take him over again
@@ -2287,7 +2288,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   player.onHpChange(hp, player.maxHp);
   orbitCam.snap();
   orbitCam.setView(player.facing + Math.PI, 0.3, p ? 4.6 : 6);
-  setWhereAmI(p ? id : regionHere(), peak);
+  setWhereAmI(p ? id : regionHere(), peak, position);
   horseAfterJourney?.(from);
 }
 
@@ -3396,27 +3397,29 @@ async function talkWithDealer() {
   if (ownsHorse() && !horseHere()) bringHorseOut(); // bought: the dealer's lad brings her out to the rail
 }
 
-// a load begins him where he was (not abed for the day, not in the opening): at Hollin Cross, in its yard; at the university
-if (whereAmI() === 'hollin') {
-  if (staminaSpent() || opening) setWhereAmI('village');
-  else {
-    const s = world.hollin.marks.spawn;
-    player.respawn(s.x, s.z);
-    player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
+// Old saves only specify the region. Keep their usual arrival points.
+if (staminaSpent() || opening) {
+  if (getState().travel || getState().lastPosition) setWhereAmI('village');
+} else if (whereAmI() === 'village' || whereAmI() === 'hollin') {
+  const s = resumePoint(getState().lastPosition, player) ?? (whereAmI() === 'hollin' ? world.hollin.marks.spawn : null);
+  if (s) {
+    player.respawn(s.x, s.z, s.y);
+    player.faceYaw(s.facing);
     orbitCam.snap();
     orbitCam.setView(player.facing + Math.PI, 0.3, 6);
   }
-} else if (whereAmI() !== 'village') {
+} else {
   const at = whereAmI();
   // (a place the game no longer knows — only 'campus' is a place beyond the one world — begins him at home, as it always did)
-  if (staminaSpent() || opening || at !== 'campus') setWhereAmI('village');
+  if (at !== 'campus') setWhereAmI('village');
   else {
     travelling = true;
     player.setEnabled(false);
     fadeEl.classList.add('show');
     // on the peak he left: at its dock (the Commons: its gate); a peak that will not build → the Commons, with a word
     const left = wherePeak() ?? 'commons';
-    const begin = (id) => buildPeak(id).then((p) => enterPlace('campus', p, null, id === 'commons' ? 'gate' : 'dock'));
+    const begin = (id) => buildPeak(id).then((p) => enterPlace('campus', p, null, id === 'commons' ? 'gate' : 'dock',
+      id === left ? resumePoint(getState().lastPosition, p) : null));
     begin(left)
       .catch((e) => {
         console.error('[travel] could not rebuild', at, left, e);
@@ -3434,6 +3437,8 @@ if (whereAmI() === 'hollin') {
       });
   }
 }
+
+trackPosition(player, getState(), () => !travelling && !staminaSpent() && !introPlaying(), saveState);
 
 // his horse, if he has one: tied by the hovel — or at Hollin Cross's rail, if he begins there
 if (ownsHorse()) {

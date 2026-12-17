@@ -2510,6 +2510,7 @@ export function recordRatKill() {
 //   travel   { at: 'hollin' | 'campus', peak? } — where he was when the game was left;
 //            absent: at home in Brackenley. A load begins him where he was.
 //            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
+//   lastPosition { x, y, z, facing } in the current scene, cleared on travel
 //   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
@@ -2524,7 +2525,8 @@ export function whereAmI() {
 
 // peak: at the university, which of its ten summits (CAMPUSES' key) — kept only
 // for a peak other than the Commons, so an older save (no `peak`) is the Commons
-export function setWhereAmI(at, peak = null) {
+export function setWhereAmI(at, peak = null, position) {
+  state.lastPosition = position;
   if (at === 'village') delete state.travel;
   else state.travel = at === 'campus' && peak && peak !== 'commons' ? { at, peak } : { at };
   save();

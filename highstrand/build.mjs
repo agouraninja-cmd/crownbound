@@ -8,6 +8,7 @@ import { resolve, basename } from 'node:path';
 const out = 'dist/assets/';
 await cp('highstrand/assets', out, { recursive: true });
 await cp('highstrand/index.html', 'dist/index.html');
+await cp('src/state/position.js', out + 'position.js');
 for (const file of ['walking.js', 'walkClip.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
 // The release and the Vite game share one Blender library and the same shaders.

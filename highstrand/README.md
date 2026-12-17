@@ -6,7 +6,9 @@ Run `npm ci`, `npm run build`, and `npm run check:highstrand` at the repository 
 | --- | --- | --- |
 | `/` | `crownbound_save` | Regular game |
 | `/?test=1` | `crownbound_test_save` | Proving Ground, using its saved travel location |
-| `/?test=campus` | `crownbound_test_save` | Highstrand Commons |
+| `/?test=campus` | `crownbound_test_save` | Last position on campus, or Highstrand Commons if you were off campus |
+
+Each world remembers your last grounded position and facing direction. If you leave during a jump, swim or journey, you resume from the last safe spot. Older saves start at their usual regional arrival point. The opening and exhaustion still take you home.
 
 The realistic body is the default for new browser profiles. Existing appearance preferences take precedence. Append `&hero=real` or `&hero=classic` to a test URL to try a body for one session.
 
