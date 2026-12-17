@@ -78,11 +78,6 @@ body = select(parts['body'], parts['body']['position'][:, 1] < 1.2)
 append(body, select(bare['body'], bare['body']['position'][:, 1] > 1.2))
 parts['body'], parts['hair'] = body, bare['hair']
 x, y, z = body['position'].T
-# Leave the head uncovered. Shade the jaw below the cheekbone.
-beard = smooth(y, 1.364, 1.39)*(1-smooth(y, 1.424+.36*abs(x), 1.442+.36*abs(x)))*smooth(z, .003, .064)
-beard *= 1-smooth(z, .108, .119)*smooth(y, 1.414, 1.436)
-body['color'] *= 1-beard[:, None]*[.66, .63, .58]
-
 # Match the width of the open cuffs while keeping both grips intact.
 forearm = smooth(y,.79,.92)*(1-smooth(y,.985,1.02))
 x += .18*forearm*(x-.167*np.sign(x))
