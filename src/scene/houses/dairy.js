@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { WASH, TIMBER } from '../cottage.js';
 import { span } from '../toft.js';
 import { mesh, tone } from '../meshUtils.js';
-import { box, cyl, WOOD, WOOD_DARK, WOOD_PALE, ROPE } from '../kit.js';
+import { box, cyl, WOOD, WOOD_DARK, WOOD_PALE } from '../kit.js';
 
 // The dairy house: a long house, its two doors opposed, the hall above the
 // passage and the dairy below it. Two things set it apart. It is being
@@ -176,10 +176,8 @@ function dairyWork(c) {
   // the red cow at her stake by the dairy end, a rope round her horns
   const [u, v] = [3.05, 2.55];
   const [ahead, aside] = [1.72, 0.42]; // the stake, from her middle (she faces +u)
-  const cow = c.beast(u, v, { kind: 'cow', colour: RED });
-  cow.add(mesh(box(0.05, 0.34, 0.34), ROPE, { x: 0.78, y: 0.93, rz: -0.35 }));
+  const cow = c.beast(u, v, { kind: 'cow', colour: RED, tether: [ahead, 0.46, aside] });
   cow.add(mesh(cyl(0.035, 0.045, 0.8, 5), WOOD_DARK, { x: ahead, y: 0.12, z: aside }));
-  span(cow, [0.82, 0.78, 0.04], [ahead, 0.46, aside], 0.03, 0.03, ROPE);
   c.solid(u + ahead, v + aside, 0.1);
 
   // The milking stool at her flank, and the milk: one pail under her, one

@@ -23,13 +23,13 @@ import { skinFigure } from '../folk/skin.js';
 //     coat     the body's colour (0x7a4a2a a bay · 0x9a5428 chestnut · 0xb8b2a6 grey · 0x3a2a20 near black · 0xb08d5a dun)
 //     mane     mane and tail; when it is darker than the coat the legs darken toward it below the knee (a bay's points)
 //     saddled  saddle, blanket, girth, stirrups, breast strap and crupper; a bridle, reins over the neck
-//     halter   a rope halter and a lead hanging from it (no bridle: for a horse stood in a stall or at a rail)
+//     halter   "tied" leaves the lead to the yard. Otherwise true adds a rope halter and a lead hanging from it (no bridle: for a horse stood in a stall or at a rail)
 //     graze    at grass: head down cropping most of the time, up now and then to look about
 //     dips     false keeps his head up (a horse in a stall, over its bar): he never lowers it to sniff the ground
 //     seed     his own white socks and face marking, his own tempo: no two stand in step
 //     onStep   onStep(weight, fore): called once each time a hoof comes down while he goes — weight 0…1, rising
 //              with his speed; fore true for a forefoot — for the hoofbeats. None by default.
-//   update(dt, motion)
+//   update(dt, motion)   Optional look (-1…1) and dip (0…1) guide the head while idle.
 //                motion left out, or { speed: 0 }: idle life — breathing, the head dipping and lifting (or
 //                grazing), an ear flicked or turned, a swish of the tail, now and then the weight shifted onto
 //                three legs, a hind hoof rested on its toe.
@@ -231,7 +231,7 @@ const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 
 
 // ---------- one horse ----------
 
-export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, graze = false, dips = true, seed = 1, onStep = null } = {}) {
+export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, drawEye, graze = false, dips = true, seed = 1, onStep = null } = {}) {
   const rng = makeRng(seed * 7919 + 101);
   const group = new THREE.Group();
   group.name = 'horse';
@@ -462,7 +462,8 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     }
     solid(head, pts, tone(coat, 0.97));
     // the eye, set high and to the side, under a bony brow
-    strap(head, [s * 0.103, 1.722, 1.13], [s * 0.097, 1.716, 1.166], 0.032, 0.014, EYE, [s, 0.15, 0.3]);
+    if (drawEye) drawEye(head, s, bone, put);
+    else strap(head, [s * 0.103, 1.722, 1.13], [s * 0.097, 1.716, 1.166], 0.032, 0.014, EYE, [s, 0.15, 0.3]);
     strap(head, [s * 0.1, 1.748, 1.122], [s * 0.093, 1.744, 1.17], 0.016, 0.016, tone(coat, 0.86), [s, 0.6, 0.3]);
     // a nostril, opening forward and out
     strap(head, [s * 0.036, 1.375, 1.404], [s * 0.046, 1.345, 1.398], 0.024, 0.01, EYE, [s * 0.45, 0.2, 1]);
@@ -592,7 +593,7 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
       run(head, [[s * 0.085, 1.5, 1.24], [s * 0.104, 1.62, 1.12], [s * 0.1, 1.82, 1.05], [s * 0.04, 1.915, 1.02], [0, 1.92, 1.02]], 0.026, 0.02, ROPE, [s, 0.3, 0]);
       strap(head, [s * 0.09, 1.62, 1.12], [0, 1.6, 1.07], 0.024, 0.02, ROPE, [s * 0.3, -1, 0], true);
     }
-    run(head, [[0, 1.37, 1.27], [0.01, 1.22, 1.29], [0.02, 1.08, 1.27], [0.02, 0.98, 1.24]], 0.03, 0.03, ROPE, [1, 0, 0], true);
+    if (halter !== 'tied') run(head, [[0, 1.37, 1.27], [0.01, 1.22, 1.29], [0.02, 1.08, 1.27], [0.02, 0.98, 1.24]], 0.03, 0.03, ROPE, [1, 0, 0], true);
   }
 
   // ----- one skin -----
@@ -687,8 +688,8 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
       schedule(dt);
     }
     now.graze = ease(now.graze, want.graze, 1.6, dt);
-    now.dip = ease(now.dip, want.dip, 1.8, dt);
-    now.look = ease(now.look, want.look, 1.2, dt);
+    now.dip = ease(now.dip, motion?.dip ?? want.dip, 1.8, dt);
+    now.look = ease(now.look, motion?.look ?? want.look, 1.2, dt);
     for (let i = 0; i < 2; i++) now.rest[i] = ease(now.rest[i], want.rest[i], 1.4, dt);
     const g = now.graze;
     const up = 1 - g;

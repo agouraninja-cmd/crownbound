@@ -75,7 +75,7 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
   // the flax garth and the farmhouse, whose doors work (village.live holds their leaves).
   const village = buildVillage(terrainHeight, folk.today);
-  scene.add(village.group, village.live);
+  scene.add(village.group, village.live, village.livestock.group);
   colliders.push(...village.colliders);
 
   // the window keeps the hour: from within it shows the sky's own colour, from
@@ -460,6 +460,7 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
 
   function update(dt, playerPos, camera) {
     stepHens(dt);
+    village.livestock.update(dt, playerPos);
     // the wayside house's windows: lit while either of them is up, dark once he is abed and she asleep
     village.setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1);
     // the hearth indoors: a small unsteady flame and the glow it throws

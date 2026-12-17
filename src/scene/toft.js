@@ -4,7 +4,7 @@ import { WOOD_DARK, WOOD, WOOD_PALE, STONE, STONE_DARK, STRAW, IRON, ROPE, THATC
 
 // The toft kit: the common furniture of a peasant's yard — fences and garden
 // beds, barrels and woodpiles, haycocks and middens, tools left leaning, and
-// the beasts that live there, all at rest. A house's own file (src/scene/
+// the beasts that live there. A house's own file (src/scene/
 // houses/) sets these out round it through the cottage it is given:
 //
 //   c.barrel(u, v, { r: 0.3 })          one prop, standing on the real ground at (u, v)
@@ -428,11 +428,11 @@ function rock(g, rng, { r = 0.3, squash = 0.7, colour = STONE }) {
   return r > 0.28 ? { solid: [[0, 0, r * 0.85]] } : null;
 }
 
-// ---------- beasts, all at rest ----------
+// ---------- beasts ----------
 
 // kind: 'hen' | 'cock' | 'goose' | 'pig' | 'sheep' | 'lamb' | 'dog' | 'cat' | 'goat' | 'ox' | 'cow' | 'pony'
 // Each faces its group's +x. lying: true for a beast lying down (pig, sheep, dog, ox, cow).
-function beast(g, rng, { kind = 'hen', colour, lying = false }) {
+function beast(g, rng, { kind = 'hen', colour, lying = false, tether }) {
   const put = (geo, col, o) => g.add(mesh(geo, col, o));
   const blob = (r, col, x, y, z, sx, sy, sz) => {
     const m = mesh(ball(r), col, { x, y, z });
@@ -494,27 +494,13 @@ function beast(g, rng, { kind = 'hen', colour, lying = false }) {
     put(ball(0.06, 5, 4), coat, { x: 0.1, y: 0.1, z: 0.06 });
     for (const s of [-1, 1]) put(cone(0.02, 0.04, 3), coat, { x: 0.1 + s * 0.03, y: 0.17, z: 0.06, shadow: false });
     put(box(0.16, 0.025, 0.03), tone(coat, 0.85), { x: -0.02, y: 0.03, z: 0.12, ry: 0.3, shadow: false });
-  } else if (kind === 'pony') {
-    // a small shaggy horse: the carter's, or a well-off husbandman's
-    const coat = colour ?? 0x6a5340;
-    const y = 0.8;
-    // the barrel: round quarters, a dipped back, a deep girth behind the elbow
-    g.add(mesh(hull([
-      [-0.56, 0.2, 0.17], [-0.56, 0.2, -0.17], [-0.6, -0.1, 0.15], [-0.6, -0.1, -0.15], [-0.5, 0.26, 0],
-      [-0.3, 0.02, 0.24], [-0.3, 0.02, -0.24], [-0.05, -0.24, 0.16], [-0.05, -0.24, -0.16],
-      [0.36, 0.26, 0], [0.34, 0.02, 0.22], [0.34, 0.02, -0.22], [0.36, -0.25, 0.12], [0.36, -0.25, -0.12],
-      [0.56, 0.14, 0.11], [0.56, 0.14, -0.11], [0.58, -0.12, 0.1], [0.58, -0.12, -0.1],
-    ]), coat, { y }));
-    g.add(mesh(box(0.2, 0.52, 0.24), coat, { x: 0.6, y: y + 0.28, rz: -0.6 })); // the neck
-    g.add(mesh(box(0.36, 0.2, 0.2), tone(coat, 0.94), { x: 0.86, y: y + 0.44, rz: -0.5 }));
-    g.add(mesh(box(0.1, 0.5, 0.06), tone(coat, 0.55), { x: 0.52, y: y + 0.36, rz: -0.6, shadow: false })); // the mane
-    for (const s of [-1, 1]) put(box(0.04, 0.09, 0.04), tone(coat, 0.8), { x: 0.74, y: y + 0.6, z: s * 0.07, shadow: false });
-    put(box(0.08, 0.6, 0.08), tone(coat, 0.55), { x: -0.62, y: y - 0.12, rz: 0.14 }); // the tail
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(box(0.09, 0.62, 0.09), tone(coat, 0.85), { x: sx * 0.38, y: 0.3, z: sz * 0.13 });
-    return { solid: [[-0.3, 0, 0.36], [0.4, 0, 0.36]] };
+  } else if (kind === 'pony' || (!lying && (kind === 'ox' || kind === 'cow'))) {
+    // The village picks these up before baking the yard into the scenery.
+    g.userData.livestock = { kind, colour, tether };
+    return { solid: kind === 'pony' ? [[-0.3, 0, 0.36], [0.4, 0, 0.36]] : [[-0.35, 0, 0.42], [0.45, 0, 0.42]] };
   } else if (kind === 'ox' || kind === 'cow') {
     const hide = colour ?? (kind === 'ox' ? 0x7a4a30 : 0x8a6a4a);
-    const y = lying ? 0.38 : 0.82;
+    const y = 0.38;
     // the barrel, shaped as cattle are: square hip bones, a sharp spine over
     // sprung ribs, the belly hanging low, a deep brisket between the forelegs
     g.add(mesh(hull([
@@ -535,8 +521,6 @@ function beast(g, rng, { kind = 'hen', colour, lying = false }) {
       put(box(0.05, 0.03, 0.12), tone(hide, 0.8), { x: 0.8, y: y + 0.17, z: s * 0.2, shadow: false });
     }
     put(box(0.05, 0.5, 0.05), tone(hide, 0.8), { x: -0.68, y: y - 0.05, rz: 0.12 }); // the tail
-    if (kind === 'cow' && !lying) put(ball(0.12, 5, 4), 0xd9a8a0, { x: -0.3, y: y - 0.32 });
-    if (!lying) for (const sx of [-1, 1]) for (const sz of [-1, 1]) put(box(0.12, 0.6, 0.12), tone(hide, 0.85), { x: sx * 0.46, y: 0.28, z: sz * 0.17 });
     return { solid: [[-0.35, 0, 0.42], [0.45, 0, 0.42]] };
   }
   return kind === 'pig' || kind === 'sheep' || kind === 'goat' ? { solid: [[0, 0, 0.32]] } : null;

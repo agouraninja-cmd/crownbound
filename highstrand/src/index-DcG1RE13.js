@@ -1,4 +1,5 @@
 import { saves, mainSave, accountInfo } from "./account.js";
+import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
 import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
@@ -8325,7 +8326,7 @@ function OZ(e, t, { r: o = 0.3, squash: n = 0.7, colour: s = qo }) {
   const a = p(Vn(o), z(s, 0.9 + t() * 0.2), { y: o * n * 0.55, ry: t() * u0 });
   return ((a.scale.y = n), e.add(a), o > 0.28 ? { solid: [[0, 0, o * 0.85]] } : null);
 }
-function DZ(e, t, { kind: o = "hen", colour: n, lying: s = !1 }) {
+function DZ(e, t, { kind: o = "hen", colour: n, lying: s = !1, tether }) {
   const a = (c, i, l) => e.add(p(c, i, l)),
     r = (c, i, l, d, u, m, f, h) => {
       const w = p(el(c), i, { x: l, y: d, z: u });
@@ -8401,51 +8402,12 @@ function DZ(e, t, { kind: o = "hen", colour: n, lying: s = !1 }) {
     (r(0.1, c, 0, 0.08, 0, 1.4, 0.8, 1.1), a(el(0.06, 5, 4), c, { x: 0.1, y: 0.1, z: 0.06 }));
     for (const i of [-1, 1]) a(Fo(0.02, 0.04, 3), c, { x: 0.1 + i * 0.03, y: 0.17, z: 0.06, shadow: !1 });
     a($(0.16, 0.025, 0.03), z(c, 0.85), { x: -0.02, y: 0.03, z: 0.12, ry: 0.3, shadow: !1 });
-  } else if (o === "pony") {
-    const c = n ?? 6968128,
-      i = 0.8;
-    (e.add(
-      p(
-        Dt([
-          [-0.56, 0.2, 0.17],
-          [-0.56, 0.2, -0.17],
-          [-0.6, -0.1, 0.15],
-          [-0.6, -0.1, -0.15],
-          [-0.5, 0.26, 0],
-          [-0.3, 0.02, 0.24],
-          [-0.3, 0.02, -0.24],
-          [-0.05, -0.24, 0.16],
-          [-0.05, -0.24, -0.16],
-          [0.36, 0.26, 0],
-          [0.34, 0.02, 0.22],
-          [0.34, 0.02, -0.22],
-          [0.36, -0.25, 0.12],
-          [0.36, -0.25, -0.12],
-          [0.56, 0.14, 0.11],
-          [0.56, 0.14, -0.11],
-          [0.58, -0.12, 0.1],
-          [0.58, -0.12, -0.1],
-        ]),
-        c,
-        { y: i },
-      ),
-    ),
-      e.add(p($(0.2, 0.52, 0.24), c, { x: 0.6, y: i + 0.28, rz: -0.6 })),
-      e.add(p($(0.36, 0.2, 0.2), z(c, 0.94), { x: 0.86, y: i + 0.44, rz: -0.5 })),
-      e.add(p($(0.1, 0.5, 0.06), z(c, 0.55), { x: 0.52, y: i + 0.36, rz: -0.6, shadow: !1 })));
-    for (const l of [-1, 1]) a($(0.04, 0.09, 0.04), z(c, 0.8), { x: 0.74, y: i + 0.6, z: l * 0.07, shadow: !1 });
-    a($(0.08, 0.6, 0.08), z(c, 0.55), { x: -0.62, y: i - 0.12, rz: 0.14 });
-    for (const l of [-1, 1])
-      for (const d of [-1, 1]) a($(0.09, 0.62, 0.09), z(c, 0.85), { x: l * 0.38, y: 0.3, z: d * 0.13 });
-    return {
-      solid: [
-        [-0.3, 0, 0.36],
-        [0.4, 0, 0.36],
-      ],
-    };
+  } else if (o === "pony" || (!s && (o === "ox" || o === "cow"))) {
+    e.userData.livestock = { kind: o, colour: n, tether };
+    return { solid: o === "pony" ? [[-0.3, 0, 0.36], [0.4, 0, 0.36]] : [[-0.35, 0, 0.42], [0.45, 0, 0.42]] };
   } else if (o === "ox" || o === "cow") {
     const c = n ?? (o === "ox" ? 8014384 : 9071178),
-      i = s ? 0.38 : 0.82;
+      i = 0.38;
     (e.add(
       p(
         Dt([
@@ -8493,13 +8455,7 @@ function DZ(e, t, { kind: o = "hen", colour: n, lying: s = !1 }) {
     for (const l of [-1, 1])
       (a($(0.04, 0.04, 0.22), 14208176, { x: 0.82, y: i + 0.27, z: l * 0.2, rx: l * -0.5 }),
         a($(0.05, 0.03, 0.12), z(c, 0.8), { x: 0.8, y: i + 0.17, z: l * 0.2, shadow: !1 }));
-    if (
-      (a($(0.05, 0.5, 0.05), z(c, 0.8), { x: -0.68, y: i - 0.05, rz: 0.12 }),
-      o === "cow" && !s && a(el(0.12, 5, 4), 14264480, { x: -0.3, y: i - 0.32 }),
-      !s)
-    )
-      for (const l of [-1, 1])
-        for (const d of [-1, 1]) a($(0.12, 0.6, 0.12), z(c, 0.85), { x: l * 0.46, y: 0.28, z: d * 0.17 });
+    a($(0.05, 0.5, 0.05), z(c, 0.8), { x: -0.68, y: i - 0.05, rz: 0.12 });
     return {
       solid: [
         [-0.35, 0, 0.42],
@@ -9853,11 +9809,8 @@ const ZZ = {
         e.slipPoles(t.u, t.v, { w: t.w }),
         e.trough(5.05, -1.2, { len: 1.1, ry: Math.PI / 2 }),
         e.rock(3.3, 2.5, { r: 0.3, squash: 0.65 }));
-      const o = e.beast(t.u - t.w / 2 + 0.85, t.v - 1.3, { kind: "pony", ry: -2.214, colour: T9 });
-      (o.add(p($(0.06, 0.235, 0.235), To, { x: 0.95, y: 1.19, rz: -0.5, shadow: !1 })),
-        o.add(p($(0.16, 0.05, 0.14), z(T9, 0.55), { x: 0.82, y: 1.4, rz: -0.5, shadow: !1 })),
-        Ro(o, [0.97, 1.08, 0], [1.5, 1, -0.1], 0.025, 0.025, To, !1),
-        o.add(p(le(0.09, 0.09, 0.07, 6), To, { x: 1.55, y: 1, z: -0.1, shadow: !1 })),
+      const o = e.beast(t.u - t.w / 2 + 0.85, t.v - 1.3, { kind: "pony", ry: -2.214, colour: T9, tether: [1.55, 1, -0.1] });
+      (o.add(p(le(0.09, 0.09, 0.07, 6), To, { x: 1.55, y: 1, z: -0.1, shadow: !1 })),
         o.add(p(Fo(0.3, 0.2, 6), WZ, { x: 0.6, y: 0.08, z: -0.55 })),
         e.rick(1, -3.3, { r: 0.7, h: 1.7 }),
         e.midden(-3, -3.65, { r: 0.6 }));
@@ -12276,10 +12229,8 @@ function nU(e) {
   (n.add(p(le(0.15, 0.15, 0.04, 7), Je, { y: 0.8 })), e.solid(t, o, 0.22));
   const [s, a] = [3.05, 2.55],
     [r, c] = [1.72, 0.42],
-    i = e.beast(s, a, { kind: "cow", colour: QG });
-  (i.add(p($(0.05, 0.34, 0.34), To, { x: 0.78, y: 0.93, rz: -0.35 })),
-    i.add(p(le(0.035, 0.045, 0.8, 5), Je, { x: r, y: 0.12, z: c })),
-    Ro(i, [0.82, 0.78, 0.04], [r, 0.46, c], 0.03, 0.03, To),
+    i = e.beast(s, a, { kind: "cow", colour: QG, tether: [r, 0.46, c] });
+  (i.add(p(le(0.035, 0.045, 0.8, 5), Je, { x: r, y: 0.12, z: c })),
     e.solid(s + r, a + c, 0.1),
     e.stool(s - 0.33, a + 0.61));
   for (const [l, d, u] of [
@@ -12951,12 +12902,9 @@ function HU(e) {
 }
 function YU(e) {
   const [t, o] = [-1.75, 2.55],
-    n = e.beast(t, o, { kind: "pony" }),
-    s = [0.88, 1 - e.ground(t, o), e.hz + 0.07 - o];
-  (n.add(p($(0.045, 0.23, 0.23), y6, { x: 0.93, y: 1.2, rz: -0.5 })),
-    Ro(n, [0.92, 1.08, 0], [0.9, 0.74, -0.42], 0.025, 0.025, y6),
-    Ro(n, [0.9, 0.74, -0.42], s, 0.025, 0.025, y6),
-    n.add(p($(0.06, 0.06, 0.04), oo, { x: s[0], y: s[1], z: s[2] })));
+    s = [0.88, 1 - e.ground(t, o), e.hz + 0.07 - o],
+    n = e.beast(t, o, { kind: "pony", tether: s });
+  n.add(p($(0.06, 0.06, 0.04), oo, { x: s[0], y: s[1], z: s[2] }));
   const a = e.trough(-0.5, 2.62, { len: 0.8, ry: Math.PI / 2, water: !1 }),
     r = p(Vn(0.2), RU, { y: 0.33 });
   (r.scale.set(1.85, 0.5, 0.85), a.add(r));
@@ -15447,6 +15395,7 @@ function XQ(e, t = {}) {
   var g;
   const o = new Ne();
   o.name = "village";
+  const livestock = createLivestock(g_, Tu);
   const n = new Map(),
     s = [],
     a = [],
@@ -15467,6 +15416,7 @@ function XQ(e, t = {}) {
     E.g.traverse(obj => { if (obj.userData.orchard) obj.userData.keep = true; });
     (n.get(k.row).add(E.g),
       E.g.updateMatrixWorld(!0),
+      livestock.addYard(E.g, k.id),
       zE(E.openings, i, (N) => N.userData.lit ?? 0, k.id),
       zE(E.embers, l, (N) => N.material.color.clone()));
     for (const N of E.doors) {
@@ -15613,6 +15563,7 @@ function XQ(e, t = {}) {
   return {
     group: o,
     live: d,
+    livestock,
     colliders: s,
     smokes: a,
     houses: r,
@@ -21073,6 +21024,7 @@ function g_({
   mane: t = 2759184,
   saddled: o = !1,
   halter: n = !1,
+  drawEye,
   graze: s = !1,
   dips: a = !0,
   seed: r = 1,
@@ -21357,7 +21309,7 @@ function g_({
         ]);
     }
     (f(pe, xe, z(e, 0.97)),
-      E(pe, [se * 0.103, 1.722, 1.13], [se * 0.097, 1.716, 1.166], 0.032, 0.014, KE, [se, 0.15, 0.3]),
+      drawEye ? drawEye(pe, se, u, m) : E(pe, [se * 0.103, 1.722, 1.13], [se * 0.097, 1.716, 1.166], 0.032, 0.014, KE, [se, 0.15, 0.3]),
       E(pe, [se * 0.1, 1.748, 1.122], [se * 0.093, 1.744, 1.17], 0.016, 0.016, z(e, 0.86), [se, 0.6, 0.3]),
       E(pe, [se * 0.036, 1.375, 1.404], [se * 0.046, 1.345, 1.398], 0.024, 0.01, KE, [se * 0.45, 0.2, 1]),
       E(pe, [se * 0.046, 1.314, 1.39], [se * 0.054, 1.33, 1.32], 0.01, 0.008, z(O, 0.6), [se, -0.2, 0]));
@@ -21631,7 +21583,7 @@ function g_({
         [xe, 0.3, 0],
       ),
         E(pe, [xe * 0.09, 1.62, 1.12], [0, 1.6, 1.07], 0.024, 0.02, O5, [xe * 0.3, -1, 0], !0));
-    S(
+    if (n !== "tied") S(
       pe,
       [
         [0, 1.37, 1.27],
@@ -21706,8 +21658,8 @@ function g_({
           ? Bt()
           : St(se),
       (ae.graze = _e(ae.graze, Ve.graze, 1.6, se)),
-      (ae.dip = _e(ae.dip, Ve.dip, 1.8, se)),
-      (ae.look = _e(ae.look, Ve.look, 1.2, se)));
+      (ae.dip = _e(ae.dip, xe?.dip ?? Ve.dip, 1.8, se)),
+      (ae.look = _e(ae.look, xe?.look ?? Ve.look, 1.2, se)));
     for (let ue = 0; ue < 2; ue++) ae.rest[ue] = _e(ae.rest[ue], Ve.rest[ue], 1.4, se);
     const De = ae.graze,
       rt = 1 - De,
@@ -24764,7 +24716,7 @@ function cte(e, t, o = () => new Date(), n = {}) {
   const u = bV();
   d(u.group, Kt.hovel);
   const m = XQ(an, n.today);
-  (e.add(m.group, m.live), i.push(...m.colliders));
+  (e.add(m.group, m.live, m.livestock.group), i.push(...m.colliders));
   const f = Kt.hovel,
     h = EO([{ x: f.x + 1.71 + 0.3, y: an(f.x, f.z) + 1.35, z: f.z + 0.74 }], { size: 1.3 });
   (e.add(h.points),
@@ -25109,6 +25061,7 @@ function cte(e, t, o = () => new Date(), n = {}) {
       }));
   }
   function ht(Fe, de, re) {
+    m.livestock.update(Fe, de);
     (Ce(Fe), m.setGlow("wayside", ft.asleep() ? Ot : 1), (Lt += Fe));
     const Be = 1 + Math.sin(Lt * 11.3) * 0.08 + Math.sin(Lt * 27.1) * 0.05,
       Ae = u.hearth;

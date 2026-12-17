@@ -102,10 +102,7 @@ export default {
 
     // The pony stands at the gate, looking out over the poles toward the door: haltered, and tied short to the
     // near gatepost, which in the pony's own frame stands at (1.55, -0.1). A little hay is thrown down for it.
-    const pony = c.beast(gate.u - gate.w / 2 + 0.85, gate.v - 1.3, { kind: 'pony', ry: -2.214, colour: DUN });
-    pony.add(mesh(box(0.06, 0.235, 0.235), ROPE, { x: 0.95, y: 1.19, rz: -0.5, shadow: false }));
-    pony.add(mesh(box(0.16, 0.05, 0.14), tone(DUN, 0.55), { x: 0.82, y: 1.4, rz: -0.5, shadow: false })); // its forelock, in its eyes
-    span(pony, [0.97, 1.08, 0], [1.5, 1.0, -0.1], 0.025, 0.025, ROPE, false);
+    const pony = c.beast(gate.u - gate.w / 2 + 0.85, gate.v - 1.3, { kind: 'pony', ry: -2.214, colour: DUN, tether: [1.55, 1, -0.1] });
     pony.add(mesh(cyl(0.09, 0.09, 0.07, 6), ROPE, { x: 1.55, y: 1.0, z: -0.1, shadow: false }));
     pony.add(mesh(cone(0.3, 0.2, 6), HAY, { x: 0.6, y: 0.08, z: -0.55 }));
 

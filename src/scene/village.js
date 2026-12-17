@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAYOUT, houseToWorld } from './layout.js';
 import { bake, bakeDeep } from './meshUtils.js';
+import { createLivestock } from './livestock.js';
+import { buildHorse } from './horse.js';
 import { skinFigure } from '../folk/skin.js';
 import { raiseHouse, houseColliders, turnedRect } from './cottage.js';
 import { HOUSES } from './houses/index.js';
@@ -76,6 +78,7 @@ function gather(list, into, tint, id) {
 export function buildVillage(terrainHeight, today = {}) {
   const group = new THREE.Group();
   group.name = 'village';
+  const livestock = createLivestock(buildHorse, skinFigure);
   const rows = new Map();
   const colliders = [];
   const smokes = [];
@@ -100,6 +103,7 @@ export function buildVillage(terrainHeight, today = {}) {
     c.g.traverse(o => { if (o.userData.orchard) o.userData.keep = true; });
     rows.get(plot.row).add(c.g);
     c.g.updateMatrixWorld(true);
+    livestock.addYard(c.g, plot.id);
     gather(c.openings, windows, (m) => m.userData.lit ?? 0, plot.id);
     gather(c.embers, embers, (m) => m.material.color.clone());
     // a live door's leaf leaves the house before the row is baked: it is hung
@@ -254,5 +258,5 @@ export function buildVillage(terrainHeight, today = {}) {
     glows[id] = k;
     lit?.();
   };
-  return { group, live, colliders, smokes, houses, places, doors, sight, setNight, setGlow, glowOf: (id) => glows[id] ?? 1 };
+  return { group, live, livestock, colliders, smokes, houses, places, doors, sight, setNight, setGlow, glowOf: (id) => glows[id] ?? 1 };
 }
