@@ -11,21 +11,22 @@
   <!-- All dynamic modules must share the same copy of the game state. -->
   <script type="importmap">
     {"imports":{
-      "./assets/index-DcG1RE13.js":"./assets/index-DcG1RE13.js?livestock=1",
+      "./assets/index-DcG1RE13.js":"./assets/index-DcG1RE13.js?menu=1",
       "./assets/classics-Cz-Ak_3a.js":"./assets/classics-Cz-Ak_3a.js?accounts=1",
       "./assets/shared-three.js":"./assets/shared-three.js?bracken=1",
-      "./assets/settings.js":"./assets/settings.js?bracken=1"
+      "./assets/character.js":"./assets/character.js?menu=1",
+      "./assets/settings.js":"./assets/settings.js?menu=1"
     }}
   </script>
-  <link rel="modulepreload" crossorigin href="./assets/index-DcG1RE13.js?livestock=1">
+  <link rel="modulepreload" crossorigin href="./assets/index-DcG1RE13.js?menu=1">
   <script type="module" src="./assets/start.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/three-CJIW60EQ.js">
   <link rel="modulepreload" crossorigin href="./assets/catalogue-DxaSIrMR.js">
   <link rel="stylesheet" crossorigin href="./assets/index-E2_IdfHs.css">
-  <link rel="stylesheet" href="./journal/journal.css" />
-  <script type="module" src="./journal/journal.js"></script>
-  <link rel="stylesheet" href="./assets/settings.css?bracken=1">
-  <link rel="stylesheet" href="./assets/character.css">
+  <link rel="stylesheet" href="./journal/journal.css?menu=1" />
+  <script type="module" src="./journal/journal.js?menu=1"></script>
+  <link rel="stylesheet" href="./assets/settings.css?menu=1">
+  <link rel="stylesheet" href="./assets/character.css?menu=1">
 </head>
 <body>
   <div id="account-gate">
@@ -84,16 +85,35 @@
   </div>
 
   <div id="panel-overlay" class="hidden">
-    <div id="journal-panel" class="panel hidden" role="dialog" aria-labelledby="journal-title" aria-modal="true">
-      <div id="journal-top"></div>
-      <header class="journal-cover">
-        <div class="journal-width">
-          <h1 id="journal-title">Journal</h1>
-          <div class="set-tabs journal-tabs" id="journal-tabs" role="tablist" aria-label="Journal pages"></div>
+    <div id="game-menu" role="dialog" aria-modal="true" aria-label="Game menu" class="hidden" tabindex="-1">
+      <header id="menu-bar">
+        <div class="menu-width">
+          <div role="tablist" aria-label="Game menu">
+            <button role="tab" data-tab="settings" aria-controls="settings-panel">Settings</button>
+            <button role="tab" data-tab="character" aria-controls="character-panel">Character</button>
+            <button role="tab" data-tab="journal" aria-controls="journal-panel">Journal</button>
+          </div>
+          <button data-resume aria-label="Return to the game"><span>Return to the game</span><kbd>Esc</kbd></button>
         </div>
       </header>
-      <div class="panel-body journal-width" id="journal-body" role="tabpanel"></div>
-      <div class="panel-hint">Esc to return to the game</div>
+      <div id="settings-panel" class="panel hidden" role="tabpanel" aria-labelledby="settings-title">
+        <div class="panel-body" id="settings-body"></div>
+        <div class="panel-hint">Game paused · Esc to return to the game</div>
+      </div>
+      <div id="character-panel" class="panel hidden" role="tabpanel" aria-labelledby="character-title">
+        <div class="panel-body" id="character-body"></div>
+        <div class="panel-hint">Game paused · Esc to return to the game</div>
+      </div>
+      <div id="journal-panel" class="panel hidden" role="tabpanel" aria-labelledby="journal-title">
+        <header class="menu-cover">
+          <div class="menu-width">
+            <h1 id="journal-title">Journal</h1>
+            <div class="menu-sections" id="journal-tabs" role="tablist" aria-label="Journal pages"></div>
+          </div>
+        </header>
+        <div class="panel-body menu-width" id="journal-body" role="tabpanel"></div>
+        <div class="panel-hint">Esc to return to the game</div>
+      </div>
     </div>
     <div id="tome-panel" class="panel hidden">
       <h1>The Chronicle</h1>
@@ -119,11 +139,6 @@
       <h1>The Map of the Kingdom</h1>
       <div class="panel-body" id="map-body"></div>
       <div class="panel-hint">M or Esc to close</div>
-    </div>
-    <div id="settings-panel" class="panel hidden">
-      <h1>Settings</h1>
-      <div class="panel-body" id="settings-body"></div>
-      <div class="panel-hint">Esc to return to the game</div>
     </div>
   </div>
 

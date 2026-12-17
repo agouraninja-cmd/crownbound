@@ -3,7 +3,7 @@ import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
 import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
-import { renderCrownboundSettings } from "./settings.js";
+import { bindGameMenu, selectGameTab, renderCrownboundSettings, renderCharacterMenu } from "./settings.js";
 const __vite__mapDeps = (
   i,
   m = __vite__mapDeps,
@@ -46560,16 +46560,7 @@ const { setCharacterView: kie, renderCharacter: Hie, disposeCharacter: $$, chara
   hideClassic: $te, wearRealBody: aD, buildArmor: QN, createPlayerAnimator: soe,
   createArts: Nue, createArtFx: Oue, buildFoe: l4
 });
-let Is = null,
-  T$ = () => {},
-  rH = () => {};
 let Hp = "settings";
-const iH = [
-    ["settings", "Settings"],
-    ["character", "Character"],
-    ["journal", "Journal"],
-  ],
-  lH = iH.filter(([e]) => e !== "journal");
 function Wie() {
   const e = HN();
   return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${G.sage.maxCents}¢ (${G.sage.model})${e ? ` — his last cost ${e.cents.toFixed(4)}¢ (${e.inTok} + ${e.outTok} tokens).` : "."}</p>`;
@@ -46591,44 +46582,21 @@ function qie() {
     .replace(/, ([^,]*)$/, " and $1")}) answer questions about
     your lessons too — about a cent an answer, at most ${e.perDay} a day on this device${y1() || t.replies ? ` — ${t.replies} so far today (${t.cents.toFixed(2)}¢)` : ""}${o ? `; the last cost ${o.cents.toFixed(2)}¢` : ""}. Without the server they answer from the lesson’s own words.</p>`;
 }
-function cH() {
-  (Cg("sample"), (Hp = "settings"), $$());
+function stopPauseMedia() {
+  Cg("sample");
+  const stop = HH.querySelector("[data-stop]");
+  if (stop) stop.hidden = true;
+  Hp = "settings";
+  $$();
 }
-function dH(e) {
-  if (e === "journal") return rH();
-  !Is || !lH.some(([t]) => t === e) || ((Hp = e), Oh());
-}
-const hH = (e) => `
-    <div class="set-tabs" role="tablist">
-      ${iH.map(([t, o]) => `<button role="tab" data-tab="${t}"${t === e ? ' class="chosen" aria-selected="true"' : ' aria-selected="false"'}>${o}</button>`).join("")}
-    </div>`,
-  MS = () => hH(Hp);
-function uH() {
-  var t;
-  for (const o of Is.querySelectorAll("[data-tab]"))
-    o.addEventListener("click", () => o.dataset.tab !== Hp && dH(o.dataset.tab));
-  const e = (t = Is.closest(".panel")) == null ? void 0 : t.querySelector("h1");
-  e && (e.textContent = lH.find(([o]) => o === Hp)[1]);
-}
-function Xie(e, t, o) {
-  ((Is = e), t && (T$ = t), o && (rH = o), Oh());
-}
-function Oh() {
-  if (($$(), Hp === "character")) {
-    ((Is.innerHTML = `${MS()}
-      <div class="sheet-section set-top">
-        <p class="muted">The game is paused while this is open.</p>
-        <button class="primary" data-resume>Return to the game</button>
-      </div>
-      <div data-character></div>`),
-      Is.querySelector("[data-resume]").addEventListener("click", () => T$()),
-      uH(),
-      Hie(Is.querySelector("[data-character]")));
-    return;
-  }
-  renderCrownboundSettings(Is, {
-    tabs: MS(),
-    resume: T$,
+function renderPauseTab(tab) {
+  stopPauseMedia();
+  Hp = tab;
+  selectGameTab(gameMenu, tab);
+  if (tab === "character") return renderCharacterMenu(characterBody, Hie);
+  // Keep unapplied display choices and the current section for this pause.
+  if (HH.firstElementChild) return;
+  renderCrownboundSettings(HH, {
     display: { lighting: Y8(), look: u3(), outfit: Kz() },
     outfits: DR,
     setLighting: MX,
@@ -46661,7 +46629,6 @@ function Oh() {
     testWorld: Kl,
     worldURL: KL,
   });
-  uH();
 }
 const Vie = [
   { who: G.folk.flaxwife.name, text: "Good morning, neighbor. The flax is coming up well." },
@@ -50455,10 +50422,10 @@ function hce(e, t = !1) {
 }
 let vy,
   a1,
-  ew,
+  gameMenu,
   L$,
   R$,
-  eg,
+  characterBody,
   O$,
   D$,
   j$,
@@ -51862,14 +51829,14 @@ function i1() {
     Rf.clear(),
     Ple(),
     (Vr = null),
-    cH(),
-    eg.classList.remove("tab-switch"),
-    a1.classList.remove("tab-switch"),
+    stopPauseMedia(),
+    HH.replaceChildren(),
+    characterBody.replaceChildren(),
     vy.classList.add("hidden"),
+    gameMenu.classList.add("hidden"),
     a1.classList.add("hidden"),
     L$.classList.add("hidden"),
     R$.classList.add("hidden"),
-    eg.classList.add("hidden"),
     O$.classList.add("hidden"),
     D$.classList.add("hidden"),
     j$.classList.add("hidden"),
@@ -51880,7 +51847,8 @@ function lY() {
 }
 function cY(e) {
   if (e === "journal") return V0("journal", { page: Bf() ? "sleep" : "deeds" });
-  (Vr !== "settings" && V0("settings"), dH(e));
+  if (Vr === "settings") renderPauseTab(e);
+  else V0("settings", { tab: e });
 }
 function F$() {
   return Vr;
@@ -51910,26 +51878,23 @@ function V0(e, t) {
     const n = t != null && t.page && N$.some(([s]) => s === t.page) ? t.page : "deeds";
     (Vr === "journal" && n !== Lc && s4(), (Lc = n));
   }
-  (Vr === "journal" && e !== "journal" && s4(), Vr === "settings" && e !== "settings" && cH());
-  const o = (Vr === "settings" && e === "journal") || (Vr === "journal" && e === "settings");
-  (eg.classList.toggle("tab-switch", o),
-    a1.classList.toggle("tab-switch", o),
-    (Vr = e),
+  (Vr === "journal" && e !== "journal" && s4(), Vr === "settings" && e !== "settings" && stopPauseMedia());
+  ((Vr = e),
     po.page(),
     vy.classList.remove("hidden"),
+    gameMenu.classList.toggle("hidden", e !== "settings" && e !== "journal"),
     a1.classList.toggle("hidden", e !== "journal"),
     L$.classList.toggle("hidden", e !== "tome"),
     R$.classList.toggle("hidden", e !== "treasury"),
-    eg.classList.toggle("hidden", e !== "settings"),
     O$.classList.toggle("hidden", e !== "chest"),
     D$.classList.toggle("hidden", e !== "rack"),
     j$.classList.toggle("hidden", e !== "map"),
     e === "journal"
-      ? dY()
+      ? (selectGameTab(gameMenu, "journal"), dY())
       : e === "treasury"
         ? Ml(NH)
         : e === "settings"
-          ? ((WH = performance.now()), Xie(HH, lY, () => cY("journal")))
+          ? ((WH = performance.now()), renderPauseTab(t?.tab === "character" ? "character" : "settings"))
           : e === "chest"
             ? uz()
             : e === "rack"
@@ -51948,10 +51913,10 @@ function Hce(e, t) {
     (vy = document.getElementById("panel-overlay")),
     (a1 = document.getElementById("journal-panel")),
     (C3 = document.getElementById("journal-tabs")),
-    (ew = document.getElementById("journal-top")),
+    (gameMenu = document.getElementById("game-menu")),
     (L$ = document.getElementById("tome-panel")),
     (R$ = document.getElementById("treasury-panel")),
-    (eg = document.getElementById("settings-panel")),
+    (characterBody = document.getElementById("character-body")),
     (O$ = document.getElementById("chest-panel")),
     (D$ = document.getElementById("rack-panel")),
     (j$ = document.getElementById("map-panel")),
@@ -51965,13 +51930,7 @@ function Hce(e, t) {
     (C3.innerHTML = N$.map(([n, s]) => `<button role="tab" data-journal-page="${n}">${s}</button>`).join("")));
   for (const n of C3.querySelectorAll("[data-journal-page]"))
     n.addEventListener("click", () => Nce(n.dataset.journalPage));
-  ((ew.innerHTML = hH("journal")),
-    ew
-      .querySelector(".set-tabs")
-      .insertAdjacentHTML("beforeend", '<button class="set-tabs-end" data-resume>Return to the game</button>'));
-  for (const n of ew.querySelectorAll("[data-tab]"))
-    n.addEventListener("click", () => n.dataset.tab !== "journal" && cY(n.dataset.tab));
-  ew.querySelector("[data-resume]").addEventListener("click", () => lY());
+  bindGameMenu(gameMenu, cY, lY);
   const o = (n) => !n || n === document.body || n === document.documentElement || n instanceof HTMLCanvasElement;
   (window.addEventListener("keydown", (n) => {
     if (!(n.key !== "Escape" || n.repeat))

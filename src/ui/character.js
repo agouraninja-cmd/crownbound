@@ -360,7 +360,7 @@ function artsSection(t) {
   }).join('');
   return `<div class="sheet-section" data-ch-arts>
       <div class="ch-arts-head"><h2>Fighting Styles</h2>
-        <span class="ch-hint">Left-click a style or art to preview</span></div>
+        <span class="ch-hint">Select a style or art to preview</span></div>
       <div class="ch-styles">${styles}</div>
       ${groups}
     </div>`;
@@ -462,26 +462,28 @@ function pageHtml() {
   return `
     <div class="ch-main">
       <div class="ch-profile">
-        <div class="ch-figure">
-          <canvas data-ch-canvas width="460" height="320" aria-label="Your character"></canvas>
-          <span class="ch-turn">Drag to turn</span>
-          <div class="ch-controls">
-            <span role="status"></span>
-            <button data-replay>Replay</button>
-            <button data-end-preview aria-label="Close preview" title="Close preview">×</button>
-            <progress value="0" max="1" aria-label="Preview progress"></progress>
+        <div class="ch-portrait">
+          <div class="ch-figure">
+            <canvas data-ch-canvas width="460" height="320" aria-label="Your character"></canvas>
+            <span class="ch-turn">Drag to turn</span>
+            <div class="ch-controls">
+              <span role="status"></span>
+              <button data-replay>Replay</button>
+              <button data-end-preview aria-label="Close preview" title="Close preview">×</button>
+              <progress value="0" max="1" aria-label="Preview progress"></progress>
+            </div>
           </div>
-        </div>
-        <div class="ch-who">
-          <div class="ch-name" data-ch-name>${name ? esc(name) : 'No name yet'}</div>
-          <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}</div>
-          ${titleLines(t, s)}
-          ${
-            prog.next
-              ? `<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(prog.frac * 100)}%"></i></span><span class="muted">${prog.need} virtue level${prog.need === 1 ? '' : 's'} to ${prog.next} · ${prog.total} of ${prog.to}</span></div>`
-              : ''
-          }
-          <div class="ch-vitals" data-ch-vitals>${vitals()}</div>
+          <div class="ch-who">
+            <div class="ch-name" data-ch-name>${name ? esc(name) : 'No name yet'}</div>
+            <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}</div>
+            ${titleLines(t, s)}
+            ${
+              prog.next
+                ? `<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(prog.frac * 100)}%"></i></span><span class="muted">${prog.need} virtue level${prog.need === 1 ? '' : 's'} to ${prog.next} · ${prog.total} of ${prog.to}</span></div>`
+                : ''
+            }
+            <div class="ch-vitals" data-ch-vitals>${vitals()}</div>
+          </div>
         </div>
         <div class="sheet-section" data-ch-virtues>
           <h2>The ${cap(inWords(Object.keys(STAT_NAMES).length))} Virtues <span class="sub">earned by real deeds</span></h2>
@@ -537,7 +539,8 @@ function playArt(art) {
   page.querySelector(`.ch-art[data-art="${art.id}"]`).classList.add('active');
   stage.play(art, panel);
   const box = panel.getBoundingClientRect();
-  if (box.top < 0 || box.bottom > window.innerHeight) panel.scrollIntoView({ block: 'start' });
+  const top = panel.closest('.panel')?.getBoundingClientRect().top ?? 0;
+  if (box.top < top || box.bottom > window.innerHeight) panel.scrollIntoView({ block: 'start' });
 }
 
 function endPreview() {

@@ -8,7 +8,11 @@ const art = {
   guide: '<path d="M6 20H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v2h-5M5 2a3 3 0 0 1 3 3v11h14v2a4 4 0 0 1-4 4H5a3 3 0 0 0 3-3M18 2a3 3 0 0 0-2 3v11M10 7h3M10 11h3"/>',
   sage: '<path d="M3 12q3-2 5-6l4-4 4 4q2 4 5 6l-2 6-7 4-7-4zM5 16q2-6 7-8 5 2 7 8M8 13l2 1M16 13l-2 1M9 18l3 2 3-2"/>',
   saves: '<path d="M3 21h17M6 17c1-10 6-15 16-15-.3 8-4 13-12 15H6zm0 0-3 3M7 16l10-9M15 11h4"/>',
-  pause: '<circle cx="12" cy="12" r="9.5"/><path d="M9.5 8v8M14.5 8v8" stroke-width="2.4"/>',
+  styles: '<path d="M3 2l5 2 12 14-2 2L4 7zM14 18l5-5M3 21l6-6M5 13l6 6M14 8l3-4 5-2-2 5-4 4"/>',
+  virtues: '<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+  masters: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M4 6a3 3 0 0 0 0 6m16-6a3 3 0 0 1 0 6M1 18q0-4 5-4m12 0q5 0 5 4"/>',
+  keys: '<circle cx="16" cy="8" r="6"/><path d="m12 12-10 10m3-3 3 3m0-6 3 3"/>',
+  ascension: '<path d="m3 7 5 4 4-8 4 8 5-4-2 10H5zM5 21h14"/>',
   check: '<path d="M5 12l4.5 4.5L19 7" stroke-width="2.5"/>',
   refresh: '<path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/>',
   classic: '<path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM12 5 6 8v4q0 4 6 7 6-3 6-7V8zM12 5v14"/>',
@@ -47,14 +51,21 @@ function group(title, content, style = "", attr = "") {
 
 function displayPage(game) {
   const landscape = file => `<img src="./assets/settings-${file}.webp" alt="" width="1056" height="352">`;
-  return `<p class="cb-intro">Apply changes to reload the game. Your progress is saved and display preferences stay in this browser.</p>
-    ${group("Lighting",
-      option("lighting", "rich", "Rich", "Warm sunlight, soft shadows and glowing windows at night.", landscape("valley")) +
-      option("lighting", "classic", "Classic", "Simpler lighting for smoother play on slower computers.", landscape("classic")), "cb-scenes")}
-    ${group("Character style",
-      option("hero-look", "classic", "Classic", "Original low-poly figure with full armor sets.", icon("classic")) +
-      option("hero-look", "real", "Realistic", "Natural proportions, detailed clothes and facial movement.", icon("real")), "cb-looks")}
-    ${group("Outfit", game.outfits.map(o => option("hero-outfit", o.id, o.name)).join(""), "cb-outfits", "data-outfits")}
+  return `<div class="menu-paper">
+      <div class="j-heading">${icon("display")}<h2>Lighting<span class="sub">Apply changes to reload the game. Your progress is saved and display preferences stay in this browser.</span></h2></div>
+      <div class="cb-options cb-scenes" role="group" aria-label="Lighting">
+        ${option("lighting", "rich", "Rich", "Warm sunlight, soft shadows and glowing windows at night.", landscape("valley"))}
+        ${option("lighting", "classic", "Classic", "Simpler lighting for smoother play on slower computers.", landscape("classic"))}
+      </div>
+    </div>
+    <div class="menu-paper">
+      <div class="j-heading">${icon("real")}<h2>Character style</h2></div>
+      <div class="cb-options cb-looks" role="group" aria-label="Character style">
+        ${option("hero-look", "classic", "Classic", "Original low-poly figure with full armor sets.", icon("classic"))}
+        ${option("hero-look", "real", "Realistic", "Natural proportions, detailed clothes and facial movement.", icon("real"))}
+      </div>
+      ${group("Outfit", game.outfits.map(o => option("hero-outfit", o.id, o.name)).join(""), "cb-outfits", "data-outfits")}
+    </div>
     <div class="cb-apply" hidden>
       <span role="status">Display changes pending</span>
       <button data-discard>Discard</button>
@@ -166,14 +177,13 @@ function bindDisplay(page, game) {
   const draft = { ...initial };
   const fields = { lighting: "lighting", "hero-look": "look", "hero-outfit": "outfit" };
   const applyBar = page.querySelector(".cb-apply");
-  page.closest(".cb-content").append(applyBar);
   const hasOutfitChange = () => draft.look === "real" && draft.outfit !== initial.outfit;
   function sync() {
     for (const [key, field] of Object.entries(fields)) select(page, key, draft[field]);
     page.querySelector("[data-outfits]").hidden = draft.look !== "real";
     const dirty = draft.lighting !== initial.lighting || draft.look !== initial.look || hasOutfitChange();
     applyBar.hidden = !dirty;
-    page.closest(".cb-layout").querySelector('[data-section="display"]').classList.toggle("cb-pending", dirty);
+    page.closest("#settings-body").querySelector('[data-section="display"]').classList.toggle("cb-pending", dirty);
   }
   for (const [key, field] of Object.entries(fields)) {
     for (const button of page.querySelectorAll(`[data-${key}]`)) {
@@ -325,36 +335,105 @@ function setupGuide(page, rules) {
   };
 }
 
+// The bar stays mounted while the game swaps panels beneath it.
+export function bindGameMenu(menu, switchTo, resume) {
+  for (const button of menu.querySelectorAll("[data-tab]")) {
+    button.onclick = () => {
+      if (!button.classList.contains("chosen")) switchTo(button.dataset.tab);
+    };
+  }
+  menu.querySelector("[data-resume]").onclick = resume;
+  menu.addEventListener("keydown", event => {
+    if (event.key === "Escape") return;
+    // Keep menu navigation and text entry out of the game's key bindings.
+    event.stopPropagation();
+    if (event.key === "Tab") {
+      const stops = [...menu.querySelectorAll("button, input, select, textarea, a[href], summary, [tabindex]")]
+        .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+      const first = stops[0], last = stops.at(-1);
+      if (event.target === menu || event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+      return;
+    }
+    const row = event.target.closest('[role="tablist"], .menu-sections');
+    if (!row) return;
+    const buttons = [...row.querySelectorAll("button")];
+    const index = buttons.indexOf(event.target);
+    const move = { ArrowLeft: index - 1, ArrowRight: index + 1, ArrowUp: index - 1,
+      ArrowDown: index + 1, Home: 0, End: buttons.length - 1 };
+    if (!Object.hasOwn(move, event.key)) return;
+    event.preventDefault();
+    const next = buttons[(move[event.key] + buttons.length) % buttons.length];
+    next.focus();
+    next.click();
+  });
+}
+
+export function selectGameTab(menu, id) {
+  for (const button of menu.querySelectorAll("[data-tab]")) {
+    const current = button.dataset.tab === id;
+    button.classList.toggle("chosen", current);
+    button.setAttribute("aria-selected", String(current));
+    button.tabIndex = current ? 0 : -1;
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    panel.classList.toggle("hidden", !current);
+    if (current) panel.scrollTop = 0;
+  }
+  if (!menu.contains(document.activeElement)) menu.focus({ preventScroll: true });
+}
+
+function cover(title, sections) {
+  return `<header class="menu-cover"><div class="menu-width">
+    <h1 id="${title.toLowerCase()}-title">${title}</h1>
+    <nav class="menu-sections" aria-label="${title} sections">
+      ${sections.map(([id, label]) => `<button data-section="${id}">${icon(id)}${label}</button>`).join("")}
+    </nav>
+  </div></header>`;
+}
+
+function bindSections(root, change) {
+  const buttons = [...root.querySelectorAll("[data-section]")];
+  let active;
+  function show(id) {
+    if (active === id) return;
+    for (const button of buttons) {
+      button.setAttribute("aria-current", String(button.dataset.section === id));
+    }
+    change(id, active);
+    active = id;
+    root.closest(".panel").scrollTop = 0;
+  }
+  for (const button of buttons) button.onclick = () => show(button.dataset.section);
+  show(buttons[0].dataset.section);
+}
+
+export function renderCharacterMenu(root, render) {
+  root.innerHTML = '<div class="menu-width" data-character></div>';
+  const sheet = root.firstElementChild;
+  render(sheet);
+  // Keep the same live portrait and event handlers across sheet sections.
+  const sections = [
+    ["styles", "Styles"], ["virtues", "Virtues"],
+    sheet.querySelector("[data-ch-keys]") ? ["keys", "Keys"] : ["masters", "Masters"],
+  ];
+  if (sheet.querySelector("[data-ch-arc]")) sections.push(["ascension", "Ascension"]);
+  root.insertAdjacentHTML("afterbegin", cover("Character", sections));
+  bindSections(root, id => {
+    sheet.dataset.character = id;
+  });
+}
+
 export function renderCrownboundSettings(root, game) {
   const pages = { display: displayPage, controls: controlsPage, voices: voicePage, guide: guidePage, sage: sagePage, saves: savesPage };
-  root.innerHTML = `<div class="cb-book" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1">
-    <header class="cb-mast"><div>
-      ${game.tabs}
-      <button data-resume aria-label="Return to the game"><span>Return to the game</span><kbd>Esc</kbd></button>
-    </div></header>
-    <div class="cb-layout">
-      <aside>
-        <div class="cb-heading" role="heading" aria-level="1">Settings</div>
-        <nav aria-label="Settings sections">
-          ${chapters.map(([id, label]) => `<button data-section="${id}" aria-controls="cb-${id}">${icon(id)}${label}</button>`).join("")}
-        </nav>
-        <div class="cb-foot"><div class="cb-etch"></div><span>${icon("pause")}Game paused</span></div>
-      </aside>
-      <div class="cb-content"><div class="cb-pages">
-        ${chapters.map(([id, label]) => `<section class="cb-page" id="cb-${id}" aria-labelledby="cb-title-${id}" hidden>
-          <h2 id="cb-title-${id}">${label}</h2>${pages[id](game)}
-        </section>`).join("")}
-      </div></div>
-    </div>
+  root.innerHTML = cover("Settings", chapters) + `<div class="cb-book menu-width">
+    ${chapters.map(([id, label]) => `<section class="cb-page${id === "display" ? "" : " menu-paper"}" id="cb-${id}" aria-label="${label}" hidden>
+      ${id === "display" ? "" : `<div class="j-heading">${icon(id)}<h2>${label}</h2></div>`}
+      ${pages[id](game)}
+    </section>`).join("")}
   </div>`;
-  const book = root.firstElementChild;
-  const find = selector => book.querySelector(selector);
-  const top = Array.from(book.querySelectorAll("[data-tab]"));
-  find(".set-tabs").setAttribute("aria-label", "Game menu");
-  for (const button of top) {
-    if (button.dataset.tab !== "settings") button.addEventListener("click", game.stopSample);
-  }
-  find("[data-resume]").onclick = game.resume;
+  const find = selector => root.querySelector(selector);
   const controls = find("#cb-controls");
   select(controls, "feel", game.feel);
   for (const button of controls.querySelectorAll("[data-feel]")) {
@@ -376,56 +455,19 @@ export function renderCrownboundSettings(root, game) {
       location.reload();
     };
   } else {
-    for (const button of book.querySelectorAll("[data-auth]")) {
+    for (const button of root.querySelectorAll("[data-auth]")) {
       button.onclick = () => {
         sessionStorage.setItem("crownbound:action", button.dataset.auth);
         location.reload();
       };
     }
   }
-  const sections = Array.from(book.querySelectorAll("[data-section]"));
-  let active = "";
-  function show(id) {
-    if (active === id) return;
-    if (active === "voices") {
+  bindSections(root, (id, previous) => {
+    if (previous === "voices") {
       game.stopSample();
       find("[data-stop]").hidden = true;
     }
     if (id === "guide" && !find("[data-rules]").children.length) setupGuide(find("#cb-guide"), game.rules);
-    for (const button of sections) {
-      const current = button.dataset.section === id;
-      button.setAttribute("aria-current", String(current));
-      find("#cb-" + button.dataset.section).hidden = !current;
-    }
-    active = id;
-    find(".cb-pages").scrollTop = 0;
-  }
-  for (const button of sections) button.onclick = () => show(button.dataset.section);
-  show("display");
-
-  // Keep focus within the pause screen while letting Escape reach the game.
-  book.onkeydown = event => {
-    if (event.key === "Escape") return;
-    event.stopPropagation();
-    if (event.key === "Tab") {
-      const stops = Array.from(book.querySelectorAll("button, input, summary")).filter(el => !el.disabled && el.getClientRects().length);
-      const first = stops[0], last = stops.at(-1);
-      if ((event.shiftKey && (event.target === first || event.target === book)) || (!event.shiftKey && event.target === last)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      }
-      return;
-    }
-    const list = sections.includes(event.target) ? sections : top.includes(event.target) ? top : null;
-    if (!list) return;
-    const index = list.indexOf(event.target);
-    const move = { ArrowUp: index - 1, ArrowLeft: index - 1, ArrowDown: index + 1, ArrowRight: index + 1, Home: 0, End: list.length - 1 };
-    if (!Object.hasOwn(move, event.key)) return;
-    event.preventDefault();
-    const next = list[(move[event.key] + list.length) % list.length];
-    next.focus();
-    if (list === sections) next.click();
-  };
-  root.closest(".panel").scrollTop = 0;
-  book.focus({ preventScroll: true });
+    for (const [key] of chapters) find("#cb-" + key).hidden = key !== id;
+  });
 }
