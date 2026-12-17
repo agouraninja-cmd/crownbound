@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { archiveCalendar, backupText, calendarRecords, vetJournal } from '../../src/journal/journalHistory.js';
+import { archiveCalendar, backupText, calendarRecords, journalFields, vetJournal } from '../../src/journal/journalHistory.js';
 
 const state = {
   quests: {
@@ -21,6 +21,13 @@ const state = {
 };
 vetJournal(state);
 assert.deepEqual(state.journalEntries, { '2028-02-29': 'Leap day' });
+const reflection = { wins: 'Finished the book', lessons: 'Keep notes', intention: 'Read before work' };
+assert.deepEqual(journalFields(state.journalEntries['2028-02-29']), { original: 'Leap day' });
+assert.deepEqual(journalFields({ lessons: '  ', wins: 2, intention: 'Try again' }), { intention: 'Try again' });
+state.journalEntries['2028-02-28'] = reflection;
+state.journalEntries['2028-02-27'] = { wins: '   ' };
+vetJournal(state);
+assert.deepEqual(state.journalEntries, { '2028-02-29': 'Leap day', '2028-02-28': reflection });
 archiveCalendar(state, '2028-03-01', ({ at, mins }) => ({ at, mins }));
 state.quests.daily.deeds[0].text = 'Changed';
 const days = calendarRecords(state);

@@ -1,4 +1,15 @@
-import { calendarRecords, isJournalDate } from './journalHistory.js';
+import { calendarRecords, isJournalDate, journalFields } from './journalHistory.js';
+
+const prompts = [
+  ['wins', 'Wins', 'What went well today?'],
+  ['lessons', 'Lessons', 'What did you learn today?'],
+  ['intention', 'Intention for tomorrow', 'What will you focus on tomorrow?'],
+  ['original', 'Original entry'],
+];
+
+function preview(entry) {
+  return Object.values(journalFields(entry))[0].trim().slice(0, 90);
+}
 
 export function calendarViews(active) {
   return '<span class="cal-views">' + ['Day', 'Week', 'History'].map(label => {
@@ -43,8 +54,9 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
         <button data-today>Today</button>
       </div>
       <h3 aria-live="polite"></h3>
-      ${history ? '<div class="book-deeds"></div><h4>Daily Journal</h4><p class="book-note"></p><button data-write></button>' :
-        `<textarea rows="9" placeholder="What do you want to remember about this day?" aria-label="Daily journal entry"></textarea>
+      ${history ? '<div class="book-deeds"></div><h4>Daily Journal</h4>' : ''}
+      <div class="book-fields"></div>
+      ${history ? '<button data-write></button>' : `
         <div class="book-foot"><span role="status"></span><button data-save-entry class="primary">Save entry</button></div>`}
     </section>
     <aside class="quest-block book-index">
@@ -53,7 +65,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     </aside>`;
   const find = selector => body.querySelector(selector);
   const picker = find('input[type=date]');
-  const editor = find('textarea');
+  const fields = find('.book-fields');
   const list = find('.book-list');
   const status = find('[role=status]');
   const buttons = new Map();
@@ -71,12 +83,27 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     find('[data-earlier]').disabled = day === picker.min;
     find('[data-later]').disabled = find('[data-today]').disabled = day === today;
     find('h3').textContent = (day === today ? 'Today · ' : '') + dateName(day, 'long');
-    const note = entries[day] ?? '';
-    if (editor) {
-      editor.value = note;
-      status.textContent = note ? 'Saved in this world' : 'Saves as you write';
+    const entry = journalFields(entries[day]);
+    fields.replaceChildren();
+    for (const [key, title, hint] of prompts) {
+      if (!entry[key] && (history || key === 'original')) continue;
+      const section = add(fields, history ? 'div' : 'label', '');
+      add(section, 'strong', title);
+      if (history) {
+        add(section, 'p', entry[key]).className = 'book-note';
+      } else {
+        const editor = add(section, 'textarea', '');
+        editor.name = key;
+        editor.rows = key === 'original' ? 4 : 2;
+        editor.placeholder = hint ?? '';
+        editor.value = entry[key] ?? '';
+      }
+    }
+    if (!history) {
+      status.textContent = entries[day] ? 'Saved in this world' : 'Saves as you write';
       return;
     }
+    if (!entries[day]) add(fields, 'p', 'No entry for this day.');
     const deeds = find('.book-deeds');
     deeds.replaceChildren();
     const tasks = [...(records.get(day) ?? [])].sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity));
@@ -88,8 +115,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
       add(row, 'strong', task.text);
       add(row, 'span', task.completed ? 'Completed' : 'Unfinished').className = task.completed ? 'done' : '';
     }
-    find('.book-note').textContent = note || 'No entry for this day.';
-    find('[data-write]').textContent = note ? 'Edit journal entry' : 'Write journal entry';
+    find('[data-write]').textContent = entries[day] ? 'Edit journal entry' : 'Write journal entry';
   }
 
   function refreshIndex() {
@@ -101,7 +127,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
       add(button, 'strong', dateName(value));
       const n = records.get(value)?.length ?? 0;
       const summary = history ? [n ? n + (n === 1 ? ' deed' : ' deeds') : '', entries[value] && 'Journal entry'].filter(Boolean).join(' · ')
-        : entries[value].trim().slice(0, 90);
+        : preview(entries[value]);
       add(button, 'span', summary);
       button.onclick = () => {
         showDay(value);
@@ -117,7 +143,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
   find('[data-earlier]').onclick = () => showDay(shift(day, -1));
   find('[data-later]').onclick = () => showDay(shift(day, 1));
   find('[data-today]').onclick = () => showDay(today);
-  for (const field of [picker, editor]) field?.addEventListener('keydown', event => {
+  for (const field of [picker, fields]) field.addEventListener('keydown', event => {
     if (event.key !== 'Escape') event.stopPropagation();
   });
   if (history) {
@@ -127,7 +153,10 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     function write() {
       const previous = entries[day];
       state.journalEntries = entries;
-      if (editor.value.trim()) entries[day] = editor.value;
+      const draft = {};
+      for (const editor of fields.querySelectorAll('textarea')) draft[editor.name] = editor.value;
+      const entry = journalFields(draft);
+      if (Object.keys(entry).length) entries[day] = entry;
       else delete entries[day];
       try {
         save();
@@ -141,9 +170,9 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
       if (day < today && !!previous !== !!entries[day]) {
         // Rebuild only the index so the caret and undo history stay intact.
         refreshIndex();
-      } else if (buttons.has(day)) buttons.get(day).lastChild.textContent = entries[day].trim().slice(0, 90);
+      } else if (buttons.has(day)) buttons.get(day).lastChild.textContent = preview(entries[day]);
     }
-    editor.oninput = find('[data-save-entry]').onclick = write;
+    fields.oninput = find('[data-save-entry]').onclick = write;
   }
   showDay(day);
 }

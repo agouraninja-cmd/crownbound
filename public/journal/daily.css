@@ -22,13 +22,24 @@
     font-size: 1.4rem;
     line-height: 1.2;
   }
+  .book-fields {
+    display: grid;
+    gap: .85rem;
+    margin-bottom: 1rem;
+    strong {
+      display: block;
+      color: var(--pine, #203f38);
+      font-size: 1.18rem;
+      margin-bottom: .25rem;
+    }
+  }
   .day-book textarea {
     display: block;
     box-sizing: border-box;
     width: 100%;
     resize: vertical;
-    min-height: 10rem;
-    padding: .85rem 1rem;
+    min-height: 5rem;
+    padding: .45rem .85rem;
     font: inherit;
     font-size: 1.18rem;
     line-height: 2rem;
@@ -36,7 +47,7 @@
     border-radius: 5px;
     color: var(--ink, #30271e);
     background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), #ded2b7 calc(2rem - 1px) 2rem)
-      0 .65rem / 100% 2rem #fffdf6;
+      0 .25rem / 100% 2rem #fffdf6;
     user-select: text;
     cursor: text;
     &:focus-visible { outline: 2px solid var(--pine, #203f38); outline-offset: 2px; }
@@ -73,7 +84,7 @@
     span { color: var(--wax, #8a3125); }
     .done { color: var(--pine, #203f38); }
   }
-  .book-note { white-space: pre-wrap; user-select: text; margin: .5rem 0 1rem; }
+  .book-note { white-space: pre-wrap; user-select: text; margin: 0; }
 }
 @media (min-width: 64rem) {
   #journal-panel #journal-body:has(.day-book) {
