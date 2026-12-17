@@ -35,7 +35,7 @@
 // The clock of the save is held at 2026-12-07 13:00 (as martia-node.mjs holds it); the city's clock is the fake
 // game's, set by hand. Runs in about half a minute.
 import './ascent-dom.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -103,8 +103,10 @@ const map = (p) => {
     want(r.bite && Number.isInteger(r.bite.price) && r.bite.price >= 3 && r.bite.price <= 8 && r.greet && r.eat && r.hale && r.calls?.length >= 2, `the food stall ${s.id} lacks a bite of 3–8 coins, its lines or its calls`);
   }
   for (const s of goods) {
+    // (RULINGS R43, owner-2: a goods stall sells nothing, so nothing on it names a price — its look, bye or calls)
     const r = DATA.stalls[s.id];
-    want(!r.bite && r.look && r.bye && /\b(coins?|one coin)\b/.test(r.look), `the goods stall ${s.id} sells something, or names no price in its look`);
+    const priced = [r.look, r.bye, ...(r.calls ?? [])].filter((l) => /\bcoins?\b/i.test(l ?? ''));
+    want(!r.bite && r.look && r.bye && priced.length === 0, `the goods stall ${s.id} sells something, or names a price: ${js(priced)}`);
   }
   const wares = new Set(food.map((s) => DATA.stalls[s.id].ware));
   want(wares.size === food.length, 'two food stalls sell the same food');
@@ -358,12 +360,14 @@ const player = {
   faceToward() {},
 };
 let picks = []; // the replies he will choose, in turn (else the first that is not off)
+const pricedTalks = []; // every talk with a priced reply, and whether it was deliberate (RULINGS R43, review 4-2)
 let clockNow = new RealDate(2026, 5, 3, 13, 0, 0);
 const runTalk = async (script) => {
   const box = {
     say: async (who, text, o = {}) => {
       const replies = o.replies ?? null;
       seen.said.push({ who, text, replies: replies ? replies.map((r) => (typeof r === 'string' ? { text: r } : r)) : null, narrate: !!o.narrate });
+      if (replies?.some((r) => r && typeof r === 'object' && Number.isFinite(r.price))) pricedTalks.push({ text, deliberate: o.deliberate === true }); // (R43 4-2)
       if (!replies) return undefined;
       let i = picks.length ? picks.shift() : replies.findIndex((r) => !(r && typeof r === 'object' && r.off));
       if (replies[i] && typeof replies[i] === 'object' && replies[i].off) {
@@ -964,6 +968,28 @@ const asks = [];
   }
   d.dispose();
   want(city.live.children.filter((o) => o.name.startsWith('martia-stalls-')).length === 0 && d.figures().every((f) => !f.made), 'dispose left meshes or figures');
+}
+
+// ================================================================ RULINGS R43: E PRESSED QUICKLY NEVER BUYS (4-2); THE SETTING'S FOODS (rules-9)
+{
+  const priced = pricedTalks;
+  const loose = priced.filter((x) => !x.deliberate);
+  want(priced.length > 0 && loose.length === 0, `of ${priced.length} talks with a priced reply ${loose.length} were not deliberate: ${js(loose.slice(0, 2).map((x) => x.text))}`);
+  // every word of Martia's data: no food the setting guide leaves out (no potatoes, corn, cocoa, tomatoes, turkey…)
+  const NOT_HERE = /\b(potato(es)?|corn|maize|cocoa|chocolate|tomato(es)?|turkeys?|coffee|tea|tobacco|vanilla|chil(i|e|ies)|pumpkins?)\b/i;
+  const dir = path.join(ROOT, 'src/martia/data');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+  let words = 0;
+  const off = [];
+  for (const f of files) {
+    const mod = await import(`../../src/martia/data/${f}`);
+    for (const s of stringsIn(mod)) {
+      words++;
+      if (NOT_HERE.test(s)) off.push(`${f}: “${s}”`);
+    }
+  }
+  want(files.length >= 6 && off.length === 0, `the setting's foods: ${off.slice(0, 4).join(' · ')}`);
+  say(`R43: all ${priced.length} priced talks deliberate; ${words} strings of ${files.length} data files name no food the setting leaves out`);
 }
 
 const ms = ((performance.now() - T0) / 1000).toFixed(1);

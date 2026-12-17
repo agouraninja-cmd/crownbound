@@ -32,9 +32,9 @@ export function dealerTalk({ onVoice, buy }) {
         return;
       }
       await say('Here’s the one for you: the bay mare in the end stall. Steady, sure-footed on the fell roads, doesn’t spook at sheep.');
-      await say(`On foot, the road up to the university is a long, hard day. On her back, it’s a pleasant ride. ${price} coins, saddle and bridle in.`);
-      const coins = getState().coins;
-      const r = await say('What do you say?', { replies: [`Buy her — ${price} coins (you have ${coins})`, 'Not today'] });
+      await say('On foot, the road up to the university is a long, hard day. On her back, it’s a pleasant ride.');
+      const coins = getState().coins; // (the price rides with the question: a speech-box line stays within ~118 letters)
+      const r = await say(`${price} coins, saddle and bridle in. What do you say?`, { replies: [`Buy her — ${price} coins (you have ${coins})`, 'Not today'] });
       if (r === 1) {
         await say('Fair enough. She’ll be here. Most good things are worth coming back for.');
         return;

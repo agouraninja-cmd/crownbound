@@ -14,7 +14,11 @@ import { NUMBERS, LABELS } from '../../../martia/data/race.js';
 //     centre-line: { x, z, trackWidth, straight, bendR, lap }) — never typed from a document.
 //   · furnish() (idempotent) adds the infield's dressing (haystacks, the paddock's trough): meshes only. The shell
 //     (walls, rails, stand, the ground, the post and the BLANK times board) is drawn from the start: a static
-//     shell always drawn. update() and setNight() have nothing to do (no room, no light, nothing lit).
+//     shell always drawn. update() has nothing to do; setNight(k) warms the stand under its roof (below: no light).
+//   · THE STAND AT NIGHT (review finding 5-10, RULINGS R43): under its roof the tiers were a black band after dark.
+//     Its tiers, the roof's underside and its posts carry a `warm` mark in the shell (a vertex attribute, 1 there and
+//     0 elsewhere), and the shell's material adds their own color × STAND_GLOW × k to what they give off (as a lit
+//     room's walls do, roomkit.js): a night tint, in the one draw it was. No light is added.
 //   · NO people and nothing that moves or tells the time: the steward, the four riders, the spectator, the
 //     steward's flag and the board's WORDS are the district's (src/martia/race.js), at the places below.
 //
@@ -57,6 +61,8 @@ const WEST = -PI / 2;
 const NORTH = PI;
 const SOUTH = 0;
 const SEAT_H = 0.46; // every seat in Martia (RULINGS R26): the front tier's top
+// the stand's night tint at k = 1, times the timber's own color (5-10): the lanterns' warm, as a lit room's GLOW
+export const STAND_GLOW = [0.95, 0.66, 0.38];
 export const FLAT_Y = 0.05; // flat things on the ground (DISTRICT-COMMON)
 // the line and the pond lie on the course's OWN flats (FLAT_Y): a hair above them, as well as their stronger
 // polygonOffset — at a grazing look from across the infield an offset alone let the turf show through the pond
@@ -291,17 +297,25 @@ export function raiseRacecourse(kit, plan) {
   const xb = lot.x0 + LOT_WALL.t; // the tiers' back (the stone wall behind them)
   const d = (xf - xb) / TIERS.n;
   const topOf = (k) => SEAT_H + TIERS.rise * k;
-  for (let k = 0; k < TIERS.n; k++) {
-    const x1 = xf - d * k;
-    const x0 = xf - d * (k + 1);
-    const y1 = topOf(k);
-    const y0 = k === 0 ? 0 : topOf(k - 1);
-    const wood = k % 2 ? PALETTE.timber : 0x7d5d40;
-    quadN(shell, [x0, y1, stand.z0], [x0, y1, stand.z1], [x1, y1, stand.z1], [x1, y1, stand.z0], wood, 1.1, UP); // the seat
-    quadN(shell, [x1, y0, stand.z0], [x1, y0, stand.z1], [x1, y1, stand.z1], [x1, y1, stand.z0], PALETTE.timberDark, 1, [1, 0, 0]); // the riser
-    quadN(shell, [x0, 0, stand.z0], [x1, 0, stand.z0], [x1, y1, stand.z0], [x0, y1, stand.z0], PALETTE.timberDark, 0.85, [0, 0, -1]); // its ends
-    quadN(shell, [x0, 0, stand.z1], [x1, 0, stand.z1], [x1, y1, stand.z1], [x0, y1, stand.z1], PALETTE.timberDark, 0.9, [0, 0, 1]);
-  }
+  const warm = []; // [from, to) runs of the shell's vertices that take the night tint (5-10)
+  const warmRun = (draw) => {
+    const from = shell.vertexCount();
+    draw();
+    warm.push([from, shell.vertexCount()]);
+  };
+  warmRun(() => {
+    for (let k = 0; k < TIERS.n; k++) {
+      const x1 = xf - d * k;
+      const x0 = xf - d * (k + 1);
+      const y1 = topOf(k);
+      const y0 = k === 0 ? 0 : topOf(k - 1);
+      const wood = k % 2 ? PALETTE.timber : 0x7d5d40;
+      quadN(shell, [x0, y1, stand.z0], [x0, y1, stand.z1], [x1, y1, stand.z1], [x1, y1, stand.z0], wood, 1.1, UP); // the seat
+      quadN(shell, [x1, y0, stand.z0], [x1, y0, stand.z1], [x1, y1, stand.z1], [x1, y1, stand.z0], PALETTE.timberDark, 1, [1, 0, 0]); // the riser
+      quadN(shell, [x0, 0, stand.z0], [x1, 0, stand.z0], [x1, y1, stand.z0], [x0, y1, stand.z0], PALETTE.timberDark, 0.85, [0, 0, -1]); // its ends
+      quadN(shell, [x0, 0, stand.z1], [x1, 0, stand.z1], [x1, y1, stand.z1], [x0, y1, stand.z1], PALETTE.timberDark, 0.9, [0, 0, 1]);
+    }
+  });
   writeYardWall(out, { x0: lot.x0, x1: xb, z0: stand.z0, z1: stand.z1 }, { height: ROOF.back - 0.15, seed: seed++ });
   // the roof: a lean-to from the back wall over the front tier
   const rf = xf + ROOF.over; // its front edge
@@ -311,14 +325,14 @@ export function raiseRacecourse(kit, plan) {
   const RT = 0.22; // its thickness
   const roofHex = PALETTE.roofs[1];
   quadN(shell, [lot.x0, ROOF.back, rz0], [lot.x0, ROOF.back, rz1], [rf, ROOF.front, rz1], [rf, ROOF.front, rz0], roofHex, 1, UP);
-  quadN(shell, [lot.x0, ROOF.back - RT, rz0], [lot.x0, ROOF.back - RT, rz1], [rf, ROOF.front - RT, rz1], [rf, ROOF.front - RT, rz0], PALETTE.timber, 0.8, DOWN);
+  warmRun(() => quadN(shell, [lot.x0, ROOF.back - RT, rz0], [lot.x0, ROOF.back - RT, rz1], [rf, ROOF.front - RT, rz1], [rf, ROOF.front - RT, rz0], PALETTE.timber, 0.8, DOWN));
   quadN(shell, [rf, ROOF.front - RT - 0.12, rz0], [rf, ROOF.front - RT - 0.12, rz1], [rf, ROOF.front, rz1], [rf, ROOF.front, rz0], PALETTE.trim, 0.95, [1, 0, 0]); // the fascia
   for (const [z, w] of [[rz0, -1], [rz1, 1]]) {
     quadN(shell, [lot.x0, ROOF.back - RT, z], [rf, ROOF.front - RT, z], [rf, ROOF.front, z], [lot.x0, ROOF.back, z], roofHex, 0.85, [0, 0, w]);
   }
   // its four posts on the front tier (none before the line: the stand's middle is clear)
   for (const pz of [stand.z0 + 0.4, stand.z0 + 10, stand.z1 - 10, stand.z1 - 0.4]) {
-    box(shell, xf - 0.32, xf - 0.12, SEAT_H, roofAt(xf - 0.22) - RT, pz - 0.1, pz + 0.1, PALETTE.timberDark, 'nsew');
+    warmRun(() => box(shell, xf - 0.32, xf - 0.12, SEAT_H, roofAt(xf - 0.22) - RT, pz - 0.1, pz + 0.1, PALETTE.timberDark, 'nsew'));
   }
   // the pennants on the fascia: chevrons and bars, never a cross
   [-16, -10, -4, 4, 10, 16].forEach((dz, i) => {
@@ -451,7 +465,26 @@ export function raiseRacecourse(kit, plan) {
   kit.spot({ id: 'steward', kind: 'race', district: 'race', mx: L.steward.mx, mz: L.steward.mz, radius: NUMBERS.stewardRadius, label: LABELS.steward });
 
   // ---------------------------------------------------------------------------------- the meshes
-  const shellMesh = new THREE.Mesh(joinSoups([shell]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const shellGeo = joinSoups([shell]);
+  const warmMark = new Float32Array(shellGeo.attributes.position.count);
+  for (const [from, to] of warm) warmMark.fill(1, from, to);
+  shellGeo.setAttribute('warm', new THREE.BufferAttribute(warmMark, 1));
+  const shellMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  shellMat.name = 'racecourse-shell';
+  // the night tint: the warm-marked faces give off their own color × uWarm (STAND_GLOW × k); the rest as before
+  const uWarm = { value: new THREE.Color(0, 0, 0) };
+  shellMat.userData.uWarm = uWarm;
+  shellMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uWarm = uWarm;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float warm;\nvarying float vWarm;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\nvWarm = warm;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 uWarm;\nvarying float vWarm;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * uWarm * vWarm;');
+  };
+  shellMat.customProgramCacheKey = () => 'racecourse-warm';
+  const shellMesh = new THREE.Mesh(shellGeo, shellMat);
   shellMesh.name = 'racecourse-shell';
   shellMesh.castShadow = true;
   shellMesh.receiveShadow = true;
@@ -507,7 +540,10 @@ export function raiseRacecourse(kit, plan) {
       kit.add(furnished);
     },
     update() {},
-    setNight() {},
+    setNight(k) {
+      const n = Math.min(1, Math.max(0, Number(k) || 0));
+      uWarm.value.setRGB(STAND_GLOW[0] * n, STAND_GLOW[1] * n, STAND_GLOW[2] * n);
+    },
   };
   return { built, layout: L, counts: { shell: shell.count(), ground: ground.count(), overlay: overlay.count() } };
 }

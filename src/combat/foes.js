@@ -56,7 +56,8 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //             onHit({ open, fromBehind, stunned, art }) — ONCE a swing or cast (its blow token), never for a burn:
 //               open        from its BLOW, hit or miss, for stats.open seconds (no stats.open: never open) —
 //                           not from the end of its windup: a man who only keeps swinging into its windup is
-//                           parried, and its blow lands first (the district join, RULINGS R37: the duel's balance)
+//                           parried, and its blow lands first (the district join, RULINGS R37: the duel's balance);
+//                           a blow or an ART it parries does not throw it back (RULINGS R43: a parried blow is no blow)
 //               fromBehind  struck from more than 100° off its facing
 //               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
 //                           make it flinch: a parried blow is no blow)
@@ -402,7 +403,7 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     return true;
   }
 
-  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back (never by a plain swing it
+  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back (never by a blow or art it
   // parries: below), stunned and slowed as any militiaman, never feared, rooted or burned, never made to flinch (a
   // parried blow is no blow), and no truce is broken. A blow that carries damage tells the ring — once a swing or
   // cast (its token), never a burn's tick (burns never reach a spar foe). Stepped back to guard, it is
@@ -419,13 +420,17 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     const dx = f.x - fromX;
     const dz = f.z - fromZ;
     const d = Math.hypot(dx, dz) || 1;
-    // A plain swing it PARRIES (one that carries damage, from its front, while it is neither open nor stunned) does
-    // not throw it back either: a parried blow is no blow. Otherwise a man who only keeps swinging pushes it out of
-    // its own reach as it winds up (his feet rooted by each swing, its feet still in the windup), its blow falls
-    // short, the window opens on the miss, and his next swing scores: a masher beat rungs 1–3 3–0 untouched (the
-    // district join's check, RULINGS R37). A blow that scores, an art (its row: spent and cooled, never mashed) or
-    // a blow with no damage throws it back as before.
-    const parried = damage > 0 && !info.art && !info.open && !info.fromBehind && !info.stunned;
+    // A blow it PARRIES (one that carries damage, from its front, while it is neither open nor stunned) does not
+    // throw it back: a parried blow is no blow. Otherwise a man who only keeps striking pushes it out of its own
+    // reach as it winds up (his feet rooted by each swing, its feet still in the windup), its blow falls short, the
+    // window opens on the miss, and his next strike scores: a masher beat rungs 1–3 3–0 untouched (the district
+    // join's check, RULINGS R37). An ART is parried as a swing is (RULINGS R43, review gap1-1: a wizard who never
+    // moved and threw Spark whenever he might won rungs 1–4 36–0 untouched, each parried bolt throwing it back), and
+    // every later piece of a cast it parried is parried too (a stone of the Unseen Hand, a cut of the Whirlwind).
+    // What an art does besides (a stun, a slow) it still does: a stunned duelist is open (DESIGN §6). A blow that
+    // scores, or one with no damage, throws it back as before.
+    const parried = (blow && f.parriedBlows?.has(blow)) || (damage > 0 && !info.open && !info.fromBehind && !info.stunned);
+    if (parried && blow) (f.parriedBlows ??= new WeakSet()).add(blow);
     const kb = parried ? 0 : (fx.knock ?? 3) * W.knock;
     f.kbX += (dx / d) * kb;
     f.kbZ += (dz / d) * kb;

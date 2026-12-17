@@ -15,11 +15,14 @@
 //     no spot of the vault; from the vault's stair foot every spot of the vault is reached and nothing outside
 //     it (no walk between the two: the stair is a door told by E); ON HORSEBACK (R10's colliders, a circle of
 //     the horse's own probe) no spot of either room is reached from the street;
-//   · PEOPLE: made one an update once he is near, none far; never more than 5 shown in the bar room or 6 in the
+//   · PEOPLE: made one an update once he is near, none far; never more than 8 shown in the bar room (5 by day; the
+//     night's 3 drinkers 18:00–02:00, their chairs' 'sit' spots off and none sat on him: R43 5-9) or 6 in the
 //     vault (the duelist counted), never both rooms' at once, all hidden beyond 60;
 //   · THE GATE by every rank (the levels-short line counted right, the one-level line, the title not yet won),
-//     the first pass making him a member (one commit), a fade and then the stair foot; the foot back up;
+//     the first pass making him a member (one commit) — a Knight, a Lord and a King each welcomed in their own
+//     words (R43 owner-6) — a fade and then the stair foot; the foot back up;
 //   · THE BAR: an ale (4 coins, nothing else in the save moves), the reply greyed when he is short, the patrons;
+//     every line with a priced reply said `deliberate` (none lit by default: R43 4-2);
 //   · THE TABLE: the hush ONCE a day for a Lord and a King, with and without a name, never for a Knight; the
 //     gossip by the date (the same date the same lines; a Lord's teased); a toast, the dice (by date), the boast
 //     (none, short, a 200-letter deed cut at a word to ≤ 118);
@@ -29,16 +32,23 @@
 //     as play roots him), a slow but patient fighter wins rung 1 untouched;
 //     parried swings, every Nth one scoring with a blade (gear's N), every Mth blow turned by armor
 //     (gear's M); the same chance replays the same bout event for event; the fifth rung's feint; engines refused
-//     with the ring's line and nothing spent; a shout scores nothing;
+//     with the ring's line and nothing spent; a shout scores nothing; THE START (R43 gap1-3): both safe while the
+//     screen lifts (the glue's LIFT_AFTER and ui.css's #fade read from their files), the duelist on guard — no
+//     step in, no windup, a touch then scores nothing; AN ART PARRIED AS A SWING (R43 gap1-1): no throw from a
+//     parried art nor from the later pieces of its cast, a new cast on it stunned scoring; the Spark masher (a
+//     wand, rooted) loses or scrapes rungs 2–5; only steel counts toward the blade's N (a parried spell does not);
 //   · THE DUEL BY A HUMAN HAND (R38; PEOPLE): the club's own friendly bouts fought by scripts/bench/duel-hand.mjs
 //     (the real player.js by keys, a double tap and F; he sees the duelist 0, 120, 200 or 250 ms late; no block in
 //     the game) on every rung over three dates: rungs 1–3 won every time at 250 ms, rung 4 most times, rung 5 at
-//     least one bout in three at 200–250 ms; none cut short by the floor; the table printed;
+//     least one bout in three at 200–250 ms; none cut short by the floor; the table printed — his keys taken up
+//     when the game gives them back (LIFT_AFTER after the fade), not later;
 //   · THE LADDER: once a day; the stake taken before the first blow, at evens through the ONE purse (a part paid,
 //     and past the purse the ribbon and the stewards' line); a loss keeps it; the armor granted ONCE with ONE
 //     commit('gear'); after a reload the stake back, and the armor handed over when `beaten` and no armor;
-//     friendly bouts free; every cut-short path (off the floor, abortAll, mid-fade, a reload with a stake open)
-//     gives the stake back and leaves the try used; abort leaves no timer of the club's;
+//     friendly bouts cost no coins; the stake asked for as the purse stands (as much again; up to what it still
+//     holds; the ribbon when it is spent: R43 economy-3); every cut-short path (off the floor, abortAll,
+//     mid-fade, a reload with a stake open — and a toast then: R43 4-3) gives the stake back and leaves the try
+//     used; abort leaves no timer of the club's;
 //   · the knights' show bout (and never under quiet), vet() refusing junk, the test world's row `club`, dispose.
 // The save's clock is held at 2026-12-07 13:00 (as the other benches hold it); the city's clock is the game's,
 // set by hand. Runs in about ten seconds.
@@ -132,7 +142,20 @@ const mapOf = (p) => {
   ];
   for (const r of replies) want(checkLine(r, { max: 60 }).length === 0, `the reply or label “${r}” is over 60 letters or breaks the words rule`);
   want(js(NUMBERS.stakes) === js([0, 5, 10, 15]) && NUMBERS.touches === 3 && NUMBERS.price === 4 && NUMBERS.ladderPerDay === 1, `the numbers are ${js(NUMBERS)}`);
-  want(NUMBERS.figures.bar === 5 && NUMBERS.figures.vault === 6, `the figure ceilings are ${js(NUMBERS.figures)} (5 in the bar room, 6 in the vault: RULINGS R22)`);
+  want(NUMBERS.figures.bar === 8 && NUMBERS.figures.vault === 6, `the figure ceilings are ${js(NUMBERS.figures)} (8 in the bar room — 5 by day and the night's 3 drinkers — and 6 in the vault: RULINGS R22, R43 5-9)`);
+  want(NUMBERS.drinkers && NUMBERS.drinkers.from >= 17 && NUMBERS.drinkers.from <= 21 && NUMBERS.drinkers.to >= 0 && NUMBERS.drinkers.to <= 3, `the night's drinkers' hours are ${js(NUMBERS.drinkers)} (in the evening, gone in the small hours)`);
+  // (RULINGS R43, review owner-6) Garth welcomes each rank in its own words: a Lord or a King is no "A knight!"
+  const W = BAR.doorman.welcome;
+  want(W && new Set([W.knight, W.lord, W.king]).size === 3 && /knight/i.test(W.knight) && !/knight/i.test(W.lord) && !/knight/i.test(W.king) && /lord/i.test(W.lord) && /majesty|king/i.test(W.king), `Garth's welcomes by rank: ${js(W)}`);
+  want(CLUB.welcomeFor?.(2) === W.knight && CLUB.welcomeFor?.(3) === W.lord && CLUB.welcomeFor?.(4) === W.king && CLUB.welcomeFor?.(5) === W.king, 'welcomeFor does not pick each rank its own words');
+  // (RULINGS R43, review gap1-1) the ring's words say what it allows: steel and spells, no engines; and that a spell
+  // is parried as a blow is; (gap2-2) friendly bouts cost no coins and the words never say they are free of all cost
+  for (const l of [BOUT.refusal, CHALLENGE.rules.join(' ')]) want(/steel and spells/i.test(l) && /engines/i.test(l) && !/hands and steel/i.test(l), `the ring's words do not say what it allows: “${l}”`);
+  want(CHALLENGE.rules.some((l) => /spell/i.test(l) && /parr/i.test(l)), 'the rules do not say a spell is parried as a blow is');
+  const friendlyWords = [CHALLENGE.doneToday, ...CHALLENGE.rules];
+  want(friendlyWords.every((l) => !/\bfree\b/i.test(l)) && /no coins/i.test(CHALLENGE.doneToday) && /gear/i.test(CHALLENGE.doneToday) && CHALLENGE.rules.some((l) => /gear/i.test(l) && /parried/i.test(l) && /blade/i.test(l) && /armor/i.test(l)), `the friendly bouts' words: “${CHALLENGE.doneToday}” / ${js(CHALLENGE.rules)} (no coins, but the gear wears: a parried blow dulls the blade, his blows dent the armor)`);
+  // (RULINGS R43, review economy-3) the stake's two other asks: the purse spent (a ribbon, no more) and part spent
+  want(/ribbon/i.test(CHALLENGE.stakeSpent ?? '') && !/as much again/i.test(CHALLENGE.stakeSpent ?? '') && String(CHALLENGE.stakeShort ?? '').includes('{n}') && /as much again/i.test(CHALLENGE.stake), `the stake's asks: ${js([CHALLENGE.stake, CHALLENGE.stakeShort, CHALLENGE.stakeSpent])}`);
   // DESIGN §6's rungs as a human hand tuned them (RULINGS R38): rung 4's window 0.5 → 0.6, rung 5's windup 0.4 → 0.38
   // and its window 0.4 → 0.6 (THE DUEL BY A HUMAN HAND below, and spar.node.mjs)
   const DESIGN6 = [
@@ -423,7 +446,7 @@ const box = {
     want(typeof who === 'string' && who.length > 0, `a line was said by no one: “${text}”`);
     const rs = replies ? replies.map((r) => (typeof r === 'string' ? { text: r } : r)) : null;
     for (const r of rs ?? []) want(checkLine(r.text, { max: 60 }).length === 0, `a reply “${r.text}”: ${checkLine(r.text, { max: 60 })}`);
-    seen.said.push({ who, text, replies: rs });
+    seen.said.push({ who, text, replies: rs, deliberate: o.deliberate === true });
     if (!rs) return undefined;
     let i = picks.length ? picks.shift() : rs.findIndex((r) => !r.off);
     if (rs[i]?.off) {
@@ -458,8 +481,9 @@ const game = {
   foes,
   arts,
   ascent,
-  hour: () => clockNow.getHours(),
+  hour: () => 13, // (the SKY's hour, held as the smoke's ?hour=13 holds it: the city's hours are ctx.clock()'s)
   clock: () => clockNow,
+  today: () => todayStr(clockNow), // (the city's day: the real date in play, R43; this stood-in game walks its own)
   facts: () => facts,
   openPanel: () => false,
   addCommands: (rows) => seen.added.push(...rows),
@@ -566,7 +590,7 @@ setRank('Knight');
   };
   put(M.street);
   await run(1, watch);
-  want(club.state().made === 10, `by the door ${club.state().made} people were made (10: one an update)`);
+  want(club.state().made === 13, `by the door ${club.state().made} people were made (13: one an update — the night's three drinkers too)`);
   for (const m of ['barIn', 'bar', 'up', 'stairHead']) {
     put(M[m]);
     await run(0.5, watch);
@@ -579,11 +603,45 @@ setRank('Knight');
     put(spotOf(id));
     await run(0.4, watch);
   }
-  want(worst.bar <= 5 && worst.vault <= 6 && worst.both === 0, `the most shown: ${js(worst)} (≤ 5 in the bar room, ≤ 6 in the vault, never both)`);
+  want(worst.bar <= 8 && worst.vault <= 6 && worst.both === 0, `the most shown: ${js(worst)} (≤ 8 in the bar room at night, ≤ 6 in the vault, never both)`);
+  // THE NIGHT'S DRINKERS (RULINGS R43, review 5-9): three more in the bar room from NUMBERS.drinkers.from, seated at
+  // their chairs (those chairs' 'sit' spots off while they sit there), none by day; never more than 8 shown there
+  const drinkerSeats = site.places.drinkerSeats ?? [];
+  want(drinkerSeats.length === 3, `the bar site hands ${drinkerSeats.length} drinkers' seats (3)`);
+  const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z) < 0.05;
+  const chairs = site.spots.filter((x) => x.kind === 'sit' && drinkerSeats.some((d) => near(d, x.seat)));
+  want(chairs.length === 3 && chairs.every((x) => x.id.startsWith('bar-seat')), `the drinkers' chairs are the bar room's ${chairs.map((x) => x.id)} (3 'bar-seat' spots)`);
+  const drinkersShown = () => club.state().drinkers ?? -1;
+  const atHour = async (h) => {
+    clockNow = new RealDate(2026, 5, 3, h, 20, 0);
+    put(M.bar);
+    await run(0.5, watch);
+    return { shown: club.state().shown.bar, drinkers: drinkersShown(), off: chairs.filter((x) => x.off).length };
+  };
+  const nightAt = await atHour(20);
+  want(nightAt.drinkers === 3 && nightAt.shown === 8 && nightAt.off === 3, `at 20:20 in the bar: ${js(nightAt)} (8 shown, the 3 drinkers among them, their 3 chairs off)`);
+  const lateAt = await atHour(1);
+  want(lateAt.drinkers === 3 && lateAt.shown === 8, `at 01:20 in the bar: ${js(lateAt)} (the drinkers still in)`);
+  for (const h of [3, 9, 13, 17]) {
+    const dayAt = await atHour(h);
+    want(dayAt.drinkers === 0 && dayAt.shown === 5 && dayAt.off === 0, `at ${h}:20 in the bar: ${js(dayAt)} (5 shown, no drinker, their chairs free)`);
+  }
+  // he sits in a drinker's chair by day and stays into the night: no drinker sits on him
+  clockNow = new RealDate(2026, 5, 3, 17, 50, 0);
+  if (chairs.length) await press(chairs[0].id);
+  want(chairs.length && ctx.seated() === chairs[0].seat, `he did not sit in the drinker's chair ${chairs[0]?.id} by day`);
+  clockNow = new RealDate(2026, 5, 3, 19, 0, 0);
+  await run(0.5, watch);
+  want(drinkersShown() === 2 && club.state().shown.bar === 7, `seated in a drinker's chair at night: ${drinkersShown()} drinkers and ${club.state().shown.bar} shown (2 and 7: his chair's drinker stays away)`);
+  player.leaveDesk?.();
+  await run(0.5, watch);
+  want(ctx.seated() === null && drinkersShown() === 3, `stood up at night: seated ${!!ctx.seated()}, ${drinkersShown()} drinkers`);
+  clockNow = new RealDate(2026, 5, 3, 20, 0, 0);
+  want(worst.bar <= 8 && worst.both === 0, `the most shown in the bar room: ${worst.bar} (≤ 8)`);
   put(LAYOUT.playerSpawn);
   await run(0.3);
   want(club.state().shown.bar === 0 && club.state().shown.vault === 0, `far away ${js(club.state().shown)} are still shown`);
-  say(`people: made one an update once he is near (10), at most ${worst.bar} shown in the bar room and ${worst.vault} in the vault, never both`);
+  say(`people: made one an update once he is near (13), at most ${worst.bar} shown in the bar room (5 by day, 8 with the night's drinkers, 18:00–02:00) and ${worst.vault} in the vault, never both; a drinker's chair off while he sits there, and never sat on him`);
 }
 
 // ================================================================ THE GATE, by every rank
@@ -611,7 +669,7 @@ setRank('Knight');
   await press('stairhead');
   await run(1.3);
   const t = textsSince(n);
-  want(t[0] === BAR.doorman.welcome && t[1] === BAR.doorman.welcome2, `a Knight was told ${js(t)}`);
+  want(t[0] === BAR.doorman.welcome.knight && t[1] === BAR.doorman.welcome2, `a Knight was told ${js(t)}`);
   want(sec().member === true && js(seen.commits.slice(c0)) === js(['martia']), `a Knight's first pass: member ${sec().member}, commits ${js(seen.commits.slice(c0))}`);
   want(roomHim() === ROOMS.vault && Math.hypot(player.pos.x - M.down.x, player.pos.z - M.down.z) < 0.05 && seen.dims.slice(d0).includes(true), `a Knight was not taken down in the dark (in ${roomHim()})`);
   want(only(diff(before, copy()), ['martia.club']).length === 0, `the first pass changed ${only(diff(before, copy()), ['martia.club'])}`);
@@ -624,7 +682,20 @@ setRank('Knight');
   await run(1.3);
   want(seen.said.length === n2 && roomHim() === ROOMS.vault, 'a member was talked to at the door, or not taken down');
   want(club.state().timers === 0 && !club.state().trip, 'a timer or a trip is left after the stair');
-  say('the gate: a Peasant told the levels he lacks, a Squire one short, a Squire with the levels and not the title, a Knight made a member once and taken down; the stair both ways');
+  // a Lord's first pass and a King's: each welcomed in its own rank's words (RULINGS R43, review owner-6)
+  for (const [rank, line] of [['Lord', BAR.doorman.welcome.lord], ['King', BAR.doorman.welcome.king]]) {
+    ctx.moveTo(M.up);
+    await run(0.3);
+    delete sec().member;
+    setRank(rank);
+    const k = seen.said.length;
+    await press('stairhead');
+    await run(1.3);
+    const heard = textsSince(k);
+    want(heard[0] === line && heard[1] === BAR.doorman.welcome2 && !/knight/i.test(heard[0]) && sec().member === true && roomHim() === ROOMS.vault, `a ${rank}'s first pass: told ${js(heard)}, member ${sec().member}, in ${roomHim()}`);
+  }
+  setRank('Knight');
+  say('the gate: a Peasant told the levels he lacks, a Squire one short, a Squire with the levels and not the title, a Knight made a member once and taken down, a Lord and a King each welcomed in their own words; the stair both ways');
 }
 
 // ================================================================ THE BAR: an ale, the reply greyed when short, the patrons
@@ -637,6 +708,8 @@ setRank('Knight');
   let n = seen.said.length;
   await press('barkeep');
   want(textsSince(n).join('|') === [BAR.barkeep.hello, BAR.barkeep.ale].join('|') && st.coins === 46, `an ale: ${js(textsSince(n))}, coins ${st.coins}`);
+  // (RULINGS R43, review 4-2) the priced replies are never lit by default: a quick E buys nothing
+  want(saidSince(n)[0].deliberate === true && saidSince(n)[0].replies.some((r) => r.price > 0), `Alys's priced replies were not said deliberate: ${js(saidSince(n)[0])}`);
   const changed = only(diff(before, copy()), ['coins', /^met/, /^people/]);
   want(changed.length === 0, `an ale changed ${changed}`);
   st.coins = 3;
@@ -885,6 +958,123 @@ const trainingWas = st.training ? JSON.parse(JSON.stringify(st.training)) : null
 const evs = (L) => L.events.map((e) => e[1]).filter((e) => !e.endsWith('-safe'));
 let figuresWorst = 0;
 
+// the screen's lift after a fade, as the game times it: the glue holds the dark LIFT_AFTER seconds after the last fade
+// with his keys taken (src/martia/martia.js), then the dark fades up over ui.css's #fade transition
+const LIFT = Number(/const LIFT_AFTER = ([\d.]+)/.exec(readFileSync(path.join(ROOT, 'src/martia/martia.js'), 'utf8'))?.[1]);
+const FADE_UP = Number(/#fade\s*\{[^}]*transition:\s*opacity\s+([\d.]+)s/.exec(readFileSync(path.join(ROOT, 'src/ui/ui.css'), 'utf8'))?.[1]);
+want(LIFT > 0 && LIFT < 1 && FADE_UP > 0 && FADE_UP < 2, `the lift could not be read: held ${LIFT} s, faded up over ${FADE_UP} s`);
+
+// ---------------------------------------------------------------- the bout's start: both safe while the screen lifts
+// (RULINGS R43, review gap1-3) the bout begins in the dark: his keys come back LIFT seconds later and the screen is
+// clear LIFT + FADE_UP seconds later. Until then both are untouchable and the duelist stands on guard, facing him:
+// it takes no step toward him and winds up no blow, and a touch scores nothing.
+{
+  ctx.moveTo(M.down);
+  await run(0.3);
+  const clear = LIFT + FADE_UP;
+  const starts = [];
+  for (const r of [1, 5]) {
+    command('duel', r);
+    want(await untilOn(), `a friendly bout at rung ${r} did not begin`);
+    const b0 = club.state().bout;
+    const f = duelist();
+    const d0 = Math.hypot(player.pos.x - f.x, player.pos.z - f.z);
+    let nearest = d0;
+    let busy = 0;
+    let tried = false;
+    let t = 0;
+    await run(clear, () => {
+      t += DT;
+      const g = duelist();
+      if (!g) return;
+      nearest = Math.min(nearest, Math.hypot(player.pos.x - g.x, player.pos.z - g.z));
+      if (g.state === 'windup' || g.state === 'strike' || g.state === 'charge') busy += 1;
+      // a touch on it as the screen lifts (the spar hook as foes.js calls it: open, from its front)
+      if (!tried && t >= LIFT + 0.05) {
+        tried = true;
+        g.target.spar.onHit({ open: true, fromBehind: false, stunned: false, art: null });
+      }
+    });
+    const b1 = club.state().bout;
+    starts.push(`rung ${r}: safe ${b0.safe} s, ${d0.toFixed(2)} → nearest ${nearest.toFixed(2)}, ${busy} busy frames, ${b1?.me ?? '?'} touches`);
+    want(b0.safe >= clear, `rung ${r}: the bout began with ${b0.safe} s safe, not the ${clear} s the screen takes to lift`);
+    want(busy === 0 && nearest >= d0 - 0.05, `rung ${r}: while the screen lifted the duelist closed ${(d0 - nearest).toFixed(2)} and wound up ${busy} frames`);
+    want(b1 && b1.me === 0 && b1.foe === 0 && b1.phase === 'on', `rung ${r}: a touch as the screen lifted scored (${js(b1)})`);
+    club.abort('bench');
+    await run(0.2);
+    want(club.state().last.events.some((e) => e[1] === 'hit-safe') && !club.state().last.events.some((e) => /^(me|foe):/.test(e[1])), `rung ${r}: the touch as the screen lifted was not taken as safe: ${js(club.state().last.events)}`);
+  }
+  say(`the start: both safe while the screen lifts (${LIFT} s held dark, then ${FADE_UP} s up): ${starts.join('; ')}`);
+}
+
+// ---------------------------------------------------------------- an art is parried as a swing is (R43, gap1-1)
+// foes.js sparHit: an art it parries (from its front, neither open nor stunned) throws it back no more than a parried
+// swing does, and nor does any later piece of that same cast (its token), stunned by it or not; an art that scores
+// (a new cast while it is stunned) throws it as before. And a wizard who never moves and throws Spark whenever he
+// may (F with a wand in hand) loses or scrapes rungs 2–5, as the plain masher does (R37).
+{
+  ctx.moveTo(M.down);
+  await run(0.3);
+  player.ghost = true; // (its blows land on nothing: only his are tried)
+  command('duel', 1);
+  want(await untilOn(), 'a friendly bout at rung 1 did not begin');
+  await run(NUMBERS.untouchable + 0.2); // (past the start's guard)
+  const f = duelist();
+  const tok = (id) => ({ art: id ? PATHS.artById(id) : null, focus: false, worn: false });
+  const front = () => ({ x: f.x + Math.sin(f.facing) * 1.5, z: f.z + Math.cos(f.facing) * 1.5 });
+  const blowAt = (damage, fx, t) => {
+    f.kbX = 0;
+    f.kbZ = 0;
+    const p = front();
+    const landed = f.target.hit(damage, p.x, p.z, fx, t);
+    return { landed, kb: Math.hypot(f.kbX, f.kbZ), stun: f.stun };
+  };
+  f.openLeft = 0;
+  f.stun = 0;
+  f.guardLeft = 0;
+  const swing = blowAt(1, { knock: 3 }, tok(null));
+  const grasp = tok('grasp'); // (three stones a cast, each knock 4 and stun 0.4: paths.js)
+  const first = blowAt(3.2, { knock: 4, stun: 0.4 }, grasp);
+  const second = blowAt(3.2, { knock: 4, stun: 0.4 }, grasp); // (the next stone of the same cast: it is stunned now)
+  const b = club.state().bout;
+  const spark = blowAt(2.2, {}, tok('spark')); // (a new cast while it is stunned: open — it scores, and throws it)
+  const b2 = club.state().bout;
+  want(swing.landed && swing.kb === 0, `a parried swing threw it ${swing.kb}`);
+  want(first.landed && first.kb === 0 && first.stun > 0, `a parried art threw it ${first.kb.toFixed(2)} (stun ${first.stun})`);
+  want(second.landed && second.kb === 0, `the next stone of a parried cast, it stunned, threw it ${second.kb.toFixed(2)}`);
+  want(b && b.me === 0 && b2 && b2.me === 1 && spark.kb > 0, `the parried art scored (${b?.me}), or a new cast on it stunned did not (${b2?.me}, thrown ${spark.kb.toFixed(2)})`);
+  club.abort('bench');
+  await run(0.2);
+  player.ghost = false;
+  // the Spark masher: a wand in hand, rooted where the bout set him, F (the Spark) whenever he may, open or not
+  setTraining('wizard', { firebolt: 'x' });
+  st.training.focus = 'wand';
+  S.commit('training');
+  const spm = [];
+  for (let r = 2; r <= 5; r++) {
+    arts.reset();
+    command('duel', r);
+    await untilOn();
+    let L = null;
+    await run(90, () => {
+      const g = duelist();
+      const bb = club.state().bout;
+      if (!g || !bb) return false;
+      look(g.x, g.z);
+      if (arts.refusal(PATHS.artById('spark')) === '') arts.attack();
+      return undefined;
+    });
+    await run(0.1);
+    L = club.state().last;
+    spm.push(`${r}:${L.result} ${L.me}-${L.foe}`);
+    want(L.result === 'loss' || (L.result === 'win' && L.foe >= 2), `the Spark masher at rung ${r} won ${L.me}–${L.foe} (R37, R43: he must lose or scrape it): ${js(evs(L))}`);
+  }
+  setTraining(null);
+  if (trainingWas) st.training = trainingWas;
+  arts.reset();
+  say(`an art parried as a swing: a parried swing, art and its next piece throw it 0, a new cast on it stunned scores; the Spark masher (a wand, rooted): ${spm.join(', ')}`);
+}
+
 // ---------------------------------------------------------------- the bout's rules, in friendly bouts
 {
   ctx.moveTo(M.down);
@@ -1038,7 +1228,7 @@ let handNote = '';
     keys([]);
     command('duel', r);
     want(await untilOn(), `a friendly bout at rung ${r} did not begin (the hand at ${reaction * 1000} ms)`);
-    await run(0.6); // (the keys back after the fade, his body at rest)
+    await run(LIFT); // (his keys back as the glue gives them back, LIFT after the fade — the duelist on guard till the screen is clear)
     const hand = makeHand({ reaction, rng: makeRng(0x4a7d + day * 131 + r * 17 + Math.round(reaction * 1000)), ring: { x: RING.x, z: RING.z, r: floor } });
     let t = 0;
     for (let k = 0; k < 150 / HDT; k++) {
@@ -1119,6 +1309,33 @@ let handNote = '';
   const firstBreak = e.indexOf('me:break');
   want(firstBreak >= 1 && e.slice(0, firstBreak).filter((x) => x === 'parried').length === 1, `with a blade of N ${N} and ${N - 2} parried before, the second parried blow did not score: ${js(e)}`);
   want(seen.captions.includes(BOUT.parryBreak), 'the parry-break line was not said');
+  // (RULINGS R43, gap1-1) only STEEL wears through his guard: a spell he throws (Wild Bolt) is parried and counts
+  // nothing toward N; a swing counts, and so does an art his blade delivers (the Lunge: a piece marked `weapon`)
+  {
+    player.ghost = true;
+    command('duel', 1);
+    want(await untilOn(), 'a friendly bout at rung 1 did not begin');
+    await run(NUMBERS.untouchable + 0.2);
+    const g = duelist();
+    g.openLeft = 0;
+    g.stun = 0;
+    g.guardLeft = 0;
+    const at = { x: g.x + Math.sin(g.facing) * 1.5, z: g.z + Math.cos(g.facing) * 1.5 };
+    const tok = (id) => ({ art: id ? PATHS.artById(id) : null, focus: false, worn: false });
+    sec().parried = 1;
+    g.target.hit(4, at.x, at.z, { knock: 2 }, tok('wild'));
+    const afterSpell = sec().parried;
+    g.target.hit(1, at.x, at.z, { knock: 3 }, tok(null));
+    const afterSwing = sec().parried;
+    g.target.hit(1.6, at.x, at.z, { knock: 3 }, tok('lunge'));
+    const afterLunge = sec().parried;
+    const bb = club.state().bout;
+    club.abort('bench');
+    await run(0.2);
+    player.ghost = false;
+    want(afterSpell === 1 && afterSwing === 2 && afterLunge === 3 && bb && bb.me === 0, `with a blade of N ${N}, parried counted from 1: after a Wild Bolt ${afterSpell} (1), a swing ${afterSwing} (2), a Lunge ${afterLunge} (3); touches ${bb?.me}`);
+    sec().parried = 0;
+  }
   // armor: every Mth blow on him turned
   st.gear = gear0;
   st.chest = chest0;
@@ -1179,7 +1396,13 @@ async function ladderDay(k, { stake, way, purseUsed = 0, rules = false }) {
   const n = await challenge('ladder', { stake, rules });
   const t = textsSince(n);
   const rung = (sec().rung ?? 0) + 1;
-  want(t.includes(CHALLENGE.stake) && t.at(-1) === CHALLENGE.ready.replace('{knight}', KNIGHTS[rung - 2 < 0 ? 0 : rung - 1].short), `the ladder talk at rung ${rung}: ${js(t)}`);
+  // (RULINGS R43, review economy-3) the stake is asked for as the purse stands: "as much again" with the purse
+  // whole, what it can still pay when it holds less than the top stake, and the ribbon when it is spent
+  const left = ctx.state.purseLeft();
+  const ask = left <= 0 ? CHALLENGE.stakeSpent ?? '' : left < Math.max(...NUMBERS.stakes) ? String(CHALLENGE.stakeShort ?? '').replace('{n}', String(left)) : CHALLENGE.stake;
+  want(t.includes(ask) && t.at(-1) === CHALLENGE.ready.replace('{knight}', KNIGHTS[rung - 2 < 0 ? 0 : rung - 1].short), `the ladder talk at rung ${rung} with ${left} left in the purse: ${js(t)} (the ask: “${ask}”)`);
+  const asked = saidSince(n).find((x) => x.text === ask);
+  want(asked && asked.deliberate === true, `the stake was asked for without deliberate (a quick E would stake): ${js(asked)}`);
   want(st.coins === coins - stake && (stake === 0 ? !sec().open : js(sec().open) === js({ coins: stake, date: today() })) && triesLeft() === 0, `the stake ${stake} was not taken before the first blow (coins ${coins} → ${st.coins}, open ${js(sec().open)}, tries left ${triesLeft()})`);
   const L = await fight(way, 90, () => (figuresWorst = Math.max(figuresWorst, club.state().shown.vault)));
   await run(12); // (the lines after it, one after another: 2.6 s apart)
@@ -1205,10 +1428,12 @@ async function ladderDay(k, { stake, way, purseUsed = 0, rules = false }) {
   want(cap.includes(BOUT.loss.replace('{knight}', KNIGHTS[1].short)) && cap.includes(BOUT.ladderLoss.replace('{knight}', KNIGHTS[1].short)), `rung 2's lines: ${js(cap)}`);
   // DAY 2: 25 of the purse already paid by another game: rung 2 at 15 won pays the stake back and 5
   r = await ladderDay(2, { stake: 15, way: 'skilled', purseUsed: 25 });
+  want(r.t.includes(String(CHALLENGE.stakeShort ?? '').replace('{n}', '5')) && !r.t.includes(CHALLENGE.stake), `with 5 left in the purse the stake was asked as ${js(r.t)}`);
   const coins2 = r.coins;
   want(r.L.result === 'win' && st.coins === coins2 + 5 && r.L.paid === 5 && captionsSince(r.k0).includes(BOUT.paidPart.replace('{n}', '5')) && ctx.state.purseLeft() === 0, `rung 2 at 15 with 5 left in the purse: coins ${coins2} → ${st.coins}, paid ${r.L.paid}`);
   // DAY 3: the purse spent: rung 3 at 10 won gives the stake back, the ribbon and the stewards' line
   r = await ladderDay(3, { stake: 10, way: 'skilled', purseUsed: 30 });
+  want(r.t.includes(CHALLENGE.stakeSpent) && !r.t.includes(CHALLENGE.stake), `with the purse spent the stake was asked as ${js(r.t)}`);
   cap = captionsSince(r.k0);
   want(r.L.result === 'win' && st.coins === r.coins && r.L.paid === 0 && r.L.ribbon && cap.includes(BOUT.back) && cap.includes(BOUT.ribbon) && cap.includes(BOUT.stewards), `rung 3 past the purse: coins ${r.coins} → ${st.coins}, ${js(cap)}`);
   // DAY 4: rung 4 at no stake: nothing moves but the ladder
@@ -1284,8 +1509,11 @@ async function ladderDay(k, { stake, way, purseUsed = 0, rules = false }) {
   S.commitMartia('martia');
   const coins = st.coins;
   const c0 = seen.commits.length;
+  const t0 = seen.toasts.length;
   club.abort('reload');
   want(st.coins === coins + 10 && !sec().open && js(seen.commits.slice(c0)) === js(['martia']), `a reload with 10 in hand: coins ${coins} → ${st.coins}, open ${js(sec().open)}, commits ${js(seen.commits.slice(c0))}`);
+  // (RULINGS R43, review 4-3) …and he is told so, once
+  want(js(seen.toasts.slice(t0)) === js([String(BOUT.reloadStake ?? '').replace('{n}', '10')]), `a reload with 10 in hand told him ${js(seen.toasts.slice(t0))}`);
   // too tired: nothing; too poor for a stake: greyed
   clockNow = DAY(13);
   st.stamina.current = NUMBERS.minStamina - 1;
@@ -1397,6 +1625,12 @@ async function ladderDay(k, { stake, way, purseUsed = 0, rules = false }) {
 
 // ---------------------------------------------------------------- THE FIGURES in the vault, the duelist counted
 want(figuresWorst <= NUMBERS.figures.vault, `at worst ${figuresWorst} figures were shown in the vault (≤ ${NUMBERS.figures.vault}, the duelist counted)`);
+// (RULINGS R43, review 4-2) every line said with a priced reply was said deliberate: none lit by default, so a quick
+// E never buys or stakes
+{
+  const priced = seen.said.filter((x) => x.replies?.some((r) => r.price > 0));
+  want(priced.length >= 6 && priced.every((x) => x.deliberate), `${priced.filter((x) => !x.deliberate).length} of ${priced.length} lines with a priced reply were not deliberate: ${js(priced.filter((x) => !x.deliberate).map((x) => x.text))}`);
+}
 
 // ---------------------------------------------------------------- vet(): its own section and nothing else
 {

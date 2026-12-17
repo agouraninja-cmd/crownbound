@@ -26,12 +26,15 @@
 //     XP, streak, stamina); refused, with the reason, to a man short of coins or of rank, and changing nothing;
 //     nothing above rare has a Buy row; barding without a horse: no rows, the line to Hugh, and the refusal; a piece
 //     owned is marked his, with Wear (no second sale — his old soft-steel blade of a form he owns counts, by
-//     Buy and by re-forge: the checker's, R32); wear, put by and re-forge; a won piece in Your gear, never
+//     Buy and by re-forge: the checker's, R32); his old blade is one blade, used once (economy-1, R43): kept as a
+//     row when another is bought, never put by, never back to re-forge twice; "an aluminum sword" (economy-4); the
+//     Buy tab says gear "matters" (owner-12); wear, put by and re-forge; a won piece in Your gear, never
 //     re-forged; the panel's text for a save with no gear, on every tab, through checkLine;
 //   · SHARPEN AND MEND change exactly sharp / cond and the coins; THE GRINDSTONE takes the coins and hones ONLY as
 //     its 3 seconds end, and cut short at any moment before (walking off, abort for every reason) changes nothing;
 //     refused at E with the reason (no blade, keen, coins); his old blade honed (its row written);
-//   · THE TEST POST is among the Ascension's targets: a plain swing and an art strike it, a number is shown (the
+//   · THE TEST POST has no bar across it (the review's rules-1: none of its pieces is a bar; a round shield on its
+//     face), and is among the Ascension's targets: a plain swing and an art strike it, a number is shown (the
 //     Ascension's own), no wear is counted, the save is untouched; it rocks and settles; after dispose() it is gone;
 //   · THE TEST WORLD'S ROW `smith`: go, give, dull, dent, won change only what GEAR's functions change, each with
 //     ONE commit 'gear'; a piece that does not exist, nothing worn, a word unknown: `fail`;
@@ -134,6 +137,8 @@ const onlyIn = (paths, allowed) => paths.filter((p) => !allowed.some((a) => p ==
   }
   for (const r of [W.showWork, W.testBlade, W.notNow]) want(checkLine(r, { max: 60 }).length === 0, `the reply “${r}” is over 60 letters or faulted`);
   want(DATA.figures.max === 2, `the smith's figure ceiling is ${DATA.figures.max}, not 2 (R22)`);
+  // (the owner's word, the review's owner-12: gear MATTERS in the work, it does not "tell")
+  want(/\bmatters\b/.test(P.where) && /\bmatters\b/.test(P.blades) && !/\btells?\b/.test(`${P.where} ${P.blades}`), `the Buy tab's lines: “${P.where}” · “${P.blades}”`);
   want(DATA.grind.seconds === 3, `the grindstone's act is ${DATA.grind.seconds} s, not 3`);
   want(DATA.hours.abedFrom === 20 && DATA.hours.abedTo === 8, 'the smith is not abed 20–8');
   want(DATA.ath.every((r, i) => i === 0 || r.below > DATA.ath[i - 1].below) && DATA.ath.at(-1).below === Infinity, 'the Athleticism rows are not in order, or the last is not for every level');
@@ -742,9 +747,10 @@ const KING = { rank: 'King', horse: { name: 'Bess', boughtOn: '2026-01-01' } };
   const b = snap();
   const r = d.buy('barding', 'bronze');
   want(!r.ok && r.text === DATA.told.why.horse && /Hugh/.test(r.text) && diffPaths(b, snap()).length === 0, `barding with no horse: ${js(r)}`);
-  // THE PEDDLER'S BLADE (the checker's, R32): a form he owns is soft steel while no row of his is worn in its slot,
-  // so a soft-steel blade of it is never sold to him again (2,500 coins for what the grindstone does for 15), nor
-  // re-forged into; it is marked his, worn — or, with another metal worn, his with Wear (the other put by)
+  // HIS OLD BLADE (the checker's, R32; the review's economy-1, RULINGS R43): a form he owns with no row of its slot is
+  // his old soft-steel blade, so a soft-steel blade of it is never sold to him again (2,500 coins for what the
+  // grindstone does for 15), nor re-forged into. Another bought over it KEEPS it as a row of his (soft steel, dull,
+  // Wear), never a blade that comes back: a blade is never put by, so no soft steel reappears to re-forge or hone.
   for (const [slot, rank] of [['sword', 'Knight'], ['mace', 'Lord']]) {
     setSave({ rank, coins: 99999, shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
     let row = d.view().buy.find((x) => x.slot === slot).rows.find((x) => x.mat === 'soft-steel');
@@ -753,18 +759,26 @@ const KING = { rank: 'King', horse: { name: 'Bess', boughtOn: '2026-01-01' } };
     let r = d.buy(slot, 'soft-steel');
     want(!r.ok && r.text === DATA.told.why.owned && diffPaths(b, snap()).length === 0, `buying a soft-steel ${slot} over his old one: ${js(r)}`);
     want(!(d.view().gear.find((g) => g.slot === slot && g.virtual)?.reforge ?? []).some((o) => o.mat === 'soft-steel'), `his old ${slot} offers a re-forge into soft steel`);
-    // another metal worn: the soft steel stays his (Wear: the other put by), and is never re-forged into
+    // another metal bought: the soft steel is KEPT, a row of his (Wear), and is never re-forged into
     want(d.buy(slot, 'bronze').ok, `a bronze ${slot} was not bought over his old one`);
+    const kept = S.getState().gear.items.find((x) => x.mat === 'soft-steel');
     row = d.view().buy.find((x) => x.slot === slot).rows.find((x) => x.mat === 'soft-steel');
-    want(!row.ok && row.yours?.id === slot && !row.yours.worn && smithHtml(d.view(), 'buy').includes(`data-wear="${slot}"`), `with bronze worn his old ${slot} row is ${js(row)}`);
+    want(kept && kept.sharp === 0 && !row.ok && row.yours?.id === kept.id && !row.yours.worn && smithHtml(d.view(), 'buy').includes(`data-wear="${kept.id}"`), `with bronze worn his old ${slot} row is ${js(row)} (kept: ${js(kept)})`);
+    want(!d.view().gear.some((g) => g.slot === slot && g.virtual), `with bronze bought his old ${slot} is still a virtual row`);
     const bronze = S.getState().gear.items.find((x) => x.mat === 'bronze');
     want(!d.view().gear.find((g) => g.id === bronze.id).reforge.some((o) => o.mat === 'soft-steel'), `the bronze ${slot} offers a re-forge into soft steel`);
     b = snap();
     r = d.reforge(bronze.id, 'soft-steel');
     want(!r.ok && r.text === DATA.told.why.owned && diffPaths(b, snap()).length === 0, `re-forging the bronze ${slot} into soft steel: ${js(r)}`);
-    r = d.wear(slot);
+    // a blade is never put by: no Put by on it, the refusal in plain words, the save untouched
+    want(!d.view().gear.find((g) => g.id === bronze.id).canPutBy && !smithHtml(d.view(), 'gear').includes(`data-putby="${slot}"`), `the worn bronze ${slot} offers Put by`);
+    b = snap();
+    r = d.putBy(slot);
+    want(!r.ok && r.text === DATA.told.why.blade && diffPaths(b, snap()).length === 0 && !d.view().gear.some((g) => g.virtual), `putting the bronze ${slot} by: ${js(r)}`);
+    // wearing his old blade again: the kept row
+    r = kept ? d.wear(kept.id) : { ok: false, text: 'no soft steel kept' };
     const after = snap();
-    want(r.ok && r.text === fill(DATA.told.worn, { what: SMITH.pieceName(slot, 'soft-steel') }) && !after.gear.worn[slot] && js(onlyIn(diffPaths(b, after), ['gear.worn', 'lastPlayedAt'])) === '[]', `wearing his old ${slot} again: ${js(r)}, worn ${js(after.gear.worn)}`);
+    want(r.ok && r.text === fill(DATA.told.worn, { what: SMITH.pieceName(slot, 'soft-steel') }) && after.gear.worn[slot] === kept?.id && js(onlyIn(diffPaths(b, after), ['gear.worn', 'lastPlayedAt'])) === '[]', `wearing his old ${slot} again: ${js(r)}, worn ${js(after.gear.worn)}`);
     // two rows of his: never re-forged one into the other's metal
     want(d.buy(slot, 'copper').ok, `a copper ${slot} was not bought`);
     const copper = S.getState().gear.items.find((x) => x.mat === 'copper');
@@ -772,7 +786,25 @@ const KING = { rank: 'King', horse: { name: 'Bess', boughtOn: '2026-01-01' } };
     b = snap();
     r = d.reforge(copper.id, 'bronze');
     want(!r.ok && r.text === DATA.told.why.owned && diffPaths(b, snap()).length === 0, `re-forging copper into bronze he owns: ${js(r)}`);
+    // ONE old blade, ONE re-forge: re-forged, there is no soft steel left to re-forge or buy around
+    setSave({ rank, coins: 99999, shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
+    const f1 = d.reforge(slot, 'bronze');
+    d.putBy(slot);
+    b = snap();
+    const f2 = d.reforge(slot, 'titanium');
+    const ss = d.view().buy.find((x) => x.slot === slot).rows.find((x) => x.mat === 'soft-steel');
+    want(f1.ok && !f2.ok && diffPaths(b, snap()).length === 0 && !d.view().gear.some((g) => g.virtual) && !ss.yours && S.getState().gear.items.length === 1, `two re-forges from his one old ${slot}: ${js(f1.ok)}, then ${js(f2)}; soft steel's Buy row ${js(ss.yours)}`);
+    // bought with no form, then put by: refused; no soft steel of the form appears
+    setSave({ rank, coins: 99999 });
+    want(d.buy(slot, 'aluminum').ok, `an aluminum ${slot} was not bought`);
+    r = d.putBy(slot);
+    want(!r.ok && !d.view().gear.some((g) => g.virtual) && !d.view().buy.find((x) => x.slot === slot).rows.find((x) => x.mat === 'soft-steel').yours, `an aluminum ${slot} bought and put by: ${js(r)}; a soft-steel ${slot} of his appears`);
   }
+  // A, AN (the review's economy-4): "an" before a vowel, in the name and in what the panel says
+  want(SMITH.pieceName('sword', 'aluminum') === 'an aluminum sword' && SMITH.pieceName('mace', 'aluminum') === 'an aluminum mace' && SMITH.pieceName('sword', 'bronze') === 'a bronze sword' && SMITH.pieceName('armor', 'aluminum') === 'aluminum armor', `pieceName: ${SMITH.pieceName('sword', 'aluminum')} · ${SMITH.pieceName('mace', 'aluminum')} · ${SMITH.pieceName('sword', 'bronze')}`);
+  setSave({ ...KING, coins: 99999 });
+  const an = d.buy('sword', 'aluminum');
+  want(an.ok && an.text.startsWith('Bought an aluminum sword.') && !/\ba [aeiou]/i.test(an.text), `buying an aluminum sword says “${an.text}”`);
   // the high grades: listed, never sold
   want(js(v.won.grades.map((g) => g.grade)) === js(['scarce', 'coveted', 'legacy']), `the Won list is ${js(v.won.grades.map((g) => g.grade))}`);
   for (const m of GEAR.MATERIALS.filter((x) => GEAR.gradeIndex(x.grade) > GEAR.gradeIndex('rare'))) {
@@ -952,6 +984,37 @@ async function grindFor(seconds, cut = null) {
 
 // ---------------------------------------------------------------- the test post: struck, numbered, unpaid, unworn
 {
+  // NEVER A BAR ACROSS IT (the review's rules-1, RULINGS R43: a bar across a standing post is a cross, from the yard
+  // and in its shadow). Its pieces, before they are baked: none is a bar (a piece reaching 0.4 or more across while
+  // under 0.15 tall — the old crossbar was 0.72 by 0.07); the round shield on its face is there. Built, nothing of it
+  // reaches more than 0.4 from the post's axis.
+  {
+    const box = new THREE.Box3();
+    const pieces = [];
+    const model = SMITH.postModel?.(places.post.top, 0); // (its face square to the post's own x and z)
+    model?.updateMatrixWorld(true);
+    model?.traverse((o) => {
+      if (!o.isMesh) return;
+      box.setFromObject(o);
+      pieces.push({ across: Math.max(box.max.x - box.min.x, box.max.z - box.min.z), tall: box.max.y - box.min.y });
+    });
+    const bars = pieces.filter((p) => p.across >= 0.4 && p.tall < 0.15);
+    const round = pieces.filter((p) => p.across > 0.5 && p.tall > 0.5);
+    want(pieces.length > 5 && bars.length === 0 && round.length >= 2, `the test post's pieces: ${pieces.length}, bars ${js(bars)}, the shield's discs ${round.length}`);
+    const pv = scene.getObjectByName('smith-test-post');
+    let wide = 0;
+    const v = new THREE.Vector3();
+    pv?.updateMatrixWorld(true);
+    pv?.traverse((o) => {
+      if (!o.isMesh) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        wide = Math.max(wide, Math.hypot(v.x - places.post.x, v.z - places.post.z));
+      }
+    });
+    want(pv && wide > 0.28 && wide <= 0.4, `the test post in the city reaches ${wide.toFixed(3)} from its axis (want the shield's, ≤ 0.4)`);
+  }
   setSave({ coins: 7 });
   const pm = map(places.post);
   put(pm.mx - 1.0, pm.mz);

@@ -38,6 +38,8 @@ import { CITY } from '../martiaLand.js';
 //       board: ≤ 1.2 out) — for benches. eave: the lot's eave height; top: the highest y written; roof: the roof's kind.
 //   writeTerraceEnds(out, terrace, lots) → walls written   closes a terrace end whose end lot is not flagged bare
 //       (none, for a plan that flags both ends bare, as city-shapes.md has it)
+//   lotSide(lot, side) → { mx, mz, nx, nz, len }      a lot's side ('left' | 'right') in the map: its middle, the way it faces
+//   writeSideWindows(out, lot, side, { arcade }) → { windows }   windows on a bare side wall that faces a square (5-6)
 //   writeYardWall(out, rect, { height = 2.4, seed = 0 })  a coped garden wall along a thin RECT (a gap into a yard;
 //       city-shapes.md wrote it `(out, terrace, …)`: it takes the gap's rect, whoever finds the gap)
 //   writeArcade(out, x0, x1, z0, z1, face, bays, { ends = true, seed = 0, endAt = null } = {})   the Strip's covered
@@ -547,29 +549,49 @@ export function writeLot(out, lot, { arcade = false } = {}) {
   } else {
     fw(H, P, 0, W, 0, E, 0, stone, K);
   }
-  bw(H, P, 0, W, 0, E, wb, stone, K * 0.94);
-  if (bl) su(H, P, 0, wb, 0, 0, E, -1, stone, K * 0.92);
-  if (br) su(H, P, W, wb, 0, 0, E, 1, stone, K * 0.92);
+  // A bare side wall runs back to the lot's back LINE (−D), not to the back wall's plane: two rows back to back
+  // (or a row's end against another's back) leave 2 × BACK_IN between their back walls, and the end walls meeting
+  // on the line close that spine at each end of the block — no slit of sky through it (review finding 5-4, R43).
+  // There the back wall stops BACK_IN short of the side wall and turns back to the line round a post (its return
+  // and its back): a back wall butting INTO the side wall's face would fight it for depth along the joint, a
+  // flickering line on the end wall seen from behind the back wall's plane; this way every joint is a corner.
+  const bu0 = bl ? BACK_IN : 0;
+  const bu1 = br ? W - BACK_IN : W;
+  bw(H, P, bu0, bu1, 0, E, wb, stone, K * 0.94);
+  if (bl) {
+    su(H, P, 0, -D, 0, 0, E, -1, stone, K * 0.92);
+    su(H, P, bu0, -D, wb, 0, E, 1, stone, K * 0.94); // the post's return
+    bw(H, P, 0, bu0, 0, E, -D, stone, K * 0.94); // and its back, on the line
+  }
+  if (br) {
+    su(H, P, W, -D, 0, 0, E, 1, stone, K * 0.92);
+    su(H, P, bu1, -D, wb, 0, E, -1, stone, K * 0.94);
+    bw(H, P, bu1, W, 0, E, -D, stone, K * 0.94);
+  }
 
   // ---- the roof (HEAD): three courses a slope (two slates and the lead of the ridge)
   const slate = L.slate;
   const C1 = 0.42;
   const C2 = 0.9;
   if (kindRoof === 'gable') {
-    // gable to the street: two slopes falling to the side walls, flush; a gable on the front and on the back
+    // gable to the street: two slopes falling to the side walls, flush; a gable on the front and on the back.
+    // At a block's end (a bare side) the slopes and the back gable reach back to the lot's back line, a soffit
+    // under the step: two such roofs back to back meet there, and no crack of sky shows between them (5-4)
     const m = W / 2;
     const yAt = (c) => E + (R - E) * c;
+    const wr = bl || br ? -D : wb;
     const courses = [
       [0, C1, L.slate2, 0.97],
       [C1, C2, slate, 1],
       [C2, 1, PALETTE.ridge, 1],
     ];
     for (const [c0, c1, hex, k] of courses) {
-      H.quad(P(m * c0, yAt(c0), wb), P(m * c0, yAt(c0), J), P(m * c1, yAt(c1), J), P(m * c1, yAt(c1), wb), hex, k);
-      H.quad(P(W - m * c0, yAt(c0), J), P(W - m * c0, yAt(c0), wb), P(W - m * c1, yAt(c1), wb), P(W - m * c1, yAt(c1), J), hex, k * 0.93);
+      H.quad(P(m * c0, yAt(c0), wr), P(m * c0, yAt(c0), J), P(m * c1, yAt(c1), J), P(m * c1, yAt(c1), wr), hex, k);
+      H.quad(P(W - m * c0, yAt(c0), J), P(W - m * c0, yAt(c0), wr), P(W - m * c1, yAt(c1), wr), P(W - m * c1, yAt(c1), J), hex, k * 0.93);
     }
     H.tri(P(0, E, J), P(W, E, J), P(m, R, J), stone, K); // the front gable
-    H.tri(P(W, E, wb), P(0, E, wb), P(m, R, wb), stone, K * 0.92); // the back gable
+    H.tri(P(W, E, wr), P(0, E, wr), P(m, R, wr), stone, K * 0.92); // the back gable
+    if (wr < wb) hy(T, P, 0, W, wr, wb, E, false, PALETTE.soffit, 0.85); // under it, where it steps past the back wall
     // copings up the front gable's two raking edges
     const dy = (R - E) / m;
     const cop = 0.22;
@@ -596,9 +618,9 @@ export function writeLot(out, lot, { arcade = false } = {}) {
       H.tri(P(0, E, wb), P(0, E, wf), P(hr, R, ridgeW), slate, 0.94);
       H.tri(P(W, E, wf), P(W, E, wb), P(W - hr, R, ridgeW), slate, 0.9);
     } else {
-      // the two end gables, ALWAYS (see the head comment)
-      H.tri(P(0, E, wb), P(0, E, wf), P(0, R, ridgeW), stone, K * 0.9);
-      H.tri(P(W, E, wf), P(W, E, wb), P(W, R, ridgeW), stone, K * 0.9);
+      // the two end gables, ALWAYS (see the head comment); a bare end's from the lot's back line, as its side wall (5-4)
+      H.tri(P(0, E, bl ? -D : wb), P(0, E, wf), P(0, R, ridgeW), stone, K * 0.9);
+      H.tri(P(W, E, wf), P(W, E, br ? -D : wb), P(W, R, ridgeW), stone, K * 0.9);
     }
     // the cornice that closes the front eave: its face (HEAD), its underside and its two ends (TAIL)
     fw(H, P, 0, W, E - 0.3, E, wf, PALETTE.trim, 0.97);
@@ -987,18 +1009,78 @@ export function writeTerraceEnds(out, terrace, lots) {
   for (const lot of lots ?? []) {
     const { P, W, D } = rectFrame(lot, lot.face);
     const E = eaveOf(lot.storeys === 3 ? 3 : 2);
-    const wb = -D + BACK_IN;
+    // (from the lot's back line, as writeLot's bare side walls: 5-4)
     if (!lot.bareLeft && onTerraceEnd(P(0, 0, 0), P(0, 0, -D), terrace)) {
-      su(out.head, P, 0, wb, 0, 0, E, -1, PALETTE.wall, 0.92);
+      su(out.head, P, 0, -D, 0, 0, E, -1, PALETTE.wall, 0.92);
       n++;
     }
     if (!lot.bareRight && onTerraceEnd(P(W, 0, 0), P(W, 0, -D), terrace)) {
-      su(out.head, P, W, wb, 0, 0, E, 1, PALETTE.wall, 0.92);
+      su(out.head, P, W, -D, 0, 0, E, 1, PALETTE.wall, 0.92);
       n++;
     }
   }
   return n;
 }
+// A lot's bare SIDE in the map (lotSide(lot, side), side 'left' = its u 0 end, 'right' = its u W end, as writeLot
+// has them): { mx, mz } the middle of its line, { nx, nz } the way it faces (out of the lot), len its depth (the
+// wall runs back from the front line to the back line).
+export function lotSide(lot, side) {
+  const { P, W, D } = rectFrame(lot, lot.face);
+  const u = side === 'left' ? 0 : W;
+  const a = P(u, 0, 0);
+  const b = P(u, 0, -D);
+  const o = P(side === 'left' ? -1 : W + 1, 0, -D / 2);
+  return { mx: (a[0] + b[0]) / 2, mz: (a[2] + b[2]) / 2, nx: o[0] - (a[0] + b[0]) / 2, nz: o[2] - (a[2] + b[2]) / 2, len: D };
+}
+
+// Windows on a lot's bare side wall (writeSideWindows(out, lot, side, { arcade }) → { windows }): for a gable end
+// that faces a square, so it is not a blank wall over the square (review finding 5-6, R43: the site that dresses
+// the square calls it — sites/strip.js, Clock Square). One window on the ground storey and two an upper storey,
+// in the lot's OWN look (lookOf, as writeLot draws it — pass the terrace's `arcade` so the draws line up): its
+// shutters, keystones, the glazing bars of RULINGS R35 (two uprights and one bar; a third storey's plain). The
+// glass goes in out.panes with records as writeLot's (paintPanes repaints them; `lit` from a stream of the lot's
+// own, salt 0x51de), the rest in out.tail. Nothing reaches more than 0.2 off the wall.
+export function writeSideWindows(out, lot, side, { arcade = false } = {}) {
+  const { P, W, D } = rectFrame(lot, lot.face);
+  const S = lot.storeys === 3 ? 3 : 2;
+  const E = eaveOf(S);
+  const kind = lot.kind === 'shop' || lot.kind === 'workshop' ? lot.kind : 'house';
+  const L = lookOf(lot, kind, arcade, W);
+  const T = out.tail;
+  const windows = [];
+  const litRng = makeRng(mixSeed(lot.seed, 0x51de));
+  const lit = () => (litRng() < 0.4 ? 0 : 0.45 + 0.55 * litRng());
+  // the side's own frame Q(s, y, t): s along the wall as a man facing it sees it (left to right), t out of it
+  const Q = side === 'left' ? (q, y, t) => P(-t, y, q - D) : (q, y, t) => P(W + t, y, -q);
+  const hw = 0.46;
+  const one = (cx, ys, h, storey) => {
+    const yt = ys + h;
+    pane(windows, out, [Q(cx - hw, ys, 0.03), Q(cx + hw, ys, 0.03), Q(cx + hw, yt, 0.03), Q(cx - hw, yt, 0.03)], PALETTE.glass, lit());
+    fw(T, Q, cx - hw - 0.12, cx + hw + 0.12, yt, yt + 0.24, 0.05, PALETTE.trim, 1);
+    if (L.keystone) fw(T, Q, cx - 0.11, cx + 0.11, yt - 0.04, yt + 0.32, 0.08, L.quoin, 1.05);
+    fw(T, Q, cx - hw - 0.1, cx + hw + 0.1, ys - 0.12, ys, 0.12, PALETTE.trim, 1);
+    if (storey === 0) hy(T, Q, cx - hw - 0.1, cx + hw + 0.1, 0, 0.12, ys, true, PALETTE.trim, 1.05);
+    if (storey < 2) {
+      for (const k of [-1, 1]) fw(T, Q, cx + (k * hw) / 3 - 0.025, cx + (k * hw) / 3 + 0.025, ys, yt, 0.045, PALETTE.trim, 0.95);
+      fw(T, Q, cx - hw, cx + hw, ys + h * 0.5 - 0.025, ys + h * 0.5 + 0.025, 0.045, PALETTE.trim, 0.95);
+    }
+    if (L.shutters && storey > 0) {
+      const sw = hw * 0.85;
+      fw(T, Q, cx - hw - 0.04 - sw, cx - hw - 0.04, ys, yt, 0.045, L.shutter, 1);
+      fw(T, Q, cx + hw + 0.04, cx + hw + 0.04 + sw, ys, yt, 0.045, L.shutter, 0.97);
+    }
+  };
+  // the ground storey: one window in the wall's middle; each upper storey two, at a third and two thirds
+  one(D / 2, 1.0, 1.5, 0);
+  for (let st = 1; st < S; st++) {
+    const ys = GROUND + UPPER * (st - 1) + 0.85;
+    const limit = st === S - 1 ? E - 0.34 : GROUND + UPPER * st - 0.14;
+    const h = Math.min(st === 1 && S === 3 ? 1.6 : 1.45, limit - ys - 0.32);
+    for (const f of [0.3, 0.7]) one(D * f, ys, h, st);
+  }
+  return { windows };
+}
+
 // a lot's side line lies on the terrace's END edge when both its ends share one of the terrace's edges
 function onTerraceEnd(a, b, t) {
   const same = (k, v) => Math.abs(a[k] - v) < 1e-6 && Math.abs(b[k] - v) < 1e-6;

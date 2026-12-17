@@ -11,7 +11,7 @@ import {
 import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, V5_KEYS, V5_TITLE, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
-import { armorShareWith, vetGear, bindGear, owedWon, grantWon, wonNotice, canBuy, canSharpen, canMend, addGearRow, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
+import { armorShareWith, vetGear, bindGear, owedWon, grantWon, wonNotice, canBuy, canSharpen, canMend, addGearRow, keepOldBlade, oldBlade, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -1379,7 +1379,8 @@ export function eatLoaf() {
 //   canBuy's own, in its order — 'unknown' (no such slot, metal, row or piece) · 'grade' (above rare: never sold)
 //   · 'rank' (+ need) · 'horse' · 'coins' (+ have, price) — and these: 'none' (nothing worn there to work on) ·
 //   'won' (a won piece is never re-forged) · 'same' (re-forged into the metal it is) · 'keen' (the edge is whole,
-//   or its metal keeps no edge to lose) · 'whole' (the armor is in full repair; barding takes no wear).
+//   or its metal keeps no edge to lose) · 'whole' (the armor is in full repair; barding takes no wear) · 'blade' (a
+//   sword or mace is never put by: another is worn in its place).
 // History: a piece bought or re-forged writes one 'purchase' line, naming its grade and never its metal (the top
 // grades' metal names are placeholders: gear.js); honing and mending write none (as the blimp's fare writes none).
 
@@ -1394,16 +1395,18 @@ const gearChanged = () => {
   emit('gear');
 };
 
-// a row of his by id — or a metal FORM he owns with no row worn in its slot (his old blade: id = 'sword' / 'mace',
-// soft steel at sharp 0, gear.js gearRows' virtual row) as { virtual: true, slot, mat: 'soft-steel', sharp: 0 }
+// a row of his by id — or HIS OLD BLADE of a form (gear.js oldBlade: the form owned and no row of its slot at all;
+// id = 'sword' / 'mace', soft steel at sharp 0, gearRows' virtual row) as { virtual: true, slot, mat: 'soft-steel',
+// sharp: 0 }. Once a row of that slot exists the old blade is gone: never a soft-steel blade that comes back.
 function gearRowById(id) {
   const row = Array.isArray(state.gear?.items) ? state.gear.items.find((r) => r?.id === id) : null;
   if (row) return row;
-  if (formOf(id) && ownsItem(id) && !wornRow(state, id)) return { virtual: true, slot: id, mat: 'soft-steel', sharp: 0 };
+  if (formOf(id) && oldBlade(state, id)) return { virtual: true, slot: id, mat: 'soft-steel', sharp: 0 };
   return null;
 }
-// the virtual row made real (the first smith service writes it), worn, the form left where it is in the hand
-const realRow = (row) => (row.virtual ? Object.assign(addGearRow(state, row.slot, row.mat, { hand: false }), { sharp: row.sharp }) : row);
+// the virtual row made real (the first smith service writes it, once: gear.js keepOldBlade), worn, the form left
+// where it is in the hand
+const realRow = (row) => (row.virtual ? keepOldBlade(state, row.slot, { wear: true }) : row);
 
 // Buy a new piece at the smith's: `slot` 'sword' | 'mace' | 'armor' | 'barding', `mat` a material id. A sword or
 // mace follows §5 "Forms" to the letter: the rank gate kept, the form added to shop.owned if absent, the row worn
@@ -1420,9 +1423,9 @@ export function buyGear(slot, mat) {
 }
 
 // Wear a piece he owns (by its row id) in its slot, in place of the one worn there. Which metal a form is made of
-// is changed here; what is in his hand is not (that is the chest's). A form's virtual row (id 'sword' / 'mace')
-// is there only while no row of its slot is worn, so wearing it changes nothing (to go back to his old
-// blade, putByGear(slot)). → { ok: true, row } or 'unknown'.
+// is changed here; what is in his hand is not (that is the chest's). A form's virtual row (id 'sword' / 'mace',
+// his old blade) is there only while no row of its slot exists, so it is worn already: wearing it changes nothing.
+// → { ok: true, row } or 'unknown'.
 export function wearGear(id) {
   const row = gearRowById(id);
   if (!row) return { ok: false, why: 'unknown' };
@@ -1433,10 +1436,12 @@ export function wearGear(id) {
   return { ok: true, row };
 }
 
-// Put by the piece worn in a slot (kept, not worn). A sword or mace put by leaves its form as his old blade:
-// soft steel, dull — today's blade. → { ok: true, row } or 'unknown' / 'none'.
+// Put by the armor or the horse armor worn (kept, not worn): he goes without. A sword or mace is never put by
+// ('blade'): another of his is worn in its place (wearGear) — a blade put by once gave back his old soft-steel
+// blade, again and again (the review's economy-1, RULINGS R43). → { ok: true, row } or 'unknown' / 'blade' / 'none'.
 export function putByGear(slot) {
   if (!SLOTS.includes(slot)) return { ok: false, why: 'unknown' };
+  if (slot === 'sword' || slot === 'mace') return { ok: false, why: 'blade' };
   const row = wornRow(state, slot);
   if (!row) return { ok: false, why: 'none' };
   delete state.gear.worn[slot];

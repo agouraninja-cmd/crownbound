@@ -45,8 +45,8 @@ import { DATA, NUMBERS, STEWARD, RIDERS, SASHES, SILKS, SPECTATOR, WATCHERS, TIM
 //   THE RIDERS' OWN LAP: on the hour from 8 to 23, within its first minutes, once an hour, while he is near and
 //   no race of his is on (never under ctx.quiet): they walk out to the line, the steward flags them away, one lap,
 //   and home to the paddock.
-//   CUT SHORT (any abort — his leaving the course's ground, a journey, a panel —, his getting down, his stamina
-//   spent, the test world's `race reset`): no result — the fee back with addCoins, the day's try left used, nothing won, the keys
+//   CUT SHORT (any abort — his leaving the course's ground, a journey or a deed's sheet; a panel only pauses it —,
+//   his getting down, his stamina spent, the test world's `race reset`): no result — the fee back with addCoins, the day's try left used, nothing won, the keys
 //   let go, the riders home. After a reload the fee comes back from section.open.
 //
 // THE SECTION (state.martia.race; every field optional): { lap: seconds (his best trial lap), two: seconds (his
@@ -265,7 +265,8 @@ export const COMMANDS = [
 // ------------------------------------------------------------------------------------------------ the district
 export function createRace(ctx) {
   const S = () => ctx.city.sites[SITE];
-  const today = () => todayStr(ctx.clock());
+  // the city's DAY: the real date (the glue's clock.today(), RULINGS R43 — never the world clock's, which ?hour= moves)
+  const today = () => ctx.clock.today?.() ?? todayStr(ctx.clock());
   const read = () => {
     const m = ctx.state.getState()?.martia?.[ID];
     return plain(m) ? m : {};
@@ -591,11 +592,17 @@ export function createRace(ctx) {
       const R = TALK.replies;
       let line = hello;
       for (;;) {
-        const i = await t.say(N, line, { replies: [R.trial, { text: R.stakes, price: NUMBERS.fee }, R.rules, R.times, R.no] });
+        // (deliberate: a priced reply is never lit by default, so a quick E buys nothing — RULINGS R43, review 4-2)
+        const i = await t.say(N, line, { replies: [R.trial, { text: R.stakes, price: NUMBERS.fee }, R.rules, R.times, R.no], deliberate: true });
         if (i === 0 || i === 1) {
           const kind = i === 0 ? 'trial' : 'stakes';
           const no = refusal(kind);
           if (no) return t.say(N, no);
+          if (kind === 'stakes' && ctx.state.purseLeft() <= 0) {
+            // today's purse is spent: he is told so before the fee, and may still go (RULINGS R43, economy-3)
+            const go = await t.say(N, TALK.purseSpent, { replies: [{ text: R.anyway, price: NUMBERS.fee }, R.no], deliberate: true });
+            if (go !== 0) return t.say(N, TALK.bye);
+          }
           await t.say(N, kind === 'trial' ? TALK.trialGo : TALK.stakesGo);
           after = kind;
           return true;
@@ -848,7 +855,7 @@ export function createRace(ctx) {
     if (ctx.quiet || run || show || !near) return;
     const now = ctx.clock();
     const h = now.getHours();
-    const key = `${today()}:${h}`;
+    const key = `${todayStr(now)}:${h}`; // (an hour of the world clock's: a show is no tally, so not the city's day)
     if (h < NUMBERS.show.from || h > NUMBERS.show.to || now.getMinutes() >= NUMBERS.show.minutes || shownHour === key) return;
     if (riders().some((c) => !c.p)) return; // (it waits for its riders, made one an update as he comes near)
     shownHour = key;
@@ -1024,7 +1031,7 @@ export function createRace(ctx) {
   function vet(section) {
     if (!plain(section)) return false;
     for (const k of Object.keys(section)) if (!KEYS.includes(k)) return false;
-    const secs = (v) => typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e4;
+    const secs = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 10 && v < 1e4; // (no lap of the course is under 10 s)
     if ('lap' in section && !secs(section.lap)) return false;
     if ('two' in section && !secs(section.two)) return false;
     if ('open' in section) {

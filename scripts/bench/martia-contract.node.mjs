@@ -86,7 +86,7 @@ const before = [...world.colliders];
 const lastForegate = world.colliders.indexOf(world.foregate.colliders.at(-1));
 want(sameKeys(martia, ['plan', 'ready', 'handle', 'load', 'holds', 'gap', 'marks', 'update']), `world.martia's keys are ${Object.keys(martia)}`);
 want(martia.handle === null, 'world.martia.handle is not null before any load');
-want(martia.plan === PLAN, 'world.martia.plan is not plan.js PLAN');
+want(martia.plan === null, 'world.martia.plan is not null before any load (the plan comes with the lazy chunk: RULINGS R43)');
 want(martia.ready instanceof Promise && fn(martia.load) && fn(martia.holds) && fn(martia.gap) && fn(martia.update), 'world.martia lacks ready / load / holds / gap / update');
 // (gate.js's one switch: off, nothing at all stands after the Foregate; on, the wall's ring and the two gates' bars do)
 const RING = GATE.CITY_BUILT ? LAND.wallRectsMap().length : 0;
@@ -185,7 +185,7 @@ want(REAL || !!FIX, 'load({ fixture: true }) did not build the fixture');
 const HANDLE = { root: 'object', plan: 'object', holds: 'function', gap: 'function', colliders: 'object', sight: 'function', roomAt: 'function', sites: 'object', marks: 'object', spots: 'object', furnishAll: 'function', setNight: 'function', update: 'function', stats: 'function' };
 for (const [k, t] of Object.entries(HANDLE)) want(typeof city[k] === t && city[k] !== null, `handle.${k} is ${city[k] === null ? 'null' : typeof city[k]}, not ${t}`);
 want(city.root?.isObject3D && city.root.parent === scene, 'handle.root is not a group in the scene');
-want(city.plan === PLAN, 'handle.plan is not PLAN');
+want(city.plan === PLAN && martia.plan === PLAN, 'handle.plan or world.martia.plan is not PLAN');
 want(Array.isArray(city.colliders) && Array.isArray(city.spots), 'handle.colliders / spots are not lists');
 
 // holds / gap: the same as the static front's
@@ -525,7 +525,7 @@ const KIT = await import('../../src/scene/martia/citykit.js');
 
 // ===== a site that throws is left out, and the rest still load =====
 const ENTRY = await import('../../src/martia/entry.js');
-want(sameKeys(ENTRY, ['buildMartia', 'buildFixture', 'initMartia']), `entry.js exports ${Object.keys(ENTRY)}`);
+want(sameKeys(ENTRY, ['PLAN', 'buildMartia', 'buildFixture', 'initMartia']), `entry.js exports ${Object.keys(ENTRY)}`);
 const CITY = await import('../../src/scene/martia/city.js');
 {
   const sc = new THREE.Scene();

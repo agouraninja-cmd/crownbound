@@ -7,7 +7,11 @@
 //              walls; M opens the Map: the city's view is the one chosen, titled with the city's name, every named
 //              place of the plan on it (the plan, src/ui/mapCity.js, fetched on its first drawing), "you" on it;
 //              three places hovered (the smithy, the Merry Ladle, the racecourse) read their whole notes off the
-//              caption; no two names lie on one another (the browser's own boxes); a picture at 1280×720; then the
+//              caption; no two names lie on one another (the browser's own boxes); on the city's, the East Road's
+//              and the village's views, the panel at its top, a place on the plan and Kingsholt on the realm hovered
+//              where drawn read their notes IN SIGHT, and the roads' Walk and Ride stand whole (R43 owner-10); on
+//              the East Road's, "to Highstrand ↑" lies clear of the city's name (R43 5-3; a picture,
+//              map-road-1280.png); a picture at 1280×720; then the
 //              window made a phone's,
 //              390×844, a place CLICKED there (a tap is a click: the note is set on 'click' as on hover), and a
 //              picture of the plan at that size. Pictures: $MAP_SHOTS/map-city-1280.png, map-city-1280-plan.png,
@@ -53,6 +57,32 @@ function mapState() {
     width: plan ? Math.round(plan.width) : 0,
     caption: document.getElementById('map-caption')?.textContent ?? '',
   };
+}
+
+// the panel scrolled to its top (as M opens it): is a place's note in sight, and are the roads' Walk and Ride
+// buttons whole? (within the panel's own box, inside its border, and within the window: RULINGS R43, review owner-10)
+function sight() {
+  const panel = document.getElementById('map-panel');
+  const pr = panel.getBoundingClientRect();
+  const top = Math.max(0, pr.top + panel.clientTop);
+  const bottom = Math.min(innerHeight, pr.top + panel.clientTop + panel.clientHeight);
+  const within = (el) => {
+    const r = el.getBoundingClientRect();
+    return r.top >= top - 0.5 && r.bottom <= bottom + 0.5;
+  };
+  const caption = document.getElementById('map-caption');
+  const go = [...document.querySelectorAll('#map-body [data-go]')];
+  return { scrolled: panel.scrollTop, note: caption?.textContent ?? '', noteInSight: !!caption && within(caption), go: go.length, goWhole: go.length >= 2 && go.every(within) };
+}
+
+// the East Road view's two names at its top: "to Highstrand ↑" and the city's, in the page's pixels → how far apart
+function roadNames() {
+  const texts = [...document.querySelectorAll('#map-body .map-side svg.m-plan text')];
+  const box = (t) => t && t.getBoundingClientRect();
+  const hs = box(texts.find((t) => t.textContent === 'to Highstrand ↑'));
+  const city = box(texts.find((t) => t.textContent === window.__game.CONFIG.realm.city));
+  if (!hs || !city) return null;
+  return Math.round(Math.max(hs.left - city.right, city.left - hs.right, hs.top - city.bottom, city.top - hs.bottom) * 10) / 10;
 }
 
 export const scenarios = {
@@ -111,6 +141,42 @@ export const scenarios = {
     const course = await hoverRead('racecourse', 'text');
     t.want(course.startsWith('The Racecourse — ') && /coins/.test(course), `the racecourse's note: ${say(course)}`);
     for (const note of [smithy, ladle, course]) t.want(note.length <= 118, `a note of ${note.length} letters: ${say(note)}`);
+
+    // the whole panel in sight at 1280×720 (RULINGS R43, review owner-10): on the city's, the East Road's and the
+    // village's views, the panel at its top, a place on the plan and one on the realm's sheet hovered where they are
+    // drawn (the mouse moved there, nothing scrolled): each note is read in sight, and Walk and Ride stand whole
+    const view = async (id) => {
+      await t.g((v) => (document.querySelector(`#map-body [data-view="${v}"]`).click(), true), id);
+      if (id === 'city') await t.until(() => !!document.querySelector('#map-body svg.m-city'), null, 10000);
+      await t.g(() => ((document.getElementById('map-panel').scrollTop = 0), true));
+      await t.wait(300);
+    };
+    const hoverHere = async (sel) => {
+      const at = await t.g((q) => {
+        const r = document.querySelector(q)?.getBoundingClientRect();
+        return r && r.top >= 0 && r.bottom <= innerHeight ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
+      }, sel);
+      if (!at) return { note: '', noteInSight: false, why: `${sel} is not in the window` };
+      await t.page.mouse.move(at.x, at.y);
+      await t.wait(300);
+      return t.g(sight);
+    };
+    for (const [id, onPlan, word] of [['city', '.m-site[data-place="city-smithy"]', 'Smithy'], ['road', '.map-side text[data-place="road"]', 'road'], ['village', '.map-side [data-place="hovel"]', 'hovel']]) {
+      await view(id);
+      const plan = await hoverHere(`#map-body ${onPlan}`);
+      t.want(plan.scrolled === 0 && plan.noteInSight && plan.note.includes(word), `${id} view at 1280×720: the note of a place on the plan is read in sight: ${say(plan)}`);
+      t.want(plan.goWhole, `${id} view at 1280×720: the roads' Walk and Ride stand whole in the panel: ${say(plan)}`);
+      const realm = await hoverHere('#map-body .map-realm [data-place="kingsholt"]');
+      t.want(realm.noteInSight && realm.note.includes('Kingsholt'), `${id} view at 1280×720: the note of a place on the realm is read in sight: ${say(realm)}`);
+      if (id === 'road') {
+        const apart = await t.g(roadNames);
+        t.want(apart !== null && apart >= 2, `the East Road view: "to Highstrand ↑" lies clear of the city's name (RULINGS R43, review 5-3): apart by ${apart} px`);
+        await t.page.mouse.move(5, 5);
+        await t.wait(300);
+        await t.page.screenshot({ path: `${SHOTS}/map-road-1280.png` });
+      }
+    }
+    await view('city');
 
     await t.page.mouse.move(5, 5);
     await t.wait(300);

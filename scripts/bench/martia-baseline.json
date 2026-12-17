@@ -1,8 +1,8 @@
 {
   "what": "The baseline dump of the world before Martia was built: scripts/bench/martia-baseline.mjs --check compares the present world with it.",
-  "from": "the BASE (cf152f3) with the foundation laid in: LAND's land (5 approach colliders after the old 111, 83 Foregate trees weeded for the walls, marks.foregate.gateRoad) and the integration (2026-12-14: the alias marks.foregate.northRoad gone, the one north-road spot at gate.js's NORTH_ROAD, the city built); re-baselined at the merge of main 6bb20f8 (2026-12-16), where all that moved is main's work: its village and its masterwoods' 35 colliders now stand before the road (the road's and the Foregate's indexes moved by 61), its drawn wood leaves out its masters' 170 throwaway trees, and its interactables (farmer, weaver, chandler, wife, child in; board, thatcher, shop out); the clock held at 2026-12-07 13:00",
+  "from": "the BASE (cf152f3) with the foundation laid in: LAND's land (5 approach colliders after the old 111, 83 Foregate trees weeded for the walls, marks.foregate.gateRoad) and the integration (2026-12-14: the alias marks.foregate.northRoad gone, the one north-road spot at gate.js's NORTH_ROAD, the city built); re-baselined at the merge of main 6bb20f8 (2026-12-16), where all that moved is main's work: its village and its masterwoods' 35 colliders now stand before the road (the road's and the Foregate's indexes moved by 61), its drawn wood leaves out its masters' 170 throwaway trees, and its interactables (farmer, weaver, chandler, wife, child in; board, thatcher, shop out); and rewritten by LAND's mend (RULINGS R43, owner-8, 2026-12-16): the Foregate's house foregate-b5 moved from map (0.8, 38.5), on the east road's line, to (7.7, 38.5), its one collider (982) with it, nothing else moved; the clock held at 2026-12-07 13:00",
   "counts": {"colliders.village":844,"colliders.roadside":116,"colliders.foregate":74,"forest":1110,"scatter":108,"foregateTrees":103,"interactables":40,"marks":15,"colliders.all":1034},
-  "hashes": {"colliders.village":"01b08bdc5aee2572","colliders.roadside":"c5016da13c9ebaf7","colliders.foregate":"da477f88017b288b","forest":"477d72b2e1c9315e","scatter":"4ac23908ca8f177e","foregateTrees":"e4f6e40e9c64d626","interactables":"02f816b938d3e98a","marks":"86ea8ca0150881b4"},
+  "hashes": {"colliders.village":"01b08bdc5aee2572","colliders.roadside":"c5016da13c9ebaf7","colliders.foregate":"4bb69c7d20e939e1","forest":"477d72b2e1c9315e","scatter":"4ac23908ca8f177e","foregateTrees":"e4f6e40e9c64d626","interactables":"02f816b938d3e98a","marks":"86ea8ca0150881b4"},
   "colliders.village": [
     {"i":0,"shape":"circle","x":12.3684,"z":28.2942,"r":0.6882},
     {"i":1,"shape":"circle","x":-24.9301,"z":19.3037,"r":0.6832},
@@ -990,7 +990,7 @@
     {"i":979,"shape":"turned","x":110.4724,"z":274.1946,"halfX":2.8,"halfZ":2.2,"cos":0.3894,"sin":0.9211},
     {"i":980,"shape":"turned","x":104.3142,"z":288.3225,"halfX":3,"halfZ":2.2,"cos":0.4882,"sin":0.8727},
     {"i":981,"shape":"turned","x":104.9949,"z":298.8684,"halfX":2.8,"halfZ":2.2,"cos":-0.3894,"sin":0.9211},
-    {"i":982,"shape":"turned","x":98.9848,"z":277.9742,"halfX":3.5,"halfZ":2.4,"cos":0.435,"sin":0.9004},
+    {"i":982,"shape":"turned","x":95.9836,"z":284.1873,"halfX":3.5,"halfZ":2.4,"cos":0.435,"sin":0.9004},
     {"i":983,"shape":"circle","x":125.8906,"z":286.4179,"r":1.75},
     {"i":984,"shape":"turned","x":139.141,"z":287.2657,"halfX":0.4,"halfZ":1.05,"cos":-0.435,"sin":-0.9004},
     {"i":985,"shape":"turned","x":133.7627,"z":286.4446,"halfX":0.12,"halfZ":1.45,"cos":-0.435,"sin":-0.9004},

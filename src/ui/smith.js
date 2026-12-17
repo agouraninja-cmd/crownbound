@@ -18,7 +18,8 @@ import { DATA } from '../martia/data/smith.js';
 // FIVE TABS: Buy (swords, maces, armor, and horse armor for a man with a horse — else one line sends him to Hugh;
 // each piece by its metal with its grade, its price and what it does, greyed with the reason when he cannot buy;
 // a piece he owns already is marked his, with Wear) · Won, never sold (the three high grades listed honestly, and
-// his own won pieces) · Your gear (wear / put by / re-forge, a won piece never) · Sharpen (the price, and where the
+// his own won pieces) · Your gear (wear; put by for armor and horse armor only — a blade is changed by wearing
+// another; re-forge, a won piece never) · Sharpen (the price, and where the
 // grindstone is: the act is at the stone, E) · Mend (a whole price, 1 coin a hundredth of repair).
 // THE LOOK: the game's own parchment classes (.sheet-section, .kv, .deed.ware, .deed-tag, .muted, button) and ONE
 // <style id="martia-smith-style"> of its own (RULINGS R9c: nothing in ui.css), added at init where there is a

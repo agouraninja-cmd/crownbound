@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createSoup, joinSoups, PALETTE } from '../faces.js';
+import { createSoup, joinSoups, PALETTE, lotSide } from '../faces.js';
 import { DATA } from '../../../martia/data/stalls.js';
 
 // THE STRIP'S SITE — what STANDS STILL on the Strip, at Gate Square, at Clock Square and at the North Gate's guard
@@ -12,8 +12,9 @@ import { DATA } from '../../../martia/data/stalls.js';
 //   colliders  one solid rect a Strip stall (its whole pitch, plan.STALLS: the holder stands inside it, behind his
 //              counter), and in the squares only inside plan.SITES.<square>.keep: the two sentry boxes, the city map
 //              board, the deed board, the trough, the hitching rail and its barrels and crate (Gate Square); the
-//              clock tower, the fountain's basin, four benches and the second map board (Clock Square); a small
-//              sentry box each side of the North Gate (plan.SITES.northAvenue.keep). One sight box: the tower.
+//              clock tower, the fountain's basin, four benches, the second map board and two stalls standing still
+//              on the keep's east and west edges (Clock Square); a small sentry box each side of the North Gate
+//              (plan.SITES.northAvenue.keep). One sight box: the tower.
 //   spots      district 'stalls' — stall0…stall23 (a food stall 'buy', a goods stall 'talk'); guard-south-w,
 //              guard-south-e, guard-north-w, guard-north-e ('talk'); city-map and city-map-clock (the city map
 //              boards, 'board'); city-board (the deed board, 'board': it opens the journal on its Deeds page,
@@ -32,15 +33,29 @@ import { DATA } from '../../../martia/data/stalls.js';
 //                        and the jack there (RULINGS R21: what moves is the district's; this tower has none of it)
 //   marks      gate (Gate Square, looking up the Strip), clock (Clock Square, before the fountain), north (the North
 //              Gate's post): where the test world's `strip go` sets him.
-// furnish() makes the meshes only: TWO draws — 'martia-strip-built' (the Strip's stalls and bunting, Gate Square,
-// Clock Square and the North Gate's post in the city's stone-and-timber material, written over three pieces of the
-// handle's queue (kit.soon) and joined in a fourth) and 'martia-strip-dials' (the four clock dials, in a material
-// of their own). setNight(k) warms the dials (they read as lit from behind); no light is
-// ever added. The site reads no clock, no `quiet` and no save, and makes no people.
+// furnish() makes the meshes only: THREE draws — 'martia-strip-built' (the Strip's stalls and bunting, Gate Square,
+// Clock Square's fountain, benches and map board and the North Gate's post in the city's stone-and-timber material,
+// written over three pieces of the handle's queue (kit.soon) and joined in a fourth), 'martia-strip-clock' (the
+// clock tower and Clock Square's two still stalls, in the same material: made in the third piece, its bounds hold
+// the square's north half alone, so it is drawn only where that is in view — RULINGS R37: in the built mesh the
+// still stalls were drawn at the Strip's north end looking south, the square behind the eye, and put the city's
+// own share there over its 85,000; the price, one draw more in the views that see the tower) and
+// 'martia-strip-dials' (the four clock dials, in a material of their own). setNight(k) warms the dials (they read
+// as lit from behind); no light is ever added. The site reads no clock, no `quiet` and no save, and makes no
+// people.
+//
+// CLOCK SQUARE AT NOON (review finding 5-6, RULINGS R43): the square's north half was bare paving under blank gable
+// ends. So two stalls stand still on the keep's edges (a fruit seller's and a potter's: no holder, no spot, no place
+// — the district's stalls are the Strip's), and every bare side wall of a house that faces the square (within
+// GABLE_REACH of it: clockGables below) wears windows in its own house's look. The CITY writes those (city.js, with
+// the house's own windows, faces.js writeSideWindows): their frames in the block's fabric, their glass in the
+// district's panes, lit at night as the rest — no draw of their own. (Their glass in this site's dials mesh, the
+// first way, stretched that small mesh's bounds over the whole square: one more draw in six views of fourteen.)
 //
 // The frame: a thing built "facing f" (map) has its own u along (sin f, cos f) and v along (cos f, −sin f); the
 // city's root turns the map into the world, so the same (u, v) numbers hold in both (stalls.js uses them so).
 
+const GABLE_REACH = 12; // a bare side wall whose line, carried out this far, reaches Clock Square wears windows (5-6)
 const SEAT_H = 0.46; // RULINGS R26: the top of every seat in Martia (roomkit.js, townfolk.js, martia.js keep twins)
 const EAST = Math.PI / 2;
 const WEST = -Math.PI / 2;
@@ -536,6 +551,16 @@ export function buildStrip(kit, plan) {
   };
   kit.place('clock', { mx: tower.mx, mz: tower.mz, facingMap: SOUTH, ...CLOCK });
 
+  // two stalls standing still on the keep's west and east edges, their backs to the ring lane, facing in (5-6)
+  const awningsQ = PALETTE.awnings;
+  const squareStalls = [
+    { id: 'clock-w', mx: K.x0 + 1.3, mz: tower.mz + 4, facingMap: EAST, ware: 'fruit', awning: [awningsQ[2 % awningsQ.length], C.canvas] },
+    { id: 'clock-e', mx: K.x1 - 1.3, mz: tower.mz + 4, facingMap: WEST, ware: 'pots', awning: [awningsQ[5 % awningsQ.length], C.canvas] },
+  ];
+  for (const st of squareStalls) kit.rect(st.mx, st.mz, 1.26, 1.5); // (facing east or west: its depth along x)
+  // the bare side walls that face the square (5-6: the city writes their windows)
+  const gables = clockGables(plan);
+
   // ----- marks for the test world's `strip go` -----
   kit.mark('gate', 0, (G.z0 + G.z1) / 2, { facingMap: NORTH });
   kit.mark('clock', 0, Q.z1 - 4, { facingMap: NORTH });
@@ -647,7 +672,8 @@ export function buildStrip(kit, plan) {
     parts.push(s);
   }
 
-  function clockMesh() {
+  // the clock tower and Clock Square's two still stalls: a mesh of their own (RULINGS R37), and the dials
+  function towerMesh() {
     const s = createSoup();
     const P = frame(tower.mx, tower.mz, SOUTH);
     // the plinth, the shaft with its corner stones, a door on the side toward the Strip, two slit windows a side
@@ -690,7 +716,44 @@ export function buildStrip(kit, plan) {
     cone(s, P, 0, 0, 3.6, 19.3, 22.3, 4, PALETTE.roof, 1, Math.PI / 4);
     cyl(s, P, 0, 0, 0.06, 22.2, 22.6, 5, C.iron);
     ball(s, P, 0, 22.6, 0, 0.24, C.brass);
+    // the two still stalls on the keep's edges, from a stream of their own (5-6)
+    const rq = kit.rng(7);
+    for (const st of squareStalls) {
+      writeStall(s, st, st.awning, rq);
+      goods(s, frame(st.mx, st.mz, st.facingMap), st.ware, rq);
+    }
+    // In the built mesh these were drawn wherever any of the Strip was: at its north end looking south, with the
+    // square close behind the eye, the still stalls put the city's own share over its ceiling (85,000 at that
+    // view). On their own (the square's north half: bounds the eye there stands well outside) they are drawn only
+    // where they are in view. (The fountain and benches stay in the built mesh: with them these bounds reach it.)
+    toMesh('martia-strip-clock', [s], { ox: tower.mx, oy: 0, oz: tower.mz });
 
+    // the four dials (a cream face, a brass ring, twelve marks), in the dials' own material
+    const d = createSoup();
+    for (let side = 0; side < 4; side++) {
+      const Q2 = frame(tower.mx, tower.mz, side * (Math.PI / 2));
+      const { y, out, r } = CLOCK.dial;
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        const b = ((i + 1) / 20) * Math.PI * 2;
+        d.quad(Q2(out, y + r * Math.cos(a), r * Math.sin(a)), Q2(out, y + r * Math.cos(b), r * Math.sin(b)), Q2(out, y + (r + 0.13) * Math.cos(b), (r + 0.13) * Math.sin(b)), Q2(out, y + (r + 0.13) * Math.cos(a), (r + 0.13) * Math.sin(a)), C.brass);
+      }
+      disc(d, Q2, out, y, 0, r, 20, C.dial);
+      for (let h = 0; h < 12; h++) {
+        const a = (h / 12) * Math.PI * 2;
+        const w = h % 3 === 0 ? 0.07 : 0.035;
+        const r0 = h % 3 === 0 ? r - 0.3 : r - 0.2;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        d.quad(Q2(out + 0.01, y + r0 * ca - w * sa, r0 * sa + w * ca), Q2(out + 0.01, y + (r - 0.06) * ca - w * sa, (r - 0.06) * sa + w * ca), Q2(out + 0.01, y + (r - 0.06) * ca + w * sa, (r - 0.06) * sa - w * ca), Q2(out + 0.01, y + r0 * ca + w * sa, r0 * sa - w * ca), C.iron);
+      }
+    }
+    toMesh('martia-strip-dials', [d], { ox: tower.mx, oy: 14.75, oz: tower.mz }, dialMaterial, false);
+  }
+
+  // the rest of Clock Square: the fountain and its automaton, the benches, the second map board (in the built mesh)
+  function squareMesh() {
+    const s = createSoup();
     // the fountain: the basin's ring wall, the water, a pedestal, a brass automaton pouring from a jug
     const F = frame(fountain.mx, fountain.mz, SOUTH);
     const n = 16;
@@ -734,28 +797,6 @@ export function buildStrip(kit, plan) {
       writeMiniPlan(s, B, plan, { mx: 0, mz: Q.z1 - 4 });
     }
     parts.push(s);
-
-    // the four dials (a cream face, a brass ring, twelve marks), in the dials' own material
-    const d = createSoup();
-    for (let side = 0; side < 4; side++) {
-      const Q2 = frame(tower.mx, tower.mz, side * (Math.PI / 2));
-      const { y, out, r } = CLOCK.dial;
-      for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
-        const b = ((i + 1) / 20) * Math.PI * 2;
-        d.quad(Q2(out, y + r * Math.cos(a), r * Math.sin(a)), Q2(out, y + r * Math.cos(b), r * Math.sin(b)), Q2(out, y + (r + 0.13) * Math.cos(b), (r + 0.13) * Math.sin(b)), Q2(out, y + (r + 0.13) * Math.cos(a), (r + 0.13) * Math.sin(a)), C.brass);
-      }
-      disc(d, Q2, out, y, 0, r, 20, C.dial);
-      for (let h = 0; h < 12; h++) {
-        const a = (h / 12) * Math.PI * 2;
-        const w = h % 3 === 0 ? 0.07 : 0.035;
-        const r0 = h % 3 === 0 ? r - 0.3 : r - 0.2;
-        const ca = Math.cos(a);
-        const sa = Math.sin(a);
-        d.quad(Q2(out + 0.01, y + r0 * ca - w * sa, r0 * sa + w * ca), Q2(out + 0.01, y + (r - 0.06) * ca - w * sa, (r - 0.06) * sa + w * ca), Q2(out + 0.01, y + (r - 0.06) * ca + w * sa, (r - 0.06) * sa - w * ca), Q2(out + 0.01, y + r0 * ca + w * sa, r0 * sa - w * ca), C.iron);
-      }
-    }
-    toMesh('martia-strip-dials', [d], { ox: tower.mx, oy: 14.75, oz: tower.mz }, dialMaterial, false);
   }
 
   let furnished = false;
@@ -768,11 +809,14 @@ export function buildStrip(kit, plan) {
         gateMesh();
         northMesh();
       });
-      kit.soon(clockMesh);
-      // ONE draw (and one shadow draw) for all the site's stone, timber and cloth: the Strip's stalls, Gate Square,
-      // the North post and Clock Square, written in the three pieces above and joined in a piece of its own
-      // (DESIGN §8: the districts share a handful of draws at the Strip; the cost: it is drawn whole wherever any
-      // of it is in view)
+      kit.soon(() => {
+        towerMesh();
+        squareMesh();
+      });
+      // ONE draw (and one shadow draw) for the rest of the site's stone, timber and cloth: the Strip's stalls,
+      // Gate Square, the North post and Clock Square's ground pieces, written in the three pieces above and joined
+      // in a piece of its own (DESIGN §8: the districts share a handful of draws at the Strip; the cost: it is drawn
+      // whole wherever any of it is in view). The tower and the still stalls made their own mesh in the third.
       kit.soon(() => {
         toMesh('martia-strip-built', parts, { ox: 0, oy: 0, oz: (G.z1 + nz) / 2 });
         parts.length = 0;
@@ -783,6 +827,30 @@ export function buildStrip(kit, plan) {
       paintDials();
     },
     // (for the bench: what was built where, in MAP numbers)
-    layout: { stalls: rows, guards, tower, fountain, benches, clockBoard, mapBoard, questBoard, trough, rail, barrels, crate, boxes: [boxW, boxE, nBoxW, nBoxE], pairs, meshes },
+    layout: { stalls: rows, guards, tower, fountain, benches, clockBoard, mapBoard, questBoard, trough, rail, barrels, crate, boxes: [boxW, boxE, nBoxW, nBoxE], pairs, meshes, squareStalls, gables: gables.map((it) => ({ lot: it.lot.id, side: it.side })) },
   };
+}
+
+// The bare side walls of houses that face Clock Square (review finding 5-6): every lot side the plan leaves bare
+// (lot.bareLeft / bareRight) whose line, carried out GABLE_REACH from the wall's middle (faces.js lotSide), comes
+// into plan.SITES.clockSquare. → [{ lot, side: 'left' | 'right', arcade }] in the plan's lot order (pure: the city
+// writes their windows, buildStrip lists them in its layout).
+export function clockGables(plan) {
+  const Q = plan.SITES?.clockSquare;
+  if (!Q) return [];
+  const inSquare = (x, z) => x > Q.x0 && x < Q.x1 && z > Q.z0 && z < Q.z1;
+  const terraceOf = new Map((plan.TERRACES ?? []).map((t) => [t.id, t]));
+  const gables = [];
+  for (const lot of plan.LOTS ?? []) {
+    for (const side of ['left', 'right']) {
+      if (!(side === 'left' ? lot.bareLeft : lot.bareRight)) continue;
+      const g = lotSide(lot, side);
+      for (let k = 0.5; k <= GABLE_REACH; k += 0.5) {
+        if (!inSquare(g.mx + g.nx * k, g.mz + g.nz * k)) continue;
+        gables.push({ lot, side, arcade: !!terraceOf.get(lot.terrace)?.arcade });
+        break;
+      }
+    }
+  }
+  return gables;
 }

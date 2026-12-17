@@ -1352,7 +1352,8 @@ export function createContest(ctx) {
       }
       replies.push(C.compassAsk, C.spyglassAsk, C.newAsk, R.notNow);
       what.push('compass', 'spyglass', 'new', 'no');
-      const a = await t.say(row.name, has ? C.greetOwned : C.greet, { replies });
+      // (deliberate while the songbird is for sale: a priced reply is never lit by default — RULINGS R43, review 4-2)
+      const a = await t.say(row.name, has ? C.greetOwned : C.greet, { replies, deliberate: !has });
       switch (what[a]) {
         case 'buy': {
           const r = buySongbird();

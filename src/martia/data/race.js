@@ -98,8 +98,11 @@ export const TALK = {
     rules: 'How does it work?',
     times: 'What are the times?',
     no: 'Not now.',
+    anyway: 'Race anyway.',
   },
   bye: 'Any time. The course is open.',
+  // the stakes chosen while today's purse is spent: said before the fee (RULINGS R43, economy-3)
+  purseSpent: 'You’ve won all the prize money the city pays one person in a day. Win now and it’s a ribbon, not coins.',
   // the rules, one line a press of "More."
   rules: [
     'Every horse here can run. The race is in the rider’s line.',

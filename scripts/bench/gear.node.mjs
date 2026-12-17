@@ -24,7 +24,11 @@
 //     setWear; the wear of a blade and of armor, written and told at most once a second (a timer the host runs
 //     late included); the ring's counters over every metal and sharpness; won pieces given once, worn by grade,
 //     never re-forged, never sold; canSharpen / canMend (what the smith's panel asks before the act) answer
-//     exactly what sharpen / mend then do, and change nothing;
+//     exactly what sharpen / mend then do, and change nothing; HIS OLD BLADE is one blade, used once (the review's
+//     economy-1, RULINGS R43): a blade is never put by, no soft steel comes back to be re-forged or honed into a
+//     second row, the old blade is kept as a row when another of its form is bought, given or won, and an older
+//     save with its blade put by wears its newest; THE WEAR TOLD (gap2-3): one line when a blade first falls below
+//     half and armor below 80%, again only after the smith's hand;
 //   · src/state/state.js's part — a fresh save has no `martia` and no `gear`; the six mutators the smith's panel
 //     calls (coins through spendCoins, refusals that change nothing, `save(); emit('gear')`); finishTask and the
 //     load give the won pieces; a malformed `gear` is vetted; a save with no gear loads, steps and writes as before;
@@ -193,15 +197,16 @@ const M = (id) => GEAR.materialById(id);
 // ===== the §5 table, whole =====
 {
   // id: [grade, edge, keen, holds, sword, share, armor, barding, color, sheen] — DESIGN §5's table and the brief's colors
+  // (chain, soft steel, tempered steel, titanium and tungsten steel recolored by RULINGS R43 gap1-5 / gap1-6 / 6-1)
   const SPEC = {
     aluminum: ['basic', 0.94, 0.04, 120, 1600, 0.07, 450, 150, 0xc9d0d6, 0.3],
     copper: ['basic', 0.97, 0.1, 30, 1900, 0.09, 550, 180, 0xb87333, 0.3],
-    chain: ['basic', null, null, null, null, 0.1, 650, 220, 0x8d9399, 0.1],
-    'soft-steel': ['basic', 1.0, 0.08, 60, 2500, 0.12, 900, 300, 0x9aa3ad, 0.3],
+    chain: ['basic', null, null, null, null, 0.1, 650, 220, 0x858a90, 0.1],
+    'soft-steel': ['basic', 1.0, 0.08, 60, 2500, 0.12, 900, 300, 0xa6aeb8, 0.3],
     bronze: ['rare', 1.1, 0.1, 45, 4000, 0.17, 2000, 500, 0xc89a50, 0.5], // (RULINGS R32: bronze's color moved brighter by the integration)
-    'tempered-steel': ['rare', 1.12, 0.08, 90, 5000, 0.185, 2600, 650, 0x6f7f95, 0.5],
-    titanium: ['rare', 1.15, 0.06, 150, 6000, 0.2, 3200, 800, 0x878c99, 0.5],
-    'tungsten-steel': ['scarce', 1.25, 0.08, 120, null, 0.26, null, null, 0x4b5560, 0.7],
+    'tempered-steel': ['rare', 1.12, 0.08, 90, 5000, 0.185, 2600, 650, 0x7086aa, 0.5],
+    titanium: ['rare', 1.15, 0.06, 150, 6000, 0.2, 3200, 800, 0xc8c2b4, 0.5],
+    'tungsten-steel': ['scarce', 1.25, 0.08, 120, null, 0.26, null, null, 0x7a838f, 0.7],
     'cobalt-steel': ['scarce', 1.25, 0.08, 120, null, 0.26, null, null, 0x3f5f9e, 0.7],
     'star-iron': ['coveted', 1.4, null, null, null, 0.32, null, null, 0x2b2f3a, 0.85],
     orichalcum: ['coveted', 1.4, null, null, null, 0.32, null, null, 0xd9a441, 0.85],
@@ -223,6 +228,17 @@ const M = (id) => GEAR.materialById(id);
     want(GEAR.pieceExists('sword', id) === (edge != null) && GEAR.pieceExists('armor', id) && GEAR.pieceExists('barding', id), `${id}: which pieces exist`);
   }
   want(new Set(GEAR.MATERIALS.map((m) => m.color)).size === 12, 'two materials share a color');
+  // RULINGS R43 gap1-5 / gap1-6 / 6-1, on the colors themselves (play proves it on the drawn pixels): the plain
+  // armors are told apart, each pair by lightness (HSL, sRGB 0…255) or by hue (a plainly blue one against a grey),
+  // and tungsten is a mid gun-metal — lighter than star iron by more than half the way to soft steel, never near black.
+  const rgb = (id) => { const c = M(id).color; return [c >> 16, (c >> 8) & 255, c & 255]; };
+  const light = (id) => { const v = rgb(id); return (Math.max(...v) + Math.min(...v)) / 2; };
+  const blue = (id) => { const [r, , b] = rgb(id); return b - r >= 40; };
+  const PLAIN = ['chain', 'soft-steel', 'tempered-steel', 'titanium'];
+  for (const [i, a] of PLAIN.entries()) for (const b of PLAIN.slice(i + 1)) {
+    want(Math.abs(light(a) - light(b)) >= 12 || blue(a) !== blue(b), `${a} and ${b} read alike (lightness ${light(a)} / ${light(b)}, neither plainly bluer)`);
+  }
+  want(light('tungsten-steel') > (light('star-iron') + light('soft-steel')) / 2 && light('tungsten-steel') < light('soft-steel'), `tungsten steel (lightness ${light('tungsten-steel')}) is not a mid gun-metal between star iron and soft steel`);
   want(GEAR.materialById('nope') === null && GEAR.materialById(undefined) === null && GEAR.materialById('bronze') === GEAR.MATERIALS[4], 'materialById');
   want(GEAR.priceOf('helm', 'bronze') === null && GEAR.priceOf('sword', 'nope') === null, 'a price for what is not');
 }
@@ -471,6 +487,64 @@ const M = (id) => GEAR.materialById(id);
   want(asked === cases.length * 10, `canSharpen / canMend asked ${asked} times`);
 }
 
+// ===== HIS OLD BLADE is one blade, used once (the review's economy-1, RULINGS R43) =====
+// A form he owns with no row of its slot is his old soft-steel blade (a virtual row). The first thing written in
+// that slot keeps it as a REAL row (or, a smith service on it, makes it that row); from then on no virtual row, and
+// a blade is never put by — so soft steel never comes back to be re-forged or honed into a second row.
+{
+  const virtualOf = (st, slot) => GEAR.gearRows(st).filter((r) => r.slot === slot && r.virtual).length;
+  const why = (r) => (r && r.ok === false ? r.why : r?.ok);
+  for (const [slot, rank] of [['sword', 'Knight'], ['mace', 'Lord']]) {
+    // (a) bought with no form, then put by: refused, the save untouched, and no soft steel appears
+    let st = load(rank, { coins: 20000 });
+    const al = S.buyGear(slot, 'aluminum');
+    const text = stored();
+    const w0 = writes;
+    const pb = S.putByGear(slot);
+    want(al.ok && why(pb) === 'blade' && stored() === text && writes === w0 && st.gear.worn[slot] === al.row.id, `${slot}: an aluminum one bought, then put by: ${JSON.stringify(pb)}, worn ${JSON.stringify(st.gear?.worn)}`);
+    want(virtualOf(st, slot) === 0 && !(fn(GEAR.oldBlade) && GEAR.oldBlade(st, slot)) && S.reforge(slot, 'bronze').ok === false && S.sharpen(slot).ok !== true, `${slot}: bought, then put by, a soft-steel blade of the form came back (${JSON.stringify(GEAR.gearRows(st).map((r) => r.id + ':' + r.mat))})`);
+    // (b) two re-forges from one old blade need two blades: the first makes it the new metal; then nothing is left
+    st = load(rank, { coins: 20000, shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
+    const r1 = S.reforge(slot, 'bronze');
+    S.putByGear(slot);
+    const c1 = st.coins;
+    const r2 = S.reforge(slot, 'titanium');
+    want(r1.ok && r2.ok === false && st.coins === c1 && st.gear.items.length === 1 && st.gear.items[0].mat === 'bronze' && st.gear.worn[slot] === st.gear.items[0].id && virtualOf(st, slot) === 0, `${slot}: two re-forges of one old blade: ${JSON.stringify(r1.ok)} then ${JSON.stringify(r2)} → ${JSON.stringify(st.gear)}`);
+    // (c) three sharpens (each with a put by between, the old way round) write one row, at most
+    st = load(rank, { coins: 20000, shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
+    for (let i = 0; i < 3; i++) {
+      S.sharpen(slot);
+      GEAR.setWear(st, slot, { sharp: 0.2 });
+      S.putByGear(slot);
+    }
+    want(st.gear.items.length === 1 && st.gear.items[0].mat === 'soft-steel' && st.gear.worn[slot] === st.gear.items[0].id && virtualOf(st, slot) === 0, `${slot}: three sharpens of his old blade wrote ${JSON.stringify(st.gear.items)}`);
+    // (d) another bought over the old blade: the old one is KEPT as a row of his (soft steel, dull, not worn), the
+    // new one worn; no virtual row; wearing the old one again wears exactly today's blade
+    st = load(rank, { coins: 20000, shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
+    const bz = S.buyGear(slot, 'bronze');
+    const old = st.gear?.items?.find((r) => r.mat === 'soft-steel');
+    want(bz.ok && old && old.sharp === 0 && st.gear.items.length === 2 && st.gear.worn[slot] === bz.row.id && virtualOf(st, slot) === 0, `${slot}: bronze bought over his old blade: ${JSON.stringify(st.gear)}`);
+    const wo = old ? S.wearGear(old.id) : null;
+    want(wo?.ok && st.gear.worn[slot] === old.id && GEAR.handDamage(st, GEAR.formOf(slot)) === GEAR.formOf(slot).damage, `${slot}: his old blade, kept, worn again: ${JSON.stringify(wo)}`);
+    // (e) given (the test world) or won over the old blade: kept likewise
+    st = load(rank, { shop: { owned: [slot] }, chest: { wielded: slot, loaves: 0 } });
+    GEAR.giveGear(st, slot, 'copper');
+    want(st.gear.items.length === 2 && st.gear.items[0].mat === 'soft-steel' && st.gear.items[0].sharp === 0 && st.gear.worn[slot] === st.gear.items[1].id, `${slot}: copper given over his old blade: ${JSON.stringify(st.gear)}`);
+  }
+  {
+    const st = load('Lord', { shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 }, arc: { bandits: { taken: 'x', done: 'y', how: 'arms' } } });
+    want(st.gear.items.length === 2 && st.gear.items[0].mat === 'soft-steel' && st.gear.items[0].sharp === 0 && st.gear.items[1].won === 'bandits' && st.gear.worn.sword === st.gear.items[1].id, `the bandits' blade won over his old sword: ${JSON.stringify(st.gear)}`);
+  }
+  // (f) an older save, its blade put by (as blades once were) and the form owned: loads wearing its newest blade,
+  // never the soft steel back; its armor put by stays put by
+  {
+    const st = load('Lord', { coins: 5, shop: { owned: ['sword'] }, chest: { wielded: 'sword', loaves: 0 }, gear: { items: [{ id: 'g1', slot: 'sword', mat: 'copper', sharp: 0.5 }, { id: 'g2', slot: 'sword', mat: 'bronze', sharp: 1 }, { id: 'g3', slot: 'armor', mat: 'chain' }], worn: {} } });
+    want(st.gear.worn.sword === 'g2' && !('armor' in st.gear.worn) && virtualOf(st, 'sword') === 0 && GEAR.wornGear(st).sword === 'bronze', `an old save with its blade put by loads wearing ${JSON.stringify(st.gear.worn)} (${JSON.stringify(GEAR.gearRows(st).map((r) => r.id))})`);
+    const loose = load('Lord', { shop: { owned: [] }, chest: { wielded: 'stick', loaves: 0 }, gear: { items: [{ id: 'g1', slot: 'mace', mat: 'copper', sharp: 1 }], worn: {} } });
+    want(!('mace' in loose.gear.worn), `a mace row with no mace form was worn at load: ${JSON.stringify(loose.gear)}`);
+  }
+}
+
 // ===== wornGear, giveGear, setWear =====
 {
   const st = load('Peasant');
@@ -544,6 +618,58 @@ const M = (id) => GEAR.materialById(id);
       if (a.cond !== c) fault ||= `blow ${i}: cond ${a.cond}, not ${c}`;
     }
     want(!fault && a.cond === 0.5, `armor's repair does not fall 0.02 a blow to 0.5 (${fault})`);
+  }
+  // THE WEAR TOLD (the review's gap2-3, RULINGS R43): one plain line the first time a blade's edge falls below half
+  // and armor's repair below 80%, naming the smith in the city; not again until the smith's hand makes it good
+  {
+    const notices = () => (fn(GEAR.wearNotices) ? GEAR.wearNotices() : []);
+    const city = CONFIG.realm.city;
+    notices();
+    const st = load('Lord', { coins: 500 });
+    const blade = GEAR.giveGear(st, 'sword', 'titanium'); // (holds 150: below half at blow 76)
+    const heard = [];
+    for (let i = 1; i <= 160; i++) {
+      GEAR.blowLanded({ kind: 'foe' });
+      const n = notices();
+      if (n.length) heard.push([i, ...n]);
+    }
+    const dull = `Your titanium sword is growing dull. The smith in ${city} can hone it.`;
+    want(heard.length === 1 && heard[0][0] === 76 && heard[0].length === 2 && heard[0][1] === dull && checkLine(dull).length === 0, `a titanium blade worn to nothing was told ${JSON.stringify(heard)} (want once, at blow 76: “${dull}”)`);
+    // honed: told once again as it next falls below half; a blow while already dull tells nothing
+    advance(5000);
+    S.sharpen('sword');
+    GEAR.setWear(st, 'sword', { sharp: 0.3 });
+    for (let i = 0; i < 5; i++) GEAR.blowLanded({ kind: 'foe' });
+    const quiet = notices();
+    GEAR.setWear(st, 'sword', { sharp: 1 });
+    let again = 0;
+    for (let i = 0; i < 160; i++) {
+      GEAR.blowLanded({ kind: 'foe' });
+      again += notices().filter((l) => l === dull).length;
+    }
+    want(quiet.length === 0 && again === 1 && blade.sharp === 0, `honed and worn down again: told ${again} times (and ${JSON.stringify(quiet)} while already dull)`);
+    // armor: below 80% on the 11th blow (0.78), once; mended, once more
+    const arm = GEAR.giveGear(st, 'armor', 'aluminum');
+    const dent = `Your aluminum armor is dented. The smith in ${city} can mend it.`;
+    const said = [];
+    for (let i = 1; i <= 30; i++) {
+      GEAR.blowTaken();
+      for (const l of notices()) said.push([i, l]);
+    }
+    want(said.length === 1 && said[0][0] === 11 && said[0][1] === dent && checkLine(dent).length === 0 && arm.cond === 0.5, `aluminum armor beaten to its floor was told ${JSON.stringify(said)} (want once, at blow 11: “${dent}”)`);
+    S.mend('armor');
+    let mended = 0;
+    for (let i = 0; i < 30; i++) {
+      GEAR.blowTaken();
+      mended += notices().filter((l) => l === dent).length;
+    }
+    want(mended === 1, `mended and beaten again: told ${mended} times`);
+    // a blade that keeps its edge, armor never worn: never told; and no line names a piece with "a" before a vowel
+    const st2 = load('Lord');
+    GEAR.giveGear(st2, 'sword', 'adamant');
+    for (let i = 0; i < 200; i++) GEAR.blowLanded({ kind: 'foe' });
+    want(notices().length === 0, 'an adamant blade (it keeps its edge) was told dull');
+    advance(5000);
   }
   // the live save at once; written and told at most once a second (the bench's clock)
   {
@@ -824,7 +950,9 @@ const M = (id) => GEAR.materialById(id);
   want(Math.abs(Number.parseFloat(r['Your blow']) - blow) < 0.006 && r['Your blow'].includes(`the weapon’s ${Number(dealt.toFixed(1))} +`), `“Your blow: ${r['Your blow']}” is not the swing's ${blow}`);
   want(r['Your sword'] === `Bronze (rare), 50% sharp — damage ${Number(dealt.toFixed(1))} a blow (a plain sword: 4)`, `Your sword: ${r['Your sword']}`);
   want(r['Your armor'] === `Chain mail (basic), 80% sound — with it you turn aside ${Math.round(S.armorShare() * 100)}% of every blow; without it, ${Math.round(S.outfitShare() * 100)}%` && r.Outfit.includes(`turns aside ${Math.round(S.outfitShare() * 100)}%`), `Your armor: ${r['Your armor']} · Outfit: ${r.Outfit}`);
-  want(r['Your horse’s armor'] === 'Copper (basic) — for show, once you have a horse of your own' && r['Put by'] === 'aluminum armor', `barding / put by: ${r['Your horse’s armor']} · ${r['Put by']}`);
+  // (his old soft-steel sword, a form owned with no row, is KEPT as a row of his when the bronze one is given:
+  // gear.js keepOldBlade, the review's economy-1, RULINGS R43 — so it is among what he has put by)
+  want(r['Your horse’s armor'] === 'Copper (basic) — for show, once you have a horse of your own' && r['Put by'] === 'soft steel sword, aluminum armor', `barding / put by: ${r['Your horse’s armor']} · ${r['Put by']}`);
   st.horse = { bought: 'x', name: 'Bess' };
   want(rows(page())['Your horse’s armor'] === 'Copper (basic) on Bess — for show today: nothing can hurt her yet', 'barding with a horse');
   want(!/undefined|NaN|\[object/.test(html.replace(/<[^>]*>/g, ' ')), 'the page with gear is not whole');

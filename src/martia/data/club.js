@@ -11,7 +11,10 @@
 // ------------------------------------------------------------------------------------------------ the numbers
 export const NUMBERS = {
   near: 60, // his people are made, stepped and shown only while he is within this of the bar's ground
-  figures: { bar: 5, vault: 6 }, // the most of this district's people shown at once (R22): never both rooms at once
+  figures: { bar: 8, vault: 6 }, // the most of this district's people shown at once (R22): never both rooms at once
+  // (the bar room: five by day, and three drinkers at night — RULINGS R43, review 5-9; the glue's R39 cap of 15
+  // figures in any view stands over it)
+  drinkers: { from: 18, to: 2 }, // the night's three drinkers sit in the bar room from this hour to that (it wraps)
   price: 4, // a drink or a barley water
   minStamina: 60, // no bout begins with less
   touches: 3, // first to three
@@ -140,7 +143,12 @@ export const BAR = {
     short: 'You’re {n} levels short of Knight. Come back when you’ve made it, and I’ll hold the door.',
     shortOne: 'You’re one level short of Knight. So close! Come back soon, and I’ll hold the door.',
     unsworn: 'You have the levels, but not the title yet. Come back once you’ve been made a knight.',
-    welcome: 'A knight! Welcome to the club under the Dented Helm. You’re a member now, for good.',
+    // his first pass, in his own rank's words (RULINGS R43, review owner-6: a Lord is no "A knight!")
+    welcome: {
+      knight: 'A knight! Welcome to the club under the Dented Helm. You’re a member now, for good.',
+      lord: 'My lord! You honor our little stair. Welcome to the club under the Dented Helm. You’re a member now, for good.',
+      king: 'Your Majesty! Here, at the Dented Helm? Welcome to the club downstairs. You’re a member now, for good.',
+    },
     welcome2: 'Mind the stair. And what’s said down there stays down there.',
     reply: 'Fair enough.',
   },
@@ -276,19 +284,24 @@ export const BOAST = {
 export const CHALLENGE = {
   fresh: 'Fancy a bout? The ladder starts with me: five rungs, five of us, one ladder bout a day.',
   next: 'Next on your ladder is {knight}. One ladder bout a day, and today’s is still yours.',
-  doneToday: 'You’ve had today’s ladder bout. Friendly bouts against men you’ve met are free, as many as you like.',
+  // (friendly bouts cost no coins, but every bout wears the gear as a real fight does: RULINGS R43, review gap2-2)
+  doneToday: 'You’ve had today’s ladder bout. Friendly bouts against men you’ve met cost no coins, but they wear your gear.',
   beaten: 'You’ve beaten all five of us. Friendly bouts only now, and we’re glad of every one.',
   tired: 'You look worn out, friend. Rest and eat first. No bout here below 60 stamina.',
   busy: 'One bout at a time, friend. Let this one finish first.',
   replies: { ladder: 'Ladder bout.', friendly: 'Friendly bout.', rules: 'What are the rules?', no: 'Not now.' },
   rules: [
     'First to three touches wins. He is open right after his blow, hit or miss, from behind, or while stunned.',
-    'Any other blow from his front, he parries. Nobody bleeds here: we score touches, not wounds.',
-    'Hands and steel in the ring. No engines, no snares, no fire pots. And a shout scores nothing here.',
-    'One ladder bout a day, at a stake of your choosing. Friendly bouts against men you’ve met are free.',
+    'Any other blow or spell from his front, he parries. Nobody bleeds here: we score touches, not wounds.',
+    'Steel and spells in the ring. No engines, snares or fire pots, no flying off or vanishing. A shout scores nothing.',
+    'One ladder bout a day, at a stake of your choosing. Friendly bouts against men you’ve met cost no coins.',
+    'Bouts wear gear like real fights. Each blow you land, parried or not, dulls your blade. His blows dent your armor.',
     'Step off the floor and the bout is off: no result, and any stake comes back to you.',
   ],
   stake: 'What’s the stake? Win, and you get it back and as much again. Lose, and the house keeps it.',
+  // …said instead while today's purse is spent, or holds less than the top stake (RULINGS R43, review economy-3)
+  stakeSpent: 'The stewards have paid out all they may today. Win, and you get your stake back and a ribbon, but no more.',
+  stakeShort: 'Your stake? Win, and you get it back and as much again, up to {n} coins today. Lose, and the house keeps it.',
   stakeReply: { 0: 'No stake.', 5: 'Five coins.', 10: 'Ten coins.', 15: 'Fifteen coins.' },
   friendly: 'A friendly bout, then. Who will you face?',
   ready: 'To the start bar, then. {knight} will meet you in the ring.',
@@ -297,7 +310,9 @@ export const CHALLENGE = {
 
 // ------------------------------------------------------------------------------------------------ the bout
 export const BOUT = {
-  refusal: 'Hands and steel in the ring. No engines, no snares.', // spar.refusal: said when an engine is refused
+  // spar.refusal: said when the ring refuses an art (an engine, a snare; or flight, the Shadow Step, a shape, a body
+  // taken, a beast held, a double: arts.js isEngine and RINGLESS, RULINGS R41); spells and steel are let be (R43)
+  refusal: 'Steel and spells only in the ring. No engines or snares, no flying off, vanishing or changing shape.',
   begin: 'First to three touches. Begin!',
   touchHim: ['A touch to you!', 'Touch! Well struck.', 'A clean touch to you.'],
   touchFoe: ['A touch to {knight}.', 'Touch to {knight}. Keep your guard up.', '{knight} scores a touch.'],
@@ -316,6 +331,7 @@ export const BOUT = {
   stewards: 'The stewards have paid one man all they may today.',
   off: 'The bout is off. No result.',
   offStake: 'The bout is off. No result, and your stake is back in your purse.',
+  reloadStake: 'Your stake of {n} coins from a bout that never finished is back in your purse.', // (after a reload: R43 4-3)
   pips: { you: 'You' },
 };
 

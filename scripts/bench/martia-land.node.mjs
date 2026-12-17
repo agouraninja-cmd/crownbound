@@ -19,6 +19,12 @@
 //   triangles    the city adds ≤ 26,626 triangles to the land (the land brief's 165k over cf152f3's 138,374), no
 //                tile of the city in terrain-far, the village's blocks as they were (their triangles, every vertex
 //                and its color, read after buildWorld as the ground is drawn: main shades it under what stands)
+//   the review's mends (RULINGS R43, LAND, 2026-12-16), each failing on the tree before them:
+//     owner-8    a man (r 0.35) walks the east road's own line from Brackenley to the sill clear of every collider
+//     5-5        from Brackenley's green the skyline east-north-east (66°…90°) stands ≥ 8° over the eye again, and
+//                no facet of the drawn coarse land (terrain-far, terrain-city) is steeper than 1.6
+//     6-2        the city's coarse ground is one mesh (terrain-city, culled whole), none of it in a block, and three
+//                views from Brackenley toward the city draw the land in at most one call more than before the city
 // "As before" numbers are PINNED below, each taken from a bare copy of the commit 6bb20f8 (main's tip when main was
 // merged into the Martia build, 2026-12-16: the tree before the city's land, checked out alone, no files laid
 // over it but the city's outline, cityGapMap, to pick the same points) by a scratch script that ran the same sums
@@ -380,6 +386,71 @@ const near = (x, z, pad) => colliders.filter((c) => {
   check("the new stretch's things stand clear of every other collider by 0.3", overlap.length === 0 && mine.length === 5, `${mine.length} of them (3 trees, a rail, a milestone), ${overlap.length} too close`);
 }
 
+// ---------- the road's own line (RULINGS R43, owner-8) ----------
+{
+  // a man (r 0.35) on the east road's own line, every 0.25 of it from Brackenley to the South Gate's sill, meets no
+  // collider (the shut gates' bars aside, as above): foregate-b5 stood astride it 65 paces short of the gate, and a
+  // man following the road walked into its back wall
+  let hit = null;
+  for (let d = 0; d <= ROAD.length && !hit; d += 0.25) {
+    const p = ROAD.at(d);
+    const c = colliders.find((k) => hits(k, p.x, p.z, 0.35));
+    if (c) hit = { d, at: mapOf(p) };
+  }
+  check("a man walks the east road's own line from Brackenley to the South Gate's sill clear of every collider (r 0.35)", !hit, hit ? `blocked ${hit.d.toFixed(2)} along, at map (${hit.at.x.toFixed(1)}, ${hit.at.z.toFixed(1)})` : `${ROAD.length.toFixed(1)} long`);
+}
+
+// ---------- the backdrop (RULINGS R43, 5-5) ----------
+{
+  // From Brackenley's green (2.5, 2), an eye 1.6 over the drawn land: the skyline (the highest the drawn land stands
+  // above the eye, out to 1400 every 4) at bearings measured from the world's +z toward +x, as review finding 5-5
+  // measured them. Before the city (6bb20f8) the range east-north-east stood 11.9°, 11.9°, 13.9°, 12.7° at 72°, 78°,
+  // 84°, 90° (12.6°, 12.8° at 66°, 69°); while the walls held the hills back all the way out, 4.6°…8.4° at all six.
+  const E = { x: 2.5, z: 2 };
+  const y0 = landHeight(E.x, E.z) + 1.6;
+  const sky = (b) => {
+    const s = Math.sin((b * Math.PI) / 180);
+    const c = Math.cos((b * Math.PI) / 180);
+    let best = -90;
+    for (let d = 20; d <= 1400; d += 4) best = Math.max(best, (Math.atan2(landHeight(E.x + s * d, E.z + c * d) - y0, d) * 180) / Math.PI);
+    return best;
+  };
+  const SKY_MIN = 8;
+  const got = [66, 69, 72, 78, 84, 90].map((b) => [b, sky(b)]);
+  check(`from the green the range stands east-north-east again: the skyline at 66°, 69°, 72°, 78°, 84°, 90° at least ${SKY_MIN}° over the eye`, got.every(([, g]) => g >= SKY_MIN), got.map(([b, g]) => `${b}° ${g.toFixed(1)}°`).join(', '));
+  // ...and no facet of the drawn land's coarse meshes (terrain-far and terrain-city: everything beyond the fine tiles
+  // about the walkable land, the whole of the backdrop the city's reach reshapes, its corners included) climbs
+  // steeper than STEEP_MAX, rise over run, as drawn: the far land comes back on a cone from the city's land, never
+  // faster than terrain.js CITY_RISE over it, so the range keeps near the slopes the land has of its own (before
+  // the city, 1.39 at its steepest facet; the walls' land, 1.24; a straight ramp of the two lands over 20…140,
+  // 1.93 by the north-west corner; blended by gap instead of height, 5 and more)
+  const STEEP_MAX = 1.6;
+  let worst = 0;
+  let worstAt = null;
+  scene.traverse((o) => {
+    if (!o.isMesh || (o.name !== 'terrain-far' && o.name !== 'terrain-city')) return;
+    const p = o.geometry.attributes.position;
+    for (let k = 0; k < p.count; k += 3) {
+      const ux = p.getX(k + 1) - p.getX(k);
+      const uy = p.getY(k + 1) - p.getY(k);
+      const uz = p.getZ(k + 1) - p.getZ(k);
+      const vx = p.getX(k + 2) - p.getX(k);
+      const vy = p.getY(k + 2) - p.getY(k);
+      const vz = p.getZ(k + 2) - p.getZ(k);
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      const steep = Math.hypot(nx, nz) / Math.abs(ny);
+      if (steep > worst) {
+        worst = steep;
+        const m = toMap(p.getX(k) + (ux + vx) / 3, p.getZ(k) + (uz + vz) / 3);
+        worstAt = [Math.round(m.x), Math.round(m.z)];
+      }
+    }
+  });
+  check(`…and no facet of the drawn land beyond the fine tiles (terrain-far, terrain-city) climbs steeper than ${STEEP_MAX}`, worst <= STEEP_MAX, `at most ${worst.toFixed(2)}, at map (${worstAt})`);
+}
+
 // ---------- the triangles ----------
 {
   const tris = {};
@@ -416,6 +487,48 @@ const near = (x, z, pad) => colliders.filter((c) => {
     for (const v of [k, k + 1, k + 2]) if (cityGap(pos.getX(v), pos.getZ(v)) < 0) inWalls++;
   }
   check('no tile of the city in terrain-far (and no vertex of it within the walls)', cityTris === 0 && inWalls === 0, `${pos.count / 3} far triangles`);
+
+  // RULINGS R43 (6-2): the city's coarse ground (its tiles within or astride the walls with cells over 2) is ONE mesh,
+  // terrain-city, culled whole — none of it in a block — so a view from Brackenley toward the city draws the land in
+  // at most one call more than before the city (the calls pinned from 6bb20f8 by the same frustum: the game's camera,
+  // fov 60, 16:9, far 1000, an eye 7 behind him pitched 0.22, as review-rest's views)
+  let inBlocks = 0;
+  let cityMesh = null;
+  scene.traverse((o) => {
+    if (o.isMesh && o.name === 'terrain-city') cityMesh = o;
+    if (!o.isMesh || !/^terrain-\d+-\d+$/.test(o.name)) return;
+    const p = o.geometry.attributes.position;
+    for (let k = 0; k < p.count; k += 3) {
+      const i = Math.floor(((p.getX(k) + p.getX(k + 1) + p.getX(k + 2)) / 3 - grid.X0) / grid.TILE);
+      const j = Math.floor(((p.getZ(k) + p.getZ(k + 1) + p.getZ(k + 2)) / 3 - grid.Z0) / grid.TILE);
+      if (grid.city[j * grid.NX + i] && grid.cells[j * grid.NX + i] > 2) inBlocks++;
+    }
+  });
+  check("the city's coarse ground is one mesh, terrain-city, and none of it is in a block", !!cityMesh && inBlocks === 0, `${cityMesh ? cityMesh.geometry.attributes.position.count / 3 : 'no'} triangles in terrain-city, ${inBlocks} in blocks`);
+  const BEFORE_CITY = { 'village-west': [[-30, 2], [20, 2], 9], 'village-east': [[3.9, 50], [-2.7, 82.6], 7], 'green-north': [[2.5, 2], [31.19, 10.77], 8] };
+  const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+  const landMeshes = [];
+  scene.traverse((o) => {
+    if (o.isMesh && /^terrain-/.test(o.name)) landMeshes.push(o);
+  });
+  const told = [];
+  let over = 0;
+  for (const [name, [[px, pz], [lx, lz], before]] of Object.entries(BEFORE_CITY)) {
+    const yaw = Math.atan2(lx - px, lz - pz);
+    const y = terrainHeight(px, pz);
+    cam.position.set(px - Math.sin(yaw) * 7 * Math.cos(0.22), y + 1.6 + 7 * Math.sin(0.22), pz - Math.cos(yaw) * 7 * Math.cos(0.22));
+    cam.lookAt(px, y + 1.4, pz);
+    cam.updateMatrixWorld();
+    const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    const calls = landMeshes.filter((o) => {
+      o.updateWorldMatrix(true, false);
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      return fr.intersectsSphere(o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld));
+    }).length;
+    if (calls > before + 1) over++;
+    told.push(`${name} ${calls} (${before} before the city)`);
+  }
+  check('…so the land in a view from Brackenley toward the city costs at most one call more than before the city', over === 0, told.join(', '));
 }
 
 if (failed.length) {

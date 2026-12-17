@@ -60,7 +60,7 @@ export const TIMELESS = new Map([
   // the Strip
   ['Linnet’s lamps', 'a stall’s name'],
   ['lamps', 'a stall’s ware'],
-  ['Brass lamps and tin lanterns. This little one is six coins and burns all night on a cup of oil.', 'a thing sold: how long it burns'],
+  ['Brass lamps and tin lanterns. This little one burns all night on a cup of oil.', 'a thing made: how long it burns'],
   ['Come back when the nights get long.', 'the season, not the hour'],
   ['Lanterns! Brass and tin, bright as noon!', 'a likeness: bright as noon'],
   ['Honey cakes, warm from the oven. Soft in the middle and sticky on top. Go on, smell one.', 'the twin for the small hours'],
@@ -75,7 +75,7 @@ export const TIMELESS = new Map([
   ['An artificer built a clockwork chicken. It lays alarm clocks. Breakfast is very loud now.', 'a joke: a habit'],
   ['What does a knight eat for breakfast? Eggs over easy. Nothing else is easy in armor.', 'a joke: a habit'],
   ['Why did the knight eat his supper in the stable? He wanted a horse-d’oeuvre.', 'a joke: a story'],
-  ['What’s a knight’s favorite part of supper? The knight-cap. It’s a cup of cocoa.', 'a joke: a habit'],
+  ['What’s a knight’s favorite part of supper? The knight-cap. It’s a cup of hot spiced cider.', 'a joke: a habit'],
   ['What’s a juggler’s favorite supper? Anything he can catch.', 'a joke: a habit'],
   // the club
   ['I wax it with beeswax and a drop of lamp oil. Don’t tell Sir Hamon. He would only tease.', 'lamp oil: a thing'],

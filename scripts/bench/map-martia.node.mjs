@@ -10,6 +10,11 @@
 //     name the plan (and the dining data) gives it; every district's place is among them;
 //   · no name lies on another by more than a few units at panel size (IM Fell English's own widths, measured in
 //     Chromium, 2026-12-15), no two run on along one line as if one name, and every name lies within the picture;
+//   · on the East Road's view, "to Highstrand ↑" stands at the frame's top edge beside the North Gate's line, clear
+//     of the city's name (RULINGS R43, review 5-3 / owner-11), and every name of that view, the village's too, lies
+//     within its frame;
+//   · the place note sits under the realm's sheet, and every plan beside it is held to the height left (owner-10:
+//     the note, and the roads' Walk and Ride, in sight at 1280×720 — measured in the browser by smoke-martia map);
 //   · "you" stands where he is and points his way;
 //   · every note is read from the districts' data (names, hours, fees), is one or two short sentences, ≤ 118
 //     letters, and passes the words rule (scripts/bench/martia-words.mjs); so do the names, the title and the realm
@@ -190,10 +195,11 @@ for (const id of dining.ORDER) ok(`${id}: the dining data's name is the plan's (
 
 // the names do not lie on one another: their boxes, by IM Fell English's widths (em), measured in Chromium
 const ADVANCE = { a: 0.43, b: 0.53, c: 0.43, d: 0.53, e: 0.46, f: 0.36, g: 0.54, h: 0.53, i: 0.27, j: 0.24, k: 0.54, l: 0.27, m: 0.77, n: 0.53, o: 0.54, p: 0.54, q: 0.5, r: 0.37, s: 0.35, t: 0.34, u: 0.52, v: 0.44, w: 0.66, x: 0.49, y: 0.49, z: 0.46, A: 0.68, B: 0.66, C: 0.71, D: 0.8, E: 0.69, F: 0.63, G: 0.79, H: 0.86, I: 0.43, J: 0.41, K: 0.72, L: 0.71, M: 0.94, N: 0.87, O: 0.83, P: 0.58, Q: 0.82, R: 0.76, S: 0.51, T: 0.73, U: 0.85, V: 0.65, W: 0.95, X: 0.81, Y: 0.68, Z: 0.7, ' ': 0.22, '’': 0.28, '↑': 0.5 };
-const boxes = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map(([, attrs, text]) => {
+const nameBoxes = (picture) => [...picture.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map(([, attrs, text]) => {
   const a = (k) => attrs.match(new RegExp(`${k}="([^"]*)"`))?.[1];
-  const size = /m-compass-n/.test(a('class')) ? 16 : /m-small/.test(a('class')) ? 12 : 15;
-  const w = [...text].reduce((t, ch) => t + (ADVANCE[ch] ?? 0.6), 0) * size;
+  const size = /m-compass-n/.test(a('class')) ? 16 : /m-small/.test(a('class')) ? 12 : /m-home/.test(a('class')) ? 19 : 15;
+  // (the village's name, .m-home, is set in small capitals a unit apart: about an eighth wider than its letters)
+  const w = [...text].reduce((t, ch) => t + (ADVANCE[ch] ?? 0.6), 0) * size * (/m-home/.test(a('class')) ? 1.125 : 1) + (/m-home/.test(a('class')) ? text.length : 0);
   const anchor = attrs.match(/text-anchor:(\w+)/)?.[1] ?? 'middle';
   let x = Number(a('x') ?? 0);
   let y = Number(a('y') ?? 0);
@@ -205,6 +211,7 @@ const boxes = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map(([, attrs,
   const [cx, cy] = [Number(g[1]), Number(g[2])];
   return { text, x0: cx + (y - cy) + across[0], x1: cx + (y - cy) + across[1], y0: cy - (x - cx) - along[1], y1: cy - (x - cx) - along[0] };
 }).filter((t) => t.text !== 'N');
+const boxes = nameBoxes(svg);
 const FEW = 3; // units of the 400-wide picture: at a 330-pixel panel, about 2.5 pixels
 let worst = 0;
 for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
@@ -226,6 +233,61 @@ for (let i = 0; i < flat.length; i++) for (let j = i + 1; j < flat.length; j++) 
 ok('no two names run on along one line', !runOn, runOn);
 for (const t of boxes) if (t.x0 < 0 || t.x1 > VW || t.y0 < 0 || t.y1 > VH) ok(`"${t.text}" lies within the picture`, false, `${t.x0.toFixed(0)}…${t.x1.toFixed(0)}, ${t.y0.toFixed(0)}…${t.y1.toFixed(0)}`);
 ok('every name lies within the picture', boxes.every((t) => t.x0 >= 0 && t.x1 <= VW && t.y0 >= 0 && t.y1 <= VH));
+
+// the East Road's view, opened at the Foregate (RULINGS R43, review 5-3 / owner-11): "to Highstrand ↑" stands at the
+// frame's top edge just beside the line of the North Gate (which lies beyond the frame, at the middle of the walls'
+// north side: plan.SITES.northGate), where the way north leaves the picture, and clear of the city's name
+{
+  const M3 = await freshMap();
+  const b3 = panelBody();
+  M3.renderMap(b3, standAt(-2, -5, 'martia'));
+  const road = b3.innerHTML.match(/<svg viewBox="0 0 400 400" class="m-plan"[\s\S]*?<\/svg>/)?.[0] ?? '';
+  const roadBoxes = nameBoxes(road);
+  const hs = roadBoxes.find((t) => t.text === 'to Highstrand ↑');
+  const city = roadBoxes.find((t) => t.text === CONFIG.realm.city);
+  const corners = road.match(/<path d="M([\d.-]+),([\d.-]+)L([\d.-]+),([\d.-]+)L[^"]*Z" fill="#cfd1d2"/)?.slice(1).map(Number);
+  const gate = corners && SITES.northGate.x === (CITY.x0 + CITY.x1) / 2 && SITES.northGate.z === CITY.z0 ? { x: (corners[0] + corners[2]) / 2, y: (corners[1] + corners[3]) / 2 } : null;
+  ok('the East Road view names the way north and the city', b3.view() === 'road' && !!hs && !!city && !!gate);
+  if (hs && city && gate) {
+    const apart = Math.max(hs.x0 - city.x1, city.x0 - hs.x1, hs.y0 - city.y1, city.y0 - hs.y1);
+    ok(`…"to Highstrand ↑" lies clear of "${CONFIG.realm.city}" (apart by ${apart.toFixed(1)} units)`, apart >= 4, `they overlap by ${(-apart).toFixed(1)}`);
+    ok('…at the frame’s top edge, the North Gate beyond it', hs.y0 >= 0 && hs.y1 <= 20 && gate.y < 0, `the name ${hs.y0.toFixed(1)}…${hs.y1.toFixed(1)}, the gate at y ${gate.y.toFixed(1)}`);
+    ok('…its arrow just beside the North Gate’s line (within 12 units)', gate.x - hs.x1 >= 0 && gate.x - hs.x1 <= 12, `the name ends at x ${hs.x1.toFixed(1)}, the gate’s line at x ${gate.x.toFixed(1)}`);
+    let worstRoad = 0;
+    for (let i = 0; i < roadBoxes.length; i++) for (let j = i + 1; j < roadBoxes.length; j++) {
+      const [p, q] = [roadBoxes[i], roadBoxes[j]];
+      worstRoad = Math.max(worstRoad, Math.min(Math.min(p.x1, q.x1) - Math.max(p.x0, q.x0), Math.min(p.y1, q.y1) - Math.max(p.y0, q.y0)));
+    }
+    ok(`…and no name of the view lies on another by more than ${FEW} units (the closest pair ${worstRoad.toFixed(1)})`, worstRoad <= FEW);
+  }
+  // …and every name of it lies within its frame, the village's too (it was set under the clearing, past the frame's
+  // foot: the checker of RULINGS R43)
+  const village = roadBoxes.find((t) => t.text === CONFIG.realm.village);
+  const outside = roadBoxes.filter((t) => t.x0 < 0 || t.x1 > 400 || t.y0 < 0 || t.y1 > 400);
+  ok(`…every name of the view, ${CONFIG.realm.village}’s too, lies within its frame`, !!village && outside.length === 0, outside.map((t) => `"${t.text}" ${t.x0.toFixed(0)}…${t.x1.toFixed(0)}, ${t.y0.toFixed(0)}…${t.y1.toFixed(0)}`).join('; ') || 'no village name');
+}
+
+// the panel's layout, for a 1280×720 screen (RULINGS R43, review owner-10; the browser's measure is
+// scripts/smoke-martia/map.mjs): the note sits under the realm's sheet in its own column, not under both columns
+// below the fold, and every plan beside it — the village's, the road's, the city's — is held to the height left
+{
+  const M4 = await freshMap();
+  const b4 = panelBody();
+  const layout = (html) => ({
+    noteUnderRealm: /<div class="map-realm"><svg[\s\S]*?<\/svg>\s*<div class="map-caption" id="map-caption">[^<]*<\/div><\/div>\s*<div class="map-side">/.test(html),
+    capped: /<svg viewBox="[^"]*" class="m-plan[^"]*"[^>]*style="max-height:calc\(86vh - \d+px\)">/.test(html),
+  });
+  M4.renderMap(b4, { ...standAt(0, 0, 'village'), x: 1, z: 3 });
+  const green = layout(b4.innerHTML);
+  M4.renderMap(b4, standAt(-2, -5, 'martia'));
+  const road = layout(b4.innerHTML);
+  M4.renderMap(b4, me);
+  await M4.loadCityPlan();
+  await tick();
+  const city = layout(b4.innerHTML);
+  ok('the place note sits under the realm’s sheet, in its column (the green, the road, the city)', green.noteUnderRealm && road.noteUnderRealm && city.noteUnderRealm, JSON.stringify({ green, road, city }));
+  ok('…and the plan beside it is held to the height left beside the realm', green.capped && road.capped && city.capped && /m-city/.test(b4.innerHTML), JSON.stringify({ green, road, city }));
+}
 
 // you: in the smithy's own roof on the plan, pointing up the page (the map's north) — then east
 const you = svg.match(/class="m-you[^"]*" data-place="you" data-px="([\d.-]+)" data-py="([\d.-]+)" transform="translate\([^)]*\) rotate\(([\d.-]+)\)"/);

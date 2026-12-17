@@ -34,9 +34,11 @@ import { LABELS, KNIGHTS } from '../../../martia/data/club.js';
 //   marks   street, barIn, bar (at the counter, facing it), stairHead (before the stair-head door, facing it),
 //           up (where he stands as he comes up), down (the foot of the vault's stair, facing into the vault),
 //           ringHim, ringFoe (the two start bars, facing each other), ringMid
-//   places  barkeep (behind the counter), doorman, patronStand, patronSeats [2], knightSeats [2] (the two knights
-//           who sit), knightPosts [3] (Corwin by the ring, Talbot and Ewart at the casks), show [2] (the knights'
-//           show bout: 1.8 apart in the ring, facing each other), ring (the zone's rect)
+//   places  barkeep (behind the counter), doorman, patronStand, patronSeats [2], drinkerSeats [3] (the night's
+//           drinkers: two face to face at the long table, one at the far square table — chairs that keep their
+//           'sit' spots, which the district switches off while a drinker sits there), knightSeats [2] (the two
+//           knights who sit), knightPosts [3] (Corwin by the ring, Talbot and Ewart at the casks), show [2] (the
+//           knights' show bout: 1.8 apart in the ring, facing each other), ring (the zone's rect)
 //   spots   (district 'club') barkeep (buy), stairhead (door), patron0…2 (talk), bar-seat-* (sit), stairfoot
 //           (door), challenge (duel, at Corwin), knight-edric / -piers / -roland / -osric (talk), table0…3 (talk),
 //           club-seat-* (sit)
@@ -109,6 +111,9 @@ export function raiseBar(kit, plan) {
   bar.lantern({ side: 'e', at: midZ - 4.6 });
   // the patrons' two chairs: T1's east chair and T4's west chair (no 'sit' spot of his there)
   const patronSeats = [T1.seats[2], T4.seats[3]];
+  // the night's drinkers (RULINGS R43, review 5-9): the long table's middle seat on each bench, face to face, and
+  // T5's second chair (their 'sit' spots stay; the district switches them off while a drinker sits there)
+  const drinkerSeats = [T3.seats[1], T3.seats[4], T5.seats[1]];
 
   // ======================================================================================== THE CLUB'S VAULT
   const vault = raiseRoom(kit, { id: 'club-vault', x0: V.x0, x1: V.x1, z0: V.z0, z1: V.z1, vault: true, doors: [], storeysAbove: 1 });
@@ -196,6 +201,7 @@ export function raiseBar(kit, plan) {
   kit.place('doorman', doorman);
   kit.place('patronStand', patronStand);
   kit.place('patronSeats', patronSeats.map(seatOf));
+  kit.place('drinkerSeats', drinkerSeats.map(seatOf));
   kit.place('knightSeats', knightSeats.map(seatOf));
   kit.place('knightPosts', posts);
   kit.place('show', [

@@ -398,6 +398,30 @@ export function buildSquare(kit, plan) {
     // the backdrop: a timber frame and a verdigris cloth, with a great brass gear on it
     const bu = -U + 0.18;
     box(s, SP, -U, -U + 0.14, top, 4.55, -V, V, C.timberDark);
+    // its back, seen from the square's north lane: framed and braced, not a plain board (review finding 5-7, RULINGS
+    // R43) — a sill and a head, posts between them, one brace a bay leaning in turn (chevrons, never a cross: R35's
+    // rule for any device), and battens down the skirt under it
+    {
+      const ub = -U - 0.06; // the frame's back face, 0.06 proud of the board's
+      const posts = [-V + 0.09, -V / 2, 0, V / 2, V - 0.09];
+      box(s, SP, ub, -U, top, top + 0.16, -V, V, C.timber, 0.96); // the sill
+      box(s, SP, ub, -U, 4.39, 4.55, -V, V, C.timber, 1.0); // the head
+      for (const v of posts) box(s, SP, ub, -U, top + 0.16, 4.39, v - 0.09, v + 0.09, C.timber, 0.98);
+      for (let i = 0; i < posts.length - 1; i++) {
+        const up = i % 2 === 0; // / then \ : each pair of bays a chevron
+        const [va, vb] = [posts[i] + 0.09, posts[i + 1] - 0.09];
+        const [ya, yb] = up ? [top + 0.16, 4.39] : [4.39, top + 0.16];
+        const dv = vb - va;
+        const dy = yb - ya;
+        const l = Math.hypot(dv, dy);
+        const [pv, py] = [(-dy / l) * 0.08, (dv / l) * 0.08]; // half its width, square to it
+        const at = (u, v, y) => SP(u, y, v);
+        const q = [[va - pv, ya - py], [vb - pv, yb - py], [vb + pv, yb + py], [va + pv, ya + py]];
+        s.quad(...q.map(([v, y]) => at(ub + 0.01, v, y)), C.timber, 0.93);
+        for (const [a, b] of [[q[0], q[1]], [q[3], q[2]]]) s.quad(at(ub + 0.01, a[0], a[1]), at(ub + 0.01, b[0], b[1]), at(-U, b[0], b[1]), at(-U, a[0], a[1]), C.timber, 0.85);
+      }
+      for (let v = -V + 0.5; v < V - 0.2; v += 1.0) box(s, SP, -U - 0.03, -U, 0.06, top - 0.1, v - 0.05, v + 0.05, C.timber, 0.9); // the skirt's battens
+    }
     s.quad(SP(bu - 0.03, top, -V + 0.2), SP(bu - 0.03, top, V - 0.2), SP(bu - 0.03, 4.35, V - 0.2), SP(bu - 0.03, 4.35, -V + 0.2), C.cloth, 1);
     gear(s, SP, bu, 3.2, 0, 1.05, 14, C.brass);
     gear(s, SP, bu, 2.15, 1.55, 0.55, 9, C.copper);

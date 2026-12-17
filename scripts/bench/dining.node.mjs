@@ -426,7 +426,7 @@ const box = {
     want((typeof who === 'string' && who.length > 0) || (o.narrate && who === ''), `a line was said by no one: “${text}”`);
     const rs = replies ? replies.map((r) => (typeof r === 'string' ? { text: r } : r)) : null;
     for (const r of rs ?? []) want(checkLine(r.text, { max: 60 }).length === 0, `a reply “${r.text}”: ${checkLine(r.text, { max: 60 })}`);
-    seen.said.push({ who, text, replies: rs, narrate: !!o.narrate, coins: S.getState().coins, hp: player.hp, t: gameT, phase: dining?.state().meal?.phase ?? null });
+    seen.said.push({ who, text, replies: rs, narrate: !!o.narrate, deliberate: o.deliberate === true, coins: S.getState().coins, hp: player.hp, t: gameT, phase: dining?.state().meal?.phase ?? null });
     let i;
     if (rs) {
       i = picks.length ? picks.shift() : rs.findIndex((r) => !r.off);
@@ -507,6 +507,7 @@ const game = {
   ascent,
   hour: () => clockNow.getHours(),
   clock: () => clockNow,
+  today: () => todayStr(clockNow), // (the city's day: the real date in play, R43; this stood-in game walks its own)
   facts: () => facts,
   openPanel: () => false,
   addCommands: (rows) => seen.added.push(...rows),
@@ -1118,8 +1119,11 @@ const youEatAt = (said) => said.findIndex((x) => x.text === COMMON.youEat);
   s.open = { coins: 12, date: today() };
   S.commitMartia('martia');
   const c0 = S.getState().coins;
+  const t0 = seen.toasts.length;
   dining.abort('reload');
   want(S.getState().coins === c0 + 12 && !sec().open, `after a reload with 12 open: ${S.getState().coins - c0} back, open ${js(sec().open)}`);
+  // (RULINGS R43, review 4-3: the price handed back is told, once)
+  want(js(seen.toasts.slice(t0)) === js([String(COMMON.reload ?? '(no line)').replace('{coins}', '12')]), `after a reload with 12 open the toasts were ${js(seen.toasts.slice(t0))}`);
   dining.abort('reload');
   for (const reason of ['fell', 'spent', 'travel', 'lock', 'left', 'stood', 'reload']) dining.abort(reason);
   want(S.getState().coins === c0 + 12 && free(), 'abort with nothing in hand moved coins or left him held');
@@ -1248,6 +1252,16 @@ const youEatAt = (said) => said.findIndex((x) => x.text === COMMON.youEat);
   ctx = glue.ctx;
   want(S.getState().coins === r3.coins0 && !sec().open, `at the next load: ${S.getState().coins} coins (had ${r3.coins0}), open ${js(sec().open)}`);
   dining.dispose();
+  // (RULINGS R43, review 4-4) the price open in a section that is bad elsewhere: vetted on its own and handed back,
+  // and told; the rest of the section dropped
+  st.coins = r3.coins0 - price;
+  st.martia.dining = { open: { coins: price, date: today() }, h: 'junk' };
+  const t44 = seen.toasts.length;
+  glue = initMartia(game, { table: [ROW] });
+  dining = glue.districts.dining;
+  ctx = glue.ctx;
+  want(S.getState().coins === r3.coins0 && js(sec()) === '{}' && seen.toasts.slice(t44).includes(String(COMMON.reload ?? '(no line)').replace('{coins}', String(price))), `a bad section with ${price} open: ${S.getState().coins} coins (had ${r3.coins0}), the section ${js(sec())}, toasts ${js(seen.toasts.slice(t44))}`);
+  dining.dispose();
   // a city with no restaurants site: the district is made, quiet, and throws nothing
   const fx = { ...ctx, city: { ...ctx.city, sites: { ...ctx.city.sites } } };
   delete fx.city.sites.restaurants;
@@ -1276,6 +1290,14 @@ const youEatAt = (said) => said.findIndex((x) => x.text === COMMON.youEat);
   want(threw === COMMAND.fail.city, `with no restaurants site dine at 1 answered ${threw}`);
   want(city.live.children.length === liveBefore && seen.errors.length === 0, `after the checker's block: the live group holds ${city.live.children.length} (${liveBefore}), errors ${seen.errors.slice(0, 2)}`);
   say('the row while seated (reset, at 2): him up, nothing charged; a page closed after the dish: the price back at the next load; no restaurants site: made and quiet');
+}
+
+// ---------------------------------------------------------------- RULINGS R43, review 4-2: E pressed quickly never orders
+{
+  const priced = seen.said.filter((x) => x.replies?.some((r) => Number.isFinite(r.price)));
+  const loose = priced.filter((x) => !x.deliberate);
+  want(priced.length > 0 && loose.length === 0, `of ${priced.length} talks with a priced reply ${loose.length} were not deliberate: ${js(loose.slice(0, 2).map((x) => x.text))}`);
+  say(`deliberate: all ${priced.length} talks with a priced reply (the usual, the card) passed deliberate`);
 }
 
 const secs = ((performance.now() - T0) / 1000).toFixed(1);

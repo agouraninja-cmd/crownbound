@@ -56,7 +56,7 @@ import { addCommands } from './proving/commands.js';
 import { initAscent } from './ascent/ascent.js';
 import { martiaDoor, PEACE_WORDS as MARTIA_PEACE_LINE } from './martia/door.js';
 import { CITY_BUILT, LOAD_WITHIN } from './scene/martia/gate.js';
-import { handDamage, wornGear, wonNotice, bindGear } from './state/gear.js';
+import { handDamage, wornGear, wonNotice, wearNotices, bindGear } from './state/gear.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
@@ -183,6 +183,8 @@ onChange((reason) => {
     const line = wonNotice(which);
     if (line) toast(line, 'gold');
   }
+  // a blade grown dull or armor dented, told once until the smith's hand makes it good (gear.js wearNotices)
+  for (const line of wearNotices()) toast(line);
 });
 
 // combat actions draw from the daily stamina pool; walking and running draw on
@@ -310,7 +312,10 @@ let deedLock = null; // a deed's time in force — the game covered (see "a deed
 // whatever it lays over itself: a practice test, a homework set): the keys are not his — held apart from
 // `visiting`, which the talk gives back a moment after its box closes, under the sheet that follows it
 let tutorHeld = false;
-const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock || tutorHeld || martia.holdsKeys(); // (…or Martia has them: held at a race's line)
+// (abed() && !spentPending: spent and only waiting — a swing, a leap, the water — holds back no key of his. Once he is
+// settled stepSpent sends him home, and a panel shut over the wait must not leave him frozen where he is: review
+// 4-1, RULINGS R43. spentPending is never true together with resting or homeward.)
+const keysWithheld = () => (abed() && !spentPending) || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock || tutorHeld || martia.holdsKeys(); // (…or Martia has them: held at a race's line)
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
@@ -326,10 +331,10 @@ function beginHomeward() {
   watch.t = 0;
   watch.x = player.pos.x;
   watch.z = player.pos.z;
-  if (place !== 'village' || player.riding || Math.hypot(player.pos.x, player.pos.z) > 72 || ascent.inside(player.pos.x, player.pos.z, player.pos.y)) {
-    // far from home (out along the road, in Martia, at the university), or within a master's walls (no
-    // walk out of a shut door, down a stair or up from under the ground): the long road back is told in a
-    // fade, and he wakes in his own bed
+  if (place !== 'village' || player.riding || player.mode !== 'normal' || Math.hypot(player.pos.x, player.pos.z) > 72 || ascent.inside(player.pos.x, player.pos.z, player.pos.y)) {
+    // far from home (out along the road, in Martia, at the university), in the saddle or a seat (hurryHome gets
+    // him down and stands her at her tether), or within a master's walls (no walk out of a shut door, down a
+    // stair or up from under the ground): the long road back is told in a fade, and he wakes in his own bed
     toast('You’re out of strength. You make the long way home to bed.', 'grim');
     hurryHome();
     return;
@@ -457,10 +462,13 @@ window.addEventListener('keydown', (e) => {
 });
 
 // on the way home: steps along (begun once a swing or leap is over), and a
-// walk that has stalled for a few seconds is hurried instead
+// walk that has stalled for a few seconds is hurried instead. Begun on his feet, in the saddle or in a seat
+// (a chair of Martia's, the university's desk): spent riding or seated he is sent home as surely as on foot —
+// before R43 (review 4-1) only 'normal' counted, and a rider at nought rode on, told nothing, for ever.
+const SETTLED = ['normal', 'ride', 'desk'];
 function stepSpent(dt) {
   if (spentPending && !staminaSpent()) rouse('Your strength is back. Up you get!'); // (refilled while he waited: a second look)
-  if (spentPending && player.mode === 'normal' && !player.airborne && player.hp > 0 && !sleeping && !visiting) beginHomeward();
+  if (spentPending && SETTLED.includes(player.mode) && !player.airborne && player.hp > 0 && !sleeping && !visiting) beginHomeward();
   if (!homeward || !player.route) return;
   watch.t += dt;
   if (watch.t < 3) return;

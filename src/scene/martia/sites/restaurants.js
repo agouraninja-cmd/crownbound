@@ -18,8 +18,10 @@ import { LABELS, ORDER } from '../../../martia/data/dining.js';
 //
 // WHAT STANDS HERE — one dining room on each lot, filling it (the neighbors' houses stand 1.5 off, across a slot
 // open to the streets at both ends), its street door where the plan puts it, a sign board with a picture by the
-// door (no lettering), eight or ten tables, a counter standing free 1.9 off a windowless side wall (the back wall for the
-// Goose) with the kitchen hatch in that wall behind it, and a hearth or a stove. Laid out in each lot's own frame:
+// door (no lettering) and a name board flat over the door in the house's own colors (its shutters are its own
+// color too: review finding 5-12), eight or ten tables, a counter standing free 1.9 off a windowless side wall
+// (the back wall for the Goose) with the kitchen hatch in that wall behind it, and a hearth or a stove. Laid out
+// in each lot's own frame:
 // u along the street front, w in from it (local facing 0 looks in, π/2 along +u).
 //   r1 THE MERRY LADLE (lively, a roast house): red cloths on planked floors, a roasting fire on the back wall with
 //      a joint on the spit, two long tables with benches down the middle, copper pans and ladles on a rail, casks.
@@ -94,6 +96,7 @@ const LAYOUT = {
     storeys: 1,
     windows: { front: [-6.5, -3.3, 3.3, 6.5], back: [-6.6, -3.6, 3.6, 6.6] },
     sign: 'ladle',
+    house: { shutter: 0x8e3a2e, field: 0x9c3a30, frame: 0x3a2a20 }, // its own colors outside (5-12): the ladle's red
     counter: { wall: 'left', w: 9.0, len: 3.6 },
     post: 'behind',
     hearth: { wall: 'back', u: 0, kind: 'fire', spit: true },
@@ -118,6 +121,7 @@ const LAYOUT = {
     storeys: 1,
     windows: { front: [-5.5, -3.0, 3.0, 5.5], back: [-4.2, 4.2] },
     sign: 'bowl',
+    house: { shutter: 0xc0912e, field: 0x33302c, frame: 0x6b5a3a }, // mustard shutters, a dark board
     counter: { wall: 'right', w: 9.0, len: 3.6 },
     post: { u: 1.7, w: 9.2 },
     hearth: { wall: 'back', u: 0, kind: 'stove' },
@@ -145,6 +149,7 @@ const LAYOUT = {
     storeys: 2,
     windows: { front: [-5.6, 5.6], left: [4.0, 10.2], right: [4.0, 10.2] },
     sign: 'goose',
+    house: { shutter: 0x4f7a48, field: 0x3f5e3a, frame: 0x2c2a26 }, // the goose's green
     counter: { wall: 'back', u: 0, len: 3.6 },
     post: 'behind',
     hearth: { wall: 'back', u: -6.2, kind: 'stove' },
@@ -169,6 +174,7 @@ const LAYOUT = {
     storeys: 1,
     windows: { front: [-5.3, -3.0, 3.1, 5.4], left: [3.4, 7.6, 12.0] },
     sign: 'horseshoe',
+    house: { shutter: 0x3d5f8c, field: 0x2f4a6e, frame: 0x2c2a26 }, // the racecourse's blue
     counter: { wall: 'right', w: 8.0, len: 3.6 },
     post: { u: 1.5, w: 8.2 },
     hearth: { wall: 'back', u: 4.6, kind: 'stove' },
@@ -223,10 +229,14 @@ export function raiseRestaurants(kit, plan) {
       doors: [{ side: F.wall.front, at: doorAt, width: 1.6 }],
       windows,
       emissive: L.emissive,
+      paint: { shutter: L.house.shutter },
     });
     rooms[h] = room;
     // the sign board on its bracket by the door (a picture, no lettering)
     room.sign({ side: F.wall.front, at: F.along(F.wall.front, doorU + (doorU > 0 ? -1.7 : 1.7), 0), pictogram: L.sign });
+    // and its name board flat over the door, in the house's own colors, so each reads as its own house from the
+    // street (review finding 5-12, RULINGS R43): the same picture, no lettering
+    room.nameBoard({ side: F.wall.front, at: doorAt, pictogram: L.sign, field: L.house.field, frame: L.house.frame });
 
     // ---- the solid things first (a chair's stand point is chosen clear of what stands already)
     const C = L.counter;

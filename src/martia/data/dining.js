@@ -52,6 +52,7 @@ export const COMMON = {
   hale: 'You weren’t hungry, but it’s far too good to leave.', // narrated, when he was hale already
   quick: 'You eat it in a few quick bites.', // a toast: the dish was down and the meal cut short (the meal is his)
   cut: '...', // a long deed in a toast is cut at a word and closed with this
+  reload: 'Your last meal was cut short. Your {coins} coins are back.', // a toast: a price handed back after a reload
 };
 
 const PLATE = 'plate';
@@ -66,7 +67,7 @@ export const HOUSES = {
     kitchen: 'a roast house',
     waiter: { name: 'Ludo', woman: false, seed: 0xd1e1 },
     menu: [
-      { key: 'chicken', text: 'Roast chicken and potatoes', price: 11, heal: PLATE },
+      { key: 'chicken', text: 'Roast chicken and turnips', price: 11, heal: PLATE },
       { key: 'pork', text: 'Pork with baked apples', price: 12, heal: PLATE },
       { key: 'feast', text: 'The whole roast feast', price: 24, heal: FEAST },
     ],
@@ -109,17 +110,17 @@ export const HOUSES = {
       'What do you call a knight who’s afraid to fight? Sir Render. Very polite about it, though.',
       'What do you call a knight in a tin can? Sir Dean. He’s packed in tight and smells of fish.',
       'What’s a knight’s favorite cut of beef? The sirloin, of course!',
-      'Why was the potato so good at dueling? It always kept its eyes open!',
+      'Why was the turnip so good at dueling? It always stood its ground!',
       'Why was the cook arrested? He was caught beating the eggs and whipping the cream!',
       'What did the plate say to the roast? Supper’s on me tonight!',
       'Why did the horse eat with its mouth open? Terrible stable manners.',
-      'Why did the turkey say no to dessert? It was already stuffed!',
+      'Why did the goose say no to dessert? It was already stuffed!',
       'What do you call a cow with no legs? Ground beef. What do you call one with two? Lean beef.',
       'What do you call a fake noodle? An impasta! Our cook won’t let one through the door.',
       'Why did the chicken join the band? Because it already had the drumsticks!',
       'Why did the pig join the knights? They needed someone to bring home the bacon.',
       'We had an onion knight in here once. Every duel, the other fellow burst into tears. Never lost.',
-      'How do you mend a broken tomato? With tomato paste, of course!',
+      'Why does the mushroom get asked to every feast? He’s a fun guy!',
       'Why don’t eggs tell jokes? They’d crack each other up. Our cook tried it. What a mess.',
       'I asked the cook how he stays so calm. He said he just lets things simmer.',
       'Why was the roast so calm? It had already been through the fire.',
@@ -132,14 +133,14 @@ export const HOUSES = {
       'My uncle said the secret to a long life is gravy. He lived to ninety and was very shiny.',
       'What did the gravy say to the spoon? Stop stirring up trouble!',
       'Why did the bread split up with the butter? It needed some space to rise.',
-      'What did the baby corn say to the mama corn? Where’s Pop Corn?',
+      'Why did the baker ride in the joust? He kneaded the dough!',
       'Why did the cook put a sword in the stew? He wanted it to have a little more bite.',
       'Why did the knight eat his supper in the stable? He wanted a horse-d’oeuvre.',
       'What’s the best way to carve a roast? Ask nicely first. The roast likes manners.',
       'Why did the squire bring a pillow to the kitchen? The cook said the pie needed resting.',
       'Why are artificers bad cooks? They keep adding a second gear to the gravy.',
       'Why did the carrot go to the joust? It heard there’d be a lot of roots cheering.',
-      'What’s a knight’s favorite part of supper? The knight-cap. It’s a cup of cocoa.',
+      'What’s a knight’s favorite part of supper? The knight-cap. It’s a cup of hot spiced cider.',
       'The cook dropped the gravy boat today. Don’t worry, nobody drowned.',
       'Why did the sausage stop dueling? It knew when it was beaten. Then it got fried.',
       'Why did the cabbage win the race? It was ahead!',

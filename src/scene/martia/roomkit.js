@@ -38,6 +38,8 @@ import { PALETTE } from './faces.js';
 //            peace = true, vault = false (a windowless barrel vault: no windows, no open side),
 //            emissive     the night glow at k = 1, [r, g, b] or a hex (default (0.30, 0.20, 0.10); a vault's
 //                         (0.34, 0.22, 0.10) is constant)
+//            paint        { shutter } (optional): the house's own shutter color outside, over ROOM_STONE's — so
+//                         rooms side by side read as houses of their own (review finding 5-12, RULINGS R43)
 //            roof = 'gable' | 'flat', chimneys = [{ mx, mz }], upperWindows = true }
 //
 //   room = {
@@ -78,6 +80,9 @@ import { PALETTE } from './faces.js';
 //     door({ side, at, width = 1.0, height = 2.1 }) → { mx, mz, facingMap }     a shut door drawn on a wall
 //     hatch({ side, at, width = 1.4, sill = 1.0, head = 1.9 }) → { mx, mz, facingMap }   a kitchen hatch
 //     sign({ side, at, pictogram = 'none', y = 2.9 })    a board on a bracket outside (in the shell)
+//     nameBoard({ side, at, pictogram = 'none', field, frame, width = 2.2 })   the house's name board: flat on the
+//                  wall over a door (at: its middle, as sign's), its own field color, the picture big on it, no
+//                  lettering (in the shell; 5-12). It sits between the door's lintel and the string course
 //     finish()     builds furn, once
 //     near(playerPos) → bool   WORLD { x, z }: shows furn within 12 of the record's rect (inside too) and hides
 //                  it beyond 16 (an open-sided room: 40 and 46); nothing before finish()
@@ -108,13 +113,19 @@ import { PALETTE } from './faces.js';
 // THE MAN: a table is one circle (square r 0.6, round r + 0.05) or, long, one turned rect (benches inside it);
 // chairs and stools have none. He walks in at y 0: nothing here is a step or a floor he stands on.
 // LOOKS: no light is ever added; a flame is a bright face and a halo (a point of one additive Points cloud). The
-// floor he sees is 0.05 above y 0 (polygonOffset −2, −2); floorY and every collider stay at 0. The inside faces
+// floor he sees is 0.05 above y 0; floorY and every collider stay at 0. The room's material is drawn with
+// polygonOffset(0, −2): a constant nudge, NO factor — a factor pulls a face nearer by its own depth slope, and a
+// level face (a rail's top, a sill, a door's head, the lid) seen edge-on from the street has a slope so steep that
+// it was pulled through the 0.5 of stone before it: a 1-px line across the front of every room at night (review
+// finding 5-8, R43; the floor's line along the walls' feet before it, LOOK-CHECK 2026-12-15). The inside faces
 // stand LINING (0.02) in from the stone's, and against() measures from them. The glow (setGlow) is the room
 // material's emissive, as the brief has it; its shader (tintGlow) wears it in the color of the surface it falls
 // on, a little brighter on what looks up, so a lamp-lit room keeps its shapes.
 // CHANCE: every piece draws its own stream, kit.rng(hash of the room's id, the piece and its place).
 // NO WORDS: nothing here is read by the player (a sign's picture is drawn; there is no lettering).
 
+// the room's material's depth nudge (see LOOKS above): units only — never a factor (review finding 5-8, R43)
+export const ROOM_OFFSET = { factor: 0, units: -2 };
 export const SEAT_H = 0.46; // R26: the top of every seat; folk's and the player's seated poses use the same number
 export const TABLE_H = 0.76; // SEAT_H + 0.30, the university desk's top over its chair
 // RULINGS R30: every seat is a slab this deep below its top, so a seated man's hem (0.115 below the top) never shows
@@ -505,12 +516,13 @@ export function foldShells(group) {
     group.remove(o);
   }
   group.add(mesh);
-  // (a site's plain floors laid over the ground with the rooms' own depth offset — the smithy's yard — draw with the
-  // insides: their glow is none)
+  // (a site's plain floors laid over the ground with the rooms' own depth nudge — the smithy's yard — draw with the
+  // insides: their glow is none. One laid with a factor as well joins them too, and is drawn at the rooms' offset,
+  // with none: 5-8)
   const m0 = insides[0]?.material;
   const laid = (o) => {
     const m = o.material;
-    return o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.visible && !o.castShadow && o.children.length === 0 && !insides.includes(o) && m?.isMeshLambertMaterial && m.vertexColors && m.flatShading && m.polygonOffset && m.polygonOffsetFactor === m0.polygonOffsetFactor && m.polygonOffsetUnits === m0.polygonOffsetUnits && !m.map && !m.transparent && m.side === THREE.FrontSide && m.emissive.getHex() === 0 && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
+    return o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && o.visible && !o.castShadow && o.children.length === 0 && !insides.includes(o) && m?.isMeshLambertMaterial && m.vertexColors && m.flatShading && m.polygonOffset && m.polygonOffsetFactor <= 0 && m.polygonOffsetUnits === m0.polygonOffsetUnits && !m.map && !m.transparent && m.side === THREE.FrontSide && m.emissive.getHex() === 0 && m.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey;
   };
   const floors = m0 ? group.children.filter(laid) : [];
   group.userData.insides = foldInsides(group, insides, floors);
@@ -524,8 +536,8 @@ export function foldShells(group) {
 // The insides must share one kind of geometry and stand at the group's identity (as a shell's inside does); else
 // they are left as they were. `floors` (plain, unlit, the same depth offset) join them with no glow (a black one).
 // While the eye is in one of the site's rooms the city kit draws them first (citykit.js insidesFirst, R37: the
-// frame's milliseconds); their depth offset puts them nearer than any face they lie on, so the order never decides
-// a pixel.
+// frame's milliseconds); their depth nudge (the rooms' polygonOffset units) puts them nearer than any face they lie
+// on, so the order never decides a pixel.
 // → the meshes that draw the insides now.
 function foldInsides(group, insides, floors = []) {
   const sign = (g) => (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map((k) => `${k}${g.attributes[k].itemSize}`).join(',');
@@ -575,7 +587,7 @@ function foldInsides(group, insides, floors = []) {
 
 export function raiseRoom(kit, spec = {}) {
   if (!kit || typeof kit.rect !== 'function' || typeof kit.doorway !== 'function') fail('raiseRoom needs a city kit (citykit.createKit)');
-  const { id, doors = [], open = null, windows = [], peace = true, vault = false, emissive, roof = 'gable', chimneys = [], upperWindows = true } = spec;
+  const { id, doors = [], open = null, windows = [], peace = true, vault = false, emissive, roof = 'gable', chimneys = [], upperWindows = true, paint = null } = spec;
   if (typeof id !== 'string' || !id) fail('a room needs an id');
   const x0 = need(spec.x0, 'x0'), x1 = need(spec.x1, 'x1'), z0 = need(spec.z0, 'z0'), z1 = need(spec.z1, 'z1');
   if (!(x1 - x0 >= 3 && z1 - z0 >= 3)) fail(`room '${id}' must be at least 3 × 3 (its rect is the outer footprint)`);
@@ -589,7 +601,9 @@ export function raiseRoom(kit, spec = {}) {
   const styleBase = ROOM_STYLES[typeof spec.style === 'string' ? spec.style : vault ? 'cellar' : open ? 'workshop' : 'tavern'];
   if (!styleBase) fail(`room '${id}': no style '${spec.style}'`);
   const style = typeof spec.style === 'object' && spec.style ? { ...styleBase, ...spec.style } : styleBase;
-  const stone = ROOM_STONE;
+  // the house's own shutters (5-12): only the shutter color may be its own; the stone stays the city's (R24)
+  if (paint !== null && (typeof paint !== 'object' || (paint.shutter !== undefined && !Number.isInteger(paint.shutter)))) fail(`room '${id}': paint is { shutter: a hex }`);
+  const stone = paint?.shutter !== undefined ? { ...ROOM_STONE, shutter: paint.shutter } : ROOM_STONE;
 
   const T = WALL_T;
   const ix0 = x0 + T, ix1 = x1 - T, iz0 = z0 + T, iz1 = z1 - T;
@@ -724,7 +738,7 @@ export function raiseRoom(kit, spec = {}) {
   const record = kit.room({ id, x0: ix0, x1: ix1, z0: iz0, z1: iz1, ceilY, dist: camDist, peace, shut: !open }); // (shut: R37 (f))
 
   // ----- the room's own material: the shell's inside and the furnishing; its emissive is the night's glow -----
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: ROOM_OFFSET.factor, polygonOffsetUnits: ROOM_OFFSET.units });
   mat.name = `room-${id}`;
   tintGlow(mat);
   let glowK = 0;
@@ -736,8 +750,9 @@ export function raiseRoom(kit, spec = {}) {
   };
   applyGlow();
 
-  // ----- the shell: built now, rebuilt when a sign or a chimney is added -----
+  // ----- the shell: built now, rebuilt when a sign, a name board or a chimney is added -----
   const signs = [];
+  const boards = [];
   const shell = new THREE.Mesh(new THREE.BufferGeometry(), SHELL_MAT);
   shell.name = `room-${id}-shell`;
   shell.castShadow = true;
@@ -860,10 +875,11 @@ export function raiseRoom(kit, spec = {}) {
     }
     // the lid over the room, seen from inside while furn is hidden
     si.quad([ix0, H, iz0], [ix1, H, iz0], [ix1, H, iz1], [ix0, H, iz1], [0, -1, 0], stone.lid);
-    // (NO floor here — LOOK-CHECK 2026-12-15, R38 "the door at night": a floor in the room's material is pulled
-    // nearer by its polygonOffset(−2, −2), two pixels' worth of its own depth slope; seen low from beyond ~25 m a
-    // floor is so steep in depth that it beat the wall's foot in front of it: a line of floor, lit at night, along the
-    // foot of every room's walls across the city. The door seen from beyond NEAR.hide keeps the street under it.)
+    // (NO floor here — LOOK-CHECK 2026-12-15, R38 "the door at night": a floor in the room's material was pulled
+    // nearer by the polygonOffset factor it had then (−2: two pixels' worth of its own depth slope); seen low from
+    // beyond ~25 m a floor is so steep in depth that it beat the wall's foot in front of it: a line of floor, lit at
+    // night, along the foot of every room's walls across the city. The door seen from beyond NEAR.hide keeps the
+    // street under it. The factor is gone since (ROOM_OFFSET, 5-8), for the same fault in the rail's top.)
     // the roof
     if (roof === 'gable') {
       const oe = 0.4, ov = 0.3, t = 0.16;
@@ -907,7 +923,59 @@ export function raiseRoom(kit, spec = {}) {
     }
     // the signs: a bracket and a board out from the wall
     for (const g of signs) drawSign(s, g);
+    // the name boards: flat on the wall over a door
+    for (const g of boards) drawBoard(s, g);
     return [s, si];
+  }
+
+  // A HOUSE'S NAME BOARD (review finding 5-12, RULINGS R43): a framed board flat on the wall over its door, in
+  // the house's own field color, its picture painted big on it (no lettering) and a small painted diamond each side
+  // of it. Its frame stands 0.05 proud of the wall, the field 0.02 proud of the frame, the paint 0.006 on that.
+  function drawBoard(s, { side, at, pictogram, field, frame, width, y0, y1 }) {
+    const out = SIDES[side].out;
+    const al = SIDES[side].along;
+    const hw = width / 2;
+    // the frame: a shallow box (no top: 0.05 of it, seen only from over the eave; the shell's budget is tight)
+    const dF = -0.05;
+    s.quad(P(side, at - hw, y0, dF), P(side, at + hw, y0, dF), P(side, at + hw, y1, dF), P(side, at - hw, y1, dF), out, frame);
+    s.quad(P(side, at - hw, y0, dF), P(side, at + hw, y0, dF), P(side, at + hw, y0, 0), P(side, at - hw, y0, 0), [0, -1, 0], frame, 0.78);
+    s.quad(P(side, at - hw, y0, dF), P(side, at - hw, y1, dF), P(side, at - hw, y1, 0), P(side, at - hw, y0, 0), neg(al), frame, 0.9);
+    s.quad(P(side, at + hw, y0, dF), P(side, at + hw, y1, dF), P(side, at + hw, y1, 0), P(side, at + hw, y0, 0), al, frame, 0.9);
+    // the field
+    const m = 0.07;
+    const dP = dF - 0.02;
+    const fu0 = at - hw + m, fu1 = at + hw - m, fy0 = y0 + m, fy1 = y1 - m;
+    s.quad(P(side, fu0, fy0, dP), P(side, fu1, fy0, dP), P(side, fu1, fy1, dP), P(side, fu0, fy1, dP), out, field);
+    // the paint: p runs to the right of one who faces the wall (so the picture is never mirrored), q up
+    const dI = dP - 0.006;
+    const yc = (fy0 + fy1) / 2;
+    const k = Math.min(1.25, (fy1 - fy0) / 0.56); // the picture's own ±0.27 fills the field's height
+    const sg = side === 'n' || side === 'e' ? -1 : 1;
+    const pt = (p, q) => P(side, at + p * k * sg, yc + q * k, dI);
+    const tones = { undefined: style.ink, accent: style.accent, board: field };
+    for (const sh of PICTO[pictogram]) {
+      if (sh[0] === 'r') {
+        const [, cx, cy, w, h, t] = sh;
+        s.quad(pt(cx - w / 2, cy - h / 2), pt(cx + w / 2, cy - h / 2), pt(cx + w / 2, cy + h / 2), pt(cx - w / 2, cy + h / 2), out, tones[t]);
+      } else if (sh[0] === 't') {
+        const [, ax, ay, bx, by, cx, cy, t] = sh;
+        s.tri(pt(ax, ay), pt(bx, by), pt(cx, cy), out, tones[t]);
+      } else {
+        const [, cx, cy, r, sides, from, to, sx, t] = sh;
+        const steps = Math.max(1, Math.round(sides * (to - from)));
+        for (let i = 0; i < steps; i++) {
+          const a = (from + ((to - from) * i) / steps) * 2 * PI;
+          const b = (from + ((to - from) * (i + 1)) / steps) * 2 * PI;
+          s.tri(pt(cx, cy), pt(cx + Math.cos(a) * r * sx, cy + Math.sin(a) * r), pt(cx + Math.cos(b) * r * sx, cy + Math.sin(b) * r), out, tones[t]);
+        }
+      }
+    }
+    // a painted diamond each side of the picture, in the accent (never a cross: R35's rule for any device)
+    const dh = Math.min(0.12, (fy1 - fy0) * 0.3);
+    for (const du of [-1, 1]) {
+      const uc = at + du * (hw - m - 0.08 - dh * 0.7);
+      s.quad(P(side, uc, yc - dh, dI), P(side, uc + dh * 0.7, yc, dI), P(side, uc, yc + dh, dI), P(side, uc - dh * 0.7, yc, dI), out, style.accent);
+    }
   }
 
   function drawSign(s, { side, at, pictogram, y }) {
@@ -1586,6 +1654,27 @@ export function raiseRoom(kit, spec = {}) {
       signs.push({ side, at, pictogram, y });
       rebuildShell();
       return { side, at, y };
+    },
+
+    nameBoard(o = {}) {
+      const side = o.side;
+      sideOf(side);
+      const [a, b] = outerSpan(side);
+      const width = need(o.width ?? 2.2, 'nameBoard.width');
+      const at = need(o.at ?? (a + b) / 2, 'nameBoard.at');
+      if (!(width >= 0.8 && at - width / 2 >= a + 0.3 && at + width / 2 <= b - 0.3)) fail(`room '${id}': a name board ${width} wide at ${at} does not fit its wall`);
+      const pictogram = o.pictogram ?? 'none';
+      if (!PICTO[pictogram]) fail(`room '${id}': no pictogram '${pictogram}' (${PICTOGRAMS.join(', ')})`);
+      const field = o.field ?? style.board;
+      const frame = o.frame ?? 0x3a3634;
+      if (!Number.isInteger(field) || !Number.isInteger(frame)) fail(`room '${id}': a name board's field and frame are hexes`);
+      // between the door surround's lintel (DOOR_H + 0.22) and the string course (H − 0.08), or the eave's band
+      const y0 = DOOR_H + 0.32;
+      const y1 = Math.min(y0 + 0.74, (E > H ? H - 0.08 : E - 0.22) - 0.06);
+      if (!(y1 - y0 >= 0.4)) fail(`room '${id}': no room for a name board over the door (${(y1 - y0).toFixed(2)} high)`);
+      boards.push({ side, at, pictogram, field, frame, width, y0, y1 });
+      rebuildShell();
+      return { side, at, y0, y1 };
     },
 
     finish() {

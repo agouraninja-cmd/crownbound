@@ -3,11 +3,12 @@
 // the HOW-TO. This file imports nothing from the runner; it imports the club's own words (src/martia/data/club.js, pure
 // data) so that what it looks for is what the game says.
 //
-//   club         a Knight with 20 coins: at the bar E offers “Order at the bar”; Alys's greeting with the two drinks
-//                priced and “Not now.”; an ale: 4 coins gone, in the stored save too; at the stair-head door Garth's
-//                welcome (two lines), `martia.club.member` true in the stored save, and after the fade he stands at the
-//                vault's stair foot (roomAt: club-vault); never more than 5 of the bar room's people shown in it, nor
-//                6 of the vault's in the vault, nor any of the other room's
+//   club         a Knight with 20 coins at 20:00: at the bar E offers “Order at the bar”; Alys's greeting with the two
+//                drinks priced and “Not now.”, none of them lit (a priced talk is deliberate: R43, review 4-2); an ale:
+//                4 coins gone, in the stored save too; at the stair-head door Garth's welcome to a Knight (two lines),
+//                `martia.club.member` true in the stored save, and after the fade he stands at the vault's stair foot
+//                (roomAt: club-vault); never more than 8 of the bar room's people shown in it (the three night drinkers
+//                among them at this hour: review 5-9), nor 6 of the vault's in the vault, nor any of the other room's
 //   club-door    a Squire one level short (24 levels): Garth's greeting and the one-level line; no fade, still in the
 //                bar room, no member in the save
 //   club-hush    a Lord named Wat, already a member, set at the vault's stair foot: he sits at the first chair of the
@@ -15,7 +16,8 @@
 //                date in the stored save; up and sat again the same day: no hush
 //   club-duel    a Knight with 20 coins at Sir Corwin's spot: the ladder at a stake of 5 (15 left in the save, `open` set);
 //                stepped through the fade by hand, the bout is on — him at his start bar, a duelist (band 'duel', the
-//                look 'duel-1') in the ring, the first line said; set off the floor (the stair foot) and stepped: cut
+//                look 'duel-1') in the ring, the first line said; Sir Corwin's ask for the stake lights no reply (R43,
+//                review 4-2); set off the floor (the stair foot) and stepped: cut
 //                short — the stake back (20, in the save), `open` gone, the day's try used, no duelist left
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no show bout: rule 5). A talk is walked by clicking the
@@ -43,7 +45,7 @@ function pageHelpers() {
       form: b?.dataset.talk ?? null,
       who: b?.querySelector('[data-talk-who]')?.textContent ?? '',
       line: b?.querySelector('[data-talk-line]')?.textContent ?? '',
-      replies: [...(b?.querySelectorAll('[data-reply]') ?? [])].map((r) => ({ text: r.textContent, off: r.getAttribute('aria-disabled') === 'true' })),
+      replies: [...(b?.querySelectorAll('[data-reply]') ?? [])].map((r) => ({ text: r.textContent, off: r.getAttribute('aria-disabled') === 'true', lit: r.classList.contains('on') })),
     };
   };
   // n steps by hand: his body, then the city (the glue's timers and fades, every district). (What a fade's end
@@ -162,17 +164,20 @@ async function bar(t) {
   const hello = ale.heard[0];
   want(hello?.who === D.BAR.barkeep.name && hello.line === D.BAR.barkeep.hello, `Alys's greeting: ${say(hello)}`);
   want(hello?.replies.length === 3 && hello.replies[0].text.includes(D.BAR.barkeep.replies.ale) && hello.replies[0].text.includes(`${D.NUMBERS.price} coin`) && hello.replies[2].text.includes(D.BAR.barkeep.replies.no), `her replies: ${say(hello?.replies)}`);
+  want(hello && !hello.replies.some((r) => r.lit), `a priced talk lit a reply before he chose one: ${say(hello?.replies)}`);
   want(ale.heard[1]?.line === D.BAR.barkeep.ale, `the line after the ale: ${say(ale.heard[1])}`);
   const coins = await g(() => ({ now: window.__game.getState().coins, saved: window.__club.saved()?.coins }));
   want(coins.now === 20 - D.NUMBERS.price && coins.saved === coins.now, `after the ale: ${say(coins)}`);
   const shownBar = await g(() => window.__club.d().state().shown);
   want(shownBar.bar <= D.NUMBERS.figures.bar && shownBar.bar >= 3 && shownBar.vault === 0, `in the bar room the shown are ${say(shownBar)}`);
+  const drinkers = await g(() => window.__club.d().state().drinkers ?? null);
+  want(drinkers === 3, `at 20:00 the night drinkers in the bar: ${drinkers}`);
 
   const door = await g(() => window.__club.standAt('stairhead'));
   want(door.near === 'stairhead', `at the stair-head door E would do ${door.near}`);
   const pass = await pressE(t, [0]);
   want(pass.offered.includes(D.LABELS.stairDown), `the prompt at the door says “${pass.offered}”`);
-  want(pass.heard[0]?.who === D.BAR.doorman.name && pass.heard[0].line === D.BAR.doorman.welcome && pass.heard[1]?.line === D.BAR.doorman.welcome2, `Garth's welcome: ${say(pass.heard)}`);
+  want(pass.heard[0]?.who === D.BAR.doorman.name && pass.heard[0].line === D.BAR.doorman.welcome.knight && pass.heard[1]?.line === D.BAR.doorman.welcome2, `Garth's welcome: ${say(pass.heard)}`);
   await g(() => window.__club.steps(150) ?? true); // (the fade, stepped by hand: 0.8 s, and a breath after)
   const down = await g(() => {
     const C = window.__club;
@@ -248,6 +253,8 @@ async function duel(t) {
   const talk = await pressE(t, [0, 1]); // the ladder, at 5
   want(talk.offered.includes(D.LABELS.challenge), `the prompt by Sir Corwin says “${talk.offered}”`);
   want(talk.heard[0]?.line === D.CHALLENGE.fresh && talk.heard[0].replies[0]?.text.includes(D.CHALLENGE.replies.ladder), `Sir Corwin's first line: ${say(talk.heard[0])}`);
+  const asked = talk.heard.find((h) => h.line === D.CHALLENGE.stake);
+  want(asked && !asked.replies.some((r) => r.lit), `Sir Corwin's ask for the stake lit a reply: ${say(asked?.replies)}`);
   want(talk.heard.some((h) => h.line === D.CHALLENGE.stake) && talk.heard.at(-1)?.line === D.CHALLENGE.ready.replace('{knight}', D.KNIGHTS[0].short), `the ladder talk: ${say(talk.heard.map((h) => h.line))}`);
   const staked = await g(() => ({ coins: window.__game.getState().coins, open: window.__club.saved()?.martia?.club?.open ?? null }));
   want(staked.coins === 15 && staked.open?.coins === 5, `the stake: ${say(staked)}`);
@@ -259,6 +266,8 @@ async function duel(t) {
     return { bout: C.d().state().bout, room: C.room(), duelist: f ? { look: f.body?.look ?? null, spar: !!f.spar } : null };
   });
   want(on.bout?.phase === 'on' && on.room === D.ROOMS.ring && on.duelist?.spar, `the bout: ${say(on)}`);
+  // (The safe start as the screen lifts — R43, review gap1-3 — is pinned in the node bench, with the lift's own timing:
+  // here the page's own loop runs the fade and the bout on between two evaluates, so the bout is already some way in.)
   want((await t.captions()).includes(D.BOUT.begin), 'the bout was not begun aloud');
   const off = await g(() => {
     const C = window.__club;

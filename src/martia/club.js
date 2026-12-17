@@ -15,8 +15,9 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //   · It reads its site ONLY through ctx.city.sites.bar (marks, spots, places, rect, rooms — all WORLD). A city
 //     with no `bar` site (the fixture city) gets a club that makes nobody and does nothing, and throws nothing.
 //   · Its people are made here with townfolk.js (parent ctx.city.live), lazily, one a step, once he is within
-//     NUMBERS.near of the bar's ground; shown NEAREST FIRST up to 5 in the bar room or 6 in the vault (the
-//     duelist counted) — never both rooms at once (R22); stepped only while he is that near.
+//     NUMBERS.near of the bar's ground; shown NEAREST FIRST up to 8 in the bar room (5 by day: three drinkers come
+//     in at night, NUMBERS.drinkers, R43 review 5-9) or 6 in the vault (the duelist counted) — never both rooms at
+//     once (R22); stepped only while he is that near.
 //   · update(dt) does the people and calls step(dt); step(dt) is the clockwork alone (the bout's scoring window,
 //     the fifth rung's feint, the floor's edge, the knights' show bout). Time is dt and ctx.clock(); chance is
 //     makeRng on a seed of the date and a name; no setTimeout, no Date.now, no Math.random.
@@ -24,11 +25,13 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //     `club`) reaches the district through it (game.martia.districts.club.command).
 //
 // WHAT HAPPENS HERE
-//   THE BAR ROOM (anyone's): Alys the barkeep (an ale or a barley water, 4 coins, a line and nothing else), three
-//     patrons with a line each, and Garth the doorman at the stair-head door: below Knight he turns him away
-//     kindly and says how many levels he is short (Knight's totalLevels less the sum of his five levels); a
-//     Knight or better passes, the first pass makes him a member for good (section.member), and E there takes
-//     him down: ctx.fade, then ctx.moveTo the vault's stair foot (and up the same way from the foot).
+//   THE BAR ROOM (anyone's): Alys the barkeep (an ale or a barley water, 4 coins, a line and nothing else; its priced
+//     replies never lit by default), three patrons with a line each, three nameless drinkers at night (their
+//     chairs' 'sit' spots off while they sit), and Garth the doorman at the stair-head door: below Knight he turns
+//     him away kindly and says how many levels he is short (Knight's totalLevels less the sum of his five levels);
+//     a Knight or better passes (welcomed in his own rank's words: welcomeFor), the first pass makes him a member
+//     for good (section.member), and E there takes him down: ctx.fade, then ctx.moveTo the vault's stair foot (and
+//     up the same way from the foot).
 //   THE CLUB (the vault): five knights, two at a table, two at the casks, Sir Corwin by the ring.
 //     · GOSSIP of the old king and the lords by their seats, NUMBERS.gossipPerDay lines a day by a seed of the
 //       date; for a Lord or King member the table hushes for ONE line the first time he sits that day
@@ -37,19 +40,24 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //       a quotation, cut at a word with "..." to keep the line within 118 letters).
 //     · THE DUEL, talked over with Sir Corwin: a ladder bout a day against the next rung, at a stake of 0/5/10/15
 //       at evens (spendCoins before the first blow; a win gives it back with addCoins and the prize through the
-//       ONE purse, purseWin; past the purse a ribbon and the stewards' line; a loss keeps it), friendly bouts
-//       free against any rung met. A bout: the duelist is ctx.foes.spawn('militia', …, { band: 'duel', home,
-//       stats: a rung, look: the knight's duelist, spar, chance }) — no seed; touches only, first to three; a
-//       touch when it is open, struck from behind or stunned; any other blow parried, but every Nth parried
-//       blow scores (gear's parryBreakEvery); every Mth touch on him turned by his armor (armorTurnEvery); the
-//       counters carried between bouts in the section; after any touch both untouchable NUMBERS.untouchable
-//       seconds and the duelist steps back to guard. The fifth rung breaks off one windup in four (f.feint()).
-//       Five rungs won: section.beaten = true, gear.js grantWon(state, 'ladder') and ONE commit('gear').
+//       ONE purse, purseWin; past the purse a ribbon and the stewards' line, and with today's purse spent Corwin
+//       says so before the stake is picked; a loss keeps it), friendly bouts free of coins against any rung met
+//       (every bout wears the gear as any fight does: a blow landed, touch or parried, dulls his blade; one of
+//       the duelist's dents his armor). A bout: the duelist is ctx.foes.spawn('militia', …, { band: 'duel',
+//       home, stats: a rung, look: the knight's duelist, spar, chance }) — no seed; touches only, first to three;
+//       both untouchable NUMBERS.untouchable seconds from the start while the screen lifts; a touch when it is
+//       open, struck from behind or stunned; any other blow parried, a spell as a swing (foes.js sparHit: no
+//       throw), but every Nth parried blow of STEEL scores (gear's parryBreakEvery); every Mth touch on him
+//       turned by his armor (armorTurnEvery); the counters carried between bouts in the section; after any touch
+//       both untouchable NUMBERS.untouchable seconds and the duelist steps back to guard. The fifth rung breaks
+//       off one windup in four (f.feint()). Five rungs won: section.beaten = true, gear.js grantWon(state,
+//       'ladder') and ONE commit('gear').
 //     · THE SHOW BOUT: Sir Talbot and Sir Ewart walk into the ring and spar (townfolk's chore 'spar') when he is
 //       not in it and no bout is on — never under ctx.quiet — and walk back to their places when he steps in
 //       or challenges.
 //   CUT SHORT (any abort, or his leaving the ring's zone mid-bout): no result — the stake back with addCoins,
-//     the day's ladder try left used, nothing won. After a reload the stake comes back from section.open, the
+//     the day's ladder try left used, nothing won. After a reload the stake comes back from section.open (and a
+//     toast says so), the
 //     armor is handed over if `beaten` is set and the piece is not (commit 'gear'), and a member below Knight is
 //     no member.
 //
@@ -79,6 +87,9 @@ export function hashOf(text) {
   }
   return h >>> 0;
 }
+// a blow of steel: the plain swing (no art) or an art with a piece his blade delivers (paths.js `weapon: true`)
+export const steelOf = (art) => !art || (art.does ?? []).some((p) => p?.weapon === true || p?.burst?.weapon === true);
+
 // the duelist's `chance` (R25): made of the date and the rung, so the same bout on the same date plays the same
 export const chanceOf = (date, rung) => hashOf(`club-duel:${date}:${rung}`);
 const fill = (text, vals) => String(text).replace(/\{([a-z]+)\}/gi, (m, k) => (vals[k] !== undefined ? String(vals[k]) : m));
@@ -131,6 +142,13 @@ export function diceFor(date, n) {
   return { a, b, text: fill(t, { a, b }) };
 }
 
+// Garth's welcome as the first pass makes him a member: each rank its own words (RULINGS R43, review owner-6: a Lord
+// is no "A knight!"); a rank above the ranks known reads as the highest
+export function welcomeFor(step) {
+  const W = BAR.doorman.welcome;
+  return step >= KING_STEP ? W.king : step >= LORD_STEP ? W.lord : W.knight;
+}
+
 // the levels he is short of Knight: Knight's totalLevels less the sum of his five virtues' levels (The Five Virtues)
 export function levelsShort(state) {
   const need = CONFIG.ranks.find((r) => r.title === 'Knight').totalLevels;
@@ -159,7 +177,9 @@ export function createClub(ctx) {
   // same, makes nobody, offers nothing and answers every call quietly — as the other districts do — so the glue
   // never logs it as broken (a console error fails every smoke scenario, the fixture's too)
   const here = () => !!ctx.city?.sites?.bar;
-  const today = () => todayStr(ctx.clock());
+  // the city's DAY: the real date (the glue's clock.today(), RULINGS R43, review economy-2 — never the world clock's,
+  // which ?hour= moves by whole days); ctx.clock() stays for the hour
+  const today = () => ctx.clock.today?.() ?? todayStr(ctx.clock());
   const read = () => {
     const m = ctx.state.getState()?.martia?.club;
     return plain(m) ? m : {};
@@ -231,6 +251,11 @@ export function createClub(ctx) {
       { key: 'patron1', room: 'bar', who: BAR.patrons[1].name, make: () => person('diner', { parent, at: P.patronSeats[1], seat: P.patronSeats[1], look: { woman: false }, seed: 0xc1b4 }) },
       { key: 'patron2', room: 'bar', who: BAR.patrons[2].name, make: () => person('diner', { parent, at: P.patronStand, look: { woman: true }, seed: 0xc1b5 }) },
     ];
+    // the night's drinkers (RULINGS R43, review 5-9): seated at their chairs in NUMBERS.drinkers' hours, nameless
+    // (no talk), each its own seed
+    (P.drinkerSeats ?? []).forEach((seat, i) => {
+      rows.push({ key: `drinker${i}`, room: 'bar', night: true, seat, who: `drinker${i}`, make: () => person('diner', { parent, at: seat, seat, look: { woman: i === 1 }, seed: 0xc1b6 + i }) });
+    });
     KNIGHTS.forEach((k, i) => {
       const at = post[k.post] ?? seat[k.post];
       const seated = !!seat[k.post];
@@ -276,11 +301,21 @@ export function createClub(ctx) {
     return n;
   }
   const shownCount = { bar: 0, vault: 0 };
+  // the night's drinkers are in (the hour within NUMBERS.drinkers, which may wrap past midnight). The hour is
+  // ctx.clock()'s, as the other districts read it: the sky's own in play, and the one a test can pin
+  const drinkersIn = () => {
+    const h = ctx.clock().getHours();
+    const { from, to } = NUMBERS.drinkers;
+    return Number.isFinite(h) && (from <= to ? h >= from && h < to : h >= from || h < to);
+  };
+  const sameSeat = (a, b) => !!a && !!b && Math.hypot(a.x - b.x, a.z - b.z) < 0.05;
   function arrange(him, far) {
     const groups = { bar: [], vault: [] };
+    const night = drinkersIn();
+    const mine = ctx.seated?.() ?? null; // (a drinker never sits on him: the chair he sits in keeps its drinker away)
     for (const c of cast) {
       if (!c.p) continue;
-      if (c.held || far) {
+      if (c.held || far || (c.night && (!night || sameSeat(mine, c.seat)))) {
         if (c.p.shown) c.p.show(false);
         continue;
       }
@@ -294,11 +329,19 @@ export function createClub(ctx) {
   }
 
   // ---------------------------------------------------------------------------------------- the spots
+  // the chairs the night's drinkers sit in: their 'sit' spots are off while they are in
+  const drinkerChairs = () => {
+    const seats = S().places.drinkerSeats ?? [];
+    return new Set(S().spots.filter((s) => s.kind === 'sit' && seats.some((d) => sameSeat(d, s.seat))).map((s) => s.id));
+  };
+  let chairs = null;
   function refreshSpots() {
     if (!here()) return;
     const sitting = !!ctx.seated?.();
+    chairs ??= drinkerChairs();
+    const night = drinkersIn();
     for (const s of S().spots) {
-      if (s.kind === 'sit') s.off = sitting;
+      if (s.kind === 'sit') s.off = sitting || (night && chairs.has(s.id));
       else if (s.id === 'challenge') s.off = !!bout;
       else if (s.id.startsWith('knight-')) {
         const c = castOf(s.id.slice(7));
@@ -338,7 +381,8 @@ export function createClub(ctx) {
   function barkeepTalk() {
     const B = BAR.barkeep;
     return talk('barkeep', async (t) => {
-      const i = await t.say(B.name, B.hello, { replies: [{ text: B.replies.ale, price: NUMBERS.price }, { text: B.replies.barley, price: NUMBERS.price }, B.replies.no] });
+      // (deliberate: a priced reply is never lit by default, so a quick E buys nothing — RULINGS R43, review 4-2)
+      const i = await t.say(B.name, B.hello, { replies: [{ text: B.replies.ale, price: NUMBERS.price }, { text: B.replies.barley, price: NUMBERS.price }, B.replies.no], deliberate: true });
       if (i !== 0 && i !== 1) return t.say(B.name, B.bye);
       if (!ctx.state.spendCoins(NUMBERS.price).ok) return t.say(B.name, B.short);
       figure('barkeep')?.nod?.();
@@ -382,7 +426,7 @@ export function createClub(ctx) {
     if (read().member === true) return travel('down');
     return talk('doorman', async (t) => {
       meet();
-      await t.say(D.name, D.welcome);
+      await t.say(D.name, welcomeFor(rankNow())); // (a Lord is no "knight!": each rank its own words, R43 owner-6)
       await t.say(D.name, D.welcome2, { replies: [D.reply] });
       sec().member = true;
       ctx.state.commit('martia');
@@ -534,7 +578,13 @@ export function createClub(ctx) {
       }
       if (pick === C.replies.ladder) {
         const R = [...NUMBERS.stakes.map((n) => (n > 0 ? { text: C.stakeReply[n], price: n } : C.stakeReply[n])), C.replies.no]; // (no stake: no "0 coins" drawn after it)
-        const j = await t.say(k1.short, C.stake, { replies: R });
+        // today's purse spent: he is told before he stakes that a win pays back his stake and a ribbon, not "as much
+        // again" (RULINGS R43, review economy-3); a purse with less left than the largest stake says what it holds
+        const left = ctx.state.purseLeft?.() ?? Infinity;
+        const top = Math.max(...NUMBERS.stakes);
+        const ask = left <= 0 ? C.stakeSpent : left < top ? fill(C.stakeShort, { n: Math.floor(left) }) : C.stake;
+        // (deliberate: a priced reply is never lit by default — RULINGS R43, review 4-2)
+        const j = await t.say(k1.short, ask, { replies: R, deliberate: true });
         const stake = NUMBERS.stakes[j];
         if (stake === undefined) return undefined;
         if (stake > coins()) return t.say(k1.short, C.noCoins);
@@ -624,6 +674,11 @@ export function createClub(ctx) {
     b.f.body?.group?.rotation && (b.f.body.group.rotation.y = b.f.facing);
     b.spawn = { kind: 'militia', band: 'duel', look: b.knight.look, chance: b.chance, stats: { ...RUNGS[b.rung - 1] } };
     b.phase = 'on';
+    // both untouchable while the screen lifts (RULINGS R43, review gap1-3): the dark is held LIFT_AFTER (0.3 s) after
+    // the fade with his keys taken, then fades up over 0.7 s (ui.css #fade) — and the duelist stands on guard,
+    // facing him, until then, so it takes no unseen head start
+    b.safe = NUMBERS.untouchable;
+    b.guardDue = true;
     ctx.caption?.(BOUT.begin);
     pips(b);
     refreshSpots();
@@ -636,8 +691,11 @@ export function createClub(ctx) {
     const s = sec();
     const N = parryBreakEvery(ctx.state.getState());
     // counted only while his blade tells (N > 0), and never past N: a stick or a dull blade (N 0) counting on and
-    // on would pass vet's 999 one day, and a section that fails vet is wiped whole (member, rung, beaten)
-    if (N > 0) {
+    // on would pass vet's 999 one day, and a section that fails vet is wiped whole (member, rung, beaten). Only
+    // STEEL counts toward it — a swing, or an art his blade delivers (a piece marked `weapon`): a spell he throws
+    // is parried and no more, it wears through nothing ("Your blade wears through his guard": RULINGS R43, gap1-1).
+    // (Every blow that lands, parried or not, still wears the blade, as any fight does: arts.js blowLanded.)
+    if (N > 0 && steelOf(info.art)) {
       s.parried = Math.min(N, (s.parried ?? 0) + 1);
       if (s.parried >= N) {
         s.parried = 0;
@@ -902,6 +960,7 @@ export function createClub(ctx) {
     if (plain(s.open)) {
       const n = Number(s.open.coins) || 0;
       if (n > 0) ctx.state.addCoins(n);
+      if (n > 0) ctx.toast?.(fill(BOUT.reloadStake, { n })); // (one toast, as the race's fee: RULINGS R43, review 4-3)
       delete sec().open;
       changed = true;
     }
@@ -1023,6 +1082,7 @@ export function createClub(ctx) {
         far: farNow,
         made: cast.filter((c) => c.p).length,
         shown: { ...shownCount },
+        drinkers: cast.filter((c) => c.night && c.p?.shown).length, // (the night's drinkers shown now)
         member: s.member === true,
         rung: s.rung ?? 0,
         met: s.met ?? 0,

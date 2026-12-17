@@ -9,7 +9,8 @@
 //                and drawn again outside; E at the signpost offers the road north
 //   city-ride    the same mounted (spurred all the way): she gallops on the road, is held to a trot inside, a
 //                gate does not stop her, an arcade's lintel does (a man on foot walks under it)
-//   city-night   ?hour=22: the panes and lamps lit, the stone not black
+//   city-night   ?hour=22: the panes and lamps lit, the stone not black — the city's own lamps light its streets
+//                (lamplight.js, review finding merge-1, RULINGS R43: main's night is dark, its fill 0.08)
 //   city-weight  ASSEMBLE's fourteen views (scripts/bench/martia.js CITY_VIEWS, copied) in the game itself:
 //                draw calls, triangles and the frame against DESIGN §8 (RULINGS R34 accepts two views over 250k
 //                by the world's weight beyond the walls: there the city's own share is held instead), as a table
@@ -443,7 +444,10 @@ async function cityNight(t) {
   legOk(t, 'the South Gate at night', lead);
   // what of the image is lit and what is black: lit (a pane's or a lamp's warm amber) over the whole frame — the
   // night sky is never that color, and the panes stand high in the view — and black over its lower 60% (the street
-  // and the fronts, not the sky). (readPixels' row 0 is the image's BOTTOM row.)
+  // and the fronts, not the sky). (readPixels' row 0 is the image's BOTTOM row.) The bar, black < 5%, was set before
+  // main darkened the night; measured with this same reading at 22:00 main's own village is 37% black on the green
+  // (by its fire) and 46% in its lane, the road 39%, the Foregate's yard 75% (merge-1, 2026-12-16). It stands for
+  // the city all the same, which has a lamp every 18 m or so and lit shops: its lamplight meets it (1–4%).
   const read = async (name, look, opts) => {
     await shoot(t, name, look, opts);
     return g(() => {
@@ -489,8 +493,30 @@ async function cityNight(t) {
     for (let v = from; v < to; v++) if (c.getX(v) > 0.5 && c.getX(v) - c.getZ(v) > 0.2) lit++;
     return { lit, of: to - from };
   });
-  console.log(`city-night: gate square ${say(gateSq)} · strip ${say(strip)} · back ${say(back)} · panes of the Strip ${say(panes)}`);
+  // the lamplight (lamplight.js): its night full, its tint warm, main's window glows shown (Rich), no light added
+  const lamp = await g(() => {
+    const G = window.__game;
+    const L = G.martia.city.lamplight;
+    let lights = 0;
+    G.scene.traverse((o) => o.isLight && lights++);
+    if (!L) return null;
+    // its weight, in the last view (the Strip, looking back south): the frame with the lamplight and without it
+    // (its setNight(0): the lamp code out of the city's programs, the glows hidden — the frame as it was before it);
+    // main's glows are its one added draw
+    const night = L.night();
+    const tint = L.uniforms.uLampTint.value.toArray().map((c) => +c.toFixed(3));
+    const glows = L.halos?.points.visible ?? null;
+    const on = window.__cw.frame(G.camera);
+    L.setNight(0);
+    const off = window.__cw.frame(G.camera);
+    L.setNight(night);
+    window.__cw.frame(G.camera); // (the night's programs drawn again before the rest)
+    return { night, tint, glows, lights, on, off };
+  });
+  console.log(`city-night: gate square ${say(gateSq)} · strip ${say(strip)} · back ${say(back)} · panes of the Strip ${say(panes)} · the lamplight ${say(lamp)}`);
   want(panes && panes.lit > 200, `at 22:00 the Strip's panes are not lit: ${say(panes)}`);
+  want(lamp && lamp.night > 0.9 && lamp.tint[0] > lamp.tint[2] && lamp.tint[2] > 0 && lamp.glows === true, `at 22:00 the city's lamplight is not on (its night, a warm tint, the glows): ${say(lamp)}`);
+  want(lamp && lamp.on.calls - lamp.off.calls <= 1, `at 22:00 the city's lamplight costs more than one draw: ${say(lamp)}`);
   for (const [name, r] of [['Gate Square', gateSq], ['the Strip', strip], ['the Strip, back', back]]) {
     want(r.warm > 300, `at 22:00, ${name}: no lit windows or lamps to be seen (${r.warm} warm pixels)`);
     want(r.black < 0.05, `at 22:00, ${name}: ${(r.black * 100).toFixed(1)}% of the street and its fronts is black`);

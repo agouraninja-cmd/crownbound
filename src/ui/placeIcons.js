@@ -39,7 +39,7 @@ const BY_WORDS = [
   ['quill', /desk|office|work|business|computer|laptop/],
   ['bowl', /cafe|café|coffee|kitchen|dining|dinner|lunch|breakfast|restaurant|table/],
   ['purse', /bank|store|shop|market|mall/],
-  ['candle', /church|chapel|temple|synagogue|shul|mass/],
+  ['candle', /\b(church|chapel|temple|synagogue|shul|mass)\b/], // (whole words: not massage, biomass or Massachusetts)
   ['tree', /park|outside|outdoor|trail|track|field|wood|walk|run|garden/],
 ];
 

@@ -658,7 +658,8 @@ export function createStalls(ctx) {
       const replies = [{ text: row.bite.text, price: row.bite.price }];
       if (baker) replies.push({ text: row.loafReply, price: DATA.loaf.price });
       replies.push(DATA.words.notNow);
-      const pick = await t.say(name, lineFor([row.greet, row.greetAlt], hourOf(readClock())), { replies });
+      // (deliberate: no priced reply is lit by default, so a quick E buys nothing — RULINGS R43, review 4-2)
+      const pick = await t.say(name, lineFor([row.greet, row.greetAlt], hourOf(readClock())), { replies, deliberate: true });
       if (pick === 0) {
         const how = eatBite(row);
         if (how === 'short') await t.say(name, DATA.words.short);

@@ -4,13 +4,20 @@
 //
 //   npx vite build --outDir <dir>  &&  node scripts/bench/first-load.mjs <dir>
 //
-// The budget (Martia, 2026-12-15): the first load may grow at most 32,768 B gzip (default level) over the build
-// before Martia, which measured 944,974 B gzip. Prints the totals; exits 1 if the budget is broken.
+// THE BUDGET: the first load may grow at most 32,768 B gzip (default level) over MAIN as it was merged into the
+// Martia branch: origin/main 6bb20f8, built with `npx vite build` and measured by this very file at 1,084,694 B gzip
+// (RULINGS R42, re-measured by group LOAD in R43's mend). Why main and not the build before Martia (944,974 at
+// cf152f3, the old pin): main's own work since then (the five virtues, the masters, the farm, the journal) is no part
+// of Martia's share; what is over main is Martia's alone (its gear rules, its gate and door, the merge's glue).
+// THE CITY'S PLAN is not in the first load (src/scene/martia/plan.js, ~9 KB gzipped: R43 moved it behind the lazy
+// import, with the city's chunk and the Map's and How to Play's lazy city parts): a first-load chunk that holds the
+// plan's own words fails here, and so does a build where no chunk holds them (the words would be stale).
+// Prints the totals; exits 1 if the budget is broken or the plan is in the first load.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 
-const PRE_MARTIA_GZ = 944974;
+const PRE_MARTIA_GZ = 1084694; // main 6bb20f8's first load (see the head)
 const BUDGET_GZ = 32768;
 
 const DIST = process.argv[2] || 'dist';
@@ -41,7 +48,14 @@ for (const f of files.filter((n) => /^entry-.*\.js$/.test(n))) {
   const b = read(f);
   console.log('lazy', f, b.length, gzipSync(b).length, gzipSync(b, { level: 9 }).length);
 }
+// the city's plan: words plan.js alone holds (a site's description, a sign's id), never in a first-load chunk
+const PLAN_WORDS = ['the busiest street: stalls down both curbs', 'sign-strip-south'];
+const planIn = (f) => PLAN_WORDS.some((w) => read(f).includes(w));
+const planFirst = [...first].filter(planIn);
+const planLazy = files.filter((f) => f.endsWith('.js') && !first.has(f) && PLAN_WORDS.every((w) => read(f).includes(w)));
+const planOk = planFirst.length === 0 && planLazy.length > 0;
+console.log(`${planOk ? 'all good' : 'FAIL'}: the city's plan is ${planFirst.length ? `IN THE FIRST LOAD (${planFirst.join(', ')})` : 'not in the first load'}; lazy chunks that hold it: ${planLazy.join(', ') || 'NONE (the plan words are stale?)'}`);
 const growth = total[1] - PRE_MARTIA_GZ;
 const ok = growth <= BUDGET_GZ;
-console.log(`${ok ? 'all good' : 'FAIL'}: the first load is ${growth >= 0 ? '+' : ''}${growth} B gzip over the build before Martia (budget ${BUDGET_GZ})`);
-process.exit(ok ? 0 : 1);
+console.log(`${ok ? 'all good' : 'FAIL'}: the first load is ${growth >= 0 ? '+' : ''}${growth} B gzip over main 6bb20f8 (budget ${BUDGET_GZ}, ${BUDGET_GZ - growth} B left)`);
+process.exit(ok && planOk ? 0 : 1);

@@ -16,7 +16,10 @@ import { RULES } from '../state/farming.js';
 // (the catalogue's PATHS are the roads to a licensed profession; the paths of the arts are named apart)
 import { PATHS as ART_PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, artsOf, artById, allNumbered, an, inWords } from '../state/paths.js';
 import { homeOf } from '../ascent/mentorTalk.js';
-import { SITES } from '../scene/martia/plan.js'; // (the city's plan: in the first load already, through gate.js)
+// The way through the city that the Roads paragraph names, by the names the city's plan gives it (plan.js
+// SITES.strip and SITES.northAvenue `.name`), COPIED: plan.js is the lazy city's, not the first load's (RULINGS R43,
+// group LOAD). scripts/bench/rules-city.node.mjs holds this paragraph to the plan's own names.
+const CITY_WAY = 'the Strip and North Avenue';
 
 // the ten peaks round the ring, named with what each is: "Highstrand Commons (the Gen Ed & Liberal Arts Campus), …"
 function peaksList() {
@@ -544,7 +547,7 @@ export function rulesHtml() {
       walked. Coins buy the horse; they never buy virtue.</p>
       <p class="muted">Highstrand University is further: up the west shore of ${CONFIG.realm.lake} into the
       Grimfells. Take the road north out of ${CONFIG.realm.city}'s North Gate (in at the South Gate, and straight up
-      ${SITES.strip.name.replace(/^The /, 'the ')} and ${SITES.northAvenue.name}), walk off the north edge of ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-martia'].walk + CONFIG.travel.seconds['martia-campus'].walk} seconds on foot from home,
+      ${CITY_WAY}), walk off the north edge of ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-martia'].walk + CONFIG.travel.seconds['martia-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
       <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
       The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long

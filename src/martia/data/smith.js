@@ -82,11 +82,11 @@ export const DATA = {
     purse: 'Your purse',
     coins: '{n} coins',
     tabs: { buy: 'Buy', won: 'Won, never sold', gear: 'Your gear', sharpen: 'Sharpen', mend: 'Mend' },
-    where: 'Gear tells in the work Sir Warin gives, in the ring at the Dented Helm, and in whatever comes after.',
-    blades: 'A blade’s metal tells in a swordsman’s arts and in anyone’s plain swing.',
+    where: 'Gear matters in the work a master gives you, in the ring at the Dented Helm, and in whatever comes after.',
+    blades: 'A blade’s metal matters in a swordsman’s arts and in anyone’s plain swing.',
     grades: { basic: 'Basic', rare: 'Rare', scarce: 'Scarce', coveted: 'Coveted', legacy: 'Legacy' },
     heads: { sword: 'Swords', mace: 'Maces', armor: 'Armor', barding: 'Horse Armor' },
-    // the piece's name in a row and a toast ({m} the metal's name)
+    // the piece's name in a row and a toast ({m} the metal's name; smith.js pieceName writes "an" before a vowel)
     piece: { sword: 'a {m} sword', mace: 'a {m} mace', armor: '{m} armor', barding: '{m} horse armor' },
     pieceCap: { sword: 'Sword of {m}', mace: 'Mace of {m}', armor: 'Armor of {m}', barding: 'Horse armor of {m}' },
     // what a piece does, in numbers from gear.js
@@ -152,6 +152,7 @@ export const DATA = {
       whole: 'Your armor is already in full repair.',
       keen: 'Your edge is already keen.',
       owned: 'You already own one of those. Wear it instead of buying another.',
+      blade: 'A sword or mace is never put by. Wear another of yours in its place.',
     },
   },
 

@@ -18,12 +18,19 @@
 //                  peace holds again
 //   smith-night    the clock pinned at 22:00: the smith abed (hidden), the apprentice minding the forge (shown); E at
 //                  the forge offers "Talk to the apprentice"; Kip's first line; "Show me your work." opens the same panel
+//   smith-old-blade  his old sword (the form, no row) is one blade, used once (the review's economy-1, RULINGS R43): a
+//                  Knight with 9,000 coins buys a bronze sword by the panel's own button — his old soft-steel sword is
+//                  KEPT as a row of his (dull, Wear), the bronze worn and offering no Put by; an aluminum one after it is
+//                  told "Bought an aluminum sword." (economy-4); Wear on the old sword wears it; the stored save agrees
+//   smith-wear-told  a Knight's bronze sword at 52% sharp, in Brackenley: one plain swing at a rat takes it under half,
+//                  and the notice line says, once, that it is growing dull and the smith in the city can hone it (gap2-3);
+//                  the next blow says nothing more
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no call-out: rule 5). A talk is walked by clicking the
 // talk box's own buttons and line, never by timing; the place he stands is set and stepped by hand inside one
 // evaluate (rule 2).
 //
-// NOT RUN by its author (builders start no browser): `node scripts/smoke-martia.mjs --list` lists it; the lead runs it.
+// Run by the mender of group SMITH (R43) on a build of its snapshot; `node scripts/smoke-martia.mjs --list` lists them.
 
 import { DATA } from '../../src/martia/data/smith.js';
 
@@ -310,9 +317,92 @@ async function night(t) {
   await g(() => window.__game.martia.setClock(null) ?? true);
 }
 
+// ---------------------------------------------------------------- smith-old-blade (economy-1, economy-4)
+async function oldBlade(t) {
+  const { g, want } = t;
+  if (!(await begin(t, { rank: 'Knight', coins: 9000, owned: ['sword'], wielded: 'sword' }))) return;
+  await g(() => window.__sm.pin(2026, 5, 3, 13, 0));
+  const click = (sel) => g((sel) => {
+    const b = document.querySelector(sel);
+    b?.click();
+    return !!b;
+  }, sel);
+  await g(() => window.__game.martia.ctx.openPanel('smith') ?? true);
+  want(await t.until(() => window.__game.openPanelId() === 'smith', null, 4000), 'the smith’s panel did not open');
+  await click('#smith-body [data-smith-tab="gear"]');
+  const old = await g(() => !!document.querySelector('#smith-body [data-gear-row="sword"]'));
+  want(old, 'his old sword is not in Your gear before anything is bought');
+  await click('#smith-body [data-smith-tab="buy"]');
+  want(await click('#smith-body [data-buy="sword:bronze"]'), 'no Buy button on the bronze sword');
+  await t.wait(300);
+  const one = await g(() => {
+    const s = window.__sm.saved();
+    return { items: s?.gear?.items, worn: s?.gear?.worn, coins: s?.coins };
+  });
+  const kept = one.items?.find((r) => r.mat === 'soft-steel');
+  const bronze = one.items?.find((r) => r.mat === 'bronze');
+  want(one.coins === 5000 && kept && kept.sharp === 0 && bronze && one.worn?.sword === bronze.id && one.items.length === 2, `bronze bought over his old sword: the stored save holds ${say(one)}`);
+  await click('#smith-body [data-smith-tab="gear"]');
+  const gearTab = await g(() => ({
+    virtual: !!document.querySelector('#smith-body [data-gear-row="sword"]'),
+    putBy: [...document.querySelectorAll('#smith-body [data-putby]')].map((b) => b.dataset.putby),
+    wear: [...document.querySelectorAll('#smith-body [data-wear]')].map((b) => b.dataset.wear),
+  }));
+  want(!gearTab.virtual && !gearTab.putBy.includes('sword') && gearTab.wear.includes(kept?.id), `Your gear with bronze worn: ${say(gearTab)} (want the old sword kept with Wear, no Put by on a blade)`);
+  await click('#smith-body [data-smith-tab="buy"]');
+  const ssRow = await g(() => document.querySelector('#smith-body [data-smith-row="sword:soft-steel"]')?.innerHTML ?? '');
+  want(ssRow.includes(`data-wear="${kept?.id}"`) && !ssRow.includes('data-buy='), `the soft-steel sword's Buy row with his old one kept: ${say(ssRow.replace(/\s+/g, ' ').slice(0, 300))}`);
+  want(await click('#smith-body [data-buy="sword:aluminum"]'), 'no Buy button on the aluminum sword');
+  await t.wait(300);
+  const toasts = await t.toasts();
+  want(toasts.includes(fillIn(DATA.told.bought, { what: 'a bronze sword', price: 4000 })) && toasts.includes(fillIn(DATA.told.bought, { what: 'an aluminum sword', price: 1600 })) && !/\ba aluminum/.test(toasts), `the purchases were told: ${toasts}`);
+  await click('#smith-body [data-smith-tab="gear"]');
+  want(await click(`#smith-body [data-wear="${kept?.id}"]`), 'no Wear on his old sword');
+  await t.wait(300);
+  const two = await g(() => window.__sm.saved()?.gear);
+  want(two?.items?.length === 3 && two.worn?.sword === kept?.id, `after wearing his old sword again the stored save holds ${say(two)}`);
+  await t.page.keyboard.press('Escape');
+  await g(() => window.__game.martia.setClock(null) ?? true);
+}
+
+// ---------------------------------------------------------------- smith-wear-told (gap2-3)
+async function wearTold(t) {
+  const { g, want } = t;
+  await t.page.setViewport({ width: 1280, height: 720 });
+  await t.seed(t.save({ rank: 'Knight', coins: 0, owned: ['sword'], wielded: 'sword', gear: { items: [{ id: 'g1', slot: 'sword', mat: 'bronze', sharp: 0.52 }], worn: { sword: 'g1' } } }));
+  await t.load('');
+  if (!want(await t.until(() => !!window.__game?.ascent && !!window.__game?.rats?.list?.some((r) => r.alive)), 'no Ascension, or no live rat in Brackenley')) return;
+  // a live rat held still, him a step from it and facing it: one plain swing, stepped by hand (rule 2)
+  const blow = () => g(() => {
+    const G = window.__game;
+    const rat = G.rats.list.find((r) => r.alive);
+    rat.stun = 5;
+    G.player.respawn(rat.x - 0.9, rat.z);
+    G.player.setEnabled(true);
+    G.player.faceYaw(Math.atan2(rat.x - G.player.pos.x, rat.z - G.player.pos.z));
+    for (let i = 0; i < 4; i++) G.player.update(1 / 60, 0, G.colliders);
+    rat.x = G.player.pos.x + Math.sin(G.player.facing) * 0.9;
+    rat.z = G.player.pos.z + Math.cos(G.player.facing) * 0.9;
+    G.ascent.swing();
+    for (let i = 0; i < 30; i++) G.player.update(1 / 60, 0, G.colliders);
+    return G.getState().gear.items[0].sharp;
+  });
+  const s1 = await blow();
+  await t.wait(1500);
+  const told1 = (await t.toasts()).split(' | ').filter((x) => /growing dull/.test(x));
+  const dull = 'Your bronze sword is growing dull. The smith in Martia can hone it.';
+  want(s1 < 0.5 && told1.length === 1 && told1[0] === dull, `one blow at a rat took the edge to ${s1}: told ${say(told1)} (want once: “${dull}”)`);
+  const s2 = await blow();
+  await t.wait(1500);
+  const told2 = (await t.toasts()).split(' | ').filter((x) => /growing dull/.test(x));
+  want(s2 < s1 && told2.length === 1, `a second blow (edge ${s2}) said it again: ${say(told2)}`);
+}
+
 export const scenarios = {
   smith: forge,
   'smith-grind': grind,
   'smith-post': post,
   'smith-night': night,
+  'smith-old-blade': oldBlade,
+  'smith-wear-told': wearTold,
 };

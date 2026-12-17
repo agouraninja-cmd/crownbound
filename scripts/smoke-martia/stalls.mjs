@@ -17,6 +17,9 @@
 //   stalls-gate    a newcomer at the South Gate: Brann tells him the rule (“…no fighting…The Dented Helm keeps a ring for
 //                  that.”) once, and his day line after; the city map reads its seven lines to “That will do.”; the
 //                  deed board opens the journal on its Deeds page (R41), and Escape shuts it
+//   stalls-quick   (RULINGS R43, review 4-2) the pie man's talk opened by E, and E pressed twice more once his greeting
+//                  is up: no reply is lit, so the presses only say “Choose one…”; the box stays, no coin is spent;
+//                  “Not now.” clicked ends it with the 20 coins whole, in the save too
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no call-out, no strike: rule 5). A talk is walked by
 // clicking the talk box's own buttons and line, never by timing; the place he stands is set and stepped by hand inside
@@ -316,9 +319,54 @@ async function gate(t) {
   await g(() => window.__game.martia.setClock(null) ?? true);
 }
 
+// ---------------------------------------------------------------- stalls-quick (E pressed quickly buys nothing)
+// (RULINGS R43, review 4-2) the pie man's talk opened by E and E pressed again once the line is up: no reply is lit,
+// so the press only says “Choose one…”, the box stays, nothing is bought; then “Not now.” clicked: nothing spent
+async function quick(t) {
+  const { g, want } = t;
+  if (!(await begin(t, { rank: 'Knight', coins: 20 }))) return;
+  const row = DATA.stalls.stall11;
+  await g(() => window.__st.pin(2026, 5, 3, 13, 0));
+  const at = await g(() => window.__st.standAt('stall11'));
+  if (!want(at.near === 'stall11', `at the pie stall's spot E would do ${at.near}: ${say(at)}`)) return;
+  await t.prompt();
+  await t.page.keyboard.press('KeyE');
+  const up = await t.until(() => {
+    const b = document.getElementById('talk');
+    return !!b && !b.classList.contains('hidden') && (b.dataset.talk === 'writing' || b.dataset.talk === 'ready');
+  }, null, 6000);
+  if (!want(up, 'E at the pie stall opened no talk')) return;
+  await g(() => {
+    const b = document.getElementById('talk');
+    if (b.dataset.talk === 'writing') b.querySelector('[data-talk-line]').click();
+    return true;
+  });
+  await t.until(() => document.getElementById('talk').dataset.talk === 'ready', null, 4000);
+  await t.wait(400); // (the talk's SETTLE)
+  const lit = await g(() => [...document.querySelectorAll('#talk [data-reply]')].map((r) => r.classList.contains('on') || r.getAttribute('aria-selected') === 'true' || r.dataset.on === '1'));
+  for (let k = 0; k < 2; k++) {
+    await t.page.keyboard.press('KeyE');
+    await t.wait(300);
+  }
+  const after = await g(() => {
+    const b = document.getElementById('talk');
+    return { shown: !b.classList.contains('hidden'), line: b.querySelector('[data-talk-line]')?.textContent ?? '', hint: b.querySelector('[data-talk-hint]')?.textContent ?? '', coins: window.__game.getState().coins };
+  });
+  want(after.shown && after.line === row.greet && /^Choose one/.test(after.hint) && after.coins === 20, `E pressed twice on the pie man's greeting: ${say({ lit, after })}`);
+  await g(() => {
+    document.querySelector('#talk [data-reply="1"]')?.click();
+    return true;
+  });
+  await t.until(() => document.getElementById('talk').classList.contains('hidden') && !document.body.classList.contains('talking'), null, 4000);
+  const end = await purse(t);
+  want(end.coins === 20 && end.saved === 20, `after “${DATA.words.notNow}”: ${say(end)}`);
+  console.log(`  stalls-quick: the replies lit ${say(lit)}; after two quick E presses ${say(after)}`);
+}
+
 export const scenarios = {
   stalls: bite,
   'stalls-loaf': loaf,
   'stalls-night': night,
   'stalls-gate': gate,
+  'stalls-quick': quick,
 };

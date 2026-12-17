@@ -1504,7 +1504,7 @@ function renderTome() {
     </div>
     <div class="sheet-section">
       <h2>The Chronicle</h2>
-      <div class="kv"><span>Streak</span><span class="v">${s.streak.current} days (best ${s.streak.best})</span></div>
+      <div class="kv"><span>Streak</span><span class="v">${s.streak.current} day${s.streak.current === 1 ? '' : 's'} (best ${s.streak.best})</span></div>
       <div class="kv"><span>Days played</span><span class="v">${s.daysPlayed}</span></div>
       <div class="kv"><span>Deeds recorded</span><span class="v">${s.history.length}</span></div>
       ${friends}

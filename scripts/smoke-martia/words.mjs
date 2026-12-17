@@ -11,6 +11,12 @@
 //                   grades table: one row a grade, in gear.js's order, each naming every metal of its grade. A
 //                   picture of the section: $WORDS_SHOTS/words-help-rules.png (default scripts/bench, under the
 //                   folder the runner is started from).
+//                   The review's words (RULINGS R43, group WORDS) are there: the lively waiter cheerful and funny,
+//                   the ring (a ladder win while the city's purse lasts, friendly bouts cost no coins but wear the gear,
+//                   what the ring allows), the wear (every swing that lands dulls the blade, parried or not; a rat's
+//                   bite dents nothing). Every fold of the settings open, at 1280×720 and 390×844, no .kv row's value
+//                   runs into its key (8 px between them on a shared line, or the value under the key). The Tome
+//                   counts a streak of one as "1 day".
 //                2) the test world (&test=1): `help` heads every group ONCE, and lists the `martia` row under
 //                   Martia; `martia load` builds the city, and `help` then lists the city's own commands (strip,
 //                   smith, dine, club, contest, race) under that same heading; the notes of `tp` and `go` name
@@ -35,6 +41,29 @@ function typed(line) {
   input.value = line;
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
   return [...document.querySelectorAll('#proving-console .pc-log > div')].map((d) => ({ text: d.textContent, head: d.className === 'pc-head', echo: d.className === 'pc-echo' }));
+}
+
+// every .kv row of the open settings (The Keys, How to Play): where key and value share a line, the room between the
+// key's text and the value's (a Range over each, the closest pair of boxes on one line); a row whose value lies wholly
+// under its key is "stacked" (RULINGS R43, review 5-1 and 5-2: no row runs into its key)
+function kvRows() {
+  const boxes = (el) => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return [...r.getClientRects()].filter((q) => q.width > 0.5);
+  };
+  const out = [];
+  for (const kv of document.querySelectorAll('#settings-body .kv')) {
+    const [k, v] = kv.children;
+    const kb = k ? boxes(k) : [];
+    const vb = v ? boxes(v) : [];
+    if (!kb.length || !vb.length) continue;
+    let gap = null;
+    for (const a of kb) for (const b of vb) if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 4) gap = Math.min(gap ?? Infinity, b.left - a.right);
+    const stacked = gap === null && Math.min(...vb.map((q) => q.top)) >= Math.max(...kb.map((q) => q.bottom)) - 2;
+    out.push({ key: k.textContent.trim().slice(0, 40), gap: gap === null ? null : Math.round(gap * 10) / 10, stacked });
+  }
+  return out;
 }
 
 // the last help's listing (from its echo on): heads in order, and each head's rows' first words
@@ -114,7 +143,51 @@ export const scenarios = {
       await section.screenshot({ path: `${SHOTS}/words-help-rules.png` });
     }
     await t.page.setViewport({ width: 1280, height: 900 });
+
+    // the review's words (RULINGS R43, group WORDS), as the player reads them: the lively waiter, the ring, the wear
+    for (const [what, line] of [
+      ['the lively houses’ waiter is cheerful and funny (owner-12)', 'There a cheerful, funny waiter jokes'],
+      ['a ladder win pays while the city’s purse lasts (economy-3)', 'as much again while the city’s purse for the day lasts'],
+      ['a friendly bout costs no coins but wears the gear (gap2-2)', 'cost no coins, as many as you like, but they wear your gear like real fights'],
+      ['what the ring allows (gap1-1)', 'The ring allows steel and spells only: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.'],
+      ['every swing that lands dulls the blade, parried or not (gap2-4)', 'every swing of it that lands on a rat, a foe or a knight in the ring dulls it a little, parried or not'],
+      ['a rat’s bite dents no armor (gap2-4)', 'a rat’s bite does not dent it'],
+    ]) t.want(rules.text.includes(line), `How to Play says ${what}: “${line}”`);
+    t.want(!/nobody is hurt|are free, as many as you like|quick, funny waiter|every blow it takes/.test(rules.text), 'How to Play no longer says “nobody is hurt”, “are free”, “quick, funny waiter” or “every blow it takes”');
+
+    // no .kv row runs into its key (RULINGS R43, review 5-1 and 5-2): every fold of the settings open, at a laptop's
+    // 1280×720 and a phone's 390×844, each row's value keeps 8 px from its key on a shared line, or lies under it
+    await t.g(() => {
+      for (const d of document.querySelectorAll('#settings-body details')) d.open = true;
+      return true;
+    });
+    for (const [w, h] of [[1280, 720], [390, 844]]) {
+      await t.page.setViewport({ width: w, height: h });
+      await t.wait(500);
+      const kv = await t.g(kvRows);
+      const close = kv.filter((r) => !r.stacked && !(r.gap >= 8));
+      t.want(kv.length >= 50 && !close.length, `at ${w}×${h}, every one of ${kv.length} .kv rows keeps its value 8 px from its key or under it: ${say(close)}`);
+    }
+    await t.page.setViewport({ width: 1280, height: 900 });
     await t.page.keyboard.press('Escape');
+    await t.until(() => window.__game.openPanelId() !== 'settings', null, 5000);
+
+    // the Tome's Chronicle counts one day as "1 day" (RULINGS R43, review 6-4)
+    for (const [current, best, words] of [[1, 3, '1 day (best 3)'], [2, 3, '2 days (best 3)']]) {
+      await t.g(([c, b]) => {
+        const st = window.__game.getState();
+        st.streak.current = c;
+        st.streak.best = b;
+        window.__game.openPanel('tome');
+        return true;
+      }, [current, best]);
+      await t.until(() => window.__game.openPanelId() === 'tome', null, 8000);
+      await t.until(() => [...document.querySelectorAll('.kv')].some((k) => k.firstElementChild?.textContent.trim() === 'Streak'), null, 8000);
+      const streak = await t.g(() => [...document.querySelectorAll('.kv')].find((k) => k.firstElementChild?.textContent.trim() === 'Streak')?.lastElementChild.textContent ?? '');
+      t.want(streak === words, `a streak of ${current} reads “${words}” in the Tome: ${say(streak)}`);
+      await t.page.keyboard.press('Escape');
+      await t.until(() => window.__game.openPanelId() !== 'tome', null, 5000);
+    }
 
     // ---------- 2) the test world's help ----------
     await t.load('test=1');

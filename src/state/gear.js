@@ -19,9 +19,13 @@ import { todayStr } from './dates.js';
 //   · sharp a blade's edge, 0…1 (absent = 1): 1 bought or honed, falls 1/holds a landed blow (blowLanded)
 //   · cond  armor's repair, 0.5…1 (absent = 1): falls 0.02 a blow taken (blowTaken), floor 0.5
 //   · won   'boar' | 'bandits' | 'ladder' — a piece won, never sold and never re-forged (grantWon)
-// A metal form owned with NO row worn in its slot (his old sword or mace, CONFIG.shop's) is soft steel at sharp 0: exactly
-// today's blade. gearRows() lists it as a VIRTUAL row (id = the slot's name, `virtual: true`); the first smith
-// service on it (sharpen, re-forge) writes its real row.
+// HIS OLD BLADE: a metal form he owns with NO row of its slot at all (his old sword or mace, CONFIG.shop's) is soft
+// steel at sharp 0: exactly today's blade. gearRows() lists it as a VIRTUAL row (id = the slot's name, `virtual:
+// true`). The first thing written in that slot writes it as a REAL row first (keepOldBlade): a smith service on it
+// (sharpen, re-forge: then it is worn), or another blade of that form bought, given or won (then it is kept, not
+// worn). From then on the slot has rows and never a virtual one, so the old blade is one blade, used once — never a
+// soft-steel blade that comes back (the review's economy-1, RULINGS R43). A blade is never put by (state.js
+// putByGear): another is worn in its place; a save whose blade slot has rows and none worn wears its newest (vetGear).
 //
 // EXPORTS (every rule a pure function over the state object handed in; nothing here saves but the wear hooks):
 //   tables   GRADES, SLOTS, MACE_OVER_SWORD, MATERIALS (12 rows, + color, sheen), WON, WEAR, SHARPEN_PRICE
@@ -32,10 +36,12 @@ import { todayStr } from './dates.js';
 //            the act; state.js sharpen / mend ask the same) · handDamage(state, form) · armorShareWith(state,
 //            outfit) · parryBreakEvery(state) · armorTurnEvery(state)
 //   reading  wornRow(state, slot) · wornGear(state) → { sword?, mace?, armor?, barding? } of MATERIAL ids
-//            · gearRows(state) · hasGear(state) · heldSlot(state)
+//            · gearRows(state) · hasGear(state) · heldSlot(state) · oldBlade(state, slot)
 //   writing  (pure: they change the state object handed in and never save — the caller saves and emits 'gear')
-//            addGearRow(state, slot, mat, extra) · grantWon(state, which) · owedWon(state) · giveGear(state, slot,
-//            mat) · setWear(state, slot, { sharp?, cond? }) · vetGear(state)
+//            addGearRow(state, slot, mat, extra) · keepOldBlade(state, slot, { wear }) · grantWon(state, which) ·
+//            owedWon(state) · giveGear(state, slot, mat) · setWear(state, slot, { sharp?, cond? }) · vetGear(state)
+//   words    wonNotice(which) · wearNotices() → the lines waiting since last asked: a blade grown dull, armor
+//            dented (main.js says them as 'gear' is heard; the review's gap2-3)
 //   wear     bindGear({ getState, save, emit, now?, later? }) — state.js binds the two hooks to the live save at
 //            load — and the hooks themselves, blowLanded(target), blowTaken() (R5: exactly these signatures)
 
@@ -61,12 +67,12 @@ export const MACE_OVER_SWORD = 2500;
 export const MATERIALS = [
   { id: 'aluminum', name: 'aluminum', grade: 'basic', edge: 0.94, keen: 0.04, holds: 120, sword: 1600, share: 0.07, armor: 450, barding: 150, color: 0xc9d0d6, sheen: 0.3 },
   { id: 'copper', name: 'copper', grade: 'basic', edge: 0.97, keen: 0.1, holds: 30, sword: 1900, share: 0.09, armor: 550, barding: 180, color: 0xb87333, sheen: 0.3 },
-  { id: 'chain', name: 'chain mail', grade: 'basic', edge: null, keen: null, holds: null, sword: null, share: 0.1, armor: 650, barding: 220, color: 0x8d9399, sheen: 0.1 },
-  { id: 'soft-steel', name: 'soft steel', grade: 'basic', edge: 1.0, keen: 0.08, holds: 60, sword: 2500, share: 0.12, armor: 900, barding: 300, color: 0x9aa3ad, sheen: 0.3 },
+  { id: 'chain', name: 'chain mail', grade: 'basic', edge: null, keen: null, holds: null, sword: null, share: 0.1, armor: 650, barding: 220, color: 0x858a90, sheen: 0.1 }, // (was 0x8d9399: RULINGS R43 gap1-5, the darkest of the plain armors)
+  { id: 'soft-steel', name: 'soft steel', grade: 'basic', edge: 1.0, keen: 0.08, holds: 60, sword: 2500, share: 0.12, armor: 900, barding: 300, color: 0xa6aeb8, sheen: 0.3 }, // (was 0x9aa3ad: R43 gap1-5, a lighter cool grey than chain)
   { id: 'bronze', name: 'bronze', grade: 'rare', edge: 1.1, keen: 0.1, holds: 45, sword: 4000, share: 0.17, armor: 2000, barding: 500, color: 0xc89a50, sheen: 0.5 }, // (was 0xb08d57: RULINGS R32, moved brighter by the integration, 2026-12-14, so it reads as metal against wool and the bay coat)
-  { id: 'tempered-steel', name: 'tempered steel', grade: 'rare', edge: 1.12, keen: 0.08, holds: 90, sword: 5000, share: 0.185, armor: 2600, barding: 650, color: 0x6f7f95, sheen: 0.5 },
-  { id: 'titanium', name: 'titanium', grade: 'rare', edge: 1.15, keen: 0.06, holds: 150, sword: 6000, share: 0.2, armor: 3200, barding: 800, color: 0x878c99, sheen: 0.5 },
-  { id: 'tungsten-steel', name: 'tungsten steel', grade: 'scarce', edge: 1.25, keen: 0.08, holds: 120, sword: null, share: 0.26, armor: null, barding: null, color: 0x4b5560, sheen: 0.7 },
+  { id: 'tempered-steel', name: 'tempered steel', grade: 'rare', edge: 1.12, keen: 0.08, holds: 90, sword: 5000, share: 0.185, armor: 2600, barding: 650, color: 0x7086aa, sheen: 0.5 }, // (was 0x6f7f95: R43 gap1-5, plainly blue)
+  { id: 'titanium', name: 'titanium', grade: 'rare', edge: 1.15, keen: 0.06, holds: 150, sword: 6000, share: 0.2, armor: 3200, barding: 800, color: 0xc8c2b4, sheen: 0.5 }, // (was 0x878c99: R43 gap1-5, a pale warm grey)
+  { id: 'tungsten-steel', name: 'tungsten steel', grade: 'scarce', edge: 1.25, keen: 0.08, holds: 120, sword: null, share: 0.26, armor: null, barding: null, color: 0x7a838f, sheen: 0.7 }, // (was 0x4b5560: R43 6-1 and gap1-6, a mid gun-metal, never near black)
   { id: 'cobalt-steel', name: 'cobalt steel', grade: 'scarce', edge: 1.25, keen: 0.08, holds: 120, sword: null, share: 0.26, armor: null, barding: null, color: 0x3f5f9e, sheen: 0.7 },
   { id: 'star-iron', name: 'star iron', grade: 'coveted', edge: 1.4, keen: null, holds: null, sword: null, share: 0.32, armor: null, barding: null, color: 0x2b2f3a, sheen: 0.85 },
   { id: 'orichalcum', name: 'orichalcum', grade: 'coveted', edge: 1.4, keen: null, holds: null, sword: null, share: 0.32, armor: null, barding: null, color: 0xd9a441, sheen: 0.85 },
@@ -90,6 +96,8 @@ export const WEAR = {
   parryMin: 4, // the ring's counter N (every Nth parried blow scores anyway) is held between these
   parryMax: 20,
   writeEvery: 1000, // ms: the wear hooks save and tell 'gear' at most once in this long
+  dullBelow: 0.5, // a blade's edge first falling below this is told, once (wearNotices)
+  dentBelow: 0.8, // …and armor's repair below this
 };
 export const SHARPEN_PRICE = 15; // a blade honed at the grindstone, whatever its metal
 const MEND_PER_HUNDREDTH = 1; // coins for each 0.01 of armor's repair made good
@@ -175,6 +183,14 @@ export function wornGear(state) {
 // does he own any piece of the smith's work (a real row)? The Character page adds its gear rows only then.
 export const hasGear = (state) => Array.isArray(state?.gear?.items) && state.gear.items.length > 0;
 
+// Does he still have HIS OLD BLADE of a form ('sword' | 'mace')? The form owned and NO row of that slot at all (head
+// comment): the virtual row of gearRows, soft steel at sharp 0. Once any row of the slot is written, never again.
+export function oldBlade(state, slot) {
+  if (!BLADES.includes(slot) || !state?.shop?.owned?.includes(slot)) return false;
+  const items = Array.isArray(state.gear?.items) ? state.gear.items : [];
+  return !items.some((r) => r?.slot === slot);
+}
+
 // the metal form he wields, 'sword' | 'mace', or null: wood, empty hands (on the rack), or a form not owned
 function wieldedBlade(state) {
   const w = state?.chest?.wielded;
@@ -256,13 +272,14 @@ export function canBuy(state, slot, mat) {
 
 // May the blade of a form be honed now? The smith's panel asks it before the grindstone's 3 seconds begin (it
 // refuses at E, with the reason) and state.js sharpen() asks the very same, so the two cannot differ.
-// → { ok: true, price } or { ok: false, why, … }: 'unknown' (no blade slot) · 'none' (no row worn there and the
-// form not owned) · 'keen' (sharp already, or a metal that keeps no edge to lose) · 'coins' (+ have, price).
-// His old blade (a form with no row worn) is soft steel at sharp 0: it may be honed (its row is then written).
+// → { ok: true, price } or { ok: false, why, … }: 'unknown' (no blade slot) · 'none' (no row worn there and no old
+// blade of the form) · 'keen' (sharp already, or a metal that keeps no edge to lose) · 'coins' (+ have, price).
+// His old blade (oldBlade: the form, no row of its slot) is soft steel at sharp 0: it may be honed (its row is then
+// written, once). A slot with rows of his and none worn has no blade to hone ('none'): the old blade is gone.
 export function canSharpen(state, slot) {
   if (!BLADES.includes(slot)) return { ok: false, why: 'unknown' };
   const row = wornRow(state, slot);
-  if (!row && !state?.shop?.owned?.includes(slot)) return { ok: false, why: 'none' };
+  if (!row && !oldBlade(state, slot)) return { ok: false, why: 'none' };
   const m = materialById(row ? row.mat : 'soft-steel');
   if (!m?.holds || (row ? sharpOf(row) : 0) >= 1) return { ok: false, why: 'keen' };
   const have = state?.coins ?? 0;
@@ -286,8 +303,9 @@ export function canMend(state, slot) {
   return { ok: true, price };
 }
 
-// Every piece he has, for the Character page and the smith's panel — his real rows, then, for a metal form he owns
-// with no row worn in its slot, its VIRTUAL row (his old blade: soft steel at sharp 0; id = the slot's name).
+// Every piece he has, for the Character page and the smith's panel — his real rows, or, for a metal form he owns
+// with no row of its slot at all, its VIRTUAL row (his old blade, oldBlade: soft steel at sharp 0; id = the slot's
+// name, worn).
 // Each: { id, slot, mat, name, grade, worn, virtual, won (which | null), sharp (a blade's, else null), cond
 // (armor's, else null), damage (a blade's: the form's damage made of it, as handDamage gives it; else null),
 // plain (a blade's: the form's own damage, unworked), share (armor's: what it turns at its repair), reforge
@@ -300,7 +318,7 @@ export function gearRows(state) {
     const rows = items.filter((r) => r?.slot === slot && materialById(r.mat));
     rows.sort((a, b) => (a === worn ? -1 : b === worn ? 1 : 0));
     const form = formOf(slot);
-    if (form && !worn && state?.shop?.owned?.includes(slot)) rows.unshift({ id: slot, slot, mat: 'soft-steel', sharp: 0, virtual: true });
+    if (form && oldBlade(state, slot)) rows.unshift({ id: slot, slot, mat: 'soft-steel', sharp: 0, virtual: true });
     for (const r of rows) {
       const m = materialById(r.mat);
       const blade = BLADES.includes(slot);
@@ -344,11 +362,27 @@ function nextId(items) {
   return `g${n + 1}`;
 }
 
+// HIS OLD BLADE written as a real row (oldBlade: the form owned, no row of its slot): soft steel at sharp 0 — the
+// very blade gearRows listed as virtual — worn when `wear` (a smith service on the old blade itself), else kept
+// beside the new one (another blade of the form bought, given or won: addGearRow). The hand is not touched.
+// → that row, or null when there is no old blade (nothing written).
+export function keepOldBlade(state, slot, { wear = false } = {}) {
+  if (!oldBlade(state, slot)) return null;
+  const g = gearOf(state);
+  const row = { id: nextId(g.items), slot, mat: 'soft-steel', sharp: 0 };
+  g.items.push(row);
+  if (wear) g.worn[slot] = row.id;
+  return row;
+}
+
 // A new row, made and worn as a purchase leaves it: a blade sharp (1), armor sound (cond 1), barding as it is; a
 // sword or mace also gives him its FORM (added to shop.owned if absent) and is put in his hand (chest.wielded,
-// off the rack). `extra` is laid on the row (`won`). → the row, or null for a piece that does not exist.
+// off the rack) — and his old blade of that form, if he has one, is kept first as a row of its own (keepOldBlade),
+// so it is never lost and never comes back. `extra` is laid on the row (`won`). → the row, or null for a piece
+// that does not exist.
 export function addGearRow(state, slot, mat, { hand = true, wear = true, ...extra } = {}) {
   if (!pieceExists(slot, mat)) return null;
+  keepOldBlade(state, slot);
   const g = gearOf(state);
   const row = { id: nextId(g.items), slot, mat };
   if (BLADES.includes(slot)) row.sharp = 1;
@@ -401,10 +435,29 @@ export function grantWon(state, which) {
 // 'ladder' → e.g. "You won tungsten steel horse armor." (plain words, under 118 letters), or null for none of the
 // three. state.js tells the pieces given as a save loads; main.js tells one given later, as 'gear' is heard.
 const WON_NOUN = { sword: 'a {m} sword', mace: 'a {m} mace', armor: '{m} armor', barding: '{m} horse armor' };
+// (an article before a vowel is "an": "an aluminum sword" — the review's economy-4)
+const named = (slot, mat) => WON_NOUN[slot].replace('{m}', materialById(mat)?.name ?? mat).replace(/^a (?=[aeiou])/i, 'an ');
 export function wonNotice(which) {
   const piece = Object.hasOwn(WON, which) ? WON[which] : null;
-  const m = piece ? materialById(piece.mat) : null;
-  return m ? `You won ${WON_NOUN[piece.slot].replace('{m}', m.name)}.` : null;
+  return piece && materialById(piece.mat) ? `You won ${named(piece.slot, piece.mat)}.` : null;
+}
+
+// THE WEAR TOLD (the review's gap2-3, RULINGS R43): the moment a blade's edge first falls below WEAR.dullBelow, and
+// armor's repair below WEAR.dentBelow, one plain line waits to be said — once: the edge (or the repair) only climbs
+// back by the smith's hand (honed, mended or re-forged), so it is said again only after that. The wear hooks below
+// queue it; main.js says what wearNotices() hands back each time 'gear' is heard (the hooks tell 'gear' within a
+// second). A notice is the words alone: nothing of the save is written for it.
+const waiting = [];
+export function wearNotices() {
+  return waiting.splice(0);
+}
+const ownPiece = (row) => named(row.slot, row.mat).replace(/^an? /, '');
+// below a line, as the page shows it: the edge's fine grid leaves 75 blows of 150 a hair under half (0.4999…), and a
+// blade the Character page calls 50% sharp is not yet told dull
+const under = (v, line) => v < line - 1e-6;
+function tellWear(row, worse) {
+  const line = worse === 'dull' ? `Your ${ownPiece(row)} is growing dull. The smith in ${CONFIG.realm.city} can hone it.` : `Your ${ownPiece(row)} is dented. The smith in ${CONFIG.realm.city} can mend it.`;
+  if (!waiting.includes(line)) waiting.push(line);
 }
 
 // THE TEST WORLD's gift (R26, R28): a piece of ANY grade, made and worn as buying leaves it (a sword or mace its
@@ -431,7 +484,9 @@ export function setWear(state, slot, { sharp, cond } = {}) {
 // (no object; no id, or an id twice; a slot or metal unknown; no such piece; a `won` that is none of the three,
 // or not that piece — a won piece is never re-forged, so its slot and metal are WON's own — or a second row of
 // one `won`) is dropped; a sharp or cond that is no number is taken away (absent = 1), one out
-// of its range is held to it. `worn` keeps only slots that name a row of that slot. No rows left: no gear.
+// of its range is held to it. `worn` keeps only slots that name a row of that slot. A blade slot whose form he owns,
+// with rows and none worn (a blade put by before blades stopped being put by, or a worn row just dropped), wears
+// its newest row: never his old soft-steel blade back (oldBlade; the review's economy-1). No rows left: no gear.
 export function vetGear(s) {
   if (!s || !('gear' in s)) return s;
   const g = s.gear;
@@ -457,6 +512,10 @@ export function vetGear(s) {
   for (const key of Object.keys(g.worn)) {
     const id = g.worn[key];
     if (!SLOTS.includes(key) || !g.items.some((r) => r.id === id && r.slot === key)) delete g.worn[key];
+  }
+  for (const slot of BLADES) {
+    const newest = g.items.filter((r) => r.slot === slot).at(-1);
+    if (newest && !g.worn[slot] && s.shop?.owned?.includes(slot)) g.worn[slot] = newest.id;
   }
   if (!g.items.length) delete s.gear;
   return s;
@@ -535,6 +594,7 @@ export function blowLanded(target) {
   if (sharp <= 0) return;
   const next = sharp - 1 / m.holds;
   row.sharp = next < 1e-9 ? 0 : round(next, 12); // (held to a fine grid, so `holds` blows from 1 leave exactly 0)
+  if (!under(sharp, WEAR.dullBelow) && under(row.sharp, WEAR.dullBelow)) tellWear(row, 'dull');
   changed();
 }
 
@@ -545,5 +605,6 @@ export function blowTaken() {
   const cond = condOf(row);
   if (cond <= WEAR.condFloor) return;
   row.cond = Math.max(WEAR.condFloor, round(cond - WEAR.cond, 6));
+  if (!under(cond, WEAR.dentBelow) && under(row.cond, WEAR.dentBelow)) tellWear(row, 'dent');
   changed();
 }

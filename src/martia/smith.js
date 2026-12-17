@@ -22,7 +22,8 @@ import { lineFor } from './data/hours.js';
 //                        travel() → the forge's mark | null, give(slot, mat), dull(), dent(), won() → { ok, text } }
 //   COMMANDS          the test world's ONE row: `smith` — smith go | give <slot> <material> | dull | dent | won
 //   ownedPiece(state, slot, mat) → { id, worn, peddler? } | null   does he own that piece already (R32: never sold
-//                     twice, by Buy or re-forge) — a row of his, or the peddler's blade of a form he owns (soft steel)
+//                     twice, by Buy or re-forge) — a row of his, or his old blade of a form he owns (soft steel,
+//                     while no row of its slot exists: gear.js oldBlade)
 //
 // It reads its site ONLY through ctx.city.sites.smithy (WORLD): its marks (forge), places (smith, apprentice, mind,
 // anvil, post, form, stone), spots (forge, grindstone) and rect. Without that site (a bench's fixture city) it is a
@@ -89,10 +90,10 @@ const num = (n) => String(Math.round(n * 10) / 10);
 const dayNumber = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const abed = (d) => !!d && (d.getHours() >= DATA.hours.abedFrom || d.getHours() < DATA.hours.abedTo);
 
-// a piece's name ('a bronze sword', 'chain mail armor') and its title ('Sword of bronze')
+// a piece's name ('a bronze sword', 'an aluminum sword', 'chain mail armor') and its title ('Sword of bronze')
 export function pieceName(slot, mat) {
   const m = GEAR.materialById(mat);
-  return m ? fill(P.piece[slot] ?? '{m}', { m: m.name }) : '';
+  return m ? fill(P.piece[slot] ?? '{m}', { m: m.name }).replace(/^a (?=[aeiou])/i, 'an ') : '';
 }
 // the piece after "Your": its name without the article ("Your bronze sword", never "Your a bronze sword")
 export function ownName(slot, mat) {
@@ -113,18 +114,16 @@ export function whyText(r) {
 const alone = (s, slot, mat, extra = {}) => ({ ...s, gear: { items: [{ id: 'v', slot, mat, ...extra }], worn: { [slot]: 'v' } } });
 
 // Does he own a piece of this slot and metal already? → { id, worn, peddler? } | null. A row of his (never a won
-// one: won pieces are never sold), or THE PEDDLER'S BLADE: a metal form he owns (shop.owned) is soft steel whenever
-// no row of his is worn in its slot (gear.js gearRows' virtual row; state.js putByGear "leaves its form as the
-// peddler's"), so a soft-steel blade of a form he owns is his already — its id is the form's own ('sword' |
-// 'mace'), worn while no row is. RULINGS R32: the panel never sells him a second of the same slot and metal (here:
-// 2,500 coins for what the grindstone gives the peddler's blade for 15), by Buy or by a re-forge.
+// one: won pieces are never sold), or HIS OLD BLADE: a metal form he owns (shop.owned) with no row of its slot at
+// all is soft steel (gear.js oldBlade, gearRows' virtual row), so a soft-steel blade of it is his already — its id
+// is the form's own ('sword' | 'mace'), worn. Once any row of that slot is written the old blade is either a row of
+// his (keepOldBlade) or gone (re-forged), never a blade that comes back (the review's economy-1, RULINGS R43).
+// RULINGS R32: the panel never sells him a second of the same slot and metal, by Buy or by a re-forge.
 export function ownedPiece(s, slot, mat) {
   const items = Array.isArray(s?.gear?.items) ? s.gear.items : [];
   const row = items.find((r) => r && r.slot === slot && r.mat === mat && !r.won);
   if (row) return { id: row.id, worn: s.gear?.worn?.[slot] === row.id };
-  if (mat === 'soft-steel' && BLADES.includes(slot) && Array.isArray(s?.shop?.owned) && s.shop.owned.includes(slot)) {
-    return { id: slot, worn: !GEAR.wornRow(s, slot), peddler: true };
-  }
+  if (mat === 'soft-steel' && GEAR.oldBlade(s, slot)) return { id: slot, worn: true, peddler: true };
   return null;
 }
 
@@ -183,7 +182,10 @@ export function createSmith(ctx) {
       pivot = new THREE.Group();
       pivot.name = 'smith-test-post';
       pivot.position.set(places.post.x, 0, places.post.z);
-      const body = postModel(places.post.top);
+      // the shield on the post's face is turned toward the yard's mark (where he comes up to it), in the post's frame
+      const mk = site?.marks?.yard;
+      const face = mk ? Math.atan2(mk.x - places.post.x, mk.z - places.post.z) - (places.post.facing ?? 0) : 0;
+      const body = postModel(places.post.top, face);
       body.rotation.y = places.post.facing ?? 0;
       pivot.add(body);
       bakeDeep(pivot);
@@ -654,7 +656,7 @@ export function createSmith(ctx) {
         won: r.won,
         lines,
         canWear: !r.worn && !r.virtual,
-        canPutBy: r.worn && !r.virtual,
+        canPutBy: r.worn && !r.virtual && !BLADES.includes(r.slot), // (a blade is never put by: another is worn)
         reforge: into,
         neverReforged: !r.reforge ? P.neverReforged : null,
       };
@@ -701,19 +703,13 @@ export function createSmith(ctx) {
   function buy(slot, mat) {
     const s = ctx.state.getState() ?? {};
     if (slot === 'barding' && !s.horse) return answer({ ok: false, why: 'horse' });
-    if (ownedPiece(s, slot, mat)) return answer({ ok: false, why: 'owned' }); // (R32: never a second; the peddler's blade counts)
+    if (ownedPiece(s, slot, mat)) return answer({ ok: false, why: 'owned' }); // (R32: never a second; his old blade counts)
     const r = buyGear(slot, mat);
     if (r?.ok) ctx.sfx?.coin?.();
     return answer(r, fill(DATA.told.bought, { what: pieceName(slot, mat), price: r?.price }));
   }
   function wear(id) {
-    // the peddler's blade (its id the form's own, 'sword' | 'mace'): worn by putting by the row worn in its slot
-    // (state.js putByGear: "a sword or mace put by leaves its form as the peddler's")
-    const s = ctx.state.getState() ?? {};
-    if (BLADES.includes(id) && s.shop?.owned?.includes(id) && GEAR.wornRow(s, id)) {
-      const r = putByGear(id);
-      return answer(r, fill(DATA.told.worn, { what: pieceName(id, 'soft-steel') }));
-    }
+    // (his old blade, id 'sword' | 'mace', is there only while no row of its slot exists: worn already)
     const r = wearGear(id);
     return answer(r, fill(DATA.told.worn, { what: r?.row ? pieceName(r.row.slot, r.row.mat) : '' }));
   }
@@ -846,9 +842,13 @@ export function createSmith(ctx) {
   };
 }
 
-// The test post (front +z): a stout oak post, hacked pale where the blows land, a crossbar with an old dented helm
-// on the post's head and a leather-wrapped band. Plain meshes: the district bakes them on its pivot.
-function postModel(top) {
+// The test post (front +z): a stout oak post, hacked pale where the blows land, an old dented helm on its head, a
+// leather-wrapped band, and a battered round shield nailed flat to its face — the face turned `face` radians about
+// the post (toward the yard's mark, where he comes up to it). NEVER a bar across the post: a bar across a standing
+// shaft is a cross from the yard and in its shadow, and there is no cross on anything in this game (the review's
+// rules-1, RULINGS R43). Plain meshes: the district bakes them on its pivot. (Exported for smith.node.mjs, which
+// looks at its pieces before they are baked: none of them is a bar.)
+export function postModel(top, face = 0) {
   const g = new THREE.Group();
   const rng = makeRng(seedOf('smith-post'));
   const oak = PALETTE.timber;
@@ -863,10 +863,31 @@ function postModel(top) {
     g.add(mesh(new THREE.BoxGeometry(0.08 + rng() * 0.06, 0.022, 0.022), pale, { x: Math.sin(a) * 0.13, y, z: Math.cos(a) * 0.13, ry: a, rz: (rng() < 0.5 ? -1 : 1) * (0.3 + rng() * 0.6), shadow: false }));
   }
   g.add(mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.16, 8), 0x5a3a26, { y: 0.92 })); // the leather band
-  g.add(mesh(new THREE.BoxGeometry(0.72, 0.07, 0.08), oak, { y: h - 0.22, rz: 0.03 })); // the crossbar
   g.add(mesh(new THREE.SphereGeometry(0.17, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), PALETTE.iron, { y: h - 0.02, rz: 0.12 })); // the helm
   g.add(mesh(new THREE.BoxGeometry(0.36, 0.03, 0.36), PALETTE.iron, { y: h - 0.02 }));
+  g.add(shieldModel(face));
   return g;
+}
+
+// The post's shield: round boards in an iron rim, an iron boss, hacked pale where blades have bitten it, nailed flat
+// to the post's face (its own +z turned `face` about the post's upright axis). Chance of its own.
+function shieldModel(face) {
+  const s = new THREE.Group();
+  const rng = makeRng(seedOf('smith-post-shield'));
+  const R = 0.27;
+  const y = 1.08;
+  const z = 0.16; // (the post's face at that height, and the boards' half thickness)
+  const disc = (r, d, color, dz) => mesh(new THREE.CylinderGeometry(r, r, d, 12), color, { y, z: dz, rx: Math.PI / 2 });
+  s.add(disc(R + 0.02, 0.03, PALETTE.iron, z - 0.005)); // the rim, showing round the boards' edge
+  s.add(disc(R, 0.05, 0x7a5636, z + 0.01)); // the boards
+  s.add(mesh(new THREE.SphereGeometry(0.065, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), PALETTE.iron, { y, z: z + 0.035, rx: Math.PI / 2 })); // the boss
+  for (let i = 0; i < 5; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = 0.1 + rng() * 0.12;
+    s.add(mesh(new THREE.BoxGeometry(0.06 + rng() * 0.05, 0.016, 0.012), 0xb89a70, { x: Math.cos(a) * d, y: y + Math.sin(a) * d, z: z + 0.038, rz: (rng() - 0.5) * 2.2, shadow: false }));
+  }
+  s.rotation.y = face;
+  return s;
 }
 
 // ---------------------------------------------------------------- the test world's one row (RULINGS R13, R24)

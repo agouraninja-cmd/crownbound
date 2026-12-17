@@ -4,9 +4,12 @@
 //   src/scene/martia/gate.js   world.martia.load(): buildMartia (or, for a bench, buildFixture)
 //   src/martia/door.js         the glue's static front: initMartia, once the handle is there
 // Nothing may import this file (or anything it reaches that is under src/martia/ or src/scene/martia/, bar
-// plan.js, gate.js and door.js) with a static import from the first load: a district, a site or the kit pulled
+// gate.js and door.js) with a static import from the first load: a district, a site, the plan or the kit pulled
 // into main.js's own chunk is the fault this file exists to prevent (scripts/bench/martia-contract.node.mjs
 // checks the built files for it when handed a build: --dist <dir>).
+// The city's PLAN comes with this chunk too (RULINGS R43, group LOAD: plan.js left the first load): gate.js's load()
+// hands it to the builder and publishes it as world.martia.plan once the chunk is here.
+export { PLAN } from '../scene/martia/plan.js';
 export { buildMartia } from '../scene/martia/city.js';
 export { buildFixture } from '../scene/martia/fixture.js';
 export { initMartia } from './martia.js';

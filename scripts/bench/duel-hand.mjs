@@ -28,10 +28,20 @@
 // SEEING LATE: he acts on the duelist as it stood `reaction` seconds ago (× 0.85–1.15, drawn afresh at each new
 // thing he sees from the hand's own stream of chance), never on anything older than what he has already seen.
 //
-// makeHand({ reaction, rng, ring: { x, z, r }, sprint?, dodge? }) → { frame(t, io), stats }
+// makeHand({ reaction, rng, ring: { x, z, r }, sprint?, dodge?, reach?, advance?, fire?, aim? }) → { frame(t, io), stats }
 //   io = { foe: the live spar foe (foes.js) or null, safe: the bout's untouchable seconds left, me: the player
 //          (player.js), keys(codes[]): hold exactly these keys, attack(): F, cam(yaw): the camera's yaw }
 //   stats: { swings, rolls, steps } counted over the hand's life
+// …and, for a hand that strikes with an ART (the ladder by path: scripts/bench/duel-paths.node.mjs, RULINGS R43, review
+// gap1-1), what the plain swing's hand takes as given (all optional; none given, the hand is exactly the one above):
+//   reach    he strikes from within this (MINE: a sword's; a bolt's own range for a spell thrown from where he stands)
+//   advance  false: in the opening he does not go in — he strikes from where he stands if it is within reach
+//   fire(io) the strike (default io.attack(), F): an art cast, say; whatever it returns, the opening is used
+//   aim      how far off his facing it may stand when he strikes (AIM; an art that aims itself turns him: Math.PI)
+//   art      { ready() → bool, reach, fire(io), learns? }: a hand that MIXES — in the opening, the art if it may be
+//            begun and it stands within the art's reach (the art aims itself); else the strike above, going in for it.
+//            `learns` (seconds): a man who learns from a parry — an art of his that scores no touch within that long
+//            (io.scored, his touches in the bout, has not gone up) is not thrown in an opening again that bout
 
 const HOLD = [1.75, 2.05]; // kept off it while it cools (it winds up inside 1.66)
 const BACK = [2.45, 2.75]; // stepped back to, from its windup to its blow (it touches within 2.15)
@@ -45,7 +55,7 @@ const ROOT = 14; // a swing roots his feet: his pace × (1 − 14 dt) a step (pl
 const LAND = 0.34 * 0.55; // attackDuration × 0.55: the swing lands this long after F
 const ROLL = 4.6; // how far a roll carries him (dodgeSpeed 9 × dodgeDuration 0.45, and the slide out of it)
 
-export function makeHand({ reaction = 0, rng, ring, sprint = true, dodge = true }) {
+export function makeHand({ reaction = 0, rng, ring, sprint = true, dodge = true, reach = MINE, advance = true, fire = null, aim = AIM, art = null }) {
   const hist = []; // what he has had before his eyes: { t, state, open, guard, safe, x, z }
   let seenT = -Infinity;
   let delay = reaction;
@@ -58,7 +68,9 @@ export function makeHand({ reaction = 0, rng, ring, sprint = true, dodge = true 
   let tap = null; // a double tap under way: { code, t0 }
   const downAt = {}; // when each key was last pressed
   let held = [];
-  const stats = { swings: 0, rolls: 0, steps: 0 };
+  const stats = { swings: 0, rolls: 0, steps: 0, parried: 0 };
+  let thrown = null; // (a learning hand's art in flight: { t, scored } when it was thrown)
+  let artOff = false; // (…and once one is parried, he swings for the rest of the bout)
   const draw = (lo, hi) => lo + (hi - lo) * rng();
 
   function seenAt(when) {
@@ -121,6 +133,12 @@ export function makeHand({ reaction = 0, rng, ring, sprint = true, dodge = true 
       return;
     }
     hist.push({ t, state: f.state, open: f.openLeft > 0, guard: f.guardLeft > 0, safe: io.safe > 0, x: f.x, z: f.z });
+    if (thrown && (io.scored ?? 0) > thrown.scored) thrown = null; // (it scored)
+    else if (thrown && t - thrown.t > art.learns) {
+      thrown = null;
+      artOff = true;
+      stats.parried += 1;
+    }
     while (hist.length > 2 && hist[1].t < t - 1.5) hist.shift();
     seenT = Math.max(seenT, t - delay);
     const s = seenAt(seenT);
@@ -194,13 +212,23 @@ export function makeHand({ reaction = 0, rng, ring, sprint = true, dodge = true 
       if (swung) return press(io, t, [], false);
       const off = Math.abs(Math.atan2(Math.sin(Math.atan2(ux, uz) - io.me.facing), Math.cos(Math.atan2(ux, uz) - io.me.facing)));
       const slide = coming > 0 ? (coming * (1 - Math.exp(-ROOT * LAND))) / ROOT : 0; // (how far his feet slide on)
-      if (d - slide <= MINE && d - slide >= 0.9 && off <= AIM) {
+      if (art && !artOff && d <= art.reach && art.ready()) {
         press(io, t, [], false);
-        io.attack();
+        art.fire(io);
+        if (art.learns) thrown = { t, scored: io.scored ?? 0 };
         swung = true;
         stats.swings += 1;
         return;
       }
+      if (d - slide <= reach && d - slide >= 0.9 && off <= aim) {
+        press(io, t, [], false);
+        if (fire) fire(io);
+        else io.attack();
+        swung = true;
+        stats.swings += 1;
+        return;
+      }
+      if (!advance) return press(io, t, [], false); // (a spell thrown from where he stands: he waits out the window)
       return press(io, t, ['KeyW'], sprint);
     }
     // bait / reset: kept about holdD off it (going on until he is there, once he has set off) — but never after it

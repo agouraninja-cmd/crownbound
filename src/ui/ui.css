@@ -985,8 +985,16 @@ a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
   color: var(--wax);
 }
 
-.kv { display: flex; justify-content: space-between; font-size: 16px; margin: 4px 0; }
+/* a key and its value on one row (How to Play's tables, Settings' keys, the Tome, the Vow): the key keeps its own
+   width, up to 60% of the row, the value has the rest, and a gap always parts them; under about 480 px a value that
+   will not fit beside its key goes under it (RULINGS R43, review 5-1 and 5-2) */
+.kv { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; margin: 4px 0; }
+.kv > :first-child { flex: 0 0 auto; max-width: 60%; }
 .kv .v { font-weight: bold; }
+@media (max-width: 480px) {
+  .kv { flex-wrap: wrap; row-gap: 0; }
+  .kv > :first-child { flex-shrink: 1; max-width: 100%; }
+}
 
 .deed-list {
   max-height: 190px;

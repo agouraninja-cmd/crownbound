@@ -52,6 +52,8 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //   talkTo, talking, sfx, foes, arts, ascent, hour, clock, facts, openPanel, hostPanel, addCommands,
 //   state: { spendCoins, addCoins, commit, hasMet, meet, getState }, quiet?,
 //   — and, OPTIONAL (CORE-body; a game without them still runs: the benches' stood-in game has none) —
+//   today()        → 'YYYY-MM-DD', the city's day where it is not the real date: a bench's stood-in game that walks
+//                  days (main.js hands none: the real date, R43)
 //   release()      the keys handed back as main.js always does (`player.setEnabled(!isPanelOpen() && !keysWithheld())`)
 //                  once the glue lets go of them (a hold or a fade over)
 //   dim(on)        main.js's #fade: the screen darkened (true) or lifted (false)
@@ -77,6 +79,12 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //                   A reply is a string, or { text, price?, off? } — talk.js draws the price and greys what is off)
 //     hour()        → 0..24 as the sky shows it
 //     clock()       → a Date: the world's clock (main.js worldClock: it runs on under &hour=), or the one setClock pinned
+//                   — for the HOUR. clock.today() → 'YYYY-MM-DD': the city's DAY, the REAL date (todayStr(): under
+//                   ?test=1 the test world's moved clock), never the world clock's date, which ?hour= moves by whole
+//                   days (RULINGS R43, review economy-2: ?hour=37 gave a fresh purse, race and ladder on the same
+//                   real day). A pinned clock is a whole moment, its date the day; a stood-in game's own today() is
+//                   the day if it hands one (a bench that walks days). The purse, every daily tally and every
+//                   district's dates go by it. (A member of clock, not of ctx: ctx stays at 28, R4.)
 //     hail(who, text, at) → was it let through. THE ONE limiter of every call-out: at most one in 6 s city-wide,
 //                   never while a talk is open, never when quiet. (The tag over the head is CORE's to draw.)
 //     later(seconds, fn) → cancel(). fn is called once, after that many seconds of martia.update(dt)
@@ -100,7 +108,7 @@ import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
 //     state         { spendCoins, addCoins, commit, martiaSave, dayCount, purseLeft, purseWin, rankStep, hasMet,
 //                   meet, getState } — commit(reason = 'martia') SAVES (state.js commitMartia; the test world's
 //                   own `commit` does nothing in real play); the middle five are martiaState.js's, bound to the
-//                   live save with "today" read from ctx.clock()
+//                   live save with "today" the city's day (ctx.clock.today())
 //
 // A DISTRICT is made from DISTRICT_TABLE inside try/catch: one that throws, or comes back without the whole
 // shape, is logged once and left out — the rest still load; one that throws later (update, interact, abort,
@@ -212,6 +220,9 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   // ----- the clock -----
   let pinned = null;
   const clock = () => (pinned !== null ? new Date(pinned) : game.clock()); // (null alone means "not pinned": 0 is a time)
+  // the city's DAY (see clock() above): the real date, a pin's date, or a stood-in game's own
+  const day = () => (pinned !== null ? todayStr(new Date(pinned)) : typeof game.today === 'function' ? String(game.today()) : todayStr());
+  clock.today = day;
 
   // ----- timers: counted in update(dt), so they stand still under a panel and on a journey -----
   const timers = []; // { left, fn }
@@ -510,7 +521,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   runTalk.through = game.runTalk; // (the game's own runTalk, which this hands every talk on to: the benches read it)
 
   // ----- the save -----
-  const bound = bindMartiaState({ getState: game.state.getState, addCoins: game.state.addCoins, today: () => todayStr(clock()) });
+  const bound = bindMartiaState({ getState: game.state.getState, addCoins: game.state.addCoins, today: day });
 
   const ctx = {
     scene: game.scene,

@@ -11,7 +11,10 @@
 //   · every number is READ at render time: a number changed in the config or a district's data changes the text;
 //   · every sentence of the city's section passes checkLine (plain American English, no religion, no real year or
 //     country, the sacred rule) with no limit of letters (How to Play is prose); the rest of How to Play is checked
-//     the same way and its faults are LISTED (they are the older sections', judged by hand).
+//     the same way and its faults are LISTED (they are the older sections', judged by hand);
+//   · the review's words (R43, group WORDS): the ring, the wear and the waiters as the club's words, the wear hooks
+//     and the restaurants' data have them; the guide saying the same and calling it "the one rule"; the place icons'
+//     candle for whole words; the Chronicler's American English; Hugh's lines within a speech box; the Tome's "1 day".
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 const ROOT = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '../..'));
@@ -87,6 +90,9 @@ ok('the section comes after the roads and Highstrand, before A Day Well Lived', 
 const has = (what, s) => ok(`the section says ${what}`, city.includes(s), `missing “${s}”`);
 const N = (id) => SITES[id].name;
 const the = (n) => n.replace(/^The /, 'the ');
+// the Roads paragraph (rules.js itself, the first load) names the way through the city from its OWN copy of the
+// plan's names, since plan.js left the first load (RULINGS R43, group LOAD): held to the plan's names here
+ok(`the Roads paragraph names the way through the city as the plan does (“${the(N('strip'))} and ${N('northAvenue')}”)`, all.includes(`straight up ${the(N('strip'))} and ${N('northAvenue')})`), 'a renamed site, or a stale copy in rules.js');
 has('its title', `The City of ${CONFIG.realm.city}`);
 has('knights and artificers', 'knights and artificers');
 has('the South Gate', the(N('southGate')));
@@ -150,6 +156,63 @@ has('the purse of the race', `paid ${RACE.NUMBERS.prizes.slice(0, -1).join(', ')
 has('the steward', RACE.STEWARD.name);
 ok('the keys: M names the city’s streets', textOf(rules.keysHtml()).includes(`inside ${CONFIG.realm.city}, the city’s streets`));
 ok('the road north leaves from the North Gate (not the Foregate’s signpost)', all.includes(`Take the road north out of ${CONFIG.realm.city}'s North Gate`) && !/signpost past the horse dealer/.test(all));
+
+// ---- the review's words (RULINGS R43, group WORDS): the ring, the wear and the waiters as the club's own words
+// (src/martia/data/club.js CHALLENGE.rules), the wear hooks (src/state/gear.js blowLanded, blowTaken) and the
+// restaurants' data have them
+const not = (what, s) => ok(`the section no longer says ${what}`, !city.includes(s), `still “${s}”`);
+has('the lively houses’ waiter, cheerful and funny (owner-12)', 'There a cheerful, funny waiter jokes');
+not('the lively waiter is the quick one (owner-12)', 'quick, funny waiter');
+has('the ladder’s win, while the city’s purse lasts (economy-3)', 'win, and it comes back with as much again while the city’s purse for the day lasts');
+has('friendly bouts cost no coins and wear the gear (gap2-2)', 'Friendly bouts against a knight you have already faced on the ladder cost no coins, as many as you like, but they wear your gear like real fights.');
+ok('…as the club says it', CLUB.CHALLENGE.rules.some((l) => /cost no coins/.test(l)) && CLUB.CHALLENGE.rules.some((l) => /wear gear like real fights/.test(l)));
+not('nobody is hurt (gap2-2)', 'nobody is hurt');
+not('friendly bouts are free (gap2-2)', 'are free, as many as you like');
+has('a touch costs no health', `first to ${CLUB.NUMBERS.touches} touches, and a touch costs no health`);
+has('he turns a blow or a spell aside (gap1-1)', 'From the front he turns any other blow or spell aside');
+has('what the ring allows (gap1-1)', 'The ring allows steel and spells only: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.');
+ok('…as the club says it', CLUB.CHALLENGE.rules.some((l) => /^Steel and spells in the ring\. No engines, snares or fire pots/.test(l)));
+{
+  // …and it names every art the ring refuses (gap1-1): an ENGINE or a RINGLESS piece of src/combat/arts.js (read from
+  // its source), or a bolt that leaves a zone burning (isEngine), for every art of src/state/paths.js, each by what it
+  // does. A new refused art, or a piece added to either set, fails here until the sentence (and SAID) names it.
+  const arts = fs.readFileSync(path.join(ROOT, 'src/combat/arts.js'), 'utf8');
+  const setOf = (n) => new Set([...(arts.match(new RegExp(`const ${n} = new Set\\(\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]));
+  const ENGINES = setOf('ENGINES');
+  const RINGLESS = setOf('RINGLESS');
+  const { ARTS } = await import(U('src/state/paths.js'));
+  const refused = ARTS.filter((a) => a.does?.some((p) => ENGINES.has(p.kind) || RINGLESS.has(p.kind) || p.burst?.zone !== undefined));
+  const SAID = { springald: 'engines', snare: 'snares', caltrops: 'snares', firepot: 'fire pots', grove: 'groves', flight: 'flying off', shadowstep: 'vanishing', shapeshift: 'changing shape', doubles: 'false selves', dominate: 'his mind', bodyswitch: 'or body' };
+  const ring = city.match(/The ring allows steel and spells only: [^.]*\./)?.[0] ?? '';
+  const unsaid = refused.filter((a) => !SAID[a.id] || !ring.includes(SAID[a.id]));
+  ok(`…and names each of the ${refused.length} arts the ring refuses`, ENGINES.size >= 3 && RINGLESS.size >= 6 && refused.length >= 11 && unsaid.length === 0, unsaid.map((a) => `${a.name} (${a.id})`).join(', '));
+}
+has('every swing that lands dulls the blade, parried or not (gap2-4)', 'every swing of it that lands on a rat, a foe or a knight in the ring dulls it a little, parried or not');
+has('armor is dented by the road’s foes and the ring’s knights (gap2-4)', `Armor loses ${Math.round(gear.WEAR.cond * 100)}% of its strength with every blow that the wolves, the boar or the bandits land on you, and every blow of a knight in the ring, but never more than half`);
+has('…and not by a rat’s bite (gap2-4)', 'a rat’s bite does not dent it');
+not('armor is dented by every blow it takes (gap2-4)', 'every blow it takes');
+
+// ---- the rest of the group's words (RULINGS R43): the guide, the place icons, the Chronicler, Hugh, the Tome
+{
+  const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+  const guide = read('scripts/build-guide.py');
+  ok('the guide calls it “the one rule” (rules-7)', guide.includes('**The one rule** still holds') && guide.includes(".replace('the sacred rule', 'the one rule')") && (guide.match(/sacred/gi) ?? []).length === 1);
+  ok('the guide’s lively waiter is cheerful and funny (owner-12)', guide.includes(': a cheerful, funny waiter jokes') && !guide.includes('quick, funny waiter'));
+  ok('the guide’s ring says what How to Play says (gap2-2, gap1-1, economy-3)', ['a touch costs no health', 'turns any other blow or spell aside', 'The ring allows **steel and spells only**: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.', 'as much again while the city’s purse for the day lasts', '**cost no coins**, as many as you like, but they wear your gear like real fights'].every((x) => guide.includes(x)) && !/nobody is hurt|are free, as many as you like/.test(guide));
+  ok('the guide’s wear lines are How to Play’s (gap2-4)', guide.includes('every swing of it that lands on a rat, a foe or a knight in the ring dulls it a little, parried or not') && guide.includes('a rat’s bite does not dent it') && !guide.includes('every blow it takes'));
+  const { placeKind } = await import(U('src/ui/placeIcons.js'));
+  const wrong = ['massage', 'Massage therapist', 'Massachusetts Ave', 'biomass plant', 'Amass gallery', 'Christmas market'].filter((w) => placeKind(w) === 'candle');
+  ok('the candle is for whole words only: not massage, Massachusetts, biomass (rules-5)', wrong.length === 0, wrong.join(', '));
+  ok('…and still for a church, a chapel or a temple', ['church', 'the old chapel', 'the temple'].every((w) => placeKind(w) === 'candle'));
+  ok('the Chronicler writes plain modern American English (rules-6)', /plain, modern American English/.test(read('src/ai/chronicler.js')));
+  const hugh = read('src/folk/dealerTalk.js');
+  const fill = (t) => t.replace(/\$\{price - coins\}/g, '149').replace(/\$\{price\}/g, String(CONFIG.travel.horse.price)).replace(/\$\{CONFIG\.realm\.city\}/g, CONFIG.realm.city).replace(/\$\{name \?\? '([^']*)'\}/g, '$1').replace(/\$\{[^}]*\}/g, 'Bess');
+  const said = [...hugh.matchAll(/say\((?:DEALER\.name, )?(?:'([^']*)'|`([^`]*)`)/g)].map((m) => fill(m[1] ?? m[2]));
+  const long = said.map((t) => [t, checkLine(t)]).filter(([, f]) => f.length);
+  ok(`Hugh’s ${said.length} lines each fit a speech box (rules-8)`, said.length >= 8 && long.length === 0, long.map(([t, f]) => `${f.join('; ')}: “${t}”`).join(' | '));
+  ok('…his sale line ends at “a pleasant ride.”', said.includes('On foot, the road up to the university is a long, hard day. On her back, it’s a pleasant ride.'));
+  ok('the Tome counts one day as “1 day” (6-4)', /<span>Streak<\/span><span class="v">\$\{s\.streak\.current\} day\$\{s\.streak\.current === 1 \? '' : 's'\}/.test(read('src/ui/panels.js')));
+}
 
 // ---- read at render time: a number changed is a text changed (then put back)
 const turn = (what, set, back, needle) => { set(); const t = textOf(rules.rulesHtml()); back(); ok(`read at render time: ${what}`, t.includes(needle), needle); };

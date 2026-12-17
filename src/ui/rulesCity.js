@@ -179,7 +179,7 @@ export function cityRulesHtml() {
       } else if (g.won.length) what.push(`never sold: won by fighting (${g.won.join('; ')})`);
       else what.push('never sold: found later in the campaign');
       // (a table of two columns: the grade in a narrow one, the rest left-aligned beside it and in plain weight, the
-      // metals bold — the .kv row's own layout pushes a short value to the right and runs a long one into its label)
+      // metals bold — the .kv row's own layout pushes a short value to the right, which suits a key and its value)
       return `<div class="kv" style="gap:12px"><span style="flex:0 0 4.5em">${cap(g.grade)}</span><span class="v" style="flex:1;font-weight:normal">${what.join(' · ')}</span></div>`;
     })
     .join('');
@@ -211,8 +211,10 @@ export function cityRulesHtml() {
       horse, in any metal the smith sells; to have a piece re-forged in another metal (the difference in price, never
       less than ${M.reforgeFloor} of the new piece’s price); or to have worn armor mended (a coin for each hundredth of wear,
       ${M.mendMax} at most). The grindstone beside the forge hones a blade for ${M.sharpen} coins. A blade bites harder
-      while it is sharp and dulls a little with every blow it lands (a metal keeps its edge for ${M.edges} blows);
-      armor loses ${M.dent} of its strength with every blow it takes, but never more than half. A sword is for a
+      while it is sharp, and every swing of it that lands on a rat, a foe or a knight in the ring dulls it a little,
+      parried or not (a metal keeps its edge for ${M.edges} blows). Armor loses ${M.dent} of its strength with every blow
+      that the wolves, the boar or the bandits land on you, and every blow of a knight in the ring, but never more than
+      half; a rat’s bite does not dent it. A sword is for a
       ${M.sword} and a mace for a ${M.mace}; horse armor needs a horse of your own and is for show, since nothing can
       hurt her. The post in the yard behind is there to be hit: it pays nothing and dulls nothing.</p>
       <p class="muted"><b>The grades of arms and armor.</b> Every piece is made of a metal, and the metals come in
@@ -222,7 +224,7 @@ export function cityRulesHtml() {
       campaign.</p>
       <div data-rules-grades>${gradeRows}</div>
       <p class="muted" style="margin-top:8px"><b>Four restaurants.</b> Two are lively: ${words(lively.map(house))}.
-      There a quick, funny waiter jokes, recommends and serves with a flourish, with the full menu from ${D.opens} to
+      There a cheerful, funny waiter jokes, recommends and serves with a flourish, with the full menu from ${D.opens} to
       ${D.closes} and a sleepy cook’s shorter menu at other hours. Two are quick: ${words(brisk.map(house))}, where your
       food comes in seconds, at any hour. Sit at a free chair (E) and the waiter comes to you. A plate costs
       ${D.plate.price} coins and heals ${D.plate.heal} health; a feast costs ${D.feast.price} coins and heals you fully.
@@ -234,13 +236,16 @@ export function cityRulesHtml() {
       good. Down there the knights trade gossip about the old king and the lords, a few lines a day, and at their
       tables you can raise a toast, throw the dice for nothing, or have today’s deed read out as a boast.</p>
       <p class="muted"><b>The ring.</b> The ${NUMBER[K.knights] ?? K.knights} knights fight bouts in their ring:
-      first to ${K.touches} touches, and nobody is hurt. A bout needs ${K.stamina} stamina. Watch for his blow: step back out of
-      his reach, or roll clear (double-tap a direction), then go in and swing in the moment after it, hit or miss. From
-      the front he turns any other blow aside (now and then a keen blade of good metal gets through), but a blow from
-      behind always counts. The ladder is the knights in
+      first to ${K.touches} touches, and a touch costs no health. A bout needs ${K.stamina} stamina. Watch for his blow: step
+      back out of his reach, or roll clear (double-tap a direction), then go in and swing in the moment after it, hit or
+      miss. From the front he turns any other blow or spell aside (now and then a keen blade of good metal gets
+      through), but a blow from behind always counts. The ring allows steel and spells only: no engines, snares,
+      fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or
+      body. The ladder is the knights in
       turn, ${K.rungs} rungs: ${NUMBER[K.perDay] ?? K.perDay} ladder bout a day against the next, at a stake of
-      ${orList(stakes)} coins (win, and it comes back with as much again; lose, and the house keeps it). Friendly bouts
-      against a knight you have already faced on the ladder are free, as many as you like. Beat all ${NUMBER[K.rungs] ?? K.rungs} and
+      ${orList(stakes)} coins (win, and it comes back with as much again while the city’s purse for the day lasts;
+      lose, and the house keeps it). Friendly bouts against a knight you have already faced on the ladder cost no
+      coins, as many as you like, but they wear your gear like real fights. Beat all ${NUMBER[K.rungs] ?? K.rungs} and
       the club gives you ${K.prize.grade} ${K.prize.slot} of ${K.prize.metal}, which no one sells.</p>
       <p class="muted"><b>${N.artificersSquare}</b>, west of ${N.clockSquare} along ${N.gearStreet}, is where inventors
       sell and show. A contest begins every ${Q.every} minutes from ${Q.first} to ${Q.last}: the head judge,

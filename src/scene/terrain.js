@@ -56,14 +56,18 @@ export const CITY_BLEND = 30; // ...and from there out to this, blended back to 
 // Where a spot is, as the land needs it: how far from the village's middle,
 // from the Foregate's (the city map's own), from the road, from the walkable
 // land, and from the CITY line (signed: < 0 inside the walls); and the spot on the city's map.
+// (land: the walkable land but the city's own — the village, the road, the Foregate's round; north: the gap to the
+// North Gate's way. walk is the least of the three, as it always was.)
 function where(x, z) {
   const dv = Math.hypot(x, z);
   const dm = Math.hypot(x - MARTIA.x, z - MARTIA.z);
   const road = roadGap(x, z);
   const m = toMap(x, z);
   const city = cityGapMap(m.x, m.z);
-  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r, city, northGap(x, z));
-  return { dv, dm, road, walk, city, m };
+  const north = northGap(x, z);
+  const land = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dm - MARTIA.r);
+  const walk = Math.min(land, city, north);
+  return { dv, dm, road, walk, city, m, land, north };
 }
 // ...and only what the ground's height reads (terrainHeight is asked it every step by everything that walks or
 // stands: no road's distance but the old one, which landAsItLay asks itself, and no walkable land)
@@ -163,6 +167,58 @@ function hillGap(x, z, w) {
   return g;
 }
 
+// RULINGS R43 (5-5, LAND, 2026-12-16): the city holds the hills back only NEAR the city. hillGap above counts the
+// walls and the North Gate's way as walkable land, so the hills stand back from them as from the road; but the hills
+// keep 352 from walkable land before the mountains rise, and counted all the way out that emptied the sky behind
+// Brackenley's green of the range it always had (bearings 54…102 from the green: 4.6…8.4° above the eye where they
+// stood 7.7…13.9°). So the drawn land is two lands joined by HEIGHT on the gap to the walls (or the North Gate's
+// way, whichever is nearer): within CITY_HILLS of them it is the land of hillGap, to the last digit (the city's
+// ground, its apron and blend, the North Gate's track); farther out it is the land as it would lie without the city
+// (hillGapFar), except where that stands higher (or lower) than hillGap's land by more than CITY_RISE for every one
+// of gap beyond CITY_HILLS: there it is hillGap's land and exactly that much more (or less). A cone, then, rising
+// from the city's land at CITY_RISE: the far land comes back as near the walls as it can without the ground climbing
+// faster than CITY_RISE over what hillGap's land does. (A straight ramp of the two over 20…140 stood the range up at
+// 1.9 by the city's north-west corner, where the drawn land had nowhere been steeper than 1.4; blending the gaps
+// instead of the heights stood it up as cliffs, 5 and 6; this, 1.5 at the steepest.) Where the two lands agree (the
+// village and its clearing, the old road, the Foregate's round: the walls are not their nearest walkable land) it
+// adds exactly nothing: their drawn land is bit for bit what it was. CITY_RISE is the owner's trade: steeper brings
+// more of the green's snowy peak back (63…69°: it stands 56…109 off the city's north-west corner) but stands more
+// mountain over the west wall, and steeper; at 0.9 the green's skyline is 8.8° or more at 66…90°, and at 72…102° what
+// it was before the city.
+const CITY_HILLS = 20;
+const CITY_RISE = 0.9;
+// The gap of the land without the city: the village, the road and the Foregate's round; and the vale north of the
+// North Gate, the same vale along its first 80, then closing round its end as gently as the land rises from any
+// walkable edge (one more of gap for each one along: away from the city's way, the vale's end no longer has the
+// North Gate's way to hold it back, and hillGap's own close, 300 over 90, would stand it up as a wall).
+function hillGapFar(w) {
+  const n = w.m.z - GATES.north.z;
+  const dn = Math.hypot(w.m.x - GATES.north.x, n);
+  const off = (1 - smoothstep(-n, -6, 10)) * 300 + Math.max(0, dn - 80);
+  return Math.min(w.land, Math.abs(w.m.x - valeX(n)) - 7 + off);
+}
+const hillsAt = (x, z, g) => smoothstep(g, 14, 172) * (9 + 17 * fbm2(x * 0.011 + 40.3, z * 0.011 - 7.1, 3));
+const peaksAt = (x, z, g) => smoothstep(g, 222, 352) * (26 + 105 * Math.pow(fbm2(x * 0.0065 - 13.2, z * 0.0065 + 29.6, 3), 1.4));
+// what the drawn land lays over hillGap's hills and mountains at a spot (rise: theirs there, over the ground), to
+// come toward the land without the city; the gap of that land there; and the share k (0…1) of the way come
+function cityRise(x, z, w, rise) {
+  const reach = Math.min(w.city, w.north) - CITY_HILLS;
+  if (reach <= 0) return { add: 0, far: 0, k: 0 };
+  const far = hillGapFar(w);
+  const d = hillsAt(x, z, far) + peaksAt(x, z, far) - rise;
+  const lim = CITY_RISE * reach;
+  if (d > lim) return { add: lim, far, k: lim / d };
+  if (d < -lim) return { add: -lim, far, k: -lim / d };
+  return { add: d, far, k: 1 };
+}
+// the gap the drawn land's colors read (the woods' floor, the bare rock): as far toward the land without the city
+// as its heights have come
+function hillGapDrawn(x, z, w) {
+  const g = hillGap(x, z, w);
+  const { far, k } = cityRise(x, z, w, hillsAt(x, z, g) + peaksAt(x, z, g));
+  return k > 0 ? g + (far - g) * k : g;
+}
+
 // The land as it is DRAWN. Inside the walkable world it is exactly
 // terrainHeight; beyond it the ground swells into wooded hills and, far off,
 // a ring of mountains — the Grimfells. Around the village this is the land as
@@ -178,10 +234,11 @@ function hillGap(x, z, w) {
 function drawn(x, z, w) {
   const h = heightAt(x, z, w);
   const g = hillGap(x, z, w);
-  const hills = smoothstep(g, 14, 172) * (9 + 17 * fbm2(x * 0.011 + 40.3, z * 0.011 - 7.1, 3));
-  const peaks = smoothstep(g, 222, 352) * (26 + 105 * Math.pow(fbm2(x * 0.0065 - 13.2, z * 0.0065 + 29.6, 3), 1.4));
+  const hills = hillsAt(x, z, g);
+  const peaks = peaksAt(x, z, g);
+  const { add } = cityRise(x, z, w, hills + peaks); // (RULINGS R43: away from the city, the land as it would lie without it)
   const hollow = w.dv < MASTERS_REACH + 40 ? smoothstep(masterGap(x, z), 14, 40) : 1;
-  return h + hills * hollow + peaks * hollow; // (so, where hollow is 1, bit for bit the land as it was)
+  return h + hills * hollow + peaks * hollow + add * hollow; // (so, where hollow is 1 and add 0, bit for bit the land as it was)
 }
 
 export function landHeight(x, z) {
@@ -304,7 +361,7 @@ function groundColor(x, y, z, out) {
   }
   // under the trees beyond the walkable land, grass gives way to forest floor
   // (the masters' glades and paths are grassed like the walkable land)
-  const g = hillGap(x, z, w);
+  const g = hillGapDrawn(x, z, w);
   const mg = d < MASTERS_REACH + 30 ? masterGap(x, z) : 99;
   out.lerp(WOODS, smoothstep(Math.min(g, mg), -4, 26) * 0.8);
   if (g > 202) out.lerp(ROCK, smoothstep(g, 222, 322));
@@ -579,23 +636,31 @@ function meshOf(out, name, receive) {
   return mesh;
 }
 
+// The meshes: the fine tiles (c ≤ 2) by blocks of BLOCK × BLOCK tiles, each culled on its own; every coarser tile in
+// ONE mesh, 'terrain-far', never culled (it is everywhere about him); and the city's coarse tiles (within or astride
+// its walls, c > 2) in ONE mesh of their own, 'terrain-city', culled whole. (RULINGS R43, 6-2, LAND 2026-12-16: they
+// were in the blocks, and a view from Brackenley east toward the city drew seven to thirteen more calls than before
+// the city for ground it could not see; never in the far mesh, which is never culled. The city's fine tiles — its
+// South Gate's approach on the Foregate's ground — stay in their blocks, as the Foregate's own do.)
 export function buildTerrain() {
   tileCells();
   const group = new THREE.Group();
   group.name = 'terrain';
   const far = { pos: [], col: [] };
+  const city = { pos: [], col: [] };
   for (let bj = 0; bj < NZ; bj += BLOCK) {
     for (let bi = 0; bi < NX; bi += BLOCK) {
       const near = { pos: [], col: [] };
       for (let tj = bj; tj < Math.min(bj + BLOCK, NZ); tj++) {
         for (let ti = bi; ti < Math.min(bi + BLOCK, NX); ti++) {
           const c = cellOf(ti, tj);
-          addTile(tileGrid(ti, tj), c <= 2 || touchesCity(ti, tj) ? near : far); // (never the city's tiles in the far mesh: it is never culled)
+          addTile(tileGrid(ti, tj), c <= 2 ? near : touchesCity(ti, tj) ? city : far);
         }
       }
       if (near.pos.length) group.add(meshOf(near, `terrain-${bi / BLOCK}-${bj / BLOCK}`, true));
     }
   }
+  if (city.pos.length) group.add(meshOf(city, 'terrain-city', true));
   group.add(meshOf(far, 'terrain-far', true));
   return group;
 }

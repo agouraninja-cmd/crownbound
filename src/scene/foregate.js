@@ -58,6 +58,9 @@ import { skinFigure } from '../folk/skin.js';
 // yard's north end and the ring and far trees that stood where the walls and
 // the city now are, colliders and all, and the grass and flowers there. The
 // keepClear list is as it was (the grass's stream asks it).
+// One house has moved since (RULINGS R43, 2026-12-16): foregate-b5, off the east road's line, where a man walking
+// the road walked into it. It keeps its look and its keepClear entry where it stood (its `was`), and the grass
+// and flowers drawn where it stands now are left out after the draw, as the city's are.
 // Owner of this file in the Martia build: LAND.
 
 import { terrainHeight, surfaceHeight } from './terrain.js';
@@ -367,8 +370,23 @@ const BACKDROP = [
   { id: 'foregate-b1', x: -7.6, z: 29.8, rotY: Math.PI + 0.05, length: 5.6, width: 4.0, eave: 2.4, thatch: 'straw', wash: WASH.limeOld },
   { id: 'foregate-b2', x: 7.8, z: 29.2, rotY: Math.PI - 0.06, length: 6.0, width: 4.0, eave: 2.7, thatch: TILE, wash: WASH.daub },
   { id: 'foregate-b4', x: 17.0, z: 24.0, rotY: Math.PI + 0.85, length: 5.6, width: 4.0, eave: 2.0, thatch: 'new', wash: WASH.lime },
-  { id: 'foregate-b5', x: 0.8, z: 38.5, rotY: Math.PI, length: 7.0, width: 4.4, eave: 2.6, thatch: 'reed', wash: WASH.ochre },
+  // RULINGS R43 (owner-8, LAND, 2026-12-16): b5 stood on the east road's own line (map 0.8, 38.5), and a man
+  // following the road from Brackenley walked into its back wall. It stands 6.9 east now, off the road and its dirt,
+  // in line with b2. `was` is where it stood: its look (the seed is drawn from the spot) and its keepClear entry
+  // stay there — the grass is one stream of chance, and the kept-clear ground is asked between its draws — and the
+  // tufts and flowers drawn where it stands now are taken out after the draw (onMovedHouse).
+  { id: 'foregate-b5', x: 7.7, z: 38.5, was: { x: 0.8, z: 38.5 }, rotY: Math.PI, length: 7.0, width: 4.4, eave: 2.6, thatch: 'reed', wash: WASH.ochre },
 ];
+// does a backdrop house that was moved (RULINGS R43) stand on this spot of the map (with keepClear's own margins)?
+const MOVED = BACKDROP.filter((b) => b.was);
+const onMovedHouse = (x, z) =>
+  MOVED.some((b) => {
+    const dx = x - b.x;
+    const dz = z - b.z;
+    const u = dx * Math.cos(b.rotY) - dz * Math.sin(b.rotY);
+    const v = dx * Math.sin(b.rotY) + dz * Math.cos(b.rotY);
+    return Math.abs(u) < b.length / 2 + 0.8 && Math.abs(v) < b.width / 2 + 0.9;
+  });
 
 // (the rail fence, the trees, the holly, the grass and the flowers are greenery.js's: the road plants with them too)
 
@@ -551,7 +569,8 @@ export function buildForegate({ scene }) {
   // ----- the Foregate's houses -----
   const hearths = []; // world { x, y, z }: where a lit hearth's smoke leaves a roof
   const houseOf = (spec, build) => {
-    const plot = { id: spec.id, x: spec.x, z: spec.z, rotY: spec.rotY, length: spec.length, width: spec.width, seed: Math.round(hash2(spec.x * 10, spec.z * 10) * 1e6), door: ['front', 0] };
+    const seedAt = spec.was || spec; // (a moved house keeps the look it had: RULINGS R43)
+    const plot = { id: spec.id, x: spec.x, z: spec.z, rotY: spec.rotY, length: spec.length, width: spec.width, seed: Math.round(hash2(seedAt.x * 10, seedAt.z * 10) * 1e6), door: ['front', 0] };
     const { c, floor } = raiseHouse(plot, { build }, ground);
     built.add(c.g);
     for (const sm of c.smokes) {
@@ -595,7 +614,8 @@ export function buildForegate({ scene }) {
       if (k.r !== undefined) mapCircle(k.x, k.z, k.r);
       else mapRect(k.x, k.z, k.halfX, k.halfZ, Math.atan2(k.sin, k.cos));
     }
-    keepClear.push({ x: b.x, z: b.z, hx: b.length / 2 + 0.8, hz: b.width / 2 + 0.9, rotY: b.rotY });
+    const kept = b.was || b; // (where it stood: the grass's stream asks it there; RULINGS R43)
+    keepClear.push({ x: kept.x, z: kept.z, hx: b.length / 2 + 0.8, hz: b.width / 2 + 0.9, rotY: b.rotY });
     const w = toWorld(b.x, b.z);
     blocks.push({ ...turnedRect(w.x, w.z, b.length / 2 + 0.3, b.width / 2 + 0.3, b.rotY + MAP_TURN), wallX: b.length / 2, wallZ: b.width / 2, eave: floor + c.eave + 0.5, top: floor + c.peak + 0.45 });
   }
@@ -1009,8 +1029,9 @@ export function buildForegate({ scene }) {
     const grazed = inPaddock(x, z);
     tufts.push({ x, z, ry: grng() * 6.28, size: 0.8 + grng() * 0.6, tall: (grazed ? 0.55 : 0.8) + grng() * 0.5, dry: Math.min(1, dirt * 1.6) * 0.7, tone: 0.9 + grng() * 0.2 });
   }
-  // (the tufts the city clears are drawn, and counted toward the 1450, and then left out: so the stream is as it was)
-  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts.filter((t) => !clearedForCity(t.x, t.z)), ground);
+  // (the tufts the city clears, or a moved house now stands on, are drawn, and counted toward the 1450, and then left
+  // out: so the stream is as it was)
+  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z)), ground);
   grass.name = 'foregate-grass';
   const meadow = [];
   for (let tries = 0; tries < 20000 && meadow.length < 130; tries++) {
@@ -1022,7 +1043,7 @@ export function buildForegate({ scene }) {
     if (grng() > smoothstep(fbm2(x * 0.08 + 100.5, z * 0.08 - 60.2, 2), 0.45, 0.7)) continue;
     meadow.push({ x, z, ry: grng() * 6.28, size: 0.85 + grng() * 0.5, tall: 0.8 + grng() * 0.5, dry: 0.25 + grng() * 0.3, tone: 0.95 + grng() * 0.15 });
   }
-  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow.filter((t) => !clearedForCity(t.x, t.z)), ground);
+  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z)), ground);
   tall.name = 'foregate-meadow';
   const blooms = makeBatch({ sway: true });
   for (let n = 0; n < 22; n++) {
@@ -1040,7 +1061,7 @@ export function buildForegate({ scene }) {
       const geo = flowerGeometry(grng, FLOWERS[kind]);
       const s = 0.85 + grng() * 0.6;
       const ry = grng() * 6.28;
-      if (dirtAt(x, z) > 0.25 || cleared(x, z) || inPaddock(x, z, 0.3) || clearedForCity(x, z)) continue;
+      if (dirtAt(x, z) > 0.25 || cleared(x, z) || inPaddock(x, z, 0.3) || clearedForCity(x, z) || onMovedHouse(x, z)) continue;
       blooms.add(geo, { x, y: ground(x, z), z, ry, s });
     }
   }

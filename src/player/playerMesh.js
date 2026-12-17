@@ -117,17 +117,19 @@ function buildMace(g) {
 }
 
 // ---------- the metals of the smith's work (GEAR · LOOKS) ----------
-// A material's own color, by its id, for where its row in gear.js MATERIALS carries no `color` (none does at the
-// base). Every one distinct; chain mail a dull grey, the coveted and legacy metals far from steel.
+// A material's own color, by its id, for where its row in gear.js MATERIALS carries no `color` (every row there
+// carries one now, and it wins: these are kept in step with it). Every one distinct; chain mail a dull grey, the
+// coveted and legacy metals far from steel. RULINGS R43 (gap1-5, gap1-6, 6-1): chain, soft steel, tempered steel and
+// titanium told apart by lightness or hue, and tungsten a mid gun-metal, lighter than star iron, darker than soft steel.
 const METAL_COLOR = {
   aluminum: 0xc9d0d6,
   copper: 0xb87333,
-  chain: 0x8d9399,
-  'soft-steel': 0x9aa3ad,
+  chain: 0x858a90,
+  'soft-steel': 0xa6aeb8,
   bronze: 0xc89a50, // (RULINGS R32: gear.js's own, kept in step)
-  'tempered-steel': 0x6f7f95,
-  titanium: 0x878c99,
-  'tungsten-steel': 0x4b5560,
+  'tempered-steel': 0x7086aa,
+  titanium: 0xc8c2b4,
+  'tungsten-steel': 0x7a838f,
   'cobalt-steel': 0x3f5f9e,
   'star-iron': 0x2b2f3a,
   orichalcum: 0xd9a441,

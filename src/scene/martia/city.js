@@ -13,25 +13,28 @@ import {
   writePaving,
   writeLamp,
   writeSignBoard,
+  writeSideWindows,
   paintPanes,
+  PALETTE,
 } from './faces.js';
 import { createCrowd } from './crowd.js';
 import { bench, barrel, planter } from '../peaks/props.js';
 import { oak, birch } from '../greenery.js';
 import { withWind } from '../wind.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { makeBatch, bakeDeep, smoothstep } from '../meshUtils.js';
-import { clockHour } from '../daylight.js';
+import { makeBatch, bakeDeep, smoothstep, mat } from '../meshUtils.js';
+import { clockHour, daylight } from '../daylight.js';
 import { MARTIA, toWorld } from '../realm.js';
-import { cityGapMap, roadX, NORTH_ROAD } from '../martiaLand.js';
+import { cityGapMap, roadX, NORTH_ROAD, CITY as CITY_RECT } from '../martiaLand.js';
 import { surfaceHeight, grassTint } from '../terrain.js';
 import { buildSmithy } from './sites/smithy.js';
 import { buildRestaurants } from './sites/restaurants.js';
 import { buildBar } from './sites/bar.js';
 import { buildSquare, gearStreetLayout } from './sites/square.js';
 import { buildRacecourse } from './sites/racecourse.js';
-import { buildStrip } from './sites/strip.js';
+import { buildStrip, clockGables } from './sites/strip.js';
 import { foldShells } from './roomkit.js';
+import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight.js';
 
 // THE CITY OF MARTIA, BUILT — LAZY: part of the one Martia chunk (src/martia/entry.js), never in the first load.
 // Owner: CITY (laid empty by the wiring commit; raised by CITY-assemble, 2026-12-07, from PLAN's plan.js and
@@ -57,7 +60,9 @@ import { foldShells } from './roomkit.js';
 //     A block's fabric also holds its terraces' arcades (the Strip's covered walks), the coped yard walls that
 //     close the gaps of its street sides, the pieces of the city wall, its towers and gates nearest it (the wall
 //     "joined to the edge districts": its big stone in the HEAD, always drawn) and the street lamps nearest it.
-//     The garden has a fabric of its own (its low wall).
+//     The garden has a fabric of its own (its low wall). The bare side walls of houses that face Clock Square
+//     (strip.js clockGables) wear windows (faces.js writeSideWindows, review finding 5-6): written with their
+//     house, their frames in its block's fabric and their glass in its district's panes (no draw of their own).
 //   · a PAVING mesh a district (streets, squares, the gates' passages; the garden's grass and paths): always
 //     drawn while the root is, receive-only, polygonOffset(−1, −1).
 //   · a PANES mesh a district: every window, the arcades' lanterns and the lamps' glass, unlit; repainted by each
@@ -79,6 +84,15 @@ import { foldShells } from './roomkit.js';
 //     same faces, so the change cannot be seen; one call for a district where there were up to ten.
 //   The fabric, far and paving meshes draw first of the opaque things (renderOrder −1, after the sky's lower
 //   orders): the land under the paving and what stands beyond the walls then fail the depth test, not the shader.
+//   · THE LAMPLIGHT after dark (review finding merge-1, RULINGS R43; lamplight.js): main's night is dark (sky.js:
+//     the fill 0.08), and the streets lie in their houses' shadow, so the city's own lamps light them — as painted
+//     light, no light added: a light map of the city, painted once as it is built from every lantern of the panes
+//     (the street lamps', the arcades') and every lit ground-floor window, nothing inside a terrace, a dining
+//     room's or the bar's lot or beyond the wall; read after dark by FABRIC, PAVING and every other Lambert material
+//     of the city's (lampCity: a site's at its build and after each furnish, the dressing's folds on a lamp-lit
+//     copy of meshUtils's shared BAKED, a district's within ~2 s; gate.js's gate leaves once the city stands),
+//     and main's window glows (halos.js, Rich only)
+//     before every lantern and lit pane: ONE Points draw ('martia-halos'). setNight tells it the night.
 //
 // THE LOD RULE (CITY's step, every LOD_TICK seconds while the city is drawn): a block within FULL_IN draws its
 // whole fabric and keeps it to FULL_OUT (110 ± 10); a farther one only its head; a district all of whose blocks
@@ -97,7 +111,9 @@ import { foldShells } from './roomkit.js';
 // bump (barrels, benches, planters) and the sign boards; a lamp's post in a street or square she may be ridden
 // in (a circle of LAMP_R: RULINGS R34), none in a lane. The gates are open.
 // SIGHT BOXES: one a terrace (top: terrace.top), one a wall run (top: WALL.height), one a tower (to its merlons:
-// R34), one over each arcade's ceiling and one over each gate's arch.
+// R34), one over each arcade's ceiling and one over each gate's arch. A street lamp is two boxes for the EYE alone,
+// its post and its head (LAMP_EYE: the camera never stands in a lantern, finding 5-11), asked by the handle's sight
+// of every line that runs across, never of a line straight up (Flight's sky: a lantern is no roof): lampSight.
 //
 // THE CROWD (RULINGS R8, R29): crowd.js createCrowd({ parent: live, lanes, seed, max: 150 }) — never when quiet
 // (the glue's own rule, quietByAddress below), and dropped when it answers `object: null`; made in steps with
@@ -156,6 +172,8 @@ const BOARD_OUT = 66;
 const CROWD_MAX = 150;
 const RIDER_R = 1.6; // RULINGS R33: the crowd's room for a mounted man, beyond his own point
 const LAMP_R = 0.2; // RULINGS R34: a lamp post's collider in a ride way (plan.js's flood counts a lamp solid at 0.2)
+export const LAMP_EYE = { post: 0.08, half: 0.3, head: 2.95, top: 4.1 }; // a lamp's two boxes for the eye (5-11): its apex 3.78, + 0.3
+const LAMP_BOXES = [[LAMP_EYE.post, 0, LAMP_EYE.head], [LAMP_EYE.half, LAMP_EYE.head, LAMP_EYE.top]]; // [half-width, base, top]
 // the city's own streams of chance (city kit rng seeds: never drawn from elsewhere)
 const SEED_DRESS = 0x64726573; // 'dres'
 const SEED_GARDEN = 0x67617264; // 'gard'
@@ -173,6 +191,41 @@ const PAVING = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: 
 // glass over them — partly, so a six-paned window showed a lone upright and a lone bar: a cross at night (RULINGS
 // R35; the integration, 2026-12-15, seen in city-night-2). With units alone a bar wins wherever it is a pixel wide.
 const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
+
+// THE LAMPLIGHT ON WHAT STANDS IN THE STREETS (review finding merge-1, RULINGS R43). FABRIC and PAVING read the lamp
+// map (lamplight.js lampLit); so does every other Lambert material of the city's own — a site's (a stall, a stage, a
+// shell), a district's, a board's — so a stall or a crate by a lamp catches its light instead of standing black in
+// it. Never one the rest of the world shares: meshUtils's BAKED (every baked prop's: the village's too) is swapped,
+// on the city's own meshes only, for ONE lamp-lit copy of it (CITY_BAKED: no more draws, the folds keep theirs); a
+// mat() piece not yet baked (userData.shared) is left as it is (bake() folds by that material); a figure (skinned),
+// an instanced or a batched mesh is left (its map point is not its vertex's own).
+const SHARED_BAKED = (() => {
+  // (BAKED is meshUtils's own and not exported: one tiny piece baked shows which it is)
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), mat(0xffffff)));
+  bakeDeep(g);
+  const m = g.children[0];
+  m?.geometry.dispose();
+  return m?.material ?? null;
+})();
+const CITY_BAKED = SHARED_BAKED ? lampLit(SHARED_BAKED.clone()) : null;
+// every Lambert mesh under `group` made to read the lamp map (a second time does nothing); how many were changed
+export function lampCity(group) {
+  let changed = 0;
+  group.traverse((o) => {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.isBatchedMesh) return;
+    const m = o.material;
+    if (!m || Array.isArray(m) || !m.isMeshLambertMaterial || m.userData.lampLit) return;
+    if (m === SHARED_BAKED) {
+      o.material = CITY_BAKED;
+      changed++;
+    } else if (!m.userData.shared) {
+      lampLit(m);
+      changed++;
+    }
+  });
+  return changed;
+}
 
 // faces.js rectFrame's twin (u along a front from its left end, w out of it): a (u, w) of a rect's `face` → the map
 const AXES = { s: [1, 0, 0, 1], n: [-1, 0, 0, -1], e: [0, -1, 1, 0], w: [0, 1, -1, 0] }; // ux, uz, wx, wz
@@ -490,6 +543,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     city.circle(l.mx, l.mz, LAMP_R);
     kinds.lamp++;
   }
+  // (The street lamps stand in the eye's way too, but not as the kit's sight boxes: see lampSight, at the handle.)
   await pause('towers');
   for (const run of WALL.runs) city.sightBox({ x0: run.x0, x1: run.x1, z0: run.z0, z1: run.z1, top: WALL.height });
   for (const g of [GATES.south, GATES.north]) {
@@ -503,6 +557,9 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // ---------- each block's fabric: terraces (lots, ends, arcades), yard walls, the wall's pieces, lamps ----------
   let treeMesh = null; // the garden's trees (one batch)
   const gardenProps = []; // the garden's benches and planters, dressed with the rest
+  // the bare side walls facing Clock Square, by lot (5-6: windows on them, written with the house)
+  const gablesOf = new Map();
+  for (const g of clockGables(plan)) gablesOf.set(g.lot.id, [...(gablesOf.get(g.lot.id) ?? []), g.side]);
   for (const [id, blk] of B) {
     const b = blk.b;
     const out = { head: blk.head, tail: blk.tail, panes: null };
@@ -515,6 +572,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       for (const lot of lots) {
         const r = writeLot(lotOut, lot, { arcade: !!t.arcade });
         panesOf.windows.push(...r.windows);
+        for (const side of gablesOf.get(lot.id) ?? []) panesOf.windows.push(...writeSideWindows(lotOut, lot, side, { arcade: !!t.arcade }).windows);
       }
       writeTerraceEnds(lotOut, t, lots);
       // ONE collider and one sight box a terrace
@@ -910,6 +968,75 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   }
   await pause('district');
 
+  // ---------- THE LAMPLIGHT after dark (review finding merge-1, RULINGS R43): lamplight.js ----------
+  // Where light falls from: every lantern of the city's panes (the street lamps' and the arcades': four glass sides
+  // each, gathered into one) and every lit window on a ground storey (a shop's the more), its pool a little out from
+  // its glass; where a glow hangs: every lantern, and every lit pane a hand out from its glass. Where no light is:
+  // every terrace (the houses), the four dining rooms' and the bar's lots, beyond the wall but its two gates.
+  const lampSources = [];
+  const glowSpots = [];
+  const { SPILL } = LAMPLIGHT;
+  for (const [, dd] of D) {
+    const P = dd.panes.positions;
+    const lanterns = [];
+    for (const rec of dd.windows) {
+      if (!(rec.lit > 0) || rec.to - rec.from < 3) continue;
+      let cx = 0;
+      let cy = 0;
+      let cz = 0;
+      for (let v = rec.from; v < rec.to; v++) {
+        cx += P[v * 3];
+        cy += P[v * 3 + 1];
+        cz += P[v * 3 + 2];
+      }
+      const n = rec.to - rec.from;
+      [cx, cy, cz] = [cx / n, cy / n, cz / n];
+      if (rec.base === PALETTE.glassLamp) {
+        const near = lanterns.find((l) => Math.hypot(l.x / l.n - cx, l.y / l.n - cy, l.z / l.n - cz) < 0.6);
+        if (near) [near.x, near.y, near.z, near.n] = [near.x + cx, near.y + cy, near.z + cz, near.n + 1];
+        else lanterns.push({ x: cx, y: cy, z: cz, n: 1 });
+        continue;
+      }
+      // the glass's own way out (its first triangle's normal: a pane is written facing the street), level
+      const a = rec.from * 3;
+      const ux = P[a + 3] - P[a];
+      const uy = P[a + 4] - P[a + 1];
+      const uz = P[a + 5] - P[a + 2];
+      const vx = P[a + 6] - P[a];
+      const vy = P[a + 7] - P[a + 1];
+      const vz = P[a + 8] - P[a + 2];
+      let nx = uy * vz - uz * vy;
+      let nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, nz) || 1;
+      [nx, nz] = [nx / l, nz / l];
+      glowSpots.push({ mx: cx + nx * 0.3, my: cy, mz: cz + nz * 0.3, kind: 'pane', lit: rec.lit });
+      if (cy < 3.4) lampSources.push({ mx: cx + nx * SPILL.out, mz: cz + nz * SPILL.out, kind: rec.base === PALETTE.glassShop ? 'shop' : 'home', lit: rec.lit });
+    }
+    for (const l of lanterns) {
+      const [x, y, z] = [l.x / l.n, l.y / l.n, l.z / l.n];
+      lampSources.push({ mx: x, mz: z, kind: 'lamp', lit: 1 });
+      glowSpots.push({ mx: x, my: y, mz: z, kind: 'lamp', lit: 1 });
+    }
+    await pause('lamplight-gather');
+  }
+  const inner = WALL.thick / 2; // the wall's runs stand on the CITY rect's edges: its inner faces this far in
+  const lamplight = createLamplight({
+    root,
+    sources: lampSources,
+    glows: glowSpots,
+    solids: [...TERRACES, ...['r1', 'r2', 'r3', 'r4', 'bar'].map((k) => SITES[k]).filter(Boolean)],
+    interior: { x0: CITY_RECT.x0 + inner, x1: CITY_RECT.x1 - inner, z0: CITY_RECT.z0 + inner, z1: CITY_RECT.z1 - inner },
+    gates: ['southGate', 'northGate'].map((k) => SITES[k]).filter(Boolean),
+    box: { x0: CITY_RECT.x0 - 6, x1: CITY_RECT.x1 + 6, z0: CITY_RECT.z0 - 6, z1: CITY_RECT.z1 + 6 },
+  });
+  // the night as it stands now (sky.js keeps daylight.night; gate.js tells the city again once it is built): at a
+  // night's load the city's programs are compiled with the lamp code from the first, not once without it and again
+  lamplight.setNight(daylight.night);
+  await paintLamplight(lamplight, () => pause('lamplight'));
+  lampLit(FABRIC);
+  lampLit(PAVING);
+  await pause('lamplight');
+
   // ---------- the dressing: by the house fronts, a block's own group; the read boards; the garden's ----------
   const dressRng = city.rng(SEED_DRESS);
   const dressItems = []; // { block, kind, mx, mz, f, rect } — for the benches' checks (handle.stats().dressing)
@@ -1089,6 +1216,14 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     try {
       const built = row.build(kit, plan) ?? {};
       foldShells(kit.group); // R37 (b): the site's room shells and plain stone, one draw
+      // (the lamplight, merge-1: what the site made now, and what its furnish() makes — the handle tells a site the
+      // night right after its furnish, before a frame is drawn, so its new materials are compiled once, lamp-lit)
+      lampCity(kit.group);
+      const ownNight = built.setNight;
+      built.setNight = (k) => {
+        lampCity(kit.group);
+        return ownNight?.call(built, k);
+      };
       insides.push(...(kit.group.userData.insides ?? []));
       kits.push(kit);
       sites.push({ id: row.id, kit, rects: row.ground.map((key) => plan.SITES[key]).filter(Boolean), built });
@@ -1113,6 +1248,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   let lastCamera = null;
   let night = 0;
   let tick = LOD_TICK; // the first step makes a pass at once
+  let sweeps = 0; // LOD passes made (every 8th sweeps the city for new materials to lamp-light)
   let last = null; // his last place and the speed worked out from it
   let speed = 0;
   let treesOn = true; // (the first pass decides)
@@ -1130,6 +1266,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   };
   function setNightCity(k) {
     night = k;
+    lamplight.setNight(k); // the pools and the glows (lamplight.js): their uniforms and colors, no repaint of geometry
     for (const [, dd] of D) dd.dirty = true;
     if (!lastCamera) for (const [, dd] of D) repaint(dd); // (no eye yet — a bench: every district at once)
   }
@@ -1235,6 +1372,11 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     tick = 0;
     lod(mx, mz);
     shade(p);
+    // (the lamplight, merge-1: what the districts made since — a stall's awning, a board — every 8th pass, ~2 s)
+    if (++sweeps % 8 === 0) {
+      lampCity(root);
+      lampCity(live);
+    }
   }
 
   // THE CITY DRAWS BEFORE THE LAND: the fabric, the far meshes and the paving go first of the opaque things (after
@@ -1242,6 +1384,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // the depth test instead of being shaded and then covered. Set on each mesh, never on a group (a group's order
   // would put the city before the sky's dome, which is drawn without a depth test).
   for (const m of meshes) if (m.material === FABRIC || m.material === PAVING) m.renderOrder = -1;
+  lampCity(root); // (the lamplight, merge-1: the dressing's folds and every material of the city's built so far)
 
   work += now() - sliceAt;
   longest = Math.max(longest, now() - sliceAt);
@@ -1289,5 +1432,54 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       crowd: crowd ? (crowd.stats?.() ?? {}) : null,
     }),
   });
+
+  // ---------- the street lamps in the eye's way (review finding 5-11, RULINGS R43) ----------
+  // Every street lamp is two boxes for the follow camera, so it stops short of a lamp on his side and never stands
+  // in its lantern or hard against its post (a lamp between him and the eye used to fill the screen): its post
+  // (± LAMP_EYE.post, to LAMP_EYE.head) and its head (± LAMP_EYE.half about faces.js writeLamp's lantern, whose cap
+  // is ± 0.23 from 3.1 to its apex at 3.78), on every lamp, lane or not, square to the map.
+  // They are asked HERE, not as the kit's sight boxes, because the handle's sight is also Flight's sky (ascent.js
+  // citySky asks it a line straight up from his shoulders, his flight's height and more): as kit boxes a lamp was a
+  // roof, and a man flying at 5 over a lane's lamp (it has no collider to keep him off it) was put down, or refused
+  // Flight standing under it. A lantern 3 m up is no roof, so a line straight up passes the lamps; the camera's
+  // own line never runs straight up (camera.js PITCH_MAX 1.2). The slab test, as the kit's: a box the line starts
+  // in is no wall in its way.
+  const lampSight = (x, y, z, dx, dy, dz, length) => {
+    if (dx * dx + dz * dz < 1e-12) return length; // straight up or down: the sky's line, not the eye's
+    const [ou, ow] = toMapXZ(x, z);
+    const [eu, ew] = toMapXZ(x + dx, z + dz);
+    const du = eu - ou;
+    const dw = ew - ow;
+    let clear = length;
+    let t0 = 0;
+    let t1 = 0;
+    const narrow = (p, d, lo, hi) => {
+      if (Math.abs(d) < 1e-9) return p >= lo && p <= hi;
+      const a = (lo - p) / d;
+      const c = (hi - p) / d;
+      t0 = Math.max(t0, Math.min(a, c));
+      t1 = Math.min(t1, Math.max(a, c));
+      return t0 <= t1;
+    };
+    for (const l of LAMPS) {
+      const ru = l.mx - ou;
+      const rw = l.mz - ow;
+      if (ru * ru + rw * rw > (clear + 0.5) * (clear + 0.5)) continue;
+      for (const [h, y0, y1] of LAMP_BOXES) {
+        t0 = 0;
+        t1 = clear;
+        if (narrow(ou, du, l.mx - h, l.mx + h) && narrow(ow, dw, l.mz - h, l.mz + h) && narrow(y, dy, y0, y1) && t0 > 1e-4 && t0 < clear) clear = t0;
+      }
+    }
+    return clear;
+  };
+  handle.lamplight = lamplight; // the night's painted light (lamplight.js): its map, glows and night, for the benches
+  // The gates' leaves (gate.js 'martia-gates', outside the city's root) stand open in the two gate squares: they read
+  // the lamp map as the city's own pieces do, or they are two black slabs beside the lit gatehouse at night. (The
+  // signpost in that group stands beyond the North Gate, where the map holds no light: it is drawn as before.)
+  const gateGroup = scene.getObjectByName('martia-gates');
+  if (gateGroup) lampCity(gateGroup);
+  const kitSight = handle.sight;
+  handle.sight = (x, y, z, dx, dy, dz, length) => lampSight(x, y, z, dx, dy, dz, kitSight(x, y, z, dx, dy, dz, length));
   return handle;
 }

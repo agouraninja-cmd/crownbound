@@ -496,7 +496,7 @@ const box = {
     const rs = replies ? replies.map((r) => (typeof r === 'string' ? { text: r } : r)) : null;
     for (const r of rs ?? []) want(checkLine(r.text, { max: 60 }).length === 0, `a reply “${r.text}”: ${checkLine(r.text, { max: 60 })}`);
     if (rs) want(rs.some((r) => !r.off && !Number.isFinite(r.price)), `a talk offered no free reply: ${js(rs)}`);
-    seen.said.push({ who, text, replies: rs });
+    seen.said.push({ who, text, replies: rs, deliberate: o.deliberate === true });
     if (!rs) return undefined;
     let i = picks.length ? picks.shift() : rs.length - 1;
     if (rs[i]?.off) {
@@ -514,6 +514,7 @@ const runTalk = async (script) => {
   return true;
 };
 let clockNow = new RealDate(2027, 2, 3, 14, 0, 0);
+let dayHeld = null; // (the city's day held while the world clock moves on, as ?hour= moves it: RULINGS R43, economy-2)
 let facts = { name: '', doneToday: [] };
 function makeGame(quiet) {
   return {
@@ -534,6 +535,7 @@ function makeGame(quiet) {
     ascent: {},
     hour: () => clockNow.getHours(),
     clock: () => clockNow,
+    today: () => dayHeld ?? todayStr(clockNow), // (the city's day: the real date in play, R43; this stood-in game walks its own)
     facts: () => facts,
     openPanel: () => false,
     addCommands: (rows) => seen.added.push(...rows),
@@ -806,7 +808,7 @@ async function rideRace(kind, { date, lane = 0, laneAt = null, during = null, li
   st.stamina.current = 100;
   mountAt(M.railside);
   await run(0.05);
-  picks = [kind === 'trial' ? 0 : 1];
+  picks = kind === 'trial' ? [0] : ctx.state.purseLeft() <= 0 ? [1, 0] : [1]; // (past the purse: "Race anyway.")
   const before = copy();
   const toasts0 = seen.toasts.length;
   const captions0 = seen.captions.length;
@@ -1050,13 +1052,68 @@ let centreTimes = [];
 }
 
 {
+  // TODAY'S PURSE SPENT, told before the fee (RULINGS R43, economy-3): the stakes chosen, the steward says so with a
+  // priced "Race anyway." and a free "Not now."; "Not now." takes nothing; with coins left in the purse he says nothing
+  const date = todayStr(new RealDate(2027, 7, 4, 12));
+  clockNow = dateAt(date);
+  freshDay();
+  ctx.state.purseWin(CONFIG.martia.purse - 7);
+  st.stamina.current = 100;
+  mountAt(M.railside);
+  let n = seen.said.length;
+  picks = [1];
+  await pressSteward();
+  want(race.busy() && !said(n).includes(TALK.purseSpent), `with 7 in the purse the stakes began at once: ${js(said(n))}`);
+  glue.abortAll('travel');
+  await run(0.1);
+  freshDay();
+  ctx.state.purseWin(CONFIG.martia.purse);
+  const c0 = S.getState().coins;
+  n = seen.said.length;
+  picks = [1, 1];
+  await pressSteward();
+  const t = said(n);
+  const asked = seen.said.slice(n).find((x) => x.text === TALK.purseSpent);
+  want(asked && asked.deliberate && asked.replies.length === 2 && asked.replies[0].price === NUMBERS.fee && !Number.isFinite(asked.replies[1].price), `the purse line's replies: ${js(asked)}`);
+  want(t.indexOf(TALK.purseSpent) > 0 && t.at(-1) === TALK.bye && !race.busy() && S.getState().coins === c0 && ctx.state.dayCount('race', 'stakes', NUMBERS.stakesPerDay).left === NUMBERS.stakesPerDay, `the purse spent, "Not now.": ${js(t)}; busy ${race.busy()}, coins ${c0} → ${S.getState().coins}`);
+  n = seen.said.length;
+  picks = [1, 0];
+  await pressSteward();
+  want(said(n).includes(TALK.purseSpent) && said(n).includes(TALK.stakesGo) && race.busy(), `the purse spent, "Race anyway.": ${js(said(n))}, busy ${race.busy()}`);
+  glue.abortAll('travel');
+  await run(0.1);
+  say('the purse spent: told before the fee, with "Race anyway." (priced) and "Not now." (free, taking nothing); not said while coins are left');
+}
+
+{
+  // THE CITY'S DAY IS THE REAL DATE (RULINGS R43, economy-2): the world clock a day on, as ?hour= moves it, while the
+  // city's day stands: today's purse stays spent and the day's stakes try stays used
+  const date = todayStr(new RealDate(2027, 7, 5, 12));
+  clockNow = dateAt(date);
+  freshDay();
+  ctx.state.purseWin(CONFIG.martia.purse);
+  ctx.state.dayCount('race', 'stakes', NUMBERS.stakesPerDay).take();
+  dayHeld = date;
+  clockNow = dateAt(todayStr(new RealDate(2027, 7, 6, 12)));
+  st.stamina.current = 100;
+  mountAt(M.railside);
+  const n = seen.said.length;
+  picks = [1];
+  await pressSteward();
+  want(ctx.clock.today?.() === date && ctx.state.purseLeft() === 0 && said(n).includes(TALK.usedToday) && !race.busy(), `the world clock a day on: the city's day ${ctx.clock.today?.()}, the purse ${ctx.state.purseLeft()}, the steward ${js(said(n))}`);
+  dayHeld = null;
+  want(ctx.clock.today?.() === todayStr(clockNow) && ctx.state.purseLeft() === CONFIG.martia.purse, `the city's day come round: ${ctx.clock.today?.()}, the purse ${ctx.state.purseLeft()}`);
+  say("the city's day: the world clock a day on while the day stands keeps the purse spent and the try used");
+}
+
+{
   // THE BESTS saved and vetted
   await run(0.05);
   const s = sec();
   want(Number.isFinite(s.lap) && Number.isFinite(s.two) && s.two > s.lap && race.vet(JSON.parse(JSON.stringify(s))), `the section ${js(s)} is not sound or not vetted`);
   const board = race.state().board;
   want(board[0] === BOARD.title && board.some((l) => l === fill(BOARD.lap, { time: RACE.timeWords(s.lap) })) && board.some((l) => l === fill(BOARD.two, { time: RACE.timeWords(s.two) })), `the board says ${js(board)}`);
-  const junk = [null, [], 'x', 5, { lap: -1 }, { lap: 'fast' }, { two: Infinity }, { open: 5 }, { open: { coins: 5 } }, { open: { coins: 5, date: 'today' } }, { open: { coins: 2.5, date: '2027-01-01' } }, { open: { coins: 5, date: '2027-01-01', more: 1 } }, { last: { date: '2027-01-01', place: 6, time: 40 } }, { last: { date: '2027-01-01', place: 2 } }, { more: 1 }];
+  const junk = [null, [], 'x', 5, { lap: -1 }, { lap: 'fast' }, { two: Infinity }, { open: 5 }, { open: { coins: 5 } }, { open: { coins: 5, date: 'today' } }, { open: { coins: 2.5, date: '2027-01-01' } }, { open: { coins: 5, date: '2027-01-01', more: 1 } }, { last: { date: '2027-01-01', place: 6, time: 40 } }, { last: { date: '2027-01-01', place: 2 } }, { more: 1 }, { lap: 4.2 }, { two: 9 }, { last: { date: '2027-01-01', place: 1, time: 3 } }]; // (the last three: under any lap's 10 s, R43 4-5)
   want(junk.every((v) => race.vet(v) === false), `vet accepts junk: ${js(junk.filter((v) => race.vet(v) !== false))}`);
   // the steward tells the times
   mountAt(M.railside);
@@ -1190,6 +1247,15 @@ const cleanAfter = (what) => {
   race = glue.districts.race;
   ctx = glue.ctx;
   want(S.getState().coins === c0 && sec().open === undefined && seen.toasts[seen.toasts.length - 1] === CALLS.reload, `after a reload with the fee open: coins ${c0} → ${S.getState().coins}, open ${js(sec().open)}, toast ${seen.toasts[seen.toasts.length - 1]}`);
+  // (RULINGS R43, 4-4) a fee open in a section that is bad elsewhere: the fee is vetted on its own and given back
+  race.dispose();
+  st.coins = c0 - 5;
+  st.martia.race = { open: { coins: 5, date: '2027-09-09' }, lap: 'fast' };
+  const toasts44 = seen.toasts.length;
+  glue = initMartia(makeGame(false), { table: [ROW] });
+  race = glue.districts.race;
+  ctx = glue.ctx;
+  want(S.getState().coins === c0 && sec().open === undefined && !('lap' in sec()) && seen.toasts.slice(toasts44).includes(CALLS.reload), `a bad section with the fee open: coins ${c0 - 5} → ${S.getState().coins}, the section ${js(sec())}, toasts ${js(seen.toasts.slice(toasts44))}`);
   hold();
   await run(0.3);
   paths.push('a reload');
@@ -1411,6 +1477,14 @@ const cleanAfter = (what) => {
   const mine1 = city.live.children.length;
   want(mine0 - mine1 >= NUMBERS.figures && !city.live.children.some((o) => o.name === 'martia-race-board' || /townfolk:rider/.test(o.name) || /^martia-race-tier-/.test(o.name)), `dispose took ${mine0 - mine1} things out of ctx.city.live`);
   say('the row `race`: go (up and at the line), trial, busy, an unknown word, no horse, no city; dispose clean');
+}
+
+// ================================================================ E PRESSED QUICKLY NEVER BUYS (RULINGS R43, review 4-2)
+{
+  const priced = seen.said.filter((x) => x.replies?.some((r) => Number.isFinite(r.price)));
+  const loose = priced.filter((x) => !x.deliberate);
+  want(priced.length > 0 && loose.length === 0, `of ${priced.length} talks with a priced reply ${loose.length} were not deliberate: ${js(loose.slice(0, 2))}`);
+  say(`deliberate: all ${priced.length} talks with a priced reply passed deliberate (no reply lit by default)`);
 }
 
 // ================================================================ THE END

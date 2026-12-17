@@ -16,7 +16,8 @@
 //    opens on the city; out at the Foregate or on the road, on the East Road.
 // The realm is a picture only — the walkable world is the village and the masters' places in the wood about it,
 // the road and the city.
-// Names live in CONFIG.realm and plan.SITES; everything else here is fixed art.
+// Names live in CONFIG.realm and the city plan's SITES (three of them copied below: CITY_PLACES); everything else
+// here is fixed art.
 // Proofs: scripts/bench/map-martia.node.mjs (node) and the smoke scenario map-city (scripts/smoke-martia/map.mjs).
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../state/dates.js';
@@ -24,7 +25,7 @@ import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
 import { ROAD, MARTIA, legacyWalkGap, cityClears, cityGap, northGap, toWorld, masterGap, regionAt } from '../scene/realm.js';
-import { CITY, SITES } from '../scene/martia/plan.js';
+import { CITY } from '../scene/martiaLand.js'; // (the walls' rect: the land's own; plan.js re-exports it)
 import { peaksSvg, peakNote, peakFull } from './peaksmap.js';
 import { CAMPUSES } from '../school/catalogue.js';
 
@@ -37,6 +38,10 @@ const WATER = '#3f6470';
 
 export const f1 = (n) => Math.round(n * 10) / 10; // keep the markup short
 export const the = (name) => name.replace(/^The /, 'the '); // a place's name (plan.SITES) inside a sentence
+// The three places the realm's note names, by the names the city's plan gives them (plan.js SITES.strip / .smithy /
+// .racecourse `.name`), COPIED: plan.js is the lazy city's, not the first load's (RULINGS R43, group LOAD).
+// scripts/bench/map-martia.node.mjs holds the note to the plan's own names, so a renamed site fails it.
+const CITY_PLACES = ['The Strip', 'The Smithy', 'The Racecourse'];
 
 // ---------- drawing helpers ---------- (exported: the city's plan, src/ui/mapCity.js, draws with them too)
 
@@ -169,7 +174,7 @@ function realmPlaces() {
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'martia', name: R.city, kind: 'walled', x: 470, y: 402, lx: 0, ly: 19,
-      note: `${R.city} — the walled city at the east road’s end, for knights and artificers: ${['strip', 'smithy', 'racecourse'].map((k) => the(SITES[k].name)).join(', ')}.` },
+      note: `${R.city} — the walled city at the east road’s end, for knights and artificers: ${CITY_PLACES.map(the).join(', ')}.` },
     { id: 'highstrand', name: 'Highstrand', kind: 'university', x: 452, y: 116, lx: 0, ly: 18,
       note: `Highstrand University — sandstone halls on the summit of the Grimfells. The road north from ${R.city} runs up the west shore of the lake and climbs to its gate. A horse is the fastest way.` },
     { id: 'saltmouth', name: 'Saltmouth', kind: 'port', x: 818, y: 455, lx: -6, ly: 19,
@@ -702,19 +707,27 @@ function drawPlan(view, info) {
     // Brackenley's clearing, and the city at the road's end: today its Foregate, with the yard and the road north
     const home = P(0, 2);
     out.push(`<circle cx="${f1(home[0])}" cy="${f1(home[1])}" r="${f1(WORLD_RADIUS * k)}" fill="none" stroke="${WAX}" stroke-width="1" stroke-dasharray="5 4" data-place="bounds"/>`);
-    out.push(`<text x="${f1(home[0])}" y="${f1(home[1] + WORLD_RADIUS * k + 14)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
+    // its name over the clearing's top edge: below it, the name fell past the frame's foot (RULINGS R43, the checker)
+    out.push(`<text x="${f1(home[0])}" y="${f1(home[1] - WORLD_RADIUS * k - 8)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
     const town = P(MARTIA.x, MARTIA.z);
     const roofs = FOREGATE_ROOFS.map(([mx, mz]) => toWorld(mx, mz));
-    // the city's walls beyond the Foregate (plan.js CITY), in its light gray stone; its own plan is the fifth view
+    // the city's walls beyond the Foregate (martiaLand.js CITY), in its light gray stone; its own plan is the fifth view
     const walls = [[CITY.x0, CITY.z0], [CITY.x1, CITY.z0], [CITY.x1, CITY.z1], [CITY.x0, CITY.z1]].map(([mx, mz]) => { const w = toWorld(mx, mz); return [w.x, w.z]; });
     out.push(`<path d="${poly(walls)}" fill="${STONE}" stroke="${INK}" stroke-width="1.2" data-place="martia"/>`);
     out.push(`<g class="m-site" data-place="martia">${roofs.map((r) => { const [px, py] = P(r.x, r.z); return `<rect x="${f1(px - 3)}" y="${f1(py - 2.2)}" width="6" height="4.4" class="m-roof"/>`; }).join('')}
       <circle cx="${f1(town[0])}" cy="${f1(town[1])}" r="${f1(MARTIA.r * k + 4)}" fill="none" stroke="${WAX}" stroke-width="1.6"/></g>`);
+    // the way north: up the Strip to the North Gate, which lies beyond the frame's top edge
     const north = toWorld(-3, -60);
     const [nx, ny] = P(north.x, north.z);
     out.push(`<path d="M${f1(town[0])},${f1(town[1])}L${f1(nx)},${f1(ny)}" stroke="#8a6a3e" stroke-width="2.4" stroke-dasharray="4 3" opacity="0.55"/>`);
-    out.push(`<text x="${f1(town[0])}" y="${f1(town[1] - MARTIA.r * k - 10)}" class="m-name" data-place="martia">${CONFIG.realm.city}</text>`);
-    out.push(`<text x="${f1(Math.min(nx + 8, PLAN - 60))}" y="${f1(Math.max(ny + 4, 16))}" class="m-name m-small m-faint" data-place="martia">to Highstrand ↑</text>`);
+    // the city's name on its stone, left of that way and of the Foregate's ring; the way's own name at the top edge,
+    // its arrow beside the line where it leaves for the North Gate — the two well apart (RULINGS R43, review 5-3)
+    const stone = walls.map(([x, z]) => P(x, z));
+    const stoneLeft = Math.max(Math.min(...stone.map(([x]) => x)), 0);
+    const stoneFoot = Math.max(...stone.map(([, y]) => y));
+    const ringLeft = town[0] - MARTIA.r * k - 4;
+    out.push(`<text x="${f1((stoneLeft + ringLeft) / 2)}" y="${f1(stoneFoot - 8)}" class="m-name" data-place="martia">${CONFIG.realm.city}</text>`);
+    out.push(`<text x="${f1(nx - 4)}" y="${f1(Math.max(ny, 0) + 10)}" class="m-name m-small m-faint" style="text-anchor:end" data-place="martia">to Highstrand ↑</text>`);
     const mid = ROAD.at(ROAD.length * 0.45);
     const [mx, my] = P(mid.x, mid.z);
     out.push(`<text x="${f1(mx + 14)}" y="${f1(my)}" class="m-name m-small" data-place="road">the east road</text>`);
@@ -804,6 +817,10 @@ function defaultCaption(peak = null) {
   return `Hover over a place, or tap it, to read about it. The east road runs to ${CONFIG.realm.city} — walk it or ride it; the roads below take you up to Highstrand University.`;
 }
 
+// the tallest a plan beside the realm may be: the panel's height (86vh, ui.css .panel) less the panel's title, the
+// plan's own title and buttons, and the roads under it (RULINGS R43, review owner-10)
+const PLAN_MAX = 'calc(86vh - 289px)';
+
 // "you are here", over whichever place he is in
 function hereMark(at) {
   const [x, y] = PLACE_AT[at] ?? PLACE_AT.village;
@@ -861,22 +878,27 @@ export function renderMap(body, info) {
     const mine = ++painted;
     const city = planView === 'city';
     const notes = { ...notesById(), ...(cityPlan?.cityNotes() ?? {}) };
+    // The whole panel in sight on a 1280×720 screen (RULINGS R43, review owner-10): the note under the realm's
+    // sheet, in its own column, where a hover on either sheet reads it; the five plan buttons in two rows; and the
+    // plan no taller than the height left beside them, so the roads' Walk and Ride stand whole above the panel's foot
+    // (a tall screen leaves the plan as it was)
+    const planSvg = (city ? cityPlan?.drawCity(info) ?? cityFrame() : drawPlan(planView, info)).replace(/^(\s*<svg\b[^>]*)>/, `$1 style="max-height:${PLAN_MAX}">`);
     const side = at !== 'campus'
       ? `<h2>${planView === 'road' || city ? VIEWS[planView].title : CONFIG.realm.village}</h2>
-          <div class="map-views" style="flex-wrap:wrap">${Object.entries(VIEWS)
-            .map(([id, v]) => `<button data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
+          <div class="map-views" style="flex-wrap:wrap;gap:4px">${Object.entries(VIEWS)
+            .map(([id, v]) => `<button style="padding:2px 7px" data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
             .join('')}</div>
-          ${city ? cityPlan?.drawCity(info) ?? cityFrame() : drawPlan(planView, info)}`
+          ${planSvg}`
       : uniSide();
     body.innerHTML = `
       <div class="map-wrap${peak ? ' uni' : ''}">
-        <div class="map-realm">${realmCache.replace('</svg>', hereMark(at))}</div>
+        <div class="map-realm">${realmCache.replace('</svg>', hereMark(at))}
+          <div class="map-caption" id="map-caption">${defaultCaption(peak)}</div></div>
         <div class="map-side">
           ${side}
           ${roadsHtml(info.travel)}
         </div>
-      </div>
-      <div class="map-caption" id="map-caption">${defaultCaption(peak)}</div>`;
+      </div>`;
     body.querySelectorAll('[data-go]').forEach((b) =>
       b.addEventListener('click', () => info.travel.go(b.dataset.go, b.dataset.how))
     );

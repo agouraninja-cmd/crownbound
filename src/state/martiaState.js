@@ -38,9 +38,14 @@ import { todayStr } from './dates.js';
 //     purseWin(n)                 → what is ACTUALLY paid of n coins won: min(floor(n), purseLeft()). Paid into his
 //                                   purse here (addCoins, which saves); 0 — and nothing written — past the purse
 //     vetSection(name, fn)        → the glue's vet of one district's section as the city loads: fn(section) false,
-//                                   or throwing, and the section becomes {} (→ false). Absent: nothing to vet (→ true)
+//                                   or throwing, and the section becomes {} (→ false). Absent: nothing to vet (→ true).
+//                                   ONE thing outlives a failed section: its `open` (the stake, fee or price a reload
+//                                   cut short), vetted ON ITS OWN by the same fn ({ open } alone): if it passes, the
+//                                   section becomes { open }, so the district's reload still hands it back (RULINGS
+//                                   R43, review 4-4: one bad field lost a good stake, with no word)
 //   }
-//   getState: () => the live save · addCoins: (n) => void · today: () => 'YYYY-MM-DD' (the glue: the day of ctx.clock())
+//   getState: () => the live save · addCoins: (n) => void · today: () => 'YYYY-MM-DD' (the glue: the city's day — the
+//   REAL date, never the world's clock that ?hour= moves: martia.js, RULINGS R43, review economy-2)
 
 const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
 const YMD = /^\d{4}-\d{2}-\d{2}$/;
@@ -123,13 +128,19 @@ export function bindMartiaState({ getState, addCoins, today = todayStr }) {
   function vetSection(name, fn) {
     const m = getState().martia;
     if (!plain(m) || !(name in m)) return true;
-    let ok = false;
-    try {
-      ok = plain(m[name]) && fn(m[name]) !== false;
-    } catch {
-      ok = false;
+    const passes = (section) => {
+      try {
+        return plain(section) && fn(section) !== false;
+      } catch {
+        return false;
+      }
+    };
+    const ok = passes(m[name]);
+    if (!ok) {
+      // the coin in hand, vetted on its own, is kept for the district's reload; the rest of a bad section goes
+      const open = plain(m[name]) && plain(m[name].open) ? { open: m[name].open } : null;
+      m[name] = open && passes(open) ? open : {};
     }
-    if (!ok) m[name] = {};
     return ok;
   }
 

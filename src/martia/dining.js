@@ -318,7 +318,7 @@ export function makeFloor({ inner, colliders, seats = [], grid = NUMBERS.grid, r
 
 // ------------------------------------------------------------------------------------------------ the dishes
 // (small baked meshes, made as a dish is taken from the hatch or off the tray; WORLD, under ctx.city.live)
-const DISH = { plate: 0xe8e2d0, roast: 0x8a4a22, crisp: 0xa65f2a, potato: 0xd2ab5e, apple: 0xb8432c, crust: 0xcf9444, crustTop: 0xe0ad5c, bowl: 0x7a5232, soup: 0xb8743a, broth: 0xdcc07e, bread: 0xb07a3c, noodles: 0xeed48c, green: 0x6d9a3e, wood: 0x8b6239 };
+const DISH = { plate: 0xe8e2d0, roast: 0x8a4a22, crisp: 0xa65f2a, roots: 0xd2ab5e, apple: 0xb8432c, crust: 0xcf9444, crustTop: 0xe0ad5c, bowl: 0x7a5232, soup: 0xb8743a, broth: 0xdcc07e, bread: 0xb07a3c, noodles: 0xeed48c, green: 0x6d9a3e, wood: 0x8b6239 };
 function makeDish(look) {
   const g = new THREE.Group();
   g.name = `dining-dish-${look}`;
@@ -340,14 +340,14 @@ function makeDish(look) {
       add(new THREE.DodecahedronGeometry(0.09, 0), DISH.roast, { y: 0.08, z: 0.02 });
       add(new THREE.DodecahedronGeometry(0.05, 0), DISH.crisp, { x: 0.12, y: 0.05, z: -0.06 });
       add(new THREE.DodecahedronGeometry(0.05, 0), DISH.crisp, { x: -0.12, y: 0.05, z: -0.06 });
-      for (const [x, z] of [[0.15, 0.1], [-0.14, 0.11], [0.02, -0.15]]) add(new THREE.IcosahedronGeometry(0.035, 0), DISH.potato, { x, y: 0.04, z });
+      for (const [x, z] of [[0.15, 0.1], [-0.14, 0.11], [0.02, -0.15]]) add(new THREE.IcosahedronGeometry(0.035, 0), DISH.roots, { x, y: 0.04, z }); // (roast turnips)
       add(new THREE.IcosahedronGeometry(0.035, 0), DISH.apple, { x: -0.05, y: 0.04, z: 0.16 });
       break;
     case 'roast':
       plate(0.16);
       add(new THREE.DodecahedronGeometry(0.065, 0), DISH.roast, { y: 0.06 });
-      add(new THREE.IcosahedronGeometry(0.03, 0), DISH.potato, { x: 0.09, y: 0.035, z: 0.05 });
-      add(new THREE.IcosahedronGeometry(0.03, 0), DISH.potato, { x: -0.08, y: 0.035, z: 0.06 });
+      add(new THREE.IcosahedronGeometry(0.03, 0), DISH.roots, { x: 0.09, y: 0.035, z: 0.05 }); // (roast turnips)
+      add(new THREE.IcosahedronGeometry(0.03, 0), DISH.roots, { x: -0.08, y: 0.035, z: 0.06 });
       break;
     case 'pie':
       plate(0.16);
@@ -410,7 +410,8 @@ export function createDining(ctx) {
   // so the glue never logs it as broken (a console error fails every smoke scenario, the fixture's too)
   const here = () => !!ctx.city?.sites?.restaurants;
   const P = (name) => S().places[name];
-  const today = () => todayStr(ctx.clock());
+  // the city's DAY: the real date (the glue's clock.today(), RULINGS R43 — never the world clock's, which ?hour= moves)
+  const today = () => ctx.clock.today?.() ?? todayStr(ctx.clock());
   const hourNow = () => ctx.clock().getHours();
   const read = () => {
     const m = ctx.state.getState()?.martia?.dining;
@@ -746,7 +747,8 @@ export function createDining(ctx) {
         if (joke) await t.say(W, joke);
       }
       if (usual) {
-        const i = await t.say(W, usualLineOf(h, name), { replies: [priced(usual), R.other, R.looking] });
+        // (deliberate: no priced reply is lit by default, so a quick E orders nothing — RULINGS R43, review 4-2)
+        const i = await t.say(W, usualLineOf(h, name), { replies: [priced(usual), R.other, R.looking], deliberate: true });
         if (i === 0) {
           m.item = usual;
           if (lively) await t.say(W, gustoOf(h, date, visits));
@@ -761,7 +763,7 @@ export function createDining(ctx) {
         const rec = recommendOf(h, date, card);
         if (rec && H.recommend?.[rec.key]) await t.say(W, H.recommend[rec.key]);
       }
-      const i = await t.say(W, L.menu, { replies: [...card.map(priced), R.looking] });
+      const i = await t.say(W, L.menu, { replies: [...card.map(priced), R.looking], deliberate: true });
       if (Number.isInteger(i) && i >= 0 && i < card.length) {
         m.item = card[i];
         if (lively) await t.say(W, gustoOf(h, date, visits));
@@ -905,7 +907,7 @@ export function createDining(ctx) {
     else sendHome(m.house, true);
     if (reason !== 'stood' && ctx.seated?.() === m.seat) ctx.standUp?.();
   }
-  // a price a reload cut short, handed back from the section
+  // a price a reload cut short, handed back from the section, and he is told so (RULINGS R43, review 4-3)
   function reload() {
     const s = read();
     if (!plain(s.open)) return false;
@@ -913,6 +915,7 @@ export function createDining(ctx) {
     if (n > 0) ctx.state.addCoins(n);
     delete sec().open;
     ctx.state.commit('martia');
+    if (n > 0) ctx.toast?.(fill(COMMON.reload, { coins: n }));
     return true;
   }
 
@@ -1061,7 +1064,7 @@ export function createDining(ctx) {
       activeNow = active;
       if (!far) {
         const now = ctx.clock();
-        const [date, hour] = [todayStr(now), now.getHours()];
+        const [date, hour] = [today(), now.getHours()];
         for (const house of list) if (gapTo(innerOf(house), him) <= NUMBERS.near) deal(house, him, active, date, hour);
         makeOne(him, active);
       }

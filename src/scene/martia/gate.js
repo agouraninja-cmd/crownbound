@@ -4,7 +4,7 @@ import { GATES, NORTH_ROAD, WALL, cityGapMap, wallRectsMap } from '../martiaLand
 import { daylight } from '../daylight.js';
 import { terrainHeight } from '../terrain.js';
 import { mesh, bake } from '../meshUtils.js';
-import { PLAN } from './plan.js';
+// (NOT plan.js: the city's plan comes with the lazy chunk, src/martia/entry.js — RULINGS R43, group LOAD)
 
 // MARTIA'S GATE — the city's static front: the little of Martia that is in the first load. world.js builds it
 // and publishes what it returns as `world.martia`. Owner: CITY. Laid by the wiring commit (2026-12-07).
@@ -32,7 +32,10 @@ import { PLAN } from './plan.js';
 //     signpost beyond the North Gate at map (3.5, −314), 1.5 east of marks.northRoad, with NO collider (R6, R19).
 //     They hang from one group 'martia-gates' at the map's anchor, turned by MARTIA.turn, drawn only while his
 //     gap to the walls is under SHOW_WITHIN (citykit.js's 190, copied: gate.js may not import it).
-//     plan       PLAN (plan.js)
+//     plan       null until the city's chunk has come, then PLAN (plan.js), the very object the city is built
+//                from. The plan is the lazy chunk's since RULINGS R43 (group LOAD): its ~9 KB gzipped and its
+//                ~13 ms of working out left the first load; nothing before the city reads it (the Map's realm note
+//                and How to Play keep the few site names they print as copies, held to the plan by their benches)
 //     ready      a Promise of the handle — settled only once a load has built the city (never rejected)
 //     handle     null, or THE HANDLE (citykit.js makeHandle) once built
 //     load(opts) → ready. ONE dynamic import, of src/martia/entry.js; builds the city through it (or, with
@@ -186,14 +189,17 @@ export function buildGate({ scene, colliders, interactables = null, clock = null
   }
 
   const martia = {
-    plan: PLAN,
+    plan: null,
     ready,
     handle: null,
     load({ fixture = false } = {}) {
       if (started) return ready;
       started = true;
       import('../../martia/entry.js')
-        .then((m) => (fixture ? m.buildFixture({ scene, plan: PLAN }) : m.buildMartia({ scene, plan: PLAN, clock })))
+        .then((m) => {
+          martia.plan = m.PLAN;
+          return fixture ? m.buildFixture({ scene, plan: m.PLAN }) : m.buildMartia({ scene, plan: m.PLAN, clock });
+        })
         .then((handle) => {
           colliders.push(...handle.colliders);
           openGates();
