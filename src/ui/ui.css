@@ -377,7 +377,13 @@ body.abed #vignette {
   padding: 6px 18px;
   font-size: 16px;
   font-style: italic;
-  white-space: nowrap;
+  /* one line while it fits the screen, as always; a toast wider than the screen (the ring's refusal on a 390-wide
+     phone) wraps within it instead of running off both edges (RULINGS R46 (c)). width: max-content keeps a toast
+     that fits on one line exactly as it was: #toasts, at left 50%, is otherwise held to half the screen's width */
+  white-space: normal;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  text-align: center;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
   animation: toast-life 4.2s ease forwards;
 }

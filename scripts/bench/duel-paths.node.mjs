@@ -1,6 +1,6 @@
 // THE LADDER BY PATH, PROVED IN PLAIN NODE (a dev tool, not the game). Owner: CLUB (RULINGS R43, review gap1-1).
 //   node scripts/bench/duel-paths.node.mjs [--dates N] [--only <name,…>] [--out file.json] [--verbose]
-// One `all good: …` line at the end, or the faults and exit 1. About seven minutes with the twelve dates R43 asks
+// One `all good: …` line at the end, or the faults and exit 1. About fifteen minutes with the twelve dates R43 asks
 // for (run it under the machine's one-heavy-job lock where there is one); `--dates 3` for a quick look.
 //
 // WHY: the ladder (data/club.js RUNGS, tuned by a human hand: R38, R39) was tuned for a man with a blade. The review
@@ -9,7 +9,18 @@
 // Spark pushed it out of its own reach as it wound up, its blow fell short, and it stood open to the next Spark.
 // R43 mends that at its cause (an art the duelist parries is parried like a swing: no touch, no throw) and asks for
 // this proof, on every path of The Five Virtues: every MASHER, art or swing, loses or scrapes rungs 2–5 (R37), and
-// the PATIENT hands win about as the blade does (the table is printed for the report).
+// the PATIENT hands win about as the blade does (the table is printed for the report). The CLUB checker then found a
+// wand that casts whichever STUNNING art is ready (Force Push, Chain Lightning, Tempest, Frost Shard, Wild Bolt), else
+// the Spark, winning rungs 1–3 outright: a parried art still stunned the duelist, and stunned counts as open. R44 mends
+// that at its cause too (an art it parries does nothing to it at all: no touch, throw, stun or slow), and so this
+// bench fights that masher, and a masher of every art each path may bring into the ring, beside the first ones.
+// R46 (group CLUB3): a rooted masher with a BRONZE sword casting whichever blade art was ready, Flash Step and Lunge
+// among them, else F, still won rungs 2, 4 and 5 outright: his parried blade arts counted toward the blade's
+// parry-break with his parried swings (two arts to each swing: about two breaks a bout with N 5), and a dash cast in
+// the duelist's windup made its blow fall on air (out of reach, out of its arc, or him behind it) for the third
+// touch. club.js now counts the plain swing alone, and this bench fights that masher, and F alone, Flash Step and
+// Lunge, and the blade arts alone, with EVERY blade the smith sells (and the bandits' tungsten, rung 5 excepted:
+// R44 LEFT), and the wizard's blink (the Storm Step).
 //
 // It builds the whole world as main.js does, loads the REAL city (world.martia.load()), stands the REAL player up with
 // src/ascent/ascent.js (its arts and foes; wear handed in as two counting functions, as club.node.mjs does), makes the
@@ -25,14 +36,21 @@
 //            is wound for, parried or not: set against the blade in the table, held to R38's floors only), and one
 //            that learns from its first parried bolt and swings from then on in that bout (held to every check)
 //   MASHER   never steps, always faces it, and strikes whenever he may: the path's art whenever it may be begun
-//            (arts.refusal ''), else F — open or not, from wherever it stands
+//            (arts.refusal ''), else F — open or not, from wherever it stands. Each path fights more than one (R44):
+//            its first art (or F alone), and EVERY art of the path the ring allows that strikes, whichever is ready
+//            first, else F; the wand also the CLUB checker's stunning masher (Force Push, Chain Lightning, Tempest,
+//            Frost Shard, Wild Bolt, else the Spark). Each art a masher names must be cast in its row (or the row is
+//            an F masher by another name); the wand's every-art masher tries its ten in an order that turns with the
+//            bout (more arts than a bout lasts for: in one order the last never had their turn)
 // THE PATHS (paths.js; the training as state.js keeps it, set the way the club's bench sets it):
-//   sword + a bronze sword (a blade bought at the smith's: gear's N counts his parried blows) — the yardstick
+//   sword with each blade the smith sells (gear's N counts his parried plain swings: R46) and the bandits' tungsten;
+//   bronze's patient hand the yardstick
 //   wizard with a wand in hand (F is the Spark: going in, and from where he stands) · wizard with no spellcaster:
 //   Wild Bolt from where he stands (and Force Push's masher) · artificer (the Crossbow) · dragic (the Unseen Hand:
 //   three stones that stun) · meric (Thorn Spear; Vines too for the masher)
 // THE CHECKS:
-//   · every masher at rungs 2–5: each bout LOST, or won by a scrape (two touches or more against him): R37
+//   · every masher at rungs 2–5: each bout LOST, or won by a scrape (two touches or more against him): R37, R44,
+//     R46 — but tungsten's rung 5 (R44 LEFT: printed, not held)
 //   · every patient hand: rungs 1–3 won every time at 250 ms (one misstep off the floor in twelve forgiven), rung 4
 //     most times, rung 5 at least one bout in three at 200 and at 250 ms (R38's floors for the blade), and no bout
 //     still going at 150 s (a stalemate)
@@ -227,9 +245,48 @@ const may = (id) => () => arts.refusal(art(id)) === ''; // (it may be begun now:
 // a hand that mixes: the art in the opening when it may be begun and he stands within its reach, else the swing
 const mixed = (id, reach, learns = 0) => ({ art: { ready: may(id), reach, fire: cast(id), learns } });
 // each path: how he is set, its PATIENT hands ({ tag, opts } for duel-hand.mjs: none, the plain swing, F) and the
-// masher's arts (tried in this order whenever one may be begun; else F)
+// masher's arts (tried in this order whenever one may be begun; else F); `more`: further mashers, each its own setup
+// (R44: the CLUB checker's stunning wand, and every art of the path the ring allows that strikes)
+const learn = (...ids) => Object.fromEntries(ids.map((id) => [id, 'x']));
+const STUNNERS = ['push', 'chain', 'tempest', 'frost', 'wild'];
+const BLADE_ARTS = ['storm', 'whirl', 'rising', 'falling', 'edge'];
+// (all but the Storm Step, which blinks him off the chalk: a masher with it loses every bout so, the CLUB checker's
+// row in R44's table. Ten arts are more than a bout lasts for, so `turns`: the order he tries them in turns with the
+// bout, and each art leads in some. In one fixed order the last ones never had their turn: Starfall last, then Burning
+// Hands last, cast 10 times in 60 bouts, and none once a Starfall from his front no longer scored "from behind" and
+// the bouts grew short; longest cooldown first starved Wild Bolt instead — the CLUB2 checker's runs)
+const WAND_ALL = ['starfall', 'shout', 'push', 'chain', 'tempest', 'frost', 'wild', 'fireball', 'firebolt', 'flames'];
+// THE SWORD with every blade the smith sells (gear.js MATERIALS with a sword price: aluminum N 0, copper 14, soft
+// steel 13, bronze, tempered steel and titanium 5) and the bandits' won tungsten (N 4, never sold), each fought by
+// four mashers: F alone; Flash Step and Lunge whenever ready, else F; the blade arts that strike where he stands; and
+// those with the two dashes (RULINGS R46). Before R46 the last, with an N 5 blade, won rungs 2, 4 and 5 outright:
+// every parried blade art counted toward the blade's N beside the parried swings (two arts to a swing: about two
+// breaks a bout), and a dash cast in the duelist's windup carried him out of its reach or its arc (or past it, to
+// strike from behind), its blow fell on air and opened it for the third touch. club.js onHit now counts the plain
+// swing alone. Tungsten's rung 5 is excepted (R44 LEFT: a won scarce blade is meant to be strong; its swing masher
+// wins rung 5 outright now and then) and printed. Bronze keeps the patient hands: the yardstick.
+const SOLD = GEAR.MATERIALS.filter((m) => m.sword).map((m) => m.id);
+want(['aluminum', 'copper', 'soft-steel', 'bronze', 'tempered-steel', 'titanium'].every((m) => SOLD.includes(m)), `the smith's blades are ${js(SOLD)}`);
+const sword = (mat, { hands = [], excepted = [] } = {}) => {
+  const metal = GEAR.MATERIALS.find((m) => m.id === mat).name;
+  const as = (learned) => () => (bare(), train('sword', learned), blade(mat));
+  return {
+    name: `sword, ${/^[aeiou]/.test(metal) ? 'an' : 'a'} ${metal} sword`,
+    setup: as({ lunge: 'x' }),
+    hands,
+    mash: [],
+    excepted, // (rungs whose outright wins are printed, not held: R44 LEFT)
+    more: [
+      { ids: ['flash', 'lunge'], setup: as(learn('flash', 'lunge')) },
+      { ids: BLADE_ARTS, setup: as(learn(...BLADE_ARTS)) },
+      { ids: [...BLADE_ARTS, 'flash', 'lunge'], setup: as(learn(...BLADE_ARTS, 'flash', 'lunge')) },
+    ],
+  };
+};
 const PATH_ROWS = [
-  { name: 'sword, a bronze sword', setup: () => (bare(), train('sword', { lunge: 'x' }), blade('bronze')), hands: [{ tag: 'the swing' }], mash: [] },
+  sword('bronze', { hands: [{ tag: 'the swing' }] }),
+  ...SOLD.filter((m) => m !== 'bronze').map((m) => sword(m)),
+  sword('tungsten-steel', { excepted: [5] }),
   {
     name: 'wizard, a wand: the Spark',
     setup: () => (bare(), train('wizard', { firebolt: 'x' }, 'wand')),
@@ -238,6 +295,13 @@ const PATH_ROWS = [
       { tag: 'the Spark from where he stands', opts: { reach: 16, advance: false, aim: Math.PI } },
     ],
     mash: [],
+    more: [
+      { ids: STUNNERS, setup: () => (bare(), train('wizard', learn(...STUNNERS), 'wand')) }, // (the CLUB checker's)
+      { ids: WAND_ALL, turns: true, setup: () => (bare(), train('wizard', learn(...WAND_ALL), 'wand')) },
+      // the wizard's blink (R46: every path with a dash or a blink): the stunners whenever ready, then the Storm Step
+      // (first, he only blinks off the chalk: a bout with no result)
+      { ids: [...STUNNERS, 'stormstep'], setup: () => (bare(), train('wizard', learn(...STUNNERS, 'stormstep'), 'wand')) },
+    ],
   },
   { name: 'wizard: Wild Bolt', setup: () => (bare(), train('wizard', { wild: 'x' })), hands: [{ tag: 'Wild Bolt from where he stands', opts: { reach: 11, advance: false, aim: Math.PI, fire: cast('wild') } }], mash: ['wild'] },
   { name: 'wizard: Force Push', setup: () => (bare(), train('wizard', { push: 'x' })), hands: [], mash: ['push'] },
@@ -249,9 +313,23 @@ const PATH_ROWS = [
       { tag: 'the Crossbow till one is parried, then the swing', opts: mixed('crossbow', 20, 1.0) },
     ],
     mash: ['crossbow'],
+    more: [{ ids: ['arbalest', 'crossbow'], setup: () => (bare(), train('artificer', learn('crossbow', 'arbalest'))) }],
   },
-  { name: 'dragic: the Unseen Hand', setup: () => (bare(), train('dragic', { mindspeech: 'x', grasp: 'x' })), hands: [{ tag: 'the Unseen Hand when ready, else the swing', opts: mixed('grasp', 16) }], mash: ['grasp'] },
-  { name: 'meric: Thorn Spear and Vines', setup: () => (bare(), train('meric', { mend: 'x', vines: 'x', thorn: 'x' })), hands: [{ tag: 'Thorn Spear when ready, else the swing', opts: mixed('thorn', 14) }], mash: ['thorn', 'vines'] },
+  {
+    name: 'dragic: the Unseen Hand',
+    setup: () => (bare(), train('dragic', { mindspeech: 'x', grasp: 'x' })),
+    hands: [{ tag: 'the Unseen Hand when ready, else the swing', opts: mixed('grasp', 16) }],
+    mash: ['grasp'],
+    more: [{ ids: ['aura', 'grasp'], setup: () => (bare(), train('dragic', learn('mindspeech', 'grasp', 'aura'))) }],
+  },
+  {
+    name: 'meric: Thorn Spear and Vines',
+    setup: () => (bare(), train('meric', { mend: 'x', vines: 'x', thorn: 'x' })),
+    hands: [{ tag: 'Thorn Spear when ready, else the swing', opts: mixed('thorn', 14) }],
+    mash: ['thorn', 'vines'],
+    // (not the Absorb: it takes in a spell thrown at him, and the duelist throws none)
+    more: [{ ids: ['wrath', 'thorn', 'vines'], setup: () => (bare(), train('meric', learn('mend', 'vines', 'thorn', 'wrath'))) }],
+  },
 ].filter((p) => !ONLY.length || ONLY.some((o) => p.name.startsWith(o)));
 
 // ================================================================ THE HANDS
@@ -275,9 +353,11 @@ const keys = (codes) => {
 let simMs = 1e6;
 performance.now = () => simMs; // (a double tap as player.js reads it: on the bouts' own clock)
 player.onAttackSwing = () => ascent.swing(); // (main.js)
-// the masher: never steps, always faces it, and strikes whenever he may (an art first, if one may be begun; else F)
-function masher(ids) {
-  const stats = { swings: 0, casts: 0 };
+// the masher: never steps, always faces it, and strikes whenever he may (an art first, if one may be begun; else F).
+// `lead`: the art he tries first, the rest after it in their order and round (0: the order given)
+function masher(ids, lead = 0) {
+  const stats = { swings: 0, casts: 0, by: {} };
+  const order = ids.map((_, i) => ids[(i + lead) % ids.length]);
   return {
     stats,
     frame(t, io) {
@@ -285,9 +365,10 @@ function masher(ids) {
       io.keys([]);
       if (!f || io.me.mode === 'roll') return;
       look(f.x, f.z);
-      for (const id of ids) {
+      for (const id of order) {
         if (arts.refusal(art(id)) === '' && arts.cast(art(id))) {
           stats.casts += 1;
+          stats.by[id] = (stats.by[id] ?? 0) + 1;
           return;
         }
       }
@@ -339,6 +420,9 @@ async function bout(r, day, hand) {
 // a row of the table: one hand on every rung, DATES dates each → { rungs: { r: { won, n, me, foe, untouched, scraped, outright, off } } }
 async function row(label, makeHandFor, setup) {
   const out = { label, rungs: {} };
+  // (each row begins with the blade's count of parried swings at 0, as a man with a new blade: a row fought alone,
+  // with --only, is the row fought in the whole table; the count is carried from bout to bout within it, as in play)
+  if (st.martia?.club) st.martia.club.parried = 0;
   for (let r = 1; r <= 5; r++) {
     const c = { won: 0, n: DATES, me: 0, foe: 0, untouched: 0, outright: 0, off: 0, unfinished: 0, secs: 0, bouts: [] };
     for (let day = 1; day <= DATES; day++) {
@@ -397,12 +481,23 @@ async function row(label, makeHandFor, setup) {
         if (y && y !== rw && !h.floorsOnly) for (let r = 1; r <= 5; r++) want(won(r) >= y.rungs[r].won - Math.ceil(DATES / 3), `${label}: rung ${r} won ${won(r)}/${DATES}, far below the blade's ${y.rungs[r].won} ("about as the blade does": R43)`);
       }
     }
-    const label = `${p.name}: MASHER${p.mash.length ? ` (${p.mash.join(', ')} whenever ready, else F)` : ' (F as fast as he may)'}`;
-    const rw = await row(label, () => masher(p.mash), p.setup);
-    rw.kind = 'masher';
-    rw.path = p.name;
-    table.push(rw);
-    for (let r = 2; r <= 5; r++) want(rw.rungs[r].outright === 0, `${label}, rung ${r}: won outright ${rw.rungs[r].outright} of ${DATES} (R37: a masher loses or scrapes rungs 2–5): ${rw.rungs[r].bouts.join(', ')}`);
+    for (const m of [{ ids: p.mash, setup: p.setup }, ...(p.more ?? [])]) {
+      const label = `${p.name}: MASHER${m.ids.length ? ` (${m.ids.join(', ')} whenever ready, else F)` : ' (F as fast as he may)'}`;
+      const hands = [];
+      const lead = (r, day) => (m.turns ? (r + day) % m.ids.length : 0); // (turns: each art leads on some date of each rung)
+      const rw = await row(label, (r, day) => (hands.push(masher(m.ids, lead(r, day))), hands.at(-1)), m.setup);
+      rw.kind = 'masher';
+      rw.path = p.name;
+      rw.casts = {};
+      for (const h of hands) for (const [id, n] of Object.entries(h.stats.by)) rw.casts[id] = (rw.casts[id] ?? 0) + n;
+      table.push(rw);
+      if (m.ids.length) console.log(`   cast in all: ${m.ids.map((id) => `${id} ${rw.casts[id] ?? 0}`).join(', ')}`);
+      for (const id of m.ids) want((rw.casts[id] ?? 0) > 0, `${label}: ${id} was never cast (${arts.refusal(art(id))}): the row is not the masher it says`);
+      for (let r = 2; r <= 5; r++) {
+        if (p.excepted?.includes(r)) console.log(`   rung ${r} excepted (R44 LEFT, printed only): won outright ${rw.rungs[r].outright} of ${DATES}`);
+        else want(rw.rungs[r].outright === 0, `${label}, rung ${r}: won outright ${rw.rungs[r].outright} of ${DATES} (R37, R44, R46: a masher loses or scrapes rungs 2–5): ${rw.rungs[r].bouts.join(', ')}`);
+      }
+    }
   }
   if (OUT) writeFileSync(OUT, JSON.stringify(table, null, 1));
 }
@@ -414,5 +509,6 @@ if (faults.length) {
   for (const f of faults) console.log(`  ✗ ${f}`);
   process.exit(1);
 }
-console.log(`all good: ${checks} checks in ${secs} s — every masher, art or swing, loses or scrapes rungs 2–5; every patient hand meets R38's floors and fights about as the blade does (${PATH_ROWS.length} paths, ${DATES} dates a rung)`);
+const mashers = PATH_ROWS.reduce((n, p) => n + 1 + (p.more?.length ?? 0), 0);
+console.log(`all good: ${checks} checks in ${secs} s — every masher (${mashers}), art or swing, loses or scrapes rungs 2–5; every patient hand meets R38's floors and fights about as the blade does (${PATH_ROWS.length} paths, ${DATES} dates a rung)`);
 process.exit(0);

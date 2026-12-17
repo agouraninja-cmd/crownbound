@@ -93,18 +93,44 @@ function lookFor(alt, out) {
 
 const SKY_RADIUS = 400;
 
-// The sun, moon and stars are painted straight after the dome and before any
-// land (renderOrder, no depth, and NOT flagged transparent — that would send
-// them to the late pass, on top of the hills). So the land and the clouds
-// simply cover them: the sun sinks behind the mountains for free.
-const HEAVENLY = { blending: THREE.AdditiveBlending, transparent: false, depthTest: false, depthWrite: false, fog: false };
+// The dome, and the sun, moon and stars after it, are painted where nothing
+// else stands: AFTER every solid thing, at the far plane, depth-tested. Each is
+// flagged transparent (three draws the transparent things after every opaque
+// one, by renderOrder: the dome first at −10, the heavens next at −9, then the
+// truly transparent things at 0 and over, as before) and its vertex shader sets
+// it at the far plane (FAR below: no depth is greater), so a pixel the land, a
+// house or a cloud has already taken refuses it. The land and the clouds still
+// cover them (the sun sinks behind the mountains for free), and the picture is
+// the one painting them first gave, byte for byte (but where the land meets
+// the far plane, 1000 off, and its last sliver lies at the far plane's own
+// depth: a handful of pixels there are the sky's); and the dome's colour is no
+// longer worked out, and graded (grade.js), under every pixel the land then
+// covers (RULINGS R43, WEIGHT: in SwiftShader, 30 frames each alternated in one
+// page with the sky put back first, by day the Martia Strip's north end is 38
+// ms the lighter, its South Gate 40, the Strip's south end 22; at night 18 to
+// 37; the pictures of every street byte-identical by day and at night). All
+// that is drawn before them must write depth, unblended (martia-look.node.mjs
+// checks the world's); nothing below renderOrder −10 may come before them in
+// the late list, and no Group may take a renderOrder below 0. The dome writes
+// as an opaque thing does (NoBlending); the heavens add their light to it.
+function FAR(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <logdepthbuf_vertex>',
+      '#include <logdepthbuf_vertex>\n\tgl_Position.z = gl_Position.w; // (at the far plane: behind all that is drawn)'
+    );
+  };
+  material.customProgramCacheKey = () => 'sky-far';
+  return material;
+}
+const HEAVENLY = { blending: THREE.AdditiveBlending, transparent: true, depthTest: true, depthWrite: false, fog: false };
 function heavenly(obj) {
   obj.renderOrder = -9;
   obj.frustumCulled = false;
   return obj;
 }
 function heavenlySprite(map, size) {
-  const sprite = heavenly(new THREE.Sprite(new THREE.SpriteMaterial({ map, ...HEAVENLY })));
+  const sprite = heavenly(new THREE.Sprite(FAR(new THREE.SpriteMaterial({ map, ...HEAVENLY }))));
   sprite.scale.set(size, size, 1);
   return sprite;
 }
@@ -123,9 +149,9 @@ function buildDome() {
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const mesh = new THREE.Mesh(
     geo,
-    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false })
+    FAR(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: true, transparent: true, blending: THREE.NoBlending }))
   );
-  mesh.renderOrder = -10; // painted first, everything else lands on top
+  mesh.renderOrder = -10; // first of the late pass: under the heavens, where nothing else stands (see HEAVENLY above)
   mesh.frustumCulled = false;
 
   const c = new THREE.Color();
@@ -176,7 +202,7 @@ function buildStars() {
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const stars = heavenly(
-    new THREE.Points(geo, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, ...HEAVENLY }))
+    new THREE.Points(geo, FAR(new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, ...HEAVENLY })))
   );
   stars.name = 'stars';
   stars.visible = false;

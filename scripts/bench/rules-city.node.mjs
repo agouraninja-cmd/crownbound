@@ -170,6 +170,20 @@ not('nobody is hurt (gap2-2)', 'nobody is hurt');
 not('friendly bouts are free (gap2-2)', 'are free, as many as you like');
 has('a touch costs no health', `first to ${CLUB.NUMBERS.touches} touches, and a touch costs no health`);
 has('he turns a blow or a spell aside (gap1-1)', 'From the front he turns any other blow or spell aside');
+// (RULINGS R46 (b)) …and, as Sir Corwin says it, that a blow or spell he parries does nothing to him; (R46) only a plain
+// swing of a keen blade wears through his guard, never an art (club.js onHit) — each sentence within 118 letters
+{
+  const RING = [
+    'From the front he turns any other blow or spell aside, and a blow or spell he parries does nothing to him.',
+    'A blow from behind always counts.',
+    'Now and then a plain swing of a keen blade of good metal gets through his guard; an art never does.',
+  ];
+  for (const s of RING) has(`“${s.slice(0, 60)}…” (R46)`, s);
+  const long = RING.map((s) => [s, checkLine(s)]).filter(([, f]) => f.length);
+  ok('…each within 118 letters, plain words (R46)', long.length === 0, long.map(([s, f]) => `${f.join('; ')}: “${s}”`).join(' | '));
+  not('a keen blade gets through, any blow of it (R46)', 'now and then a keen blade of good metal gets');
+  ok('…as the club says it (CHALLENGE.rules)', CLUB.CHALLENGE.rules.some((l) => /spell/i.test(l) && /parr/i.test(l) && /does nothing to him/.test(l)) && CLUB.CHALLENGE.rules.some((l) => /plain swing/.test(l) && /through his guard/.test(l) && /An art never does/.test(l)));
+}
 has('what the ring allows (gap1-1)', 'The ring allows steel and spells only: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.');
 ok('…as the club says it', CLUB.CHALLENGE.rules.some((l) => /^Steel and spells in the ring\. No engines, snares or fire pots/.test(l)));
 {
@@ -198,7 +212,7 @@ not('armor is dented by every blow it takes (gap2-4)', 'every blow it takes');
   const guide = read('scripts/build-guide.py');
   ok('the guide calls it “the one rule” (rules-7)', guide.includes('**The one rule** still holds') && guide.includes(".replace('the sacred rule', 'the one rule')") && (guide.match(/sacred/gi) ?? []).length === 1);
   ok('the guide’s lively waiter is cheerful and funny (owner-12)', guide.includes(': a cheerful, funny waiter jokes') && !guide.includes('quick, funny waiter'));
-  ok('the guide’s ring says what How to Play says (gap2-2, gap1-1, economy-3)', ['a touch costs no health', 'turns any other blow or spell aside', 'The ring allows **steel and spells only**: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.', 'as much again while the city’s purse for the day lasts', '**cost no coins**, as many as you like, but they wear your gear like real fights'].every((x) => guide.includes(x)) && !/nobody is hurt|are free, as many as you like/.test(guide));
+  ok('the guide’s ring says what How to Play says (gap2-2, gap1-1, economy-3)', ['a touch costs no health', 'turns any other blow or spell aside', 'a blow or spell he parries does nothing to him', 'an art never does', 'The ring allows **steel and spells only**: no engines, snares, fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or body.', 'as much again while the city’s purse for the day lasts', '**cost no coins**, as many as you like, but they wear your gear like real fights'].every((x) => guide.includes(x)) && !/nobody is hurt|are free, as many as you like/.test(guide));
   ok('the guide’s wear lines are How to Play’s (gap2-4)', guide.includes('every swing of it that lands on a rat, a foe or a knight in the ring dulls it a little, parried or not') && guide.includes('a rat’s bite does not dent it') && !guide.includes('every blow it takes'));
   const { placeKind } = await import(U('src/ui/placeIcons.js'));
   const wrong = ['massage', 'Massage therapist', 'Massachusetts Ave', 'biomass plant', 'Amass gallery', 'Christmas market'].filter((w) => placeKind(w) === 'candle');

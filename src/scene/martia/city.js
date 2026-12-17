@@ -82,8 +82,8 @@ import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight
 //   · a FAR mesh a district of two blocks or more: the heads of all its blocks again (the kits map §5.3, "the big
 //     faces again"), drawn INSTEAD of the blocks' own meshes while every block of the district is head-only — the
 //     same faces, so the change cannot be seen; one call for a district where there were up to ten.
-//   The fabric, far and paving meshes draw first of the opaque things (renderOrder −1, after the sky's lower
-//   orders): the land under the paving and what stands beyond the walls then fail the depth test, not the shader.
+//   The fabric, far and paving meshes draw first of the opaque things (renderOrder −1; the sky is drawn after them
+//   all, sky.js): the land under the paving and what stands beyond the walls then fail the depth test, not the shader.
 //   · THE LAMPLIGHT after dark (review finding merge-1, RULINGS R43; lamplight.js): main's night is dark (sky.js:
 //     the fill 0.08), and the streets lie in their houses' shadow, so the city's own lamps light them — as painted
 //     light, no light added: a light map of the city, painted once as it is built from every lantern of the panes
@@ -1379,10 +1379,11 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     }
   }
 
-  // THE CITY DRAWS BEFORE THE LAND: the fabric, the far meshes and the paving go first of the opaque things (after
-  // the sky's, which are lower still), so the terrain under the paving and whatever stands beyond the walls fail
-  // the depth test instead of being shaded and then covered. Set on each mesh, never on a group (a group's order
-  // would put the city before the sky's dome, which is drawn without a depth test).
+  // THE CITY DRAWS BEFORE THE LAND: the fabric, the far meshes and the paving go first of the opaque things, so the
+  // terrain under the paving and whatever stands beyond the walls fail the depth test instead of being shaded and
+  // then covered. Set on each mesh, never on a group (a group's order comes before every mesh's own: a group below
+  // 0 would put its transparent things before the sky's dome, which sky.js draws first of the late, transparent
+  // list and unblended, and the dome would paint over them).
   for (const m of meshes) if (m.material === FABRIC || m.material === PAVING) m.renderOrder = -1;
   lampCity(root); // (the lamplight, merge-1: the dressing's folds and every material of the city's built so far)
 

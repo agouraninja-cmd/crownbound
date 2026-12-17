@@ -2,7 +2,7 @@
 // Owner: CITY · PLAN (built to docs/martia/briefs/city-shapes.md, which PLAN, FACES and ASSEMBLE agree on). It is NOT
 // in the first load (RULINGS R43, group LOAD): it comes with the lazy city (src/martia/entry.js re-exports PLAN), and
 // with the lazy city parts of the Map and of How to Play. Everything below is worked out once, as the module loads
-// (about 13 ms). A first-load file that prints a site's name keeps its own copy, held to SITES by its bench (the Map's
+// (about 20 ms). A first-load file that prints a site's name keeps its own copy, held to SITES by its bench (the Map's
 // realm note: map-martia.node.mjs; How to Play's Roads paragraph: rules-city.node.mjs).
 //
 // Everything here is in MAP numbers: x east, z south (north is -z), about the Foregate's yard; realm.js's

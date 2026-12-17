@@ -89,7 +89,7 @@ const C = {
   pear: 0xb9b24a,
   plum: 0x5a2d5e,
   coals: 0xd8642a,
-  corn: 0xe8c040,
+  parsnip: 0xe3d3a8, // (a pale cream root)
   rope: 0xc8a86a,
   straw: 0xc9a65a,
   leather: 0x7a4a2a,
@@ -254,10 +254,10 @@ function goods(s, P, ware, rng) {
       for (const v of along(3)) for (let k = 0; k < 3; k++) cyl(s, P, cu, v, 0.22, top + k * 0.1, top + k * 0.1 + 0.09, 9, C.straw, 1 - k * 0.04);
       for (const y of shelf) for (const v of along(5)) ball(s, P, su, y + 0.07, v, 0.08, 0xefe6d2);
       break;
-    case 'corn':
+    case 'parsnips':
       for (const v of along(2)) {
         cyl(s, P, cu, v * 0.7, 0.26, top, top + 0.2, 8, C.straw);
-        for (let j = 0; j < 5; j++) log(s, P, cu - 0.12 + (j % 3) * 0.12, top + 0.24 + (j > 2 ? 0.08 : 0), v * 0.7, 0.05, 0.28, 5, C.corn);
+        for (let j = 0; j < 5; j++) log(s, P, cu - 0.12 + (j % 3) * 0.12, top + 0.24 + (j > 2 ? 0.08 : 0), v * 0.7, 0.05, 0.28, 5, C.parsnip);
       }
       for (const y of shelf) for (const v of along(3)) cyl(s, P, su, v, 0.14, y, y + 0.3, 6, C.sack);
       break;

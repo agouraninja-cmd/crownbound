@@ -19,6 +19,9 @@
 //                look 'duel-1') in the ring, the first line said; Sir Corwin's ask for the stake lights no reply (R43,
 //                review 4-2); set off the floor (the stair foot) and stepped: cut
 //                short — the stake back (20, in the save), `open` gone, the day's try used, no duelist left
+//   club-refusal an artificer Knight with the Caltrops on key 1, in a ladder bout at no stake: the key pressed (a real
+//                key): the ring's refusal said (BOUT.refusal, the line that names every kind it refuses: RULINGS R44),
+//                nothing laid, no cooldown begun, no touch to him
 // Every scenario: the city built by the respawn at the Foregate (as city.mjs begins), the clock pinned with
 // window.__game.martia.setClock (the runner's rule 3), quiet (no show bout: rule 5). A talk is walked by clicking the
 // talk box's own buttons and line, never by timing; the place he stands is set and stepped by hand inside one evaluate
@@ -282,9 +285,44 @@ async function duel(t) {
   await g(() => window.__game.martia.setClock(null) ?? true);
 }
 
+// ---------------------------------------------------------------- club-refusal (an engine pressed in a bout)
+async function refusal(t) {
+  const { g, want } = t;
+  const training = { mentor: 'gervase', since: '2026-06-01', title: 'artificer', learned: { crossbow: '2026-06-01', caltrops: '2026-06-01' }, keys: ['caltrops', 'crossbow', null, null, null, null] };
+  if (!(await begin(t, { rank: 'Knight', coins: 20, training, martia: { club: { member: true } } }))) return;
+  await g(() => {
+    window.__game.martia.ctx.moveTo(window.__club.site().marks.down);
+    window.__club.steps(30);
+    return true;
+  });
+  const at = await g(() => window.__club.standAt('challenge'));
+  want(at.near === 'challenge', `by Sir Corwin E would do ${at.near}`);
+  await pressE(t, [0, 0]); // the ladder, at no stake
+  await g(() => window.__club.steps(90) ?? true); // (the fade, by hand)
+  const on = await t.until(() => window.__club.d().state().bout?.phase === 'on' && window.__game.player.isEnabled(), null, 8000);
+  want(on, `the bout never began, or his keys never came back: ${say(await g(() => window.__club.d().state().bout?.phase ?? null))}`);
+  await t.page.keyboard.press('Digit1');
+  const told = await t.until((line) => (window.__seen?.toasts ?? []).some((x) => String(x).includes(line)), D.BOUT.refusal, 4000);
+  want(told, `the Caltrops on key 1 in the ring: the refusal was not said (toasts: ${await t.toasts()})`);
+  const after = await g(() => {
+    const b = window.__club.d().state().bout;
+    const a = window.__game.ascent.arts.state();
+    return { phase: b?.phase ?? null, me: b?.me ?? null, foe: b?.foe ?? null, zones: a.zones, cooling: a.cooling.caltrops ?? 0 };
+  });
+  // (the page's own loop runs the bout on between two evaluates: his foe may score meanwhile, he may not)
+  want(after.me === 0 && after.zones === 0 && after.cooling === 0, `after the refused Caltrops (nothing laid, no cooldown begun, nothing scored): ${say(after)}`);
+  await g(() => {
+    const m = window.__club.site().marks.down;
+    window.__game.player.respawn(m.x, m.z);
+    window.__club.steps(30);
+    return window.__game.martia.setClock(null) ?? true;
+  });
+}
+
 export const scenarios = {
   club: bar,
   'club-door': door,
   'club-hush': hush,
   'club-duel': duel,
+  'club-refusal': refusal,
 };

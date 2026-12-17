@@ -238,8 +238,9 @@ export function cityRulesHtml() {
       <p class="muted"><b>The ring.</b> The ${NUMBER[K.knights] ?? K.knights} knights fight bouts in their ring:
       first to ${K.touches} touches, and a touch costs no health. A bout needs ${K.stamina} stamina. Watch for his blow: step
       back out of his reach, or roll clear (double-tap a direction), then go in and swing in the moment after it, hit or
-      miss. From the front he turns any other blow or spell aside (now and then a keen blade of good metal gets
-      through), but a blow from behind always counts. The ring allows steel and spells only: no engines, snares,
+      miss. From the front he turns any other blow or spell aside, and a blow or spell he parries does nothing to him.
+      A blow from behind always counts. Now and then a plain swing of a keen blade of good metal gets through his
+      guard; an art never does. The ring allows steel and spells only: no engines, snares,
       fire pots or groves, and no flying off, vanishing, changing shape, false selves, or taking over his mind or
       body. The ladder is the knights in
       turn, ${K.rungs} rungs: ${NUMBER[K.perDay] ?? K.perDay} ladder bout a day against the next, at a stake of

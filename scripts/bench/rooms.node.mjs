@@ -539,7 +539,7 @@ for (const e of rooms) {
   const fy = topAt(room, room.doors[0].inside.mx, room.doors[0].inside.mz, 0.7);
   check(fy !== null && Math.abs(fy - 0.05) < 0.002, `${room.id}: the floor he sees is at ${fy?.toFixed(3)}, not 0.05`);
   const m = room.furn.children[0].material;
-  check(m.polygonOffset && m.polygonOffsetFactor === -2 && m.polygonOffsetUnits === -2, `${room.id}: the room material has no polygonOffset(-2, -2)`);
+  check(m.polygonOffset && m.polygonOffsetFactor === 0 && m.polygonOffsetUnits === -2, `${room.id}: the room material has no polygonOffset(0, -2) (units only, no factor: review finding 5-8)`);
   // nothing the room wrote stands off the ground but a lintel
   for (const c of kit.store.colliders) check(c.y0 === undefined || (c.y0 === 2.2 && c.y1 === 6), 'a collider stands off the ground and is not a lintel');
 }

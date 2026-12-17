@@ -36,7 +36,10 @@
 //     screen lifts (the glue's LIFT_AFTER and ui.css's #fade read from their files), the duelist on guard — no
 //     step in, no windup, a touch then scores nothing; AN ART PARRIED AS A SWING (R43 gap1-1): no throw from a
 //     parried art nor from the later pieces of its cast, a new cast on it stunned scoring; the Spark masher (a
-//     wand, rooted) loses or scrapes rungs 2–5; only steel counts toward the blade's N (a parried spell does not);
+//     wand, rooted) loses or scrapes rungs 2–5; only his PLAIN SWING counts toward the blade's N (a parried spell
+//     does not: R43; nor, since R46, a parried art of his blade — the Lunge, Flash Step, Blade Storm, Whirlwind…);
+//     HIS BLOW FROM HIS SIDE (R44, the CLUB2 checker): an art of his is judged front or behind from where he stands,
+//     not from the point it strikes (a Thorn Spear from under it, Binding Vines' seeds a hair past it or at its back);
 //   · THE DUEL BY A HUMAN HAND (R38; PEOPLE): the club's own friendly bouts fought by scripts/bench/duel-hand.mjs
 //     (the real player.js by keys, a double tap and F; he sees the duelist 0, 120, 200 or 250 ms late; no block in
 //     the game) on every rung over three dates: rungs 1–3 won every time at 250 ms, rung 4 most times, rung 5 at
@@ -150,8 +153,43 @@ const mapOf = (p) => {
   want(CLUB.welcomeFor?.(2) === W.knight && CLUB.welcomeFor?.(3) === W.lord && CLUB.welcomeFor?.(4) === W.king && CLUB.welcomeFor?.(5) === W.king, 'welcomeFor does not pick each rank its own words');
   // (RULINGS R43, review gap1-1) the ring's words say what it allows: steel and spells, no engines; and that a spell
   // is parried as a blow is; (gap2-2) friendly bouts cost no coins and the words never say they are free of all cost
-  for (const l of [BOUT.refusal, CHALLENGE.rules.join(' ')]) want(/steel and spells/i.test(l) && /engines/i.test(l) && !/hands and steel/i.test(l), `the ring's words do not say what it allows: “${l}”`);
+  want(/steel and spells/i.test(CHALLENGE.rules.join(' ')) && ![BOUT.refusal, ...CHALLENGE.rules].some((l) => /hands and steel/i.test(l)), `the ring's rules do not say what it allows: ${js(CHALLENGE.rules)}`);
   want(CHALLENGE.rules.some((l) => /spell/i.test(l) && /parr/i.test(l)), 'the rules do not say a spell is parried as a blow is');
+  // (RULINGS R44 (a)) …and that a blow or spell he parries does nothing to him (no stun: foes.js sparHit)
+  want(CHALLENGE.rules.some((l) => /spell/i.test(l) && /parr/i.test(l) && /does nothing/i.test(l)), 'the rules do not say a parried blow or spell does nothing to him');
+  // (RULINGS R44 (b)) the ring's refusal (said when it refuses an art) and the rules name EVERY kind of art the ring
+  // refuses, as How to Play does (src/ui/rulesCity.js): an ENGINE or a RINGLESS piece of src/combat/arts.js (its two
+  // sets read from its source), or a bolt that leaves a zone burning (arts.js isEngine), for every art of paths.js.
+  // A new refused art, or a piece added to either set, fails here until both lines (and SAID) name it.
+  {
+    const src = readFileSync(path.join(ROOT, 'src/combat/arts.js'), 'utf8');
+    const setOf = (n) => new Set([...(src.match(new RegExp(`const ${n} = new Set\\(\\[([^\\]]*)\\]`))?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    const ENGINES = setOf('ENGINES');
+    const RINGLESS = setOf('RINGLESS');
+    const refused = PATHS.ARTS.filter((a) => a.does?.some((p) => ENGINES.has(p.kind) || RINGLESS.has(p.kind) || p.burst?.zone !== undefined));
+    // each refused art by the words that name its kind (the words How to Play uses, or the art's own name)
+    const SAID = {
+      springald: /\bengines?\b/i, snare: /\bsnares?\b/i, caltrops: /\bsnares?\b/i, firepot: /\bfire pots?\b/i, grove: /\bgroves?\b/i,
+      doubles: /\bfalse selves\b/i, flight: /\b(flight|flying)\b/i, shadowstep: /\bvanishing\b/i, shapeshift: /\b(new shapes?|changing shape)\b/i,
+      dominate: /\bmind\b/i, bodyswitch: /\bbody\b/i,
+    };
+    const ringRules = CHALLENGE.rules.filter((l) => /engines|false selves|vanishing|changing shape|his mind/i.test(l)).join(' ');
+    for (const [what, line] of [['the ring’s refusal', BOUT.refusal], ['the ring’s rules', ringRules]]) {
+      const unsaid = refused.filter((a) => !SAID[a.id] || !SAID[a.id].test(line));
+      want(ENGINES.size >= 3 && RINGLESS.size >= 6 && refused.length >= 11 && unsaid.length === 0, `${what} does not name every art the ring refuses (${refused.length}: arts.js ENGINES ${[...ENGINES]}, RINGLESS ${[...RINGLESS]}): not ${unsaid.map((a) => `${a.name} (${a.id})`).join(', ')} — “${line}”`);
+    }
+  }
+  // (RULINGS R44 (c)) the smith's word when a blade is asked to be put by (src/martia/data/smith.js why.blade) agrees
+  // with the Character page, which lists a blade he owns but does not wear under "Put by" (src/ui/character.js): a
+  // blade IS put by — when another of his is worn in its place (state.js putByGear refuses a blade alone, 'blade';
+  // wearGear puts the one worn by). It never says a blade is never put by.
+  {
+    const { DATA: SMITHY } = await import('../../src/martia/data/smith.js');
+    const line = SMITHY.told.why.blade;
+    const charPage = readFileSync(path.join(ROOT, 'src/ui/character.js'), 'utf8');
+    want(/rows\.push\(\['Put by', kept/.test(charPage), 'the Character page no longer lists the gear he does not wear under “Put by” (re-read why.blade against it)');
+    want(checkLine(line).length === 0 && /\bput by\b/i.test(line) && /\bwear another\b/i.test(line) && !/\bnever put by\b/i.test(line), `the smith's why.blade says a blade is never put by, or not how it is: “${line}”`);
+  }
   const friendlyWords = [CHALLENGE.doneToday, ...CHALLENGE.rules];
   want(friendlyWords.every((l) => !/\bfree\b/i.test(l)) && /no coins/i.test(CHALLENGE.doneToday) && /gear/i.test(CHALLENGE.doneToday) && CHALLENGE.rules.some((l) => /gear/i.test(l) && /parried/i.test(l) && /blade/i.test(l) && /armor/i.test(l)), `the friendly bouts' words: “${CHALLENGE.doneToday}” / ${js(CHALLENGE.rules)} (no coins, but the gear wears: a parried blow dulls the blade, his blows dent the armor)`);
   // (RULINGS R43, review economy-3) the stake's two other asks: the purse spent (a ribbon, no more) and part spent
@@ -1009,9 +1047,14 @@ want(LIFT > 0 && LIFT < 1 && FADE_UP > 0 && FADE_UP < 2, `the lift could not be 
 
 // ---------------------------------------------------------------- an art is parried as a swing is (R43, gap1-1)
 // foes.js sparHit: an art it parries (from its front, neither open nor stunned) throws it back no more than a parried
-// swing does, and nor does any later piece of that same cast (its token), stunned by it or not; an art that scores
-// (a new cast while it is stunned) throws it as before. And a wizard who never moves and throws Spark whenever he
-// may (F with a wand in hand) loses or scrapes rungs 2–5, as the plain masher does (R37).
+// swing does, and nor does any later piece of that same cast (its token); and (RULINGS R44 (a)) a parried art does
+// NOTHING else to it either: no stun (Force Push, a stone of the Unseen Hand), no slow (Frost Shard), so a Spark after
+// them is parried too. A Shout (no damage, no knock of its own) moves it not at all, from the front or behind, as it
+// moves no militiaman on the road. A stun that LANDED still opens it (DESIGN §6: stunned counts as open): an art that
+// scores in its opening stuns it, and a new cast while it reels scores. And a wizard who never moves and throws Spark
+// whenever he may (F with a wand in hand) loses or scrapes rungs 2–5, as the plain masher does (R37) — and so does
+// one who casts whichever STUNNING art is ready (Force Push, Chain Lightning, Tempest, Frost Shard, Wild Bolt), else
+// the Spark: the CLUB checker's masher that won rungs 1–3 outright through parried stuns (R44 (a)).
 {
   ctx.moveTo(M.down);
   await run(0.3);
@@ -1022,57 +1065,167 @@ want(LIFT > 0 && LIFT < 1 && FADE_UP > 0 && FADE_UP < 2, `the lift could not be 
   const f = duelist();
   const tok = (id) => ({ art: id ? PATHS.artById(id) : null, focus: false, worn: false });
   const front = () => ({ x: f.x + Math.sin(f.facing) * 1.5, z: f.z + Math.cos(f.facing) * 1.5 });
-  const blowAt = (damage, fx, t) => {
+  const behind = () => ({ x: f.x - Math.sin(f.facing) * 1.5, z: f.z - Math.cos(f.facing) * 1.5 });
+  const blowAt = (damage, fx, t, from = front) => {
     f.kbX = 0;
     f.kbZ = 0;
-    const p = front();
+    const p = from();
     const landed = f.target.hit(damage, p.x, p.z, fx, t);
-    return { landed, kb: Math.hypot(f.kbX, f.kbZ), stun: f.stun };
+    return { landed, kb: Math.hypot(f.kbX, f.kbZ), stun: f.stun, slow: f.slowT };
   };
   f.openLeft = 0;
   f.stun = 0;
+  f.slowT = 0;
+  f.slowK = 1;
   f.guardLeft = 0;
+  // (each art's fx as paths.js gives it)
   const swing = blowAt(1, { knock: 3 }, tok(null));
-  const grasp = tok('grasp'); // (three stones a cast, each knock 4 and stun 0.4: paths.js)
+  const grasp = tok('grasp'); // (three stones a cast, each knock 4 and stun 0.4)
   const first = blowAt(3.2, { knock: 4, stun: 0.4 }, grasp);
-  const second = blowAt(3.2, { knock: 4, stun: 0.4 }, grasp); // (the next stone of the same cast: it is stunned now)
+  const second = blowAt(3.2, { knock: 4, stun: 0.4 }, grasp); // (the next stone of the same cast)
+  const push = blowAt(2.5, { knock: 9, stun: 1 }, tok('push')); // (Force Push: thrown back and stunned, were it to land)
+  const frost = blowAt(3.5, { slow: { k: 0.5, t: 4 } }, tok('frost')); // (Frost Shard: slowed 4 s, were it to land)
+  const spark = blowAt(2.2, {}, tok('spark')); // (a new cast after all of them: it is not stunned, so it is parried too)
+  const shout = blowAt(0, { fear: 4.5 }, tok('shout')); // (the Commanding Shout: no damage, no knock of its own)
+  const shoutBack = blowAt(0, { fear: 4.5 }, tok('shout'), behind);
   const b = club.state().bout;
-  const spark = blowAt(2.2, {}, tok('spark')); // (a new cast while it is stunned: open — it scores, and throws it)
+  // a stun that LANDS still opens it: struck in its opening, a stone scores and stuns it (the bench's own long stun,
+  // so that it outlasts the guard the touch brings); once the guard is over, a new cast while it reels scores
+  f.openLeft = 1;
+  const landed = blowAt(3.2, { knock: 4, stun: 3 }, tok('grasp'));
+  const b1 = club.state().bout;
+  await run(NUMBERS.untouchable + 0.1);
+  const reeling = f.stun;
+  const sparkReel = blowAt(2.2, {}, tok('spark'));
   const b2 = club.state().bout;
   want(swing.landed && swing.kb === 0, `a parried swing threw it ${swing.kb}`);
-  want(first.landed && first.kb === 0 && first.stun > 0, `a parried art threw it ${first.kb.toFixed(2)} (stun ${first.stun})`);
-  want(second.landed && second.kb === 0, `the next stone of a parried cast, it stunned, threw it ${second.kb.toFixed(2)}`);
-  want(b && b.me === 0 && b2 && b2.me === 1 && spark.kb > 0, `the parried art scored (${b?.me}), or a new cast on it stunned did not (${b2?.me}, thrown ${spark.kb.toFixed(2)})`);
+  want(first.landed && first.kb === 0 && first.stun === 0, `a parried art threw it ${first.kb.toFixed(2)} or stunned it (${first.stun}): R44, a parried art does nothing`);
+  want(second.landed && second.kb === 0 && second.stun === 0, `the next stone of a parried cast threw it ${second.kb.toFixed(2)} or stunned it (${second.stun})`);
+  want(push.landed && push.kb === 0 && push.stun === 0, `a parried Force Push threw it ${push.kb.toFixed(2)} or stunned it (${push.stun})`);
+  want(frost.landed && frost.kb === 0 && frost.slow === 0 && f.slowK === 1, `a parried Frost Shard slowed it (${frost.slow} s)`);
+  want(spark.landed && spark.kb === 0 && b && b.me === 0, `after the parried arts a Spark from its front scored (${b?.me}) or threw it ${spark.kb.toFixed(2)}`);
+  want(shout.kb === 0 && shoutBack.kb === 0, `a Shout threw it ${shout.kb.toFixed(2)} from its front, ${shoutBack.kb.toFixed(2)} from behind (no damage and no knock of its own: it moves no militiaman either)`);
+  want(landed.landed && landed.kb > 0 && landed.stun > 0 && b1 && b1.me === 1, `an art in its opening did not score (${b1?.me}), throw it (${landed.kb.toFixed(2)}) or stun it (${landed.stun})`);
+  want(reeling > 0 && sparkReel.kb > 0 && b2 && b2.me === 2, `a new cast while it reeled from a stun that landed did not score (${b2?.me}; stun ${reeling.toFixed(2)}, thrown ${sparkReel.kb.toFixed(2)}): stunned counts as open`);
   club.abort('bench');
   await run(0.2);
+  const hows = evs(club.state().last).filter((e) => /^(me|foe):/.test(e)); // (its touches, not its parries)
+  want(js(hows) === js(['me:open', 'me:stunned']), `the parried arts' bout's touches: ${js(hows)} (want one in its opening, one while it reeled)`);
   player.ghost = false;
-  // the Spark masher: a wand in hand, rooted where the bout set him, F (the Spark) whenever he may, open or not
-  setTraining('wizard', { firebolt: 'x' });
-  st.training.focus = 'wand';
-  S.commit('training');
-  const spm = [];
-  for (let r = 2; r <= 5; r++) {
-    arts.reset();
-    command('duel', r);
-    await untilOn();
-    let L = null;
-    await run(90, () => {
-      const g = duelist();
-      const bb = club.state().bout;
-      if (!g || !bb) return false;
-      look(g.x, g.z);
-      if (arts.refusal(PATHS.artById('spark')) === '') arts.attack();
-      return undefined;
-    });
-    await run(0.1);
-    L = club.state().last;
-    spm.push(`${r}:${L.result} ${L.me}-${L.foe}`);
-    want(L.result === 'loss' || (L.result === 'win' && L.foe >= 2), `the Spark masher at rung ${r} won ${L.me}–${L.foe} (R37, R43: he must lose or scrape it): ${js(evs(L))}`);
+  // two mashers, rooted where the bout set him (a wand in hand, F the Spark), at rungs 2–5: each must lose or scrape
+  //   the Spark masher: F whenever he may, open or not (R43 gap1-1)
+  //   the stunning masher: whichever of Force Push, Chain Lightning, Tempest, Frost Shard, Wild Bolt is ready, else
+  //   the Spark (the CLUB checker's; it won rungs 1–3 outright while a parried art still stunned it: R44 (a))
+  const STUNNERS = ['push', 'chain', 'tempest', 'frost', 'wild'];
+  const mash = {};
+  for (const [name, learned, ids] of [['Spark', { firebolt: 'x' }, []], ['stunning', Object.fromEntries(STUNNERS.map((id) => [id, 'x'])), STUNNERS]]) {
+    setTraining('wizard', learned);
+    st.training.focus = 'wand';
+    S.commit('training');
+    mash[name] = [];
+    for (let r = 2; r <= 5; r++) {
+      arts.reset();
+      command('duel', r);
+      await untilOn();
+      let casts = 0;
+      await run(90, () => {
+        const g = duelist();
+        const bb = club.state().bout;
+        if (!g || !bb) return false;
+        look(g.x, g.z);
+        for (const id of ids) {
+          if (arts.refusal(PATHS.artById(id)) === '' && arts.cast(PATHS.artById(id))) {
+            casts += 1;
+            return undefined;
+          }
+        }
+        if (arts.refusal(PATHS.artById('spark')) === '') arts.attack();
+        return undefined;
+      });
+      await run(0.1);
+      const L = club.state().last;
+      mash[name].push(`${r}:${L.result} ${L.me}-${L.foe}${ids.length ? ` (${casts} casts)` : ''}`);
+      if (ids.length) want(casts >= 3, `the stunning masher at rung ${r} cast ${casts} of its arts: the bench does not fight as it says`);
+      want(L.result === 'loss' || (L.result === 'win' && L.foe >= 2), `the ${name} masher at rung ${r} won ${L.me}–${L.foe} (R37, R43, R44: he must lose or scrape it): ${js(evs(L))}`);
+    }
   }
   setTraining(null);
   if (trainingWas) st.training = trainingWas;
   arts.reset();
-  say(`an art parried as a swing: a parried swing, art and its next piece throw it 0, a new cast on it stunned scores; the Spark masher (a wand, rooted): ${spm.join(', ')}`);
+  say(`an art parried as a swing, and nothing else (R44): a parried swing, art, its next piece, a Push and a Frost Shard throw it 0, stun it 0, slow it 0, and a Spark after them is parried; a Shout moves it 0; a stun that landed opens it; the Spark masher (a wand, rooted): ${mash.Spark.join(', ')}; the stunning masher: ${mash.stunning.join(', ')}`);
+}
+
+// ---------------------------------------------------------------- his blow is from the side HE stands on
+// foes.js sparHit: his blow is judged by the side he stands on, as the ring's rule says (CHALLENGE.rules: from its
+// front, it parries), not by the point the art strikes from: a Thorn Spear stabs up under it from its very spot (the
+// Wrath of the Wood's spikes the same), and Binding Vines' seeds (or a star of Starfall) fall a hair past it, or at
+// its back as it comes on at him. Before (the CLUB2 checker's compass probe), that point decided it: a Thorn Spear
+// thrown at its face scored "from behind" at three bearings in eight and was parried from behind at five; Binding
+// Vines scored from its front at every bearing and were parried from behind at every one; and a man who kept back
+// on the patient hand's feet and threw Binding Vines and Thorn Spear whenever it stood in reach won every rung,
+// nearly always 3–0.
+{
+  ctx.moveTo(M.down);
+  await run(0.3);
+  player.ghost = true; // (its blows land on nothing: only his are tried)
+  command('duel', 1);
+  want(await untilOn(), 'a friendly bout at rung 1 did not begin (the side of his blow)');
+  await run(NUMBERS.untouchable + 0.2);
+  const f = duelist();
+  const tok = (id) => ({ art: id ? PATHS.artById(id) : null, focus: false, worn: false });
+  const stand = (bearing, side) => {
+    // it stands mid-ring facing `bearing`, quiet; he stands 1.2 off on `side` of it
+    f.x = M.ringMid.x;
+    f.z = M.ringMid.z;
+    f.facing = bearing;
+    f.openLeft = 0;
+    f.stun = 0;
+    f.guardLeft = 0;
+    f.windup = 0;
+    f.cool = 99; // (it does not wind up meanwhile)
+    const s = side === 'front' ? 1 : -1;
+    player.respawn(f.x + Math.sin(bearing) * 1.2 * s, f.z + Math.cos(bearing) * 1.2 * s);
+    return s;
+  };
+  const thorn = () => f.target.hit(9, f.x, f.z, { knock: 0 }, tok('thorn')); // (from its very spot)
+  const seeds = (s, past = 0.12) => f.target.hit(1, f.x - Math.sin(f.facing) * past * s, f.z - Math.cos(f.facing) * past * s, { root: 5 }, tok('vines')); // (a hair past it)
+  const wrong = [];
+  for (let k = 0; k < 8; k++) {
+    const bearing = (k / 8) * Math.PI * 2 - Math.PI;
+    const s = stand(bearing, 'front');
+    const me0 = club.state().bout?.me ?? 0;
+    thorn();
+    const me1 = club.state().bout?.me ?? 0;
+    seeds(s);
+    const me2 = club.state().bout?.me ?? 0;
+    seeds(s, 1.2); // (at its back, 1.2 past it: it came on as they flew)
+    const me3 = club.state().bout?.me ?? 0;
+    if (me1 > me0) wrong.push(`the spear at bearing ${k}/8`);
+    if (me2 > me1) wrong.push(`the seeds at bearing ${k}/8`);
+    if (me3 > me2) wrong.push(`the seeds at its back at bearing ${k}/8`);
+    if (me3 > me0) await run(NUMBERS.untouchable + 0.1); // (past the guard a touch brings, so the next is tried)
+  }
+  want(wrong.length === 0, `a Thorn Spear or Binding Vines from its front scored (${wrong.join('; ')}): his blow is from his side`);
+  // from behind it they score, at bearings where the compass said "front" (a Thorn Spear at 2/8 and 4/8, the seeds at 0/8)
+  const scored = [];
+  for (const [k, what] of [[2, 'thorn'], [4, 'thorn'], [0, 'seeds']]) {
+    if (!club.state().bout) break;
+    const s = stand((k / 8) * Math.PI * 2 - Math.PI, 'behind');
+    if (what === 'thorn') thorn();
+    else seeds(s);
+    scored.push(`${what}@${k}:${club.state().last && !club.state().bout ? club.state().last.me : club.state().bout.me}`);
+    await run(NUMBERS.untouchable + 0.1);
+  }
+  await run(0.2);
+  const L = club.state().last;
+  const hows = evs(L).filter((e) => /^(me|foe):/.test(e));
+  const parries = L?.parries ?? -1;
+  want(parries === 24, `of 24 blows struck from within its body or behind it while he stood in front of it, ${parries} were parried`);
+  want(scored.length === 3 && L && L.result === 'win' && L.me === 3 && js(hows) === js(['me:behind', 'me:behind', 'me:behind']), `a Thorn Spear or Binding Vines from behind it did not score (${scored.join(', ')}; ${L?.result} ${L?.me}-${L?.foe}, ${js(hows)})`);
+  if (club.state().bout) club.abort('bench');
+  await run(0.2);
+  player.ghost = false;
+  say(`his blow is from his side: a Thorn Spear and Binding Vines (a hair past it, and at its back) from its front, ${parries} parried of 24 at 8 bearings, from behind it scored (${scored.join(', ')}: ${L?.result} ${L?.me}-${L?.foe})`);
 }
 
 // ---------------------------------------------------------------- the bout's rules, in friendly bouts
@@ -1309,8 +1462,12 @@ let handNote = '';
   const firstBreak = e.indexOf('me:break');
   want(firstBreak >= 1 && e.slice(0, firstBreak).filter((x) => x === 'parried').length === 1, `with a blade of N ${N} and ${N - 2} parried before, the second parried blow did not score: ${js(e)}`);
   want(seen.captions.includes(BOUT.parryBreak), 'the parry-break line was not said');
-  // (RULINGS R43, gap1-1) only STEEL wears through his guard: a spell he throws (Wild Bolt) is parried and counts
-  // nothing toward N; a swing counts, and so does an art his blade delivers (the Lunge: a piece marked `weapon`)
+  // (RULINGS R43, gap1-1) a spell he throws (Wild Bolt) is parried and counts nothing toward N; a swing counts. And
+  // (RULINGS R46) only the PLAIN SWING counts: an art his blade delivers (the Lunge, Flash Step, Blade Storm,
+  // Whirlwind: pieces marked `weapon`) is parried and counts nothing either. Before, every parried blade art counted,
+  // and a rooted masher who cast whichever blade art was ready, else F, counted two parried arts for every parried
+  // swing: with a bronze sword (N 5) he broke through about twice a bout, a dash that slipped the duelist's blow
+  // gave him the third touch, and he won rungs 2, 4 and 5 outright (duel-paths' sword rows; CLUB3's table)
   {
     player.ghost = true;
     command('duel', 1);
@@ -1329,11 +1486,20 @@ let handNote = '';
     const afterSwing = sec().parried;
     g.target.hit(1.6, at.x, at.z, { knock: 3 }, tok('lunge'));
     const afterLunge = sec().parried;
+    const afterArts = [];
+    for (const id of ['flash', 'storm', 'whirl', 'rising', 'falling', 'edge']) {
+      g.target.hit(1.2, at.x, at.z, { knock: 2 }, tok(id));
+      afterArts.push(`${id} ${sec().parried}`);
+    }
+    g.target.hit(1, at.x, at.z, { knock: 3 }, tok(null));
+    const afterSwing2 = sec().parried;
     const bb = club.state().bout;
     club.abort('bench');
     await run(0.2);
     player.ghost = false;
-    want(afterSpell === 1 && afterSwing === 2 && afterLunge === 3 && bb && bb.me === 0, `with a blade of N ${N}, parried counted from 1: after a Wild Bolt ${afterSpell} (1), a swing ${afterSwing} (2), a Lunge ${afterLunge} (3); touches ${bb?.me}`);
+    const artsLeft = afterArts.every((x) => x.endsWith(' 2'));
+    want(PATHS.artById('lunge').does.some((p) => p.weapon) && PATHS.artById('flash').does.some((p) => p.weapon), 'the Lunge and Flash Step are no longer blows of the blade (paths.js `weapon`): the check below proves nothing');
+    want(afterSpell === 1 && afterSwing === 2 && afterLunge === 2 && artsLeft && afterSwing2 === 3 && bb && bb.me === 0, `with a blade of N ${N}, parried counted from 1: after a Wild Bolt ${afterSpell} (1), a swing ${afterSwing} (2), a Lunge ${afterLunge} (2: an art counts nothing, R46), ${afterArts.join(', ')} (each 2), a swing ${afterSwing2} (3); touches ${bb?.me} (0)`);
     sec().parried = 0;
   }
   // armor: every Mth blow on him turned

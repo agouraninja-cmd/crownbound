@@ -47,11 +47,11 @@ import { DATA, NUMBERS, RUNGS, FEINT, KNIGHTS, BAR, GOSSIP, HUSH, TEASE, TABLE, 
 //       home, stats: a rung, look: the knight's duelist, spar, chance }) — no seed; touches only, first to three;
 //       both untouchable NUMBERS.untouchable seconds from the start while the screen lifts; a touch when it is
 //       open, struck from behind or stunned; any other blow parried, a spell as a swing (foes.js sparHit: no
-//       throw), but every Nth parried blow of STEEL scores (gear's parryBreakEvery); every Mth touch on him
-//       turned by his armor (armorTurnEvery); the counters carried between bouts in the section; after any touch
-//       both untouchable NUMBERS.untouchable seconds and the duelist steps back to guard. The fifth rung breaks
-//       off one windup in four (f.feint()). Five rungs won: section.beaten = true, gear.js grantWon(state,
-//       'ladder') and ONE commit('gear').
+//       throw), but every Nth parried PLAIN SWING scores (gear's parryBreakEvery; never an art: RULINGS R46);
+//       every Mth touch on him turned by his armor (armorTurnEvery); the counters carried between bouts in the
+//       section; after any touch both untouchable NUMBERS.untouchable seconds and the duelist steps back to
+//       guard. The fifth rung breaks off one windup in four (f.feint()). Five rungs won: section.beaten = true,
+//       gear.js grantWon(state, 'ladder') and ONE commit('gear').
 //     · THE SHOW BOUT: Sir Talbot and Sir Ewart walk into the ring and spar (townfolk's chore 'spar') when he is
 //       not in it and no bout is on — never under ctx.quiet — and walk back to their places when he steps in
 //       or challenges.
@@ -87,9 +87,6 @@ export function hashOf(text) {
   }
   return h >>> 0;
 }
-// a blow of steel: the plain swing (no art) or an art with a piece his blade delivers (paths.js `weapon: true`)
-export const steelOf = (art) => !art || (art.does ?? []).some((p) => p?.weapon === true || p?.burst?.weapon === true);
-
 // the duelist's `chance` (R25): made of the date and the rung, so the same bout on the same date plays the same
 export const chanceOf = (date, rung) => hashOf(`club-duel:${date}:${rung}`);
 const fill = (text, vals) => String(text).replace(/\{([a-z]+)\}/gi, (m, k) => (vals[k] !== undefined ? String(vals[k]) : m));
@@ -691,11 +688,16 @@ export function createClub(ctx) {
     const s = sec();
     const N = parryBreakEvery(ctx.state.getState());
     // counted only while his blade tells (N > 0), and never past N: a stick or a dull blade (N 0) counting on and
-    // on would pass vet's 999 one day, and a section that fails vet is wiped whole (member, rung, beaten). Only
-    // STEEL counts toward it — a swing, or an art his blade delivers (a piece marked `weapon`): a spell he throws
-    // is parried and no more, it wears through nothing ("Your blade wears through his guard": RULINGS R43, gap1-1).
+    // on would pass vet's 999 one day, and a section that fails vet is wiped whole (member, rung, beaten). Only his
+    // PLAIN SWING counts toward it ("Your blade wears through his guard"): a spell he throws is parried and no more
+    // (RULINGS R43, gap1-1), and since RULINGS R46 so is an ART of his blade (Storm of Blades, Whirlwind, Rising Cut,
+    // Falling Cut, Wind's Edge, Lunge, Flash Step). A masher who cast whichever blade art was ready, else F, counted
+    // two parried arts for every parried swing and broke through about twice a bout with an N 5 blade (bronze,
+    // tempered steel, titanium); a dash that slipped the duelist's blow gave him the third touch, and he won rungs
+    // 2, 4 and 5 outright (duel-paths' sword rows). Counting swings only, he loses every rung; the plain swing's
+    // own count is as it was, so a man who swings at its guard scrapes as before (R37) and a patient hand is unmoved.
     // (Every blow that lands, parried or not, still wears the blade, as any fight does: arts.js blowLanded.)
-    if (N > 0 && steelOf(info.art)) {
+    if (N > 0 && !info.art) {
       s.parried = Math.min(N, (s.parried ?? 0) + 1);
       if (s.parried >= N) {
         s.parried = 0;
@@ -854,9 +856,10 @@ export function createClub(ctx) {
     refreshSpots();
   }
 
-  // the six pips (where there is a document)
+  // the six pips (where there is a document). As wide as what it holds (width: max-content): a box fixed at left 50%
+  // is otherwise held to half the screen's width, and on a 390-wide phone "You ○○○" broke onto two lines (R46).
   let pipsEl = null;
-  const CSS = `.martia-club-pips{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--parchment);color:var(--ink);border:2px solid var(--parchment-edge);border-radius:6px;padding:6px 14px;font:16px 'IM Fell English',serif;z-index:30;display:flex;gap:18px;pointer-events:none}
+  const CSS = `.martia-club-pips{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap;background:var(--parchment);color:var(--ink);border:2px solid var(--parchment-edge);border-radius:6px;padding:6px 14px;font:16px 'IM Fell English',serif;z-index:30;display:flex;gap:18px;pointer-events:none}
 .martia-club-pips[hidden]{display:none}.martia-club-pips span{margin-right:6px}.martia-club-pips i{display:inline-block;width:11px;height:11px;margin:0 2px;border-radius:50%;border:1.5px solid var(--ink-faded);vertical-align:-1px}
 .martia-club-pips i.on{background:var(--wax);border-color:var(--wax)}`;
   const hasDocument = () => typeof document !== 'undefined' && document && typeof document.createElement === 'function' && !!document.body;

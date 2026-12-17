@@ -33,8 +33,8 @@ import { mesh, bake } from '../meshUtils.js';
 //     They hang from one group 'martia-gates' at the map's anchor, turned by MARTIA.turn, drawn only while his
 //     gap to the walls is under SHOW_WITHIN (citykit.js's 190, copied: gate.js may not import it).
 //     plan       null until the city's chunk has come, then PLAN (plan.js), the very object the city is built
-//                from. The plan is the lazy chunk's since RULINGS R43 (group LOAD): its ~9 KB gzipped and its
-//                ~13 ms of working out left the first load; nothing before the city reads it (the Map's realm note
+//                from. The plan is the lazy chunk's since RULINGS R43 (group LOAD): its ~10 KB gzipped and its
+//                ~20 ms of working out left the first load; nothing before the city reads it (the Map's realm note
 //                and How to Play keep the few site names they print as copies, held to the plan by their benches)
 //     ready      a Promise of the handle — settled only once a load has built the city (never rejected)
 //     handle     null, or THE HANDLE (citykit.js makeHandle) once built

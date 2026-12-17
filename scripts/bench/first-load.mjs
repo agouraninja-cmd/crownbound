@@ -9,7 +9,7 @@
 // (RULINGS R42, re-measured by group LOAD in R43's mend). Why main and not the build before Martia (944,974 at
 // cf152f3, the old pin): main's own work since then (the five virtues, the masters, the farm, the journal) is no part
 // of Martia's share; what is over main is Martia's alone (its gear rules, its gate and door, the merge's glue).
-// THE CITY'S PLAN is not in the first load (src/scene/martia/plan.js, ~9 KB gzipped: R43 moved it behind the lazy
+// THE CITY'S PLAN is not in the first load (src/scene/martia/plan.js, ~10 KB gzipped: R43 moved it behind the lazy
 // import, with the city's chunk and the Map's and How to Play's lazy city parts): a first-load chunk that holds the
 // plan's own words fails here, and so does a build where no chunk holds them (the words would be stale).
 // Prints the totals; exits 1 if the budget is broken or the plan is in the first load.

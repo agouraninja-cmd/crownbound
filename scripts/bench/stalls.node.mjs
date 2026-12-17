@@ -215,7 +215,7 @@ const store = kit.store;
       tris += o.geometry.attributes.position.count / 3;
     }
   });
-  want(draws === 2, `the site draws ${draws} meshes (2: all it built in one, and the dials)`);
+  want(draws === 3, `the site draws ${draws} meshes (3: all it built in one but the clock tower and Clock Square's still stalls, those in one of their own — RULINGS R37 — and the dials)`);
   say(`site: ${store.colliders.length} colliders (${atPitch} stall pitches, ${store.colliders.length - atPitch} in keeps), ${store.spots.length} spots, ${store.sightBoxes.length} sight box; ${draws} meshes, ${tris} triangles`);
 }
 
@@ -959,7 +959,7 @@ const asks = [];
   group?.traverse((o) => o.isMesh && (tris += o.geometry.attributes.position.count / 3));
   const live = city.live.children.filter((o) => o.name.startsWith('martia-stalls-'));
   const liveTris = live.reduce((a, o) => a + o.geometry.drawRange.count / 3, 0);
-  say(`weight: the site ${tris} triangles in 2 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ ${DATA.figures.max}`);
+  say(`weight: the site ${tris} triangles in 3 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ ${DATA.figures.max}`);
   const FILES = ['src/scene/martia/sites/strip.js', 'src/martia/stalls.js', 'src/martia/data/stalls.js'];
   const BAD = [/addXp\s*\(/, /(grant|give|award|add|raise|bump|restore|refill)(Xp|XP|Streak|Stamina)\s*\(/, /\b(xp|streak|stamina)\s*(\+=|\+\+|-=)/i, /\.(xp|streak|stamina)\s*=[^=]/i, /Math\.random\(|Date\.now\(|setTimeout\(|setInterval\(/];
   for (const f of FILES) {

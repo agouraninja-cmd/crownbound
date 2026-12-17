@@ -57,10 +57,12 @@ import { pushOut, solidAt, firstRect, rectCorner } from './bump.js';
 //               open        from its BLOW, hit or miss, for stats.open seconds (no stats.open: never open) —
 //                           not from the end of its windup: a man who only keeps swinging into its windup is
 //                           parried, and its blow lands first (the district join, RULINGS R37: the duel's balance);
-//                           a blow or an ART it parries does not throw it back (RULINGS R43: a parried blow is no blow)
-//               fromBehind  struck from more than 100° off its facing
-//               stunned     it was stunned when the blow came (an art's stun holds it; a plain blow does not
-//                           make it flinch: a parried blow is no blow)
+//                           a blow or an ART it parries does nothing to it: no throw, no stun, no slow (RULINGS
+//                           R43, R44: a parried blow is no blow)
+//               fromBehind  struck from more than 100° off its facing — by an ART of his, from where HE stands,
+//                           not the point the art strikes from (a Thorn Spear stabs up from under it; RULINGS R44)
+//               stunned     it was stunned when the blow came (the stun of an art that LANDED holds it; a parried
+//                           art stuns nothing, and a plain blow does not make it flinch: a parried blow is no blow)
 //               art         the art's row, or null for the plain swing
 //             Its own blow (or rush) that lands on him calls onBlow() (and wear.blowTaken()) and never hurts him —
 //             but none while he is a ghost (a Flash Step in hand: player.ghost), as no blow hurts him then (R31). Fear,
@@ -403,16 +405,26 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     return true;
   }
 
-  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back (never by a blow or art it
-  // parries: below), stunned and slowed as any militiaman, never feared, rooted or burned, never made to flinch (a
-  // parried blow is no blow), and no truce is broken. A blow that carries damage tells the ring — once a swing or
-  // cast (its token), never a burn's tick (burns never reach a spar foe). Stepped back to guard, it is
-  // untouchable: the blow does not land (→ false).
+  // A blow of his on a SPAR foe (the ring): no HP moves and no cry; it is thrown back, stunned and slowed as any
+  // militiaman by a blow it does NOT parry (one it parries does nothing to it at all: below), never feared, rooted
+  // or burned, never made to flinch (a parried blow is no blow), and no truce is broken. A blow that carries damage
+  // tells the ring — once a swing or cast (its token), never a burn's tick (burns never reach a spar foe). Stepped
+  // back to guard, it is untouchable: the blow does not land (→ false).
   function sparHit(f, damage, fromX, fromZ, fx, blow) {
-    // what the blow found, before it is applied (a stun this blow brings is not one it was struck in)
+    // what the blow found, before it is applied (a stun this blow brings is not one it was struck in). His blow is
+    // from the side HE stands on, as the ring's rule says (data/club.js: from its front, it parries; behind it, it
+    // is touched). His swing comes from where he stands; an ART of his strikes from a point of its own, and that point
+    // has no say: a Thorn Spear stabs up under it from its very spot, a star of Starfall or the burst of Binding
+    // Vines' seeds may fall at its back as it comes on at him. Before, that point decided it: a Thorn Spear thrown at
+    // its face scored "from behind" or was parried by the way it faced, and a man who kept back and threw Binding
+    // Vines at it from its front won every rung, nearly always 3–0 (the CLUB2 checker's kiter). (Every blow on it is
+    // his: no ally seeks it and the ring refuses a body taken; another's is judged where it comes from, as before.)
+    const his = !!blow?.art && (fx.by ?? 'player') === 'player';
+    const sideX = his ? player.pos.x : fromX;
+    const sideZ = his ? player.pos.z : fromZ;
     const info = {
       open: isOpen(f),
-      fromBehind: facingOff(Math.atan2(fromX - f.x, fromZ - f.z), f.facing) > BEHIND,
+      fromBehind: facingOff(Math.atan2(sideX - f.x, sideZ - f.z), f.facing) > BEHIND,
       stunned: f.stun > 0,
       art: blow?.art ?? null,
     };
@@ -427,17 +439,23 @@ export function createFoes({ scene, player, colliders, groundAt, hooks, cityGap 
     // join's check, RULINGS R37). An ART is parried as a swing is (RULINGS R43, review gap1-1: a wizard who never
     // moved and threw Spark whenever he might won rungs 1–4 36–0 untouched, each parried bolt throwing it back), and
     // every later piece of a cast it parried is parried too (a stone of the Unseen Hand, a cut of the Whirlwind).
-    // What an art does besides (a stun, a slow) it still does: a stunned duelist is open (DESIGN §6). A blow that
-    // scores, or one with no damage, throws it back as before.
+    // A parried art does NOTHING ELSE to it either (RULINGS R44: no stun, no slow): a stunned duelist is open
+    // (DESIGN §6), so a stun from a parried Force Push or Chain Lightning opened it to the next art that was ready,
+    // and a wizard who cast whichever stunning art was ready won rungs 1–3 outright. Only a stun that LANDED (a blow
+    // from behind, in its opening, or while it reels) holds it. A blow it does not parry throws it back by its own
+    // knock, or 3 if it draws blood — one with no damage and no knock of its own (the Commanding Shout) moves it no
+    // more than it moves a militiaman on the road (hit, above).
     const parried = (blow && f.parriedBlows?.has(blow)) || (damage > 0 && !info.open && !info.fromBehind && !info.stunned);
     if (parried && blow) (f.parriedBlows ??= new WeakSet()).add(blow);
-    const kb = parried ? 0 : (fx.knock ?? 3) * W.knock;
-    f.kbX += (dx / d) * kb;
-    f.kbZ += (dz / d) * kb;
-    if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
-    if (fx.slow) {
-      f.slowK = Math.min(f.slowK, fx.slow.k);
-      f.slowT = Math.max(f.slowT, fx.slow.t);
+    if (!parried) {
+      const kb = (fx.knock ?? (damage > 0 ? 3 : 0)) * W.knock;
+      f.kbX += (dx / d) * kb;
+      f.kbZ += (dz / d) * kb;
+      if (fx.stun) f.stun = Math.max(f.stun, fx.stun * W.stun);
+      if (fx.slow) {
+        f.slowK = Math.min(f.slowK, fx.slow.k);
+        f.slowT = Math.max(f.slowT, fx.slow.t);
+      }
     }
     if (!f.mark && playerFair()) notice(f, 'player');
     if (damage > 0 && !(blow && f.sparred.has(blow))) {

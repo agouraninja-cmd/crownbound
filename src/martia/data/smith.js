@@ -152,7 +152,7 @@ export const DATA = {
       whole: 'Your armor is already in full repair.',
       keen: 'Your edge is already keen.',
       owned: 'You already own one of those. Wear it instead of buying another.',
-      blade: 'A sword or mace is never put by. Wear another of yours in its place.',
+      blade: 'A sword or mace is put by only when you wear another of yours in its place.',
     },
   },
 

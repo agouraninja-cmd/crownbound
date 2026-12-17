@@ -41,7 +41,10 @@
 //     Points draw) at every lantern; no light is added;
 //   · THE BARDING (horse.js setBarding): 50 changes of metal and form (plate, mail, none) on one horse, and 50 of the
 //     smith's daily form (bardingModel, removed and disposed as smith.js does) leave the geometries a renderer would
-//     hold (each one drawn counted as WebGLGeometries counts it, until its 'dispose' event) where they began.
+//     hold (each one drawn counted as WebGLGeometries counts it, until its 'dispose' event) where they began;
+//   · THE SKY AND THE HAZE (the merge's weight, R43 WEIGHT): in three's own render lists the sky's dome and heavens
+//     come after every opaque draw (each of which writes depth, unblended), depth-tested at the far plane; the haze's
+//     tint (grade.js) is worked out only where fogFactor > 0.
 // Run: node scripts/bench/martia-look.node.mjs   (exit 0 when all good)
 import './ascent-dom.mjs';
 import { readFileSync } from 'node:fs';
@@ -897,6 +900,84 @@ say(`the barding: a renderer holds ${start} of the horse's geometries at first, 
     city.setNight(0);
     say(`the city by night: ${lit} of ${tris} street triangles above black under the lamps alone (the darkest ${worst.shown.toFixed(3)}); every lamp's foot ${Math.min(...feet.map((f) => f.m)).toFixed(2)} or more; ${dark.length} lit cells where none should be; ${unlit.length} city Lambert meshes unlit, ${worldLit} of the world's lit; tint by night ${tintNight.toArray().map((c) => c.toFixed(3)).join(', ')}; ${glows.length} glows (${lampGlows} lanterns) in one draw; ${lightsDay} lights by day and by night; the lamp code compiled into ${codeDay.on} of ${codeDay.of} lamp-lit materials by day, ${codeNight.on} by night`);
   }
+}
+
+// ---------- THE SKY WHERE NOTHING ELSE STANDS, THE HAZE WHERE IT REACHES (RULINGS R43, WEIGHT) ----------
+// The merge's weight on the city's frame was main's grade (grade.js), worked in every fragment: the sky's dome was
+// painted first under the whole screen, graded there, then covered by the land; and the haze's tint (graded again)
+// was worked out where no haze reaches. Both are now spared, the pictures byte for byte the same (proved in the
+// browser), but for a handful of pixels where the land meets the far plane, 1000 off (sky.js). Here, as three would
+// draw the real scene: the dome and the heavens (sun, moon, stars) are in three's late, transparent list, the dome
+// first of it and the heavens next, every truly transparent thing after them and every opaque thing before; each is
+// depth-tested and writes no depth (the dome unblended, the heavens adding); their vertex shaders, as three compiles
+// them, set them last of all at the far plane; and the fog's chunk works the tint out only where fogFactor > 0,
+// nothing of it outside that branch.
+{
+  const { WebGLRenderList } = await import('three/src/renderers/webgl/WebGLRenderLists.js');
+  const dome = [];
+  const heavens = [];
+  scene.traverse((o) => {
+    if (o.renderOrder === -10 && o.isMesh) dome.push(o);
+    else if (o.renderOrder === -9 && (o.isSprite || o.isPoints)) heavens.push(o);
+  });
+  want(dome.length === 1 && heavens.length === 5, `the sky has ${dome.length} domes and ${heavens.length} heavens (1 and 5 wanted: the sun's halo and disc, the moon's, the stars)`);
+  // three's own lists, filled as its projectObject fills them (a Group's renderOrder is its children's groupOrder)
+  const list = new WebGLRenderList();
+  list.init();
+  let opaqueN = 0;
+  const walk = (o, groupOrder) => {
+    if (o.isGroup) groupOrder = o.renderOrder;
+    if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.material && o.geometry) {
+      for (const m of [].concat(o.material)) {
+        list.push(o, o.geometry, m, groupOrder, 0, null);
+        if (!m.transparent) opaqueN++;
+      }
+    }
+    for (const c of o.children) walk(c, groupOrder);
+  };
+  walk(scene, 0);
+  list.sort();
+  const late = list.transparent.map((it) => it.object);
+  const skyItems = [...dome, ...heavens];
+  const firstLate = late.slice(0, 6);
+  want(
+    dome.length === 1 && late[0] === dome[0] && heavens.every((h) => firstLate.includes(h)) && !list.opaque.some((it) => skyItems.includes(it.object)),
+    `the sky is not painted after every opaque thing (the late list starts ${firstLate.map((o) => o.name || o.type).join(', ')}; ${list.opaque.filter((it) => skyItems.includes(it.object)).length} of the sky's in the opaque list)`
+  );
+  for (const o of skyItems) {
+    const m = o.material;
+    want(m.depthTest === true && m.depthWrite === false, `${o.name || o.type} of the sky: depthTest ${m.depthTest}, depthWrite ${m.depthWrite} (on, off wanted)`);
+    want(o === dome[0] ? m.blending === THREE.NoBlending : m.blending === THREE.AdditiveBlending, `${o.name || o.type} of the sky blends ${m.blending}`);
+    // the vertex shader as three compiles it (its chunks laid in): the far plane set after the last write of gl_Position
+    const lib = o.isSprite ? THREE.ShaderLib.sprite : o.isPoints ? THREE.ShaderLib.points : THREE.ShaderLib.basic;
+    const sh = { vertexShader: lib.vertexShader, fragmentShader: lib.fragmentShader, uniforms: {} };
+    m.onBeforeCompile?.(sh, null);
+    const lay = (src, n = 0) => (n > 4 ? src : lay(src.replace(/#include <(\w+)>/g, (_, k) => THREE.ShaderChunk[k] ?? ''), n + 1));
+    const vs = lay(sh.vertexShader);
+    const far = vs.lastIndexOf('gl_Position.z = gl_Position.w;');
+    want(far > 0 && far > vs.lastIndexOf('gl_Position =') && vs.indexOf('gl_Position', far + 30) === -1, `${o.name || o.type} of the sky is not set at the far plane in its vertex shader`);
+    want(m.customProgramCacheKey() !== m.constructor.prototype.customProgramCacheKey.call(new m.constructor()), `${o.name || o.type} of the sky would share a program with a plain ${m.type}`);
+  }
+  // what is drawn before the sky hides it, as the sky drawn first was hidden: every opaque draw tests and writes
+  // depth, writes colour and is not blended (one that wrote no depth would be painted over by the late dome; one
+  // that added or wrote no colour would show the cleared screen where it showed the sky)
+  const unsure = list.opaque.filter((it) => {
+    const m = it.material;
+    return !(m.depthTest && m.depthWrite && m.colorWrite !== false && (m.blending === THREE.NormalBlending || m.blending === THREE.NoBlending));
+  });
+  want(
+    unsure.length === 0,
+    `${unsure.length} opaque draws would not hide the late sky as they hid the early one (${unsure.slice(0, 4).map((it) => `${it.object.name || it.object.type}: depthTest ${it.material.depthTest}, depthWrite ${it.material.depthWrite}, colorWrite ${it.material.colorWrite}, blending ${it.material.blending}`).join('; ')})`
+  );
+  const ff = THREE.ShaderChunk.fog_fragment;
+  const open = ff.indexOf('if ( fogFactor > 0.0 ) {');
+  const inside = open < 0 ? '' : ff.slice(open, ff.lastIndexOf('}') + 1);
+  const outside = open < 0 ? ff : ff.replace(inside, '');
+  want(
+    open >= 0 && /gradeDisplay\( fogTint \)/.test(inside) && /gl_FragColor\.rgb = mix\( gl_FragColor\.rgb, fogTint, fogFactor \);/.test(inside) && !/fogTint|gradeDisplay|gl_FragColor/.test(outside),
+    `the haze's tint is worked out where no haze reaches (three's fog chunk: ${ff.replace(/\s+/g, ' ').slice(0, 160)}…)`
+  );
+  say(`the sky: the dome first of three's late list and the 5 heavens after it, ${opaqueN} opaque draws before them (${opaqueN - unsure.length} of them writing depth, unblended); all at the far plane, depth-tested; the haze's tint only where fogFactor > 0`);
 }
 
 // ---------- the verdict ----------

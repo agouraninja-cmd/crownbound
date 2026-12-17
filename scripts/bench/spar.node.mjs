@@ -11,7 +11,8 @@
 //     over 200 exchanged blows; onHit({ open, fromBehind, stunned, art }) — `open` only from its blow, hit or
 //     miss, for stats.open seconds (swept in 0.05 s steps for the five rungs; never with no stats.open: R37, no
 //     longer from the end of its windup), `fromBehind` past 100° off its facing, `stunned` as it was when
-//     struck; one swing or art → at most one onHit; burn, fear and root do nothing to it, and turrets, traps and
+//     struck; a blow it parries (from its front, neither open nor stunned) does nothing to it, no throw, stun or slow
+//     (R43, R44); one swing or art → at most one onHit; burn, fear and root do nothing to it, and turrets, traps and
 //     zones never touch it; its own blow calls onBlow() and blowTaken(), never a hurt; its bar is never drawn;
 //   · the ring's refusal (R24): with spar.refusal given, a turret, a trap, a zone and the Fire Pot (R31) are refused
 //     as 'ring' with that very line said, nothing spent, no cooldown begun; other arts are cast; once it is gone all are;
@@ -392,8 +393,14 @@ for (const [i, stats] of RUNGS.entries()) {
   f.stun = 0;
   f.target.hit(1, f.x, f.z + 1, {}, TOKEN());
   want(f.stun === 0, 'a plain blow made a spar foe flinch (a parried blow is no blow)');
+  // a blow it parries (from its front, neither open nor stunned) does nothing to it, a stun no more than a throw
+  // (RULINGS R44); one that LANDS (here in its opening) stuns it, and the next is told `stunned`
   f.target.hit(1, f.x, f.z + 1, { stun: 0.5, knock: 0 }, TOKEN());
-  want(ring.hits.at(-1).stunned === false && f.stun > 0, 'the blow that stuns it found it stunned already (or did not stun it)');
+  want(f.stun === 0 && ring.hits.at(-1).open === false, `a blow it parried stunned it (${f.stun}): a parried blow is no blow (R44)`);
+  f.openLeft = 1;
+  f.target.hit(1, f.x, f.z + 1, { stun: 0.5, knock: 0 }, TOKEN());
+  f.openLeft = 0;
+  want(ring.hits.at(-1).open === true && ring.hits.at(-1).stunned === false && f.stun > 0, 'the blow that stuns it found it stunned already (or did not stun it)');
   f.target.hit(1, f.x, f.z + 1, { knock: 0 }, TOKEN());
   want(ring.hits.at(-1).stunned === true, 'a blow while it reels is not told `stunned`');
   H.foes.update(0.6);
@@ -410,8 +417,13 @@ for (const [i, stats] of RUNGS.entries()) {
   const ring2 = mkRing();
   const b = H.foes.spawn('bandit', 4, 0, { band: 'duel', spar: ring2, chance: 4 });
   const c = H.foes.spawn('bandit', -4, 0, { band: 'k', chance: 4 });
-  for (const g of [b, c]) g.target.hit(1, g.x, g.z + 1, { fear: 3, root: 3, burn: { dps: 5, t: 3 }, slow: { k: 0.5, t: 1 } }, TOKEN());
+  // (struck from behind: a blow that lands — a blow it parries would slow it no more than it stuns it: R44, below)
+  for (const g of [b, c]) g.target.hit(1, g.x - Math.sin(g.facing), g.z - Math.cos(g.facing), { fear: 3, root: 3, burn: { dps: 5, t: 3 }, slow: { k: 0.5, t: 1 } }, TOKEN());
   want(b.fear === 0 && b.root === 0 && b.burnT === 0 && b.burnDps === 0 && b.slowK === 0.5, 'fear, root or burn took hold of a spar foe (or a slow did not)');
+  const ring3 = mkRing();
+  const e = H.foes.spawn('bandit', 0, -8, { band: 'duel', spar: ring3, chance: 4 });
+  e.target.hit(1, e.x + Math.sin(e.facing), e.z + Math.cos(e.facing), { slow: { k: 0.5, t: 1 }, stun: 0.5, knock: 4 }, TOKEN());
+  want(ring3.hits.at(-1)?.open === false && ring3.hits.at(-1)?.fromBehind === false && e.slowK === 1 && e.slowT === 0 && e.stun === 0 && e.kbX === 0 && e.kbZ === 0, `a blow a spar foe parried slowed (${e.slowK}), stunned (${e.stun}) or threw it: a parried art does nothing to it (R44)`);
   want(c.fear > 0 && c.root > 0 && c.burnT > 0, 'the same blow on a foe of the road did not frighten, hold and burn it (the bench’s own control)');
   for (let k = 0; k < 4 * 60; k++) H.foes.update(1 / 60);
   want(b.hp === b.max && ring2.hits.length === 1, `a spar foe lost HP, or a burn called onHit (${ring2.hits.length} calls for one blow)`);

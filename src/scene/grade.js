@@ -70,15 +70,22 @@ vec3 NeutralToneMapping( vec3 color ) {
   chunks.fog_pars_fragment += '\n#ifdef USE_FOG\n\tvarying vec3 vFogWay;\n\tuniform vec3 fogSunWay;\n\tuniform vec4 fogSunGlow;\n#endif';
   const MIX = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
   if (!chunks.fog_fragment.includes(MIX)) throw new Error('grade.js: three no longer mixes its fog as expected');
+  // The tint is worked out only where the haze reaches (fogFactor > 0: beyond the fog's start). Nearer, the mix
+  // leaves the colour exactly as it was (x·1 + y·0), so skipping it there changes no pixel, and the tint's second
+  // grade cost the city's streets some 10–20 ms a frame (RULINGS R43, WEIGHT: in SwiftShader, alternated frame by
+  // frame in one page with the tint worked out everywhere again, by day the Strip's south end 18 ms, the South
+  // Gate 17, its north end 12; at night 12 to 21; the pictures byte-identical).
   chunks.fog_fragment = chunks.fog_fragment.replace(
     MIX,
-    /* glsl */ `vec3 fogTint = fogColor;
-	float fogToSun = max( dot( normalize( vFogWay + vec3( 0.0, 1e-5, 0.0 ) ), fogSunWay ), 0.0 );
-	fogTint = mix( fogTint, fogSunGlow.rgb, fogToSun * fogToSun * fogToSun * fogSunGlow.a );
-	#ifdef TONE_MAPPING
-		fogTint = gradeDisplay( fogTint );
-	#endif
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogTint, fogFactor );`
+    /* glsl */ `if ( fogFactor > 0.0 ) {
+		vec3 fogTint = fogColor;
+		float fogToSun = max( dot( normalize( vFogWay + vec3( 0.0, 1e-5, 0.0 ) ), fogSunWay ), 0.0 );
+		fogTint = mix( fogTint, fogSunGlow.rgb, fogToSun * fogToSun * fogToSun * fogSunGlow.a );
+		#ifdef TONE_MAPPING
+			fogTint = gradeDisplay( fogTint );
+		#endif
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, fogTint, fogFactor );
+	}`
   );
 }
 

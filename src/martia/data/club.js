@@ -292,8 +292,12 @@ export const CHALLENGE = {
   replies: { ladder: 'Ladder bout.', friendly: 'Friendly bout.', rules: 'What are the rules?', no: 'Not now.' },
   rules: [
     'First to three touches wins. He is open right after his blow, hit or miss, from behind, or while stunned.',
-    'Any other blow or spell from his front, he parries. Nobody bleeds here: we score touches, not wounds.',
-    'Steel and spells in the ring. No engines, snares or fire pots, no flying off or vanishing. A shout scores nothing.',
+    'Any other blow or spell from his front, he parries, and it does nothing to him. We score touches, not wounds.',
+    // (only a plain swing counts toward the blade's parry-break, never an art: RULINGS R46, club.js onHit)
+    'Now and then a plain swing of a keen blade of good metal wears through his guard. An art never does.',
+    // (what the ring refuses, every kind of it, as How to Play names it: RULINGS R44; club.node.mjs reads arts.js)
+    'Steel and spells in the ring. No engines, snares or fire pots, no groves or false selves, no flying off or vanishing.',
+    'No changing shape, and his mind and body are his own. A shout scores nothing here.',
     'One ladder bout a day, at a stake of your choosing. Friendly bouts against men you’ve met cost no coins.',
     'Bouts wear gear like real fights. Each blow you land, parried or not, dulls your blade. His blows dent your armor.',
     'Step off the floor and the bout is off: no result, and any stake comes back to you.',
@@ -310,9 +314,11 @@ export const CHALLENGE = {
 
 // ------------------------------------------------------------------------------------------------ the bout
 export const BOUT = {
-  // spar.refusal: said when the ring refuses an art (an engine, a snare; or flight, the Shadow Step, a shape, a body
-  // taken, a beast held, a double: arts.js isEngine and RINGLESS, RULINGS R41); spells and steel are let be (R43)
-  refusal: 'Steel and spells only in the ring. No engines or snares, no flying off, vanishing or changing shape.',
+  // spar.refusal: said when the ring refuses an art. It names every kind the ring refuses, as How to Play does
+  // (its city section; RULINGS R44): an engine, a snare or caltrops, a fire pot, a grove (arts.js ENGINES, and a
+  // bolt that leaves fire burning), false selves, flight, the Shadow Step, a shape put on, and a mind or a body taken
+  // (arts.js RINGLESS, RULINGS R41). Spells and steel are let be (R43). club.node.mjs checks it against arts.js.
+  refusal: 'No engines, snares, fire pots, groves, false selves, flight, vanishing or new shapes. His mind and body are his own.',
   begin: 'First to three touches. Begin!',
   touchHim: ['A touch to you!', 'Touch! Well struck.', 'A clean touch to you.'],
   touchFoe: ['A touch to {knight}.', 'Touch to {knight}. Keep your guard up.', '{knight} scores a touch.'],
