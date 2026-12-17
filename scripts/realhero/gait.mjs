@@ -1,8 +1,8 @@
 // The hero's gait, photographed frame by frame in the real game (a build): he is stepped by hand at sixty steps
 // a second (no frame rate decides anything), running or walking down the open meadow, and at steady pace a
 // frame is drawn from his side at even moments of one stride — a contact sheet of the cycle.
-//   node scripts/realhero/gait.mjs <distDir> <outPrefix> [hero=real|classic] [gait=run|sprint|walk] [n=10] [port=5244]
-// Writes <outPrefix>-<gait>.png (the strip) and prints his speed, his steps a second and his foot's top height.
+//   node scripts/realhero/gait.mjs <distDir> <outPrefix> [hero=real|classic] [gait=walk|run|sprint|crouch] [n=10] [port=5244]
+// Writes <outPrefix>-<gait>-<frame>.png and prints his speed, his steps a second and his foot's top height.
 import fs from 'node:fs';
 import { existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -11,7 +11,7 @@ import puppeteer from 'puppeteer-core';
 const [, , dist, prefix, ...rest] = process.argv;
 const opt = Object.fromEntries(rest.map((a) => a.split('=')));
 const hero = opt.hero || 'real';
-const gaits = (opt.gait || 'run,sprint').split(',');
+const gaits = (opt.gait || (hero === 'real' ? 'walk,run,sprint' : 'run,sprint')).split(',');
 const n = +(opt.n || 10);
 const port = +(opt.port || 5244);
 const BROWSERS = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'];
@@ -28,32 +28,48 @@ await page.evaluateOnNewDocument(() => localStorage.setItem('crownbound_ai', 'of
 try {
   await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=13&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}${opt.outfit ? '&outfit=' + opt.outfit : ''}`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => window.__game?.player, { timeout: 90000 });
-  if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real, { timeout: 60000 }).catch(() => {});
+  if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real, { timeout: 60000 });
   await new Promise((r) => setTimeout(r, 1500));
   for (const gait of gaits) {
     const out = await page.evaluate(async (gait, n) => {
       const g = window.__game, p = g.player, DT = 1 / 60;
       const key = (code, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code }));
-      const keys = gait === 'walk' ? ['KeyW', 'KeyC'] : gait === 'sprint' ? ['KeyW', 'ShiftLeft'] : ['KeyW'];
+      const keys = gait === 'crouch' ? ['KeyW', 'KeyC'] : gait === 'sprint' ? ['KeyW', 'ShiftLeft'] : ['KeyW'];
       p.respawn(-2, -9);
       p.update(DT, 0, []);
+      if (p.jogging !== undefined && p.jogging !== (gait === 'run')) {
+        key('KeyR', true);
+        key('KeyR', false);
+      }
       for (const k of keys) key(k, true);
       const step = () => p.update(DT, 0, []); // yaw 0: he heads toward -z, nothing in his way
       for (let i = 0; i < 90; i++) step(); // up to pace
       // his steps a second, from the animator's own footfalls
-      let falls = 0;
+      const falls = [];
       const was = p.onFootstep;
-      p.onFootstep = () => falls++;
+      p.onFootstep = () => falls.push(p.time);
       let top = 0;
-      const t0 = 60;
+      const walk = p.mesh.real && gait === 'walk';
+      const point = new (p.mesh.group.position.constructor)();
+      const clearance = (leg, z) => {
+        leg.foot.localToWorld(point.set(0, -0.07, z));
+        return point.y - p.groundAt(point.x, point.z, p.pos.y + 0.25);
+      };
+      const t0 = 100;
       for (let i = 0; i < t0; i++) {
         step();
-        const f = p.mesh.legs[0].foot.getWorldPosition(new (p.mesh.group.position.constructor)());
-        top = Math.max(top, f.y - p.pos.y);
+        top = Math.max(top, p.mesh.legs[0].foot.getWorldPosition(point).y - p.pos.y);
+        // A walk always has a heel or toe down, even as the other leg swings.
+        if (walk && p.mesh.legs.every(leg => Math.min(clearance(leg, -0.012), clearance(leg, 0.227)) > 0.02)) {
+          throw Error('Both boots left the ground during the walk');
+        }
       }
       p.onFootstep = was;
-      const rate = falls / (t0 * DT);
+      if (falls.length < 2) throw Error('Missing footfalls for ' + gait);
+      const rate = (falls.length - 1) / (falls.at(-1) - falls[0]);
       const speed = Math.hypot(p.vel.x, p.vel.y);
+      if (walk && (p.crouching || speed > 1.8 || rate > 2.3)) throw Error('Expected an upright walk');
+      if (p.mesh.real && gait === 'run' && speed < 3) throw Error('R did not switch to jogging');
       const cycle = 2 / rate; // seconds a stride (both feet)
       const frames = [];
       const cam = g.camera;

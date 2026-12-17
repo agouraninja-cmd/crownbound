@@ -3,19 +3,19 @@ import { a as BufferAttribute, C as Color } from "./three-CJIW60EQ.js";
 
 export const gait = {
   rate: (speed) => Math.min(4.45, 1.81 + 0.335 * speed),
-  runFrom: 1.55,
+  runFrom: 1.85,
   runAt: 2.8,
-  duty: [0.555, 0.303],
+  duty: [0.60, 0.303],
   sprintDuty: 0.066,
   minDuty: 0.16,
-  lead: [0.375, 0.294],
-  sink: [0.005, 0.024],
+  lead: [0.365, 0.294],
+  sink: [0.009, 0.024],
   sprintSink: 0.014,
-  bob: [0.014, -0.022],
+  bob: [0.022, -0.022],
   lift: [0.051, 0.17],
   sprintLift: 0.085,
-  toeOff: [0.4, 0.69],
-  heelStrike: [0.197, 0.07],
+  toeOff: [0.48, 0.69],
+  heelStrike: [0.24, 0.07],
   width: [0.091, 0.061],
   lean: 0.075,
   sprintLean: 0.072,
@@ -28,34 +28,10 @@ export const gait = {
   sprintBend: 0.21,
   landingPace: 0.62,
 };
-const toe = 0.227,
-  sole = 0.07,
-  heel = 0.012;
 const clamp = (x) => Math.max(0, Math.min(1, x));
 function smooth(x, a, b) {
   const u = clamp((x - a) / (b - a));
   return u * u * (3 - 2 * u);
-}
-
-// Compute the horizontal reach at contact and at push-off, allowing the heel
-// to come up before asking the knee to straighten past its full extension.
-export function contactReach(height, legSq, lead, pitch, bob, duty) {
-  const y = height - sole + bob * Math.cos(2 * Math.PI * duty);
-  const c = Math.cos(pitch),
-    s = Math.sin(pitch);
-  const reach = (h) => Math.sqrt(Math.max(0.0004, legSq - h * h));
-  const back = reach(y - toe * s + sole * (1 - c)) + toe * (1 - c) + sole * s;
-  return Math.min(reach(y) / lead, back / (1 - lead));
-}
-
-// Roll about the sole of the actual boot. The ball of the underlying classic
-// foot is shorter. Replace its contribution without changing classic poses.
-export function plantBoot(d, rig) {
-  const angle = Math.max(0, d.pitch),
-    s = Math.sin(angle),
-    c = Math.cos(angle);
-  d.up += sole * c + (toe - rig.ball) * s - rig.ankle + heel * Math.sin(Math.max(0, -d.pitch));
-  d.along += (toe - rig.ball) * (1 - c) + sole * s;
 }
 
 export function travelPose(p, state, move, jog, sprint, phase, swing, bend, breath, time) {

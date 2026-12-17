@@ -1,4 +1,5 @@
-import { gait as highstrandGait, contactReach, plantBoot, travelPose, tailor, drape } from "./tailor.js";
+import { WALK_MULT, bindJogToggle, groundPace, groundDrain, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
   i,
@@ -28391,9 +28392,9 @@ function soe(e) {
     const Ye = be.paceScale,
       Ge = ss(Yt, 0.15, 1.1),
       ye = $M,
-      Oe = ye ? ss(Yt, ye.runFrom * Ye, ye.runAt * Ye) * Ge : ss(Yt, 1.8 * Ye, 4.4 * Ye) * Ge,
+      Oe = ye ? ss(pt, ye.runFrom * Ye, ye.runAt * Ye) * Ge : ss(Yt, 1.8 * Ye, 4.4 * Ye) * Ge,
       Xe = ss(pt, A1.walkSpeed * Ye * 1.05, A1.walkSpeed * Ye * A1.sprintMult),
-      yt = ye ? 2 / ye.rate(Yt) : 2 / (2.8 + 0.3 * Yt);
+      yt = ye ? strideDuration(Yt, Oe, ye.rate(Yt)) : 2 / (2.8 + 0.3 * Yt);
     let jt = ye ? Rn(ye.duty[0], ye.duty[1], Oe) - ye.sprintDuty * Xe : 0.62 - 0.36 * Oe - 0.06 * Xe;
     const Qt = ye ? Rn(ye.lead[0], ye.lead[1], Oe) : Rn(0.5, 0.36, Oe),
       se = Math.floor(F * 2);
@@ -30080,7 +30081,7 @@ function loe(e, t) {
           ((h.route = null), (h.facing += ye), Oe.onArrive());
         } else no = la(ye, -8 * re, 8 * re);
       } else if (h.mode === "normal") {
-        const ye = h.route ? G.stamina.homewardPace : h.crouching ? Mn.crouchMult : We ? Mn.sprintMult : 1,
+        const ye = groundPace(h, G, d0, We),
           Oe = h.wading ? 1 - (1 - Zn.wadeMult) * nv(h.depth, Zn.wadeDepth * 0.5, Zn.swimDepth) : 1,
           Xe = Mn.walkSpeed * go * ye * (1 - h.sit01) * Oe * h.swift;
         if (h.airborne && h.aloft)
@@ -30092,7 +30093,7 @@ function loe(e, t) {
             Qt = h.vel.x * qt + h.vel.y * pt < 0;
           if ((V(qt * jt, pt * jt, (Yt > 0 && !Qt ? Mn.accel : Mn.brake) * go, re), Yt > 0 && !h.route)) {
             const se = G.stamina;
-            if (((h.fatigue += (We && !h.crouching ? se.sprintDrain : se.walkDrain) * re), h.fatigue >= 1)) {
+            if (((h.fatigue += groundDrain(se, ye, We && !h.crouching) * re), h.fatigue >= 1)) {
               const xe = Math.floor(h.fatigue);
               ((h.fatigue -= xe), h.tire(xe));
             }
@@ -34021,7 +34022,7 @@ function FD() {
   return t;
 }
 const j_ =
-  "WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
+  "WASD walk · " + (d0 ? "R toggle jog · " : "") + "Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
 function qD() {
   const e = localStorage.getItem(qm);
   let t = [];
@@ -45039,6 +45040,7 @@ function N0e() {
   const e = G.stamina;
   return [
     ["W A S D", "walk"],
+    ...(d0 ? [["R", "switch between walking and jogging"]] : []),
     ["Shift", "sprint"],
     ["Space", "jump — costs no stamina"],
     ["C (held)", "crouch"],
@@ -45287,7 +45289,8 @@ function H0e() {
       yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${t.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${t.dodgeCost} stamina</span></div>
-      <div class="kv"><span>walking</span><span class="v">${t.walkDrain} stamina a second</span></div>
+      <div class="kv"><span>walking</span><span class="v">${d0 ? (t.walkDrain * WALK_MULT).toFixed(3) : t.walkDrain} stamina a second</span></div>
+      ${d0 ? `<div class="kv"><span>jogging</span><span class="v">${t.walkDrain} stamina a second</span></div>` : ''}
       <div class="kv"><span>sprinting</span><span class="v">${t.sprintDrain} stamina a second</span></div>
     </div>
     <div class="sheet-section">
@@ -58794,6 +58797,7 @@ function iue(e) {
 function wP(e) {
   const t = (G.player.walkSpeed * e) / 100,
     o = t * G.player.sprintMult;
+  if (d0) return `His pace is ${Uv(e)}% of normal — a walk of ${Uv(t * WALK_MULT)}, a jog of ${Uv(t)}, a sprint of ${Uv(o)}.`;
   return `His pace is ${Uv(e)}% of normal — a walk of ${Uv(t)}, a sprint of ${Uv(o)}.`;
 }
 function yP(e) {
@@ -72201,6 +72205,7 @@ const Gc = new VL(),
     village: Rh("village"),
   }),
   U = loe(Gc, Kt.playerSpawn);
+if (d0) bindJogToggle(U, $n, vt);
 U.bound = uR;
 U.hearth = Kt.campfire;
 const ul = nD(an),

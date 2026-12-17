@@ -1,4 +1,5 @@
 import { REAL_HERO } from './heroLook.js';
+import { groundPace, groundDrain } from './walking.js';
 import { hideClassic, wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
@@ -1781,7 +1782,7 @@ export function createPlayer(scene, spawn) {
     } else if (player.mode === 'normal') {
       // getting up from the fire, he finds his feet before he finds his pace;
       // the walk home (spent for the day) is a weary walk, never a run
-      const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
+      const gait = groundPace(player, CONFIG, REAL_HERO, sprinting);
       // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
       const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
       const pace = P.walkSpeed * paceScale * gait * (1 - player.sit01) * wade * player.swift;
@@ -1801,7 +1802,7 @@ export function createPlayer(scene, spawn) {
         // walking and running wear on the stamina pool (the walk home is free)
         if (len > 0 && !player.route) {
           const ST = CONFIG.stamina;
-          player.fatigue += (sprinting && !player.crouching ? ST.sprintDrain : ST.walkDrain) * dt;
+          player.fatigue += groundDrain(ST, gait, sprinting && !player.crouching) * dt;
           if (player.fatigue >= 1) {
             const whole = Math.floor(player.fatigue);
             player.fatigue -= whole;

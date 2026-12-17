@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
+import { strideDuration, contactReach, plantBoot } from './walking.js';
 import { REAL_HERO } from './heroLook.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
@@ -40,24 +41,24 @@ const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a sta
 // The realistic hero's gait (heroLook.js — a test). The figure built in code has short legs for his speeds and
 // scurries — quick steps, knees always folded, little bounce — which reads as a toy's run on a man of real
 // proportions. A real man's legs are half his height, so his own gait is a person's: about 2.9 steps a second at
-// a jog (the game's walk, 4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
+// a jog (4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
 // sinking onto each planted leg and floating between, the heel kicked up behind and the knee driven forward,
 // a small lean, and the arms carried bent near square, swinging from the shoulder. Every number of it is
 // here; the classic figure's are untouched below (the `body` smoke scenario holds them).
 const REAL_GAIT = REAL_HERO ? {
   rate: (speed) => 1.75 + 0.27 * speed, // steps a second (both feet: a stride is two)
   runFrom: 1.9, runAt: 3.3, // a walk becomes a run (flight between the steps) between these speeds
-  duty: [0.62, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
-  lead: [0.5, 0.3], // how much of a planted foot's travel lands ahead of the hip
-  sink: [0, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
-  bob: [0.012, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
-  lift: [0.09, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
-  toeOff: [0.5, 0.9], heelStrike: [0.3, 0.06], // a walker lands on his heel, a runner on the middle of his foot
+  duty: [0.60, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
+  lead: [0.365, 0.3], // how much of a planted foot's travel lands ahead of the hip
+  sink: [0.009, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
+  bob: [0.022, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
+  lift: [0.055, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
+  toeOff: [0.48, 0.9], heelStrike: [0.24, 0.06], // a walker lands on his heel, a runner on the middle of his foot
   width: [0.1, 0.045], // a runner's feet fall nearly in one line
   lean: 0.05, sprintLean: 0.08, chest: 0.03, // the body's small forward lean, from the ankles; the chest's own
   hipYaw: [0.07, 0.11], chestYaw: 1.35, // the hips turn with the stride, the shoulders against them
-  arm: [0.36, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
-  bend: [0.22, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
+  arm: [0.27, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
+  bend: [0.18, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
   landingPace: 0.3, // the swinging foot drawn back toward the ground's pace as it lands: a little (no long reach ahead)
 } : null;
 // how much of the ground's pace the swinging foot has taken up as it lands (the figure built in code: 0.8)
@@ -692,9 +693,9 @@ export function createPlayerAnimator(m) {
     const pace = pl.paceScale; // the proving ground's pace (1 = normal), so a faster walk still walks
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
     const R = REAL_GAIT;
-    const run = R ? smooth(speed, R.runFrom * pace, R.runAt * pace) * g : smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
+    const run = R ? smooth(speedW, R.runFrom * pace, R.runAt * pace) * g : smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
     const sprint = smooth(speedW, P.walkSpeed * pace * 1.05, P.walkSpeed * pace * P.sprintMult); // the sprint key's, not his legs'
-    const cycle = R ? 2 / R.rate(speed) : 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
+    const cycle = R ? strideDuration(speed, run, R.rate(speed)) : 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
     let duty = R ? lerp(R.duty[0], R.duty[1], run) - R.sprintDuty * sprint : 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
     const lead = R ? lerp(R.lead[0], R.lead[1], run) : lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
     const stepWas = Math.floor(phase * 2); // foot 0 lands as the phase comes round, foot 1 at the half
@@ -726,7 +727,12 @@ export function createPlayerAnimator(m) {
     const hipUp = HIP_HEIGHT - stance - RIG.ankle;
     const reachAhead = Math.sqrt(Math.max(0.0004, REACH2 - hipUp * hipUp));
     const reachBehind = Math.sqrt(Math.max(0.0004, REACH2 - (hipUp - RIG.ball * Math.sin(toeOff)) ** 2));
-    const reachTravel = Math.min(reachAhead / lead, reachBehind / (1 - lead));
+    const walk = R ? g * (1 - run) : 0;
+    let reachTravel = Math.min(reachAhead / lead, reachBehind / (1 - lead));
+    if (walk) {
+      const bootReach = contactReach(HIP_HEIGHT - stance, REACH2, lead, toeOff, g * R.bob[0], duty);
+      reachTravel = lerp(reachTravel, bootReach, walk);
+    }
     // a real man's foot is down only as long as his leg can reach under him: a shorter stance, never a skate
     if (R && speed * duty * cycle > reachTravel) duty = Math.max(R.minDuty, reachTravel / (speed * cycle));
     const travel = Math.min(speed * duty * cycle, reachTravel);
@@ -734,6 +740,7 @@ export function createPlayerAnimator(m) {
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1;
       footInStride((phase + i * 0.5) % 1, duty, travel, lead, lift, toeOff, heelStrike);
+      if (walk) plantBoot(step, RIG, walk);
       const f = ground[i];
       f.x = side * width + dirS * step.along;
       f.z = dirF * step.along - side * 0.035 * (1 - g); // at rest, one foot a little ahead

@@ -8,6 +8,7 @@ import { resolve, basename } from 'node:path';
 const out = 'dist/assets/';
 await cp('highstrand/assets', out, { recursive: true });
 await cp('highstrand/index.html', 'dist/index.html');
+await cp('src/player/walking.js', out + 'walking.js');
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
 await cp('src/ui/brackenwood.svg', out + 'brackenwood.svg');
 await cp('src/ui/character.css', out + 'character.css');

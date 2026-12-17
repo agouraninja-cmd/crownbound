@@ -3,6 +3,8 @@
 // until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the rules lying. Only the prose is fixed.
+import { REAL_HERO } from '../player/heroLook.js';
+import { WALK_MULT } from '../player/walking.js';
 import { hmLabel } from '../state/sleep.js';
 import { CONFIG, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
 import { hourWords } from '../state/dates.js';
@@ -208,6 +210,7 @@ export function keysHtml() {
   const ST = CONFIG.stamina;
   return [
     ['W A S D', 'walk'],
+    ...(REAL_HERO ? [['R', 'switch between walking and jogging']] : []),
     ['Shift', 'sprint'],
     ['Space', 'jump — costs no stamina'],
     ['C (held)', 'crouch'],
@@ -444,7 +447,8 @@ export function rulesHtml() {
       yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${ST.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${ST.dodgeCost} stamina</span></div>
-      <div class="kv"><span>walking</span><span class="v">${ST.walkDrain} stamina a second</span></div>
+      <div class="kv"><span>walking</span><span class="v">${REAL_HERO ? (ST.walkDrain * WALK_MULT).toFixed(3) : ST.walkDrain} stamina a second</span></div>
+      ${REAL_HERO ? `<div class="kv"><span>jogging</span><span class="v">${ST.walkDrain} stamina a second</span></div>` : ''}
       <div class="kv"><span>sprinting</span><span class="v">${ST.sprintDrain} stamina a second</span></div>
     </div>
     <div class="sheet-section">
