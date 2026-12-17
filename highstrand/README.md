@@ -10,13 +10,19 @@ Run `npm ci`, `npm run build`, and `npm run check:highstrand` at the repository 
 
 The realistic body is the default for new browser profiles. Existing appearance preferences take precedence. Append `&hero=real` or `&hero=classic` to a test URL to try a body for one session.
 
+## Desktop releases
+
+Chrome and Edge apps installed from [Crownbound](https://agouraninja-cmd.github.io/crownbound/) load the live game when reopened. For the portable Windows launcher, [download the current desktop ZIP](https://github.com/agouraninja-cmd/crownbound/archive/refs/heads/gh-pages.zip) and extract the whole folder. Use Node.js 18 or newer. Open **Play Crownbound.cmd** for the main world or **Play Highstrand.cmd** for campus. Keep the launcher running during play.
+
+Older downloads need this ZIP once. The new launcher checks for game updates each time it starts. It verifies changed files before activating them and falls back to the last complete build when offline. Use `node play.mjs --offline` to skip the check. Launcher code itself ships only with new downloads. To see an existing local guest save, use the same browser profile at `http://127.0.0.1:48260/` and select the same world.
+
 ## Player accounts
 
 Use **Create account** or **Log in** on the opening screen or from **Esc → Settings → Account & saves**. Usernames use 3–24 letters, digits or underscores. Keep the password in a password manager. Passwords cannot be reset. Logging out ends the current session. A new tab may ask you to log in again.
 
 The storage keys above are for guest play. When an account has no save in the current world, you can copy the guest save, including the journal and any vow. The original stays in the browser. Repeat in the other world if needed. **Save now** flushes pending changes. Wait for **Saved to your account** before switching devices. If another session saved first, reload to choose which progress to keep.
 
-The GitHub Pages client uses the Crownbound Player Saves service. The password derives separate login and AES-GCM encryption keys in the browser. Only encrypted world data, including bookmarks and the test clock, is uploaded. Display preferences remain local. The service accepts browser requests from the GitHub Pages origin. Local development supports guest play.
+The GitHub Pages client uses the Crownbound Player Saves service. The password derives separate login and AES-GCM encryption keys in the browser. Only encrypted world data, including bookmarks and the test clock, is uploaded. Display preferences remain local. The service accepts browser requests from the GitHub Pages origin and the desktop launcher at http://127.0.0.1:48260. Local development supports guest play.
 
 ## Editing the release
 

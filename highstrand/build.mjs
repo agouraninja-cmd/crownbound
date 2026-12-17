@@ -68,3 +68,6 @@ for (const file of [...await readdir('highstrand/src'), 'character.js','shared-t
     await access(resolve(out, ref));
 }
 console.log('Highstrand and the Proving Ground are ready.');
+
+// Desktop ZIPs come from the same branch as Pages. Finish after every browser asset.
+await import('./desktop/package.mjs');
