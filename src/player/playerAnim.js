@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
-import { strideDuration, contactReach, plantBoot } from './walking.js';
+import { applyWalk, strideDuration, contactReach, plantBoot } from './walking.js';
 import { REAL_HERO } from './heroLook.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
 // he is; this file decides how that looks, and is the only thing that turns
-// the rig's joints. Nothing here is keyframed from a file — every pose is
-// worked out each step from his speed, his heading and the ground:
+// the rig's joints. The realistic walk samples a Blender action. Each pose
+// also depends on his speed, his heading and the ground:
 //
 //   · the legs are solved, not swung: each foot is given a place to be (on
 //     the ground under a stride, tucked in a leap) and the knee bends however
@@ -629,8 +629,10 @@ export function createPlayerAnimator(m) {
     const sc = m.look?.scale ?? 1;
     const speedW = Math.hypot(vF, vS);
     const speed = speedW / sc;
-    const dirF = speed > 0.05 ? vF / speed : 1;
-    const dirS = speed > 0.05 ? vS / speed : 0;
+    // Body scale affects cadence. Keep the walk direction unit length at any height.
+    const dirSpeed = REAL_GAIT ? speedW : speed;
+    const dirF = dirSpeed > 0.05 ? vF / dirSpeed : 1;
+    const dirS = dirSpeed > 0.05 ? vS / dirSpeed : 0;
     const slopeF = pl.airborne ? 0 : pl.slope.x * sin + pl.slope.z * cos; // the ground's rise per unit ahead
     const slopeS = pl.airborne ? 0 : pl.slope.x * cos - pl.slope.z * sin;
     const lie = pl.lie01;
@@ -699,7 +701,7 @@ export function createPlayerAnimator(m) {
     let duty = R ? lerp(R.duty[0], R.duty[1], run) - R.sprintDuty * sprint : 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
     const lead = R ? lerp(R.lead[0], R.lead[1], run) : lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
     const stepWas = Math.floor(phase * 2); // foot 0 lands as the phase comes round, foot 1 at the half
-    phase = (phase + dt / cycle) % 1;
+    phase = (phase + dt / cycle * (R ? smooth(speed, .025, .3) : 1)) % 1;
     // a foot has just come down: tell whoever is listening how hard (0 a creep … 1 a sprint) —
     // or, wading, where it splashed down
     if (Math.floor(phase * 2) !== stepWas && g > 0.6 && !pl.airborne && pl.mode !== 'roll' && pl.mode !== 'swim' && lie < 0.01) {
@@ -794,6 +796,11 @@ export function createPlayerAnimator(m) {
     const stickLine = lerp(-1.0, -1.5, run);
     pose.grip = clamp(stickLine - (pose.swing1 + pose.elbow1) + RIG.hold, WRIST.back, WRIST.snap);
     pose.twist = 0;
+
+    const walkWeight = walk * smooth(dirF, .55, .94) * (1 - crouch) * (1 - wWade) * (1 - load);
+    if (walkWeight > .001) {
+      applyWalk(pose, ground, pl, phase, walkWeight, speed * cycle, dirF, dirS, slopeF, slopeS, slopeDrop, bent);
+    }
 
     // ---- wading: leaned into the water, the arms held out and up over it ----
     if (wWade > 0.001) {

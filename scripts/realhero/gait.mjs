@@ -50,6 +50,7 @@ try {
       p.onFootstep = () => falls.push(p.time);
       let top = 0;
       const walk = p.mesh.real && gait === 'walk';
+      let left = 0, right = 0, straight = Infinity, bent = 0;
       const point = new (p.mesh.group.position.constructor)();
       const clearance = (leg, z) => {
         leg.foot.localToWorld(point.set(0, -0.07, z));
@@ -63,12 +64,21 @@ try {
         if (walk && p.mesh.legs.every(leg => Math.min(clearance(leg, -0.012), clearance(leg, 0.227)) > 0.02)) {
           throw Error('Both boots left the ground during the walk');
         }
+        if (walk) {
+          const shift = p.mesh.roller.position.x, knee = p.mesh.legs[0].shin.rotation.x;
+          left = Math.min(left, shift);
+          right = Math.max(right, shift);
+          straight = Math.min(straight, knee);
+          bent = Math.max(bent, knee);
+        }
       }
       p.onFootstep = was;
       if (falls.length < 2) throw Error('Missing footfalls for ' + gait);
       const rate = (falls.length - 1) / (falls.at(-1) - falls[0]);
       const speed = Math.hypot(p.vel.x, p.vel.y);
       if (walk && (p.crouching || speed > 1.8 || rate > 2.3)) throw Error('Expected an upright walk');
+      if (walk && (left > -.025 || right < .025)) throw Error(`Missing weight transfer (${left}, ${right})`);
+      if (walk && (straight > .35 || bent < .8)) throw Error(`Unexpected walking knee range (${straight}, ${bent})`);
       if (p.mesh.real && gait === 'run' && speed < 3) throw Error('R did not switch to jogging');
       const cycle = 2 / rate; // seconds a stride (both feet)
       const frames = [];

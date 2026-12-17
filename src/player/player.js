@@ -1,5 +1,5 @@
 import { REAL_HERO } from './heroLook.js';
-import { groundPace, groundDrain } from './walking.js';
+import { groundPace, groundDrain, stepAcceleration } from './walking.js';
 import { hideClassic, wearRealBody } from './realHero.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
@@ -1798,7 +1798,7 @@ export function createPlayer(scene, spawn) {
         const want = len > 0 ? pace * (1 - grade * (grade > 0 ? P.climbDrag : P.descentGain)) : 0;
         // pushing off toward the wanted pace, or braking: easing off, or turning back on himself
         const turnedBack = player.vel.x * dirX + player.vel.y * dirZ < 0;
-        steer(dirX * want, dirZ * want, (len > 0 && !turnedBack ? P.accel : P.brake) * paceScale, dt);
+        steer(dirX * want, dirZ * want, stepAcceleration(P, gait, player.vel.length() / paceScale, len > 0 && !turnedBack) * paceScale, dt);
         // walking and running wear on the stamina pool (the walk home is free)
         if (len > 0 && !player.route) {
           const ST = CONFIG.stamina;

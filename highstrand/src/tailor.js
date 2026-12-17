@@ -342,6 +342,25 @@ export function drape(rig, cloth, dt, state) {
 }
 export function tailor(geo, material, name, id) {
   const outfit = outfits[id];
+  // The Field Hand comes fully dyed and fitted from Blender.
+  if (id === "peasant") {
+    if (name === "body") relaxHands(geo);
+    if (name === "clothes") {
+      const { position, skinIndex } = geo.attributes;
+      const trail = new BufferAttribute(new Float32Array(position.count * 3), 3);
+      const sway = new BufferAttribute(new Float32Array(position.count * 3), 3);
+      for (let i = 0; i < position.count; i++) {
+        // Only the loose panels are weighted to both the hips and thighs.
+        if (skinIndex.getX(i) !== 0 || ![3, 6].includes(skinIndex.getY(i))) continue;
+        const hem = 1 - smooth(position.getY(i), .62, .94);
+        trail.setXYZ(i, position.getX(i) * .04 * hem, .01 * hem, -.035 * hem);
+        sway.setXYZ(i, .019 * hem, 0, -.05 * position.getX(i) * hem);
+      }
+      geo.morphTargetsRelative = true;
+      geo.morphAttributes.position = [trail, sway];
+    }
+    return;
+  }
   if (!outfit) return;
   if (name === "body") {
     tintSkin(geo);

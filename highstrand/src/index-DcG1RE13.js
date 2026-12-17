@@ -1,4 +1,4 @@
-import { WALK_MULT, bindJogToggle, groundPace, groundDrain, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
@@ -5641,6 +5641,7 @@ const RR = iV(),
   u3 = () => RR,
   OR = "crownbound_hero_outfit",
   DR = [
+    { id: "peasant", name: "Field Hand" },
     { id: "hood", name: "Woad Hood" },
     { id: "ploughman", name: "Ploughman" },
     { id: "harvester", name: "Harvester" },
@@ -5652,9 +5653,9 @@ function lV() {
     const e = typeof location < "u" ? new URLSearchParams(location.search).get("outfit") : null;
     if (G8(e)) return e;
     const t = typeof localStorage < "u" ? localStorage.getItem(OR) : null;
-    return G8(t) ? t : "hood";
+    return G8(t) ? t : "peasant";
   } catch {
-    return "hood";
+    return "peasant";
   }
 }
 const U8 = lV(),
@@ -5874,6 +5875,7 @@ function Qz() {
   const u = new Ne(),
     m = jy.map((L, O) => {
       const F = jR(O);
+      if (d0 && O === 0) F.group.scale.set(.64, 1, .64);
       return ((F.group.visible = O === 0), u.add(F.group), F);
     });
   d.add(u);
@@ -28501,6 +28503,9 @@ function soe(e) {
       ((t.grip = Ws(Le - (t.swing1 + t.elbow1) + ho.hold, r5.back, r5.snap)),
       (t.twist = 0),
       ye && travelPose(t, be, Ge, Oe, Xe, ee, me, Se, ce, O),
+      ye && Ge > 0 && Oe < 1 && no > .55 && applyWalk(t, o, be, F,
+        Ge * (1 - Oe) * ss(no, .55, .94) * (1 - eo) * (1 - N) * (1 - _),
+        Yt * yt, no, go, ut, At, K, Ue),
       N > 0.001 &&
         ((t.chestPitch += 0.07 * N),
         (t.swing0 += (-0.35 - 0.6 * t.swing0) * N),
@@ -30091,7 +30096,7 @@ function loe(e, t) {
           const yt = Yt > 0 ? la(h.slope.x * qt + h.slope.z * pt, -0.6, 0.6) : 0,
             jt = Yt > 0 ? Xe * (1 - yt * (yt > 0 ? Mn.climbDrag : Mn.descentGain)) : 0,
             Qt = h.vel.x * qt + h.vel.y * pt < 0;
-          if ((V(qt * jt, pt * jt, (Yt > 0 && !Qt ? Mn.accel : Mn.brake) * go, re), Yt > 0 && !h.route)) {
+          if ((V(qt * jt, pt * jt, stepAcceleration(Mn, ye, h.vel.length() / go, Yt > 0 && !Qt) * go, re), Yt > 0 && !h.route)) {
             const se = G.stamina;
             if (((h.fatigue += groundDrain(se, ye, We && !h.crouching) * re), h.fatigue >= 1)) {
               const xe = Math.floor(h.fatigue);
