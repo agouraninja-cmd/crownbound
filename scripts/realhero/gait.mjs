@@ -57,6 +57,13 @@ try {
       const chest = [], elbow = [];
       let lastKnee, kneeStep = 0;
       const point = new (p.mesh.group.position.constructor)();
+      const checkElbows = () => {
+        for (const { upper, fore } of p.mesh.arms) {
+          // Measure outward from each shoulder in chest space, independent of his turn.
+          point.copy(fore.position).applyQuaternion(upper.quaternion);
+          if (Math.sign(upper.position.x) * point.x < .03) throw Error('Walking elbow too close to the tunic');
+        }
+      };
       const clearance = (leg, z) => {
         leg.foot.localToWorld(point.set(0, -0.07, z));
         return point.y - p.groundAt(point.x, point.z, p.pos.y + 0.25);
@@ -70,6 +77,7 @@ try {
           throw Error('Both boots left the ground during the walk');
         }
         if (walk) {
+          checkElbows();
           const shift = p.mesh.roller.position.x, knee = p.mesh.legs[0].shin.rotation.x;
           chest.push(p.mesh.chest.rotation.x);
           elbow.push(p.mesh.arms[0].fore.rotation.x);
@@ -108,6 +116,16 @@ try {
         frames.push(g.renderer.domElement.toDataURL('image/png'));
       }
       for (const o of hidden) o.visible = true;
+      if (walk) {
+        // The stick and the empty hand use different arm poses.
+        const unarmed = p.unarmed;
+        p.setUnarmed(!unarmed);
+        for (let i = 0; i < Math.ceil(cycle / DT); i++) {
+          step();
+          checkElbows();
+        }
+        p.setUnarmed(unarmed);
+      }
       for (const k of keys) key(k, false);
       for (let i = 0; i < 60; i++) step();
       return { frames, rate: +rate.toFixed(2), speed: +speed.toFixed(2), footTop: +top.toFixed(3) };

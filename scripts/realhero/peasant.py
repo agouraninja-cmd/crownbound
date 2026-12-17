@@ -111,6 +111,12 @@ z += fold*chest*smooth(y,.968,1.02)*(1-smooth(y,1.14,1.26))*np.sign(z-.018)
 z += (shirt | cuffs)*arm*np.sin(135*y+18*x)*.003
 y += cuffs*(.006*np.sin(57*x+29*z) + .009*np.sign(x))
 x += shirt*.003*np.sin(69*y+23*z)*smooth(abs(x),.06,.18)
+# Take up excess wool at the two facing seams below the armpit. Leave the
+# shoulder line, outside of the sleeve and rolled cuff at their original fit.
+underarm = shirt*smooth(y,1.018,1.078)*(1-smooth(y,1.15,1.225))
+inner = (1-smooth(abs(x),.136,.177))*smooth(arm,.45,.79)
+ribs = smooth(abs(x),.108,.145)*(1-smooth(arm,.24,.60))
+x += np.sign(x)*underarm*(.013*inner-.012*ribs)
 # Retain a little ease in the breeches, gathering them above the calf wraps.
 ease = trousers*smooth(y,.397,.45)*(1-smooth(y,.51,.654))
 x += .23*ease*(x-np.sign(x)*.098)

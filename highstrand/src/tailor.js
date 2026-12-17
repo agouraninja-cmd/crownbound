@@ -41,9 +41,12 @@ export function travelPose(p, state, move, jog, sprint, phase, swing, bend, brea
   const mid = 0.066 + 0.22 * jog + 0.044 * sprint - 0.16 * crouch;
   const wave = swing * phase + breath * 0.013 * quiet;
   const elbow = 0.17 * move * phase;
-  // Give the palm extra clearance only when it passes the widest part of the tunic.
+  // A bent elbow brings the cuff closer to the ribs and keeps the hand
+  // alongside the tunic for more of the swing.
+  const tucked = Math.max(jog, crouch);
+  const width = 0.23 + 0.17 * tucked;
   const clear = (upper, fore) =>
-    0.128 + 0.078 * Math.exp(-(((upper + 0.56 * fore + 0.02) / 0.23) ** 2)) + 0.022 * crouch;
+    0.128 + 0.052 * tucked + 0.078 * Math.exp(-(((upper + 0.56 * fore + 0.02) / width) ** 2));
   p.swing0 = mid + wave;
   p.elbow0 = -Math.max(0.1, bend - elbow);
   p.spread0 = -clear(p.swing0, p.elbow0);
