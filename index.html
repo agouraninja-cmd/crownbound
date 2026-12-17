@@ -8,10 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-CxJPZfKH.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-rPlPAFk_.js">
-  <link rel="modulepreload" crossorigin href="./assets/catalogue-BRiKa-7_.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-BphGnOBL.css">
+  <script type="module" crossorigin src="./assets/index-DcG1RE13.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-CJIW60EQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/catalogue-DxaSIrMR.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-E2_IdfHs.css">
+  <link rel="stylesheet" href="./journal/journal.css" />
+  <script type="module" src="./journal/journal.js"></script>
+  <link rel="stylesheet" href="./assets/settings.css">
+  <link rel="stylesheet" href="./assets/character.css">
 </head>
 <body>
   <div id="app"></div>
@@ -60,11 +64,15 @@
   </div>
 
   <div id="panel-overlay" class="hidden">
-    <div id="journal-panel" class="panel hidden">
-      <h1>Journal</h1>
+    <div id="journal-panel" class="panel hidden" role="dialog" aria-labelledby="journal-title" aria-modal="true">
       <div id="journal-top"></div>
-      <div class="set-tabs journal-tabs" id="journal-tabs" role="tablist"></div>
-      <div class="panel-body" id="journal-body"></div>
+      <header class="journal-cover">
+        <div class="journal-width">
+          <h1 id="journal-title">Journal</h1>
+          <div class="set-tabs journal-tabs" id="journal-tabs" role="tablist" aria-label="Journal pages"></div>
+        </div>
+      </header>
+      <div class="panel-body journal-width" id="journal-body" role="tabpanel"></div>
       <div class="panel-hint">Esc to return to the game</div>
     </div>
     <div id="tome-panel" class="panel hidden">

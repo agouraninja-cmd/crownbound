@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 360" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#719390"/><stop offset=".56" stop-color="#ffe3a1"/><stop offset="1" stop-color="#cc9a56"/>
+    </linearGradient>
+    <linearGradient id="ground" x2="0" y2="1">
+      <stop stop-color="#a89554"/><stop offset="1" stop-color="#303f32"/>
+    </linearGradient>
+    <path id="fir" d="M0 0l-6 23 3-2-8 16 6-2-11 19 9-3-13 18 11-3-14 19 21-6v16h4V79l21 6L9 66l11 3L7 51l9 3L5 35l6 2-8-16 3 2z"/>
+    <g id="pines">
+      <use xlink:href="#fir"/><use xlink:href="#fir" transform="translate(19 23) scale(.77)"/>
+      <use xlink:href="#fir" transform="translate(43 -14) scale(1.2)"/><use xlink:href="#fir" transform="translate(67 7) scale(.92)"/>
+    </g>
+    <g id="copse">
+      <use xlink:href="#pines"/><use xlink:href="#pines" x="80" y="8"/><use xlink:href="#pines" x="164"/>
+    </g>
+    <g id="rays" stroke="#ffeab5" opacity=".55">
+      <path d="M260 20v45m0 160v45M135 145h45m160 0h45"/>
+      <path d="M260 40v25m0 160v25M155 145h25m160 0h25" transform="rotate(7.5 260 145)"/>
+    </g>
+    <g id="quarter">
+      <use xlink:href="#rays"/><use xlink:href="#rays" transform="rotate(15 260 145)"/><use xlink:href="#rays" transform="rotate(30 260 145)"/>
+    </g>
+    <g id="turret">
+      <path d="M-6 0v-27l-2-2 8-17 8 17-2 2V0" fill="#646e5b"/>
+      <path d="M-6 0v-27h5V0" fill="#898864"/><path d="M-1-23h2v5h-2z" fill="#3a524a"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h520v360H0z"/>
+  <circle cx="260" cy="145" r="78" fill="#ffe9aa"/><circle cx="260" cy="145" r="86" stroke="#fff1be" fill="none"/>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(45 260 145)"/>
+  <path fill="#fff0cd" opacity=".4" d="M0 61l78 13 49 9-60-6 11 6L0 78zm520 23-96 7-60 16 68-9-15 6 103-4zM0 104l108 10 56 9-49-3 13 5L0 118z"/>
+  <path fill="#929a82" d="M0 155l58-26 23 16 41-24 44 41 45-17 37 30 45-26 37 11 37-34 15 2 50-40 39 35 22-5 27 13v125H0z"/>
+  <path fill="#efd9a1" d="m323 174 44-48 15 2 50-40-21 35-4-8-26 24 6-8zm-247-20 46-33-10 20-2-6zm356-66 39 35-18-7z"/>
+  <path fill="#708579" d="m0 130 59 41 45-12 62 23 27-14 29 12 47 15 39-16 32 3 35-25 21 5 65-29 12 3 47-21v134H0z"/>
+  <g transform="translate(110 187)">
+    <path fill="#5c6a56" d="M-38 7v-33h21v-14h31v15h17V9z"/>
+    <use xlink:href="#turret" transform="translate(-32 6) scale(1.1)"/>
+    <use xlink:href="#turret" transform="translate(2 -7) scale(1.5)"/>
+    <use xlink:href="#turret" x="-14" y="-2"/><use xlink:href="#turret" x="27" y="4"/>
+    <path d="M2-74v-16" stroke="#5a5e45"/><path d="M3-90l18 4-18 3z" fill="#995334"/>
+  </g>
+  <path fill="#526a5c" d="m0 167 32 13 67-7 42 9 9 11 31 3 59 26 30-4 91-26 70-2 89-38v136H0z"/>
+  <g fill="#485f50">
+    <use xlink:href="#copse" transform="translate(7 143) scale(.33)"/>
+    <use xlink:href="#copse" transform="translate(340 165) scale(.42)"/>
+    <use xlink:href="#copse" transform="translate(435 127) scale(.48)"/>
+  </g>
+  <path fill="#84916d" d="m0 187 108 42 67-13 71 17 152-29 122 2v102H0z"/>
+  <path fill="#afae77" d="M110 277 236 243l-20-8 87-10-64 10 50 9-53 36z"/>
+  <path fill="#41594a" d="M0 190q68 51 167 55l42 42h115l51-46 145-45v132H0z"/>
+  <g fill="#364f42">
+    <use xlink:href="#copse" transform="translate(7 181) scale(.77)"/>
+    <use xlink:href="#copse" transform="translate(360 187) scale(.77)"/>
+  </g>
+  <path fill="url(#ground)" d="M0 315q250-91 520-10v55H0z"/>
+  <g fill="#273f36">
+    <use xlink:href="#pines" transform="translate(-17 123) scale(1.86)"/>
+    <use xlink:href="#pines" transform="translate(490 87) scale(-1.8 2.35)"/>
+    <use xlink:href="#pines" transform="translate(16 217) scale(1.3)"/>
+    <use xlink:href="#pines" transform="translate(411 204) scale(1.36)"/>
+    <path d="M0 287l52 5 24 18 51-3 61 24 78 9 86-16 68-32 100-32v100H0z"/>
+  </g>
+  <ellipse cx="260" cy="311" rx="84" ry="8" fill="#322915" opacity=".44"/>
+  <g fill="none" stroke="#41574e" stroke-width="2"><path d="M341 68q6-2 10 2 2-7 10-8m-4 20q5-2 9 2 2-6 8-7m-48-24q5-1 8 2 3-6 8-7"/></g>
+</svg>
