@@ -409,7 +409,7 @@ function bindSections(root, change) {
   show(buttons[0].dataset.section);
 }
 
-export function renderCharacterMenu(root, render) {
+export function renderCharacterMenu(root, render, openChronicle) {
   root.innerHTML = '<div class="menu-width" data-character></div>';
   const sheet = root.firstElementChild;
   render(sheet);
@@ -423,6 +423,9 @@ export function renderCharacterMenu(root, render) {
   bindSections(root, id => {
     sheet.dataset.character = id;
   });
+  const nav = root.querySelector(".menu-sections");
+  nav.insertAdjacentHTML("beforeend", `<button data-chronicle>${icon("guide")}Chronicle</button>`);
+  nav.querySelector("[data-chronicle]").onclick = openChronicle;
 }
 
 export function renderCrownboundSettings(root, game) {
