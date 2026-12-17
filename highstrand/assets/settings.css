@@ -227,7 +227,7 @@
 .cb-looks button > .cb-icon { width: 2rem; height: 2rem; stroke-width: 1.35; color: #79613a; }
 .cb-looks button.chosen > .cb-icon { color: var(--fir); }
 .cb-speed { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.cb-outfits { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; }
+.cb-outfits { grid-template-columns: repeat(auto-fit,minmax(8rem,1fr)); gap: .75rem; }
 .cb-outfits button { padding: .75rem; }
 .cb-outfits .cb-choice-text > span { font-size: 1.04rem; }
 .cb-content:has(#cb-display[hidden]) .cb-apply { display: none; }

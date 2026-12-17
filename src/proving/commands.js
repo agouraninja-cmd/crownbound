@@ -35,6 +35,8 @@ import {
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { hmLabel, nightToAsk } from '../state/sleep.js';
+import { REAL_HERO } from '../player/heroLook.js';
+import { WALK_MULT } from '../player/walking.js';
 import { heightWords } from '../player/playerMesh.js';
 import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
@@ -105,6 +107,7 @@ function pacePercent(words) {
 function paceLine(pct) {
   const walk = CONFIG.player.walkSpeed * pct / 100;
   const sprint = walk * CONFIG.player.sprintMult;
+  if (REAL_HERO) return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk * WALK_MULT)}, a jog of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
   return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
 }
 

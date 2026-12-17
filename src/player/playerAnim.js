@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
+import { alignWalkFoot, applyWalk, strideDuration, contactReach, plantBoot } from './walking.js';
 import { REAL_HERO } from './heroLook.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
 // he is; this file decides how that looks, and is the only thing that turns
-// the rig's joints. Nothing here is keyframed from a file — every pose is
-// worked out each step from his speed, his heading and the ground:
+// the rig's joints. The realistic walk samples a Blender action. Each pose
+// also depends on his speed, his heading and the ground:
 //
 //   · the legs are solved, not swung: each foot is given a place to be (on
 //     the ground under a stride, tucked in a leap) and the knee bends however
@@ -40,24 +41,24 @@ const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a sta
 // The realistic hero's gait (heroLook.js — a test). The figure built in code has short legs for his speeds and
 // scurries — quick steps, knees always folded, little bounce — which reads as a toy's run on a man of real
 // proportions. A real man's legs are half his height, so his own gait is a person's: about 2.9 steps a second at
-// a jog (the game's walk, 4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
+// a jog (4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
 // sinking onto each planted leg and floating between, the heel kicked up behind and the knee driven forward,
 // a small lean, and the arms carried bent near square, swinging from the shoulder. Every number of it is
 // here; the classic figure's are untouched below (the `body` smoke scenario holds them).
 const REAL_GAIT = REAL_HERO ? {
   rate: (speed) => 1.75 + 0.27 * speed, // steps a second (both feet: a stride is two)
   runFrom: 1.9, runAt: 3.3, // a walk becomes a run (flight between the steps) between these speeds
-  duty: [0.62, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
-  lead: [0.5, 0.3], // how much of a planted foot's travel lands ahead of the hip
-  sink: [0, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
-  bob: [0.012, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
-  lift: [0.09, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
-  toeOff: [0.5, 0.9], heelStrike: [0.3, 0.06], // a walker lands on his heel, a runner on the middle of his foot
+  duty: [0.60, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
+  lead: [0.365, 0.3], // how much of a planted foot's travel lands ahead of the hip
+  sink: [0.009, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
+  bob: [0.022, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
+  lift: [0.055, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
+  toeOff: [0.48, 0.9], heelStrike: [0.24, 0.06], // a walker lands on his heel, a runner on the middle of his foot
   width: [0.1, 0.045], // a runner's feet fall nearly in one line
   lean: 0.05, sprintLean: 0.08, chest: 0.03, // the body's small forward lean, from the ankles; the chest's own
   hipYaw: [0.07, 0.11], chestYaw: 1.35, // the hips turn with the stride, the shoulders against them
-  arm: [0.36, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
-  bend: [0.22, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
+  arm: [0.27, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
+  bend: [0.18, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
   landingPace: 0.3, // the swinging foot drawn back toward the ground's pace as it lands: a little (no long reach ahead)
 } : null;
 // how much of the ground's pace the swinging foot has taken up as it lands (the figure built in code: 0.8)
@@ -470,7 +471,7 @@ export function createPlayerAnimator(m) {
     const hip = -(Math.atan2(tz, down) + fold); // the knee leads: thigh ahead of the hip→ankle line
     leg.thigh.rotation.set(hip, 0, Math.atan2(tx, -ty));
     leg.shin.rotation.x = knee;
-    leg.foot.rotation.x = solePitch - hip - knee;
+    leg.foot.rotation.set(solePitch - hip - knee, Math.sign(leg.thigh.position.x) * .12, 0);
   }
 
   // The off hand takes the hoe's shaft: find the spot RIG.hoeOffHand along
@@ -628,8 +629,10 @@ export function createPlayerAnimator(m) {
     const sc = m.look?.scale ?? 1;
     const speedW = Math.hypot(vF, vS);
     const speed = speedW / sc;
-    const dirF = speed > 0.05 ? vF / speed : 1;
-    const dirS = speed > 0.05 ? vS / speed : 0;
+    // Body scale affects cadence. Keep the walk direction unit length at any height.
+    const dirSpeed = REAL_GAIT ? speedW : speed;
+    const dirF = dirSpeed > 0.05 ? vF / dirSpeed : 1;
+    const dirS = dirSpeed > 0.05 ? vS / dirSpeed : 0;
     const slopeF = pl.airborne ? 0 : pl.slope.x * sin + pl.slope.z * cos; // the ground's rise per unit ahead
     const slopeS = pl.airborne ? 0 : pl.slope.x * cos - pl.slope.z * sin;
     const lie = pl.lie01;
@@ -692,13 +695,13 @@ export function createPlayerAnimator(m) {
     const pace = pl.paceScale; // the proving ground's pace (1 = normal), so a faster walk still walks
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
     const R = REAL_GAIT;
-    const run = R ? smooth(speed, R.runFrom * pace, R.runAt * pace) * g : smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
+    const run = R ? smooth(speedW, R.runFrom * pace, R.runAt * pace) * g : smooth(speed, 1.8 * pace, 4.4 * pace) * g; // 0 walking … 1 running, both feet off the ground between steps
     const sprint = smooth(speedW, P.walkSpeed * pace * 1.05, P.walkSpeed * pace * P.sprintMult); // the sprint key's, not his legs'
-    const cycle = R ? 2 / R.rate(speed) : 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
+    const cycle = R ? strideDuration(speed, run, R.rate(speed)) : 2 / (2.8 + 0.3 * speed); // seconds for both feet to step: short legs, quick steps
     let duty = R ? lerp(R.duty[0], R.duty[1], run) - R.sprintDuty * sprint : 0.62 - 0.36 * run - 0.06 * sprint; // share of the cycle each foot is planted
     const lead = R ? lerp(R.lead[0], R.lead[1], run) : lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
     const stepWas = Math.floor(phase * 2); // foot 0 lands as the phase comes round, foot 1 at the half
-    phase = (phase + dt / cycle) % 1;
+    phase = (phase + dt / cycle * (R ? smooth(speed, .025, .3) : 1)) % 1;
     // a foot has just come down: tell whoever is listening how hard (0 a creep … 1 a sprint) —
     // or, wading, where it splashed down
     if (Math.floor(phase * 2) !== stepWas && g > 0.6 && !pl.airborne && pl.mode !== 'roll' && pl.mode !== 'swim' && lie < 0.01) {
@@ -726,7 +729,12 @@ export function createPlayerAnimator(m) {
     const hipUp = HIP_HEIGHT - stance - RIG.ankle;
     const reachAhead = Math.sqrt(Math.max(0.0004, REACH2 - hipUp * hipUp));
     const reachBehind = Math.sqrt(Math.max(0.0004, REACH2 - (hipUp - RIG.ball * Math.sin(toeOff)) ** 2));
-    const reachTravel = Math.min(reachAhead / lead, reachBehind / (1 - lead));
+    const walk = R ? g * (1 - run) : 0;
+    let reachTravel = Math.min(reachAhead / lead, reachBehind / (1 - lead));
+    if (walk) {
+      const bootReach = contactReach(HIP_HEIGHT - stance, REACH2, lead, toeOff, g * R.bob[0], duty);
+      reachTravel = lerp(reachTravel, bootReach, walk);
+    }
     // a real man's foot is down only as long as his leg can reach under him: a shorter stance, never a skate
     if (R && speed * duty * cycle > reachTravel) duty = Math.max(R.minDuty, reachTravel / (speed * cycle));
     const travel = Math.min(speed * duty * cycle, reachTravel);
@@ -734,6 +742,7 @@ export function createPlayerAnimator(m) {
     for (let i = 0; i < 2; i++) {
       const side = i ? 1 : -1;
       footInStride((phase + i * 0.5) % 1, duty, travel, lead, lift, toeOff, heelStrike);
+      if (walk) plantBoot(step, RIG, walk);
       const f = ground[i];
       f.x = side * width + dirS * step.along;
       f.z = dirF * step.along - side * 0.035 * (1 - g); // at rest, one foot a little ahead
@@ -787,6 +796,12 @@ export function createPlayerAnimator(m) {
     const stickLine = lerp(-1.0, -1.5, run);
     pose.grip = clamp(stickLine - (pose.swing1 + pose.elbow1) + RIG.hold, WRIST.back, WRIST.snap);
     pose.twist = 0;
+
+    const walkWeight = walk * smooth(dirF, .55, .94) * (1 - crouch) * (1 - wWade) * (1 - load);
+    pose.headRoll = pose.armYaw0 = pose.armYaw1 = 0;
+    if (walkWeight > .001) {
+      applyWalk(pose, ground, pl, phase, walkWeight, speed * cycle, dirF, dirS, slopeF, slopeS, slopeDrop, bent);
+    }
 
     // ---- wading: leaned into the water, the arms held out and up over it ----
     if (wWade > 0.001) {
@@ -1115,10 +1130,10 @@ export function createPlayerAnimator(m) {
     if (spin !== 0) m.group.rotation.y = pl.facing + spin; // (player.js set it to his facing just before this)
     m.hips.rotation.set(0, pose.hipYaw, pose.hipRoll);
     m.chest.rotation.set(pose.chestPitch, pose.chestYaw, pose.chestRoll);
-    m.head.rotation.set(pose.headPitch, pose.headYaw, 0);
-    m.arms[0].upper.rotation.set(pose.swing0, 0, pose.spread0);
+    m.head.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
+    m.arms[0].upper.rotation.set(pose.swing0, pose.armYaw0, pose.spread0);
     m.arms[0].fore.rotation.x = pose.elbow0;
-    m.arms[1].upper.rotation.set(pose.swing1, 0, pose.spread1);
+    m.arms[1].upper.rotation.set(pose.swing1, pose.armYaw1, pose.spread1);
     m.arms[1].fore.rotation.x = pose.elbow1;
     // the springs can carry the wrist a hair past its reach; the stick and
     // the hoe never go there (the sickle keeps its own line down the arm)
@@ -1145,6 +1160,7 @@ export function createPlayerAnimator(m) {
         lerp(v3.z, b0.z, bodyFeet),
         lerp(g0.pitch + Math.atan(slopeF) * treadFlat[i] - leanX, b0.pitch, bodyFeet)
       );
+      if (walkWeight > .001) alignWalkFoot(m, i, g0.pitch + Math.atan(slopeF) * treadFlat[i], walkWeight * (1 - bodyFeet));
     }
   }
 

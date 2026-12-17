@@ -21,11 +21,11 @@ const chosen = read();
 export const REAL_HERO = chosen === 'real';
 export const heroLookId = () => chosen;
 
-// Which outfit the realistic body wears (mock-ups to choose between, scripts/realhero/clothes.mjs OUTFITS): each
-// its own built files, public/hero/hero.json (the first, 'hood') or hero-<id>.json. A device preference like the
-// body's, read once at load; ?outfit= overrides it for that load.
+// Each outfit has its own public/hero/hero-<id>.json, except the original
+// hood (hero.json). Like the body, ?outfit= overrides the choice for one load.
 const OUTFIT_STORAGE = 'crownbound_hero_outfit';
 export const HERO_OUTFITS = [
+  { id: 'peasant', name: 'Field Hand' },
   { id: 'hood', name: 'Woad Hood' },
   { id: 'ploughman', name: 'Ploughman' },
   { id: 'harvester', name: 'Harvester' },
@@ -37,9 +37,9 @@ function readOutfit() {
     const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('outfit') : null;
     if (isOutfit(q)) return q;
     const s = typeof localStorage !== 'undefined' ? localStorage.getItem(OUTFIT_STORAGE) : null;
-    return isOutfit(s) ? s : 'hood';
+    return isOutfit(s) ? s : 'peasant';
   } catch {
-    return 'hood';
+    return 'peasant';
   }
 }
 const outfit = readOutfit();

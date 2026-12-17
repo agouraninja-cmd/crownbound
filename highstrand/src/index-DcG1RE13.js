@@ -1,6 +1,7 @@
 import { saves, mainSave, accountInfo } from "./account.js";
-import { gait as highstrandGait, contactReach, plantBoot, travelPose, tailor, drape } from "./tailor.js";
 import { dressBrackenley } from "./bracken.js";
+import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
   i,
@@ -5651,6 +5652,7 @@ const RR = iV(),
   u3 = () => RR,
   OR = "crownbound_hero_outfit",
   DR = [
+    { id: "peasant", name: "Field Hand" },
     { id: "hood", name: "Woad Hood" },
     { id: "ploughman", name: "Ploughman" },
     { id: "harvester", name: "Harvester" },
@@ -5662,9 +5664,9 @@ function lV() {
     const e = typeof location < "u" ? new URLSearchParams(location.search).get("outfit") : null;
     if (G8(e)) return e;
     const t = typeof localStorage < "u" ? localStorage.getItem(OR) : null;
-    return G8(t) ? t : "hood";
+    return G8(t) ? t : "peasant";
   } catch {
-    return "hood";
+    return "peasant";
   }
 }
 const U8 = lV(),
@@ -5884,6 +5886,7 @@ function Qz() {
   const u = new Ne(),
     m = jy.map((L, O) => {
       const F = jR(O);
+      if (d0 && O === 0) F.group.scale.set(.64, 1, .64);
       return ((F.group.visible = O === 0), u.add(F.group), F);
     });
   d.add(u);
@@ -25437,6 +25440,8 @@ function xte(e) {
 }
 const { clamp: bte, smoothstep: N0 } = GF;
 function kte(e, t) {
+  // The Field Hand has its own Blender weights for a shorter hem.
+  if (Kz() === "peasant") return;
   const { position: o, skinIndex: n, skinWeight: s } = e.attributes,
     a = s.clone(),
     r = (c) => t[c] === "thigh0" || t[c] === "thigh1";
@@ -28256,7 +28261,7 @@ function soe(e) {
       no = -(Math.atan2(gt, ao) + Yt);
     (We.thigh.rotation.set(no, 0, Math.atan2(be, -Qe)),
       (We.shin.rotation.x = pt),
-      (We.foot.rotation.x = Ht - no - pt));
+      We.foot.rotation.set(Ht - no - pt, Math.sign(We.thigh.position.x) * .12, 0));
   }
   function ge(We) {
     const be = e.arms[1];
@@ -28412,9 +28417,9 @@ function soe(e) {
     const Ye = be.paceScale,
       Ge = ss(Yt, 0.15, 1.1),
       ye = $M,
-      Oe = ye ? ss(Yt, ye.runFrom * Ye, ye.runAt * Ye) * Ge : ss(Yt, 1.8 * Ye, 4.4 * Ye) * Ge,
+      Oe = ye ? ss(pt, ye.runFrom * Ye, ye.runAt * Ye) * Ge : ss(Yt, 1.8 * Ye, 4.4 * Ye) * Ge,
       Xe = ss(pt, A1.walkSpeed * Ye * 1.05, A1.walkSpeed * Ye * A1.sprintMult),
-      yt = ye ? 2 / ye.rate(Yt) : 2 / (2.8 + 0.3 * Yt);
+      yt = ye ? strideDuration(Yt, Oe, ye.rate(Yt)) : 2 / (2.8 + 0.3 * Yt);
     let jt = ye ? Rn(ye.duty[0], ye.duty[1], Oe) - ye.sprintDuty * Xe : 0.62 - 0.36 * Oe - 0.06 * Xe;
     const Qt = ye ? Rn(ye.lead[0], ye.lead[1], Oe) : Rn(0.5, 0.36, Oe),
       se = Math.floor(F * 2);
@@ -28517,10 +28522,14 @@ function soe(e) {
       (t.elbow1 = -Math.max(0.08, 0.6 * Se + 0.15 + 0.3 * eo + 0.15 * Ge * ee)),
       (t.spread1 = 0.1 + 0.08 * Oe + 0.05 * eo + ce * 0.008 * ne));
     const Le = Rn(-1, -1.5, Oe);
+    const walkWeight = ye ? Ge * (1 - Oe) * ss(no, .55, .94) * (1 - eo) * (1 - N) * (1 - _) : 0;
+    t.headRoll = t.armYaw0 = t.armYaw1 = 0;
     if (
       ((t.grip = Ws(Le - (t.swing1 + t.elbow1) + ho.hold, r5.back, r5.snap)),
       (t.twist = 0),
       ye && travelPose(t, be, Ge, Oe, Xe, ee, me, Se, ce, O),
+      walkWeight > .001 && applyWalk(t, o, be, F, walkWeight,
+        Yt * yt, no, go, ut, At, K, Ue),
       N > 0.001 &&
         ((t.chestPitch += 0.07 * N),
         (t.swing0 += (-0.35 - 0.6 * t.swing0) * N),
@@ -28745,7 +28754,7 @@ function soe(e) {
     if (ye && be.mode === "normal" && !be.airborne && !be.haul && !be.ropeSwing && ct < 0) {
       const breath = Math.sin(O * 1.53 + 0.23 * Math.sin(O * 0.62));
       const balance = Math.sin(O * 0.86) * 0.011 * ne;
-      const stride = Math.sin(F * ei - 0.38) * Ge;
+      const stride = Math.sin(F * ei - 0.38) * Ge * (1 - walkWeight);
       t.shift += balance;
       t.hipRoll -= balance * 0.75;
       t.chestRoll += balance * 0.55 - 0.009 * stride;
@@ -28794,10 +28803,10 @@ function soe(e) {
       ye && be.mode === "normal" && !be.airborne && !be.diving && !be.ropeSwing
         ? Ws(-(t.bank + t.chestRoll + t.hipRoll) * 0.53, -0.1, 0.1)
         : 0;
-    (e.head.rotation.set(t.headPitch, t.headYaw, Ns),
-      e.arms[0].upper.rotation.set(t.swing0, 0, t.spread0),
+    (e.head.rotation.set(t.headPitch, t.headYaw, Ns * (1 - walkWeight) + t.headRoll),
+      e.arms[0].upper.rotation.set(t.swing0, t.armYaw0, t.spread0),
       (e.arms[0].fore.rotation.x = t.elbow0),
-      e.arms[1].upper.rotation.set(t.swing1, 0, t.spread1),
+      e.arms[1].upper.rotation.set(t.swing1, t.armYaw1, t.spread1),
       (e.arms[1].fore.rotation.x = t.elbow1));
     const aa = (e.weapon.visible && e.slot.visible && e.weapon.parent !== e.back) || e.tools.hoe.visible;
     (e.grip.rotation.set(aa ? Ws(t.grip, r5.back, r5.snap) : t.grip, t.twist, 0),
@@ -28820,6 +28829,7 @@ function soe(e) {
           Rn(ft.z, No.z, ro),
           Rn(Uo.pitch + Math.atan(ut) * s[lo] - Sn, No.pitch, ro),
         ));
+      if (walkWeight > .001) alignWalkFoot(e, lo, Uo.pitch + Math.atan(ut) * s[lo], walkWeight * (1 - ro));
     }
     motion(be, We, O, F, Ge);
   }
@@ -30101,7 +30111,7 @@ function loe(e, t) {
           ((h.route = null), (h.facing += ye), Oe.onArrive());
         } else no = la(ye, -8 * re, 8 * re);
       } else if (h.mode === "normal") {
-        const ye = h.route ? G.stamina.homewardPace : h.crouching ? Mn.crouchMult : We ? Mn.sprintMult : 1,
+        const ye = groundPace(h, G, d0, We),
           Oe = h.wading ? 1 - (1 - Zn.wadeMult) * nv(h.depth, Zn.wadeDepth * 0.5, Zn.swimDepth) : 1,
           Xe = Mn.walkSpeed * go * ye * (1 - h.sit01) * Oe * h.swift;
         if (h.airborne && h.aloft)
@@ -30111,9 +30121,9 @@ function loe(e, t) {
           const yt = Yt > 0 ? la(h.slope.x * qt + h.slope.z * pt, -0.6, 0.6) : 0,
             jt = Yt > 0 ? Xe * (1 - yt * (yt > 0 ? Mn.climbDrag : Mn.descentGain)) : 0,
             Qt = h.vel.x * qt + h.vel.y * pt < 0;
-          if ((V(qt * jt, pt * jt, (Yt > 0 && !Qt ? Mn.accel : Mn.brake) * go, re), Yt > 0 && !h.route)) {
+          if ((V(qt * jt, pt * jt, stepAcceleration(Mn, ye, h.vel.length() / go, Yt > 0 && !Qt) * go, re), Yt > 0 && !h.route)) {
             const se = G.stamina;
-            if (((h.fatigue += (We && !h.crouching ? se.sprintDrain : se.walkDrain) * re), h.fatigue >= 1)) {
+            if (((h.fatigue += groundDrain(se, ye, We && !h.crouching) * re), h.fatigue >= 1)) {
               const xe = Math.floor(h.fatigue);
               ((h.fatigue -= xe), h.tire(xe));
             }
@@ -34045,7 +34055,7 @@ function FD() {
   return t;
 }
 const j_ =
-  "WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
+  "WASD walk · " + (d0 ? "R toggle jog · " : "") + "Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
 function qD() {
   const e = saves.getItem(qm);
   let t = [];
@@ -45064,6 +45074,7 @@ function N0e() {
   const e = G.stamina;
   return [
     ["W A S D", "walk"],
+    ...(d0 ? [["R", "switch between walking and jogging"]] : []),
     ["Shift", "sprint"],
     ["Space", "jump — costs no stamina"],
     ["C (held)", "crouch"],
@@ -45312,7 +45323,8 @@ function H0e() {
       yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${t.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${t.dodgeCost} stamina</span></div>
-      <div class="kv"><span>walking</span><span class="v">${t.walkDrain} stamina a second</span></div>
+      <div class="kv"><span>walking</span><span class="v">${d0 ? (t.walkDrain * WALK_MULT).toFixed(3) : t.walkDrain} stamina a second</span></div>
+      ${d0 ? `<div class="kv"><span>jogging</span><span class="v">${t.walkDrain} stamina a second</span></div>` : ''}
       <div class="kv"><span>sprinting</span><span class="v">${t.sprintDrain} stamina a second</span></div>
     </div>
     <div class="sheet-section">
@@ -58818,6 +58830,7 @@ function iue(e) {
 function wP(e) {
   const t = (G.player.walkSpeed * e) / 100,
     o = t * G.player.sprintMult;
+  if (d0) return `His pace is ${Uv(e)}% of normal — a walk of ${Uv(t * WALK_MULT)}, a jog of ${Uv(t)}, a sprint of ${Uv(o)}.`;
   return `His pace is ${Uv(e)}% of normal — a walk of ${Uv(t)}, a sprint of ${Uv(o)}.`;
 }
 function yP(e) {
@@ -72225,6 +72238,7 @@ const Gc = new VL(),
     village: Rh("village"),
   }),
   U = loe(Gc, Kt.playerSpawn);
+if (d0) bindJogToggle(U, $n, vt);
 U.bound = uR;
 U.hearth = Kt.campfire;
 const ul = nD(an),
