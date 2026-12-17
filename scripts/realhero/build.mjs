@@ -13,9 +13,9 @@
 // makehuman repository on GitHub) and sys/ (the system assets pack: skins,
 // eyes, hair …), both CC0. Where sys/ is not there (a cloud session cannot
 // reach the asset server), the eyes, brows, lashes and hair are taken as they
-// are from the last build in public/hero/ (they do not depend on the clothes).
+// are from the last build in scripts/realhero/source/ (they do not depend on the clothes).
 // outfit= names one of clothes.mjs OUTFITS (default: every outfit, `all`).
-// Writes public/hero/hero.bin + hero.json (the default outfit, 'hood') and
+// Writes scripts/realhero/source/hero.bin + hero.json (the default outfit, 'hood') and
 // hero-<id>.bin + .json for each other, and src/player/realHeroRig.js (the
 // joint measures, read synchronously by playerMesh.js at load).
 import fs from 'node:fs';
@@ -30,7 +30,7 @@ const MH = (ARGS.find((a) => !a.includes('=')) || 'C:/Users/agour/mhdata').repla
 const WANT = (ARGS.find((a) => a.startsWith('outfit=')) || 'outfit=all').slice(7);
 const D = MH + '/mh/';
 const S = MH + '/sys/';
-const OUT = 'public/hero/';
+const OUT = 'scripts/realhero/source/';
 fs.mkdirSync(OUT, { recursive: true });
 const fileOf = (id) => (id === DEFAULT_OUTFIT ? 'hero' : 'hero-' + id);
 

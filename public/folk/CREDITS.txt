@@ -6,7 +6,7 @@ MakeHuman contributors include Manuel Bastioni, Data Collection AB,
 Joel Palmius and Jonas Hauquier.
 https://creativecommons.org/publicdomain/zero/1.0/
 
-The hands use the posed MakeHuman mesh from public/hero/hero.bin.
+The hands use the posed MakeHuman mesh from scripts/realhero/source/hero.bin.
 Skin UVs use the existing Crownbound public/hero/skin.jpg.
 Clothing, hair, hats, footwear, eyes, dye slots, fabric textures and rig
 adaptation are generated in Blender by scripts/folk/build.py.

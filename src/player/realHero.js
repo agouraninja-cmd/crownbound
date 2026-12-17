@@ -11,12 +11,11 @@
 // wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
 import * as THREE from 'three';
 import { buildPlayerMesh } from './playerMesh.js';
-import { heroOutfitFile } from './heroLook.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
 const url = (f) => `${BASE}hero/${f}`;
 
-// the rig's joints, in the order the build wrote them (hero.json `joints`)
+// the rig's joints, in the order the build wrote them (hero-peasant.json `joints`)
 function jointsOf(m) {
   return {
     hips: m.hips, chest: m.chest, head: m.head,
@@ -46,8 +45,8 @@ function load() {
       }, undefined, () => res(null))
     );
   loaded = Promise.all([
-    fetch(url(heroOutfitFile() + '.json')).then((r) => r.json()), // the outfit chosen (heroLook.js): each its own body and clothes
-    fetch(url(heroOutfitFile() + '.bin')).then((r) => r.arrayBuffer()),
+    fetch(url('hero-peasant.json')).then((r) => r.json()),
+    fetch(url('hero-peasant.bin')).then((r) => r.arrayBuffer()),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
   ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }));
   return loaded;

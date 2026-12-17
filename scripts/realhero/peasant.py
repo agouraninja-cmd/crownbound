@@ -13,6 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 ROOT = Path(__file__).resolve().parents[2]
 HERO = ROOT / 'public/hero'
+SOURCE = Path(__file__).parent / 'source'
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from walk_action import make_rig, animate, N
@@ -26,8 +27,8 @@ fields = dict(position=3, normal=3, uv=2, skinIndex=4, skinWeight=4, index=3, co
 
 
 def read(stem):
-    header = json.loads((HERO / (stem+'.json')).read_text())
-    data = (HERO / (stem+'.bin')).read_bytes()
+    header = json.loads((SOURCE / (stem+'.json')).read_text())
+    data = (SOURCE / (stem+'.bin')).read_bytes()
     parts = {}
     for p in header['parts']:
         part = parts[p['name']] = {}
@@ -508,6 +509,105 @@ def thread(pts,radius,dye):
 
 for sign in (-1,1):
     thread([(sign*(h-1.212)/3.4,h) for h in np.linspace(1.213,1.302,28)],.004,'412b20')
+
+# Raised wool hood. Each row runs from one cheek round the back to the
+# other. Join the fronts below the chin and above the brow to close the cowl.
+def winter_hood():
+    # Height, half width, front, back, half opening angle, rise over shoulders.
+    rows = [
+        (1.267, .142, .129, -.122, 0, .111),
+        (1.276, .143, .129, -.124, 0, .109),
+        (1.321, .123, .115, -.125, 0, .065),
+        (1.333, .108, .104, -.107, 0, .058),
+        (1.317, .129, .132, -.121, 0, .078),
+        (1.335, .132, .135, -.124, 0, .070),
+        (1.365, .108, .100, -.100, 0, .041),
+        (1.351, .113, .119, -.110, 0, .058),
+        (1.365, .119, .132, -.115, 0, .050),
+        (1.381, .113, .136, -.109, .38, .028),
+        (1.410, .103, .138, -.113, .63, .010),
+        (1.471, .099, .144, -.104, .77, 0),
+        (1.512, .099, .155, -.098, .69, 0),
+        (1.535, .102, .162, -.107, .49, 0),
+        (1.548, .102, .157, -.114, .25, 0),
+        (1.550, .101, .152, -.118, 0, 0),
+        (1.577, .092, .135, -.120, 0, 0),
+        (1.604, .072, .097, -.104, 0, 0),
+        (1.619, .045, .058, -.075, 0, 0),
+        (1.624, .019, .019, -.044, 0, 0),
+    ]
+    verts, faces = [], []
+    sides = 32
+    shoulder = BVHTree.FromPolygons(cloth['position'].tolist(), cloth['index'].tolist(), all_triangles=True)
+    for k, (h, width, front, back, gap, rise) in enumerate(rows):
+        row = []
+        for j in range(sides+1):
+            if j == sides and gap == 0:
+                row.append(row[0])
+                break
+            a = gap+(2*pi-2*gap)*j/sides
+            # The lower folds spiral slightly as the fabric gathers at the neck.
+            fold = .003*sin(8*a+18*h)+.002*cos(5*a-28*h)
+            x = (width+fold)*sin(a)
+            y = h+rise*(sin(a)**2+.06*sin(2*a))+.002*sin(3*a)
+            z = (front+back)/2+((front-back)/2+fold)*cos(a)
+            # A raised centre seam and two soft pleats down the back.
+            if cos(a) < 0:
+                z -= .005*cos(a)**2*cos(10*a+14*h)
+                if j == sides//2:
+                    z -= .006
+            # Lay the lower edge against the leather yoke, casting down
+            # over the shoulders and inward across the chest and back.
+            if k < 3:
+                out = Vector((0, sin(a)**2, cos(a))).normalized()
+                hit = shoulder.ray_cast(Vector((x,y,z))+.1*out, -out)[0]
+                if hit is not None:
+                    x,y,z = hit+(.010,.012,.021)[k]*out
+            row.append(len(verts))
+            verts.append((x,y,z))
+        if k:
+            for j in range(sides):
+                faces.append((prev[j],prev[j+1],row[j+1],row[j]))
+        prev = row
+    faces.append(tuple(row[:-1]))
+    mesh = bpy.data.meshes.new('Hood pattern')
+    mesh.from_pydata(blender_xyz(np.array(verts)).tolist(), [], faces)
+    obj = bpy.data.objects.new(mesh.name, mesh)
+    scene.collection.objects.link(obj)
+    obj.modifiers.new('Gathered wool','SUBSURF').levels = 1
+    bpy.context.view_layer.update()
+    surface = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    surface.calc_loop_triangles()
+    pos = game_xyz(np.array([v.co[:] for v in surface.vertices]))
+    normals = game_xyz(np.array([v.normal[:] for v in surface.vertices]))
+    triangles = np.array([t.vertices[:] for t in surface.loop_triangles])
+    bpy.data.objects.remove(obj, do_unlink=True)
+
+    # Turn the wool under at both cut edges, with a lighter worn binding
+    # around the face and a dark lining visible inside the opening.
+    edges = {(a,b) for tri in triangles for a,b in zip(tri,np.roll(tri,-1))}
+    rim = np.array(sorted(edges-{(b,a) for a,b in edges}))
+    n = len(pos)
+    a,b = rim.T
+    shell = np.vstack((pos, pos-.005*normals))
+    faces = np.vstack((triangles, triangles[:,::-1]+n,
+                       np.stack((b,a,a+n),axis=1), np.stack((b,a+n,b+n),axis=1)))
+    wool = np.tile(pigment('465655'), (n,1))
+    wool[(abs(pos[:,0]) < .004) & (pos[:,2] < 0)] *= .58
+    wool[a] = pigment('a38b64')
+    wool *= (1+.32*wear(pos))[:,None]
+    colors = np.vstack((wool, wool*.34))
+    # Blend the neck folds between chest and head. Keep the opening rigid
+    # relative to the face as the player looks around.
+    x,y,z = shell.T
+    head = smooth(y-.067*(x/.13)**2,1.324,1.385)
+    append(cloth,dict(position=shell, normal=np.zeros_like(shell), index=faces,
+        color=colors, uv=np.stack((1.8*x+z,1.9*y+.6*z),axis=1),
+        skinIndex=np.tile([1,2,0,0],(2*n,1)),
+        skinWeight=np.stack((1-head,head,np.zeros_like(head),np.zeros_like(head)),axis=1)))
+
+
+winter_hood()
 
 # Export the actual rest meshes. Keep the source split normals on the face
 # and the hair cards, and recalculate the reworked fabric from its surfaces.

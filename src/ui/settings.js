@@ -15,7 +15,7 @@
 // itself (panels.js), shown in the settings' place with the same row of tabs.
 import { getState, exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
-import { heroLookId, setHeroLook, HERO_OUTFITS, heroOutfitId, setHeroOutfit } from '../player/heroLook.js';
+import { heroLookId, setHeroLook } from '../player/heroLook.js';
 import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoicesOn, voiceVolume, setVoiceVolume, voicesMoveOn, setVoicesMoveOn } from '../state/prefs.js';
 import { voicesSummary, sampleEmotions, sampleVoices, stopSpeaking } from './speech.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
@@ -131,15 +131,11 @@ function draw() {
     </div>
     <div class="sheet-section">
       <h2>Your Character's Look <span class="sub">a test</span></h2>
-      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in a wool tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
+      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in the Field Hand’s wool hood, tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
       <div class="stat-pick">
         <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>
         <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic (test)</button>
       </div>
-      ${heroLookId() === 'real' ? `<p class="muted">The realistic body's outfit: mock-ups to compare. Changing it reloads the game.</p>
-      <div class="stat-pick">
-        ${HERO_OUTFITS.map((o) => `<button data-hero-outfit="${o.id}"${heroOutfitId() === o.id ? ' class="chosen"' : ''}>${o.name}</button>`).join('')}
-      </div>` : ''}
     </div>
     ${voicesSection()}
     <div class="sheet-section set-folds">
@@ -272,15 +268,6 @@ function bind() {
     });
   }
 
-  for (const btn of body.querySelectorAll('[data-hero-outfit]')) {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.heroOutfit === heroOutfitId()) return;
-      setHeroOutfit(btn.dataset.heroOutfit);
-      const url = new URL(location.href);
-      url.searchParams.delete('outfit');
-      location.replace(url.toString());
-    });
-  }
   for (const btn of body.querySelectorAll('[data-voices]')) {
     btn.addEventListener('click', () => {
       setVoicesOn(btn.dataset.voices === 'on');

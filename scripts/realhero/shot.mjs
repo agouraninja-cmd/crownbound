@@ -30,7 +30,7 @@ await page.evaluateOnNewDocument((slow) => {
   }
 }, opt.slow ? +opt.slow : 0);
 try {
-  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}${opt.outfit ? "&outfit=" + opt.outfit : ""}`, { waitUntil: 'load', timeout: 90000 });
+  await page.goto(`http://localhost:${port}/?smoke=1&intro=0&hour=${opt.hour || 13}&village=in&flaxwife=in&clerkwife=in&farmer=in&weaver=in&chandler=in&lock=0&hero=${hero}`, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => window.__game?.player, { timeout: 90000 });
   if (hero === 'real') await page.waitForFunction(() => window.__game.player.mesh?.real || window.__heroReady, { timeout: 60000 }).catch(() => {});
   await new Promise((r) => setTimeout(r, 1500));

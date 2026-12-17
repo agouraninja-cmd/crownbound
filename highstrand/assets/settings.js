@@ -41,13 +41,13 @@ function option(key, id, name, detail = "", image = "") {
   </button>`;
 }
 
-function group(title, content, style = "", attr = "") {
-  return `<div role="group" aria-label="${title}" class="cb-group" ${attr}>
+function group(title, content, style = "") {
+  return `<div role="group" aria-label="${title}" class="cb-group">
     <h3>${title}</h3><div class="cb-options ${style}">${content}</div>
   </div>`;
 }
 
-function displayPage(game) {
+function displayPage() {
   const landscape = file => `<img src="./assets/settings-${file}.webp" alt="" width="1056" height="352">`;
   return `<div class="menu-paper">
       <div class="j-heading">${icon("display")}<h2>Lighting<span class="sub">Apply changes to reload the game. Your progress is saved and display preferences stay in this browser.</span></h2></div>
@@ -60,9 +60,8 @@ function displayPage(game) {
       <div class="j-heading">${icon("real")}<h2>Character style</h2></div>
       <div class="cb-options cb-looks" role="group" aria-label="Character style">
         ${option("hero-look", "classic", "Classic", "Original low-poly figure with full armor sets.", icon("classic"))}
-        ${option("hero-look", "real", "Realistic", "Natural proportions, detailed clothes and facial movement.", icon("real"))}
+        ${option("hero-look", "real", "Realistic", "The Field Hand’s wool hood, work tunic and boots.", icon("real"))}
       </div>
-      ${group("Outfit", game.outfits.map(o => option("hero-outfit", o.id, o.name)).join(""), "cb-outfits", "data-outfits")}
     </div>
     <div class="cb-apply" hidden>
       <span role="status">Display changes pending</span>
@@ -165,13 +164,11 @@ async function beforeTravel() {
 function bindDisplay(page, game) {
   const initial = game.display;
   const draft = { ...initial };
-  const fields = { lighting: "lighting", "hero-look": "look", "hero-outfit": "outfit" };
+  const fields = { lighting: "lighting", "hero-look": "look" };
   const applyBar = page.querySelector(".cb-apply");
-  const hasOutfitChange = () => draft.look === "real" && draft.outfit !== initial.outfit;
   function sync() {
     for (const [key, field] of Object.entries(fields)) select(page, key, draft[field]);
-    page.querySelector("[data-outfits]").hidden = draft.look !== "real";
-    const dirty = draft.lighting !== initial.lighting || draft.look !== initial.look || hasOutfitChange();
+    const dirty = draft.lighting !== initial.lighting || draft.look !== initial.look;
     applyBar.hidden = !dirty;
     page.closest("#settings-body").querySelector('[data-section="display"]').classList.toggle("cb-pending", dirty);
   }
@@ -192,10 +189,6 @@ function bindDisplay(page, game) {
     if (draft.look !== initial.look) {
       game.setLook(draft.look);
       url.searchParams.delete("hero");
-    }
-    if (hasOutfitChange()) {
-      game.setOutfit(draft.outfit);
-      url.searchParams.delete("outfit");
     }
     if (url.href !== location.href) location.replace(url.href);
     else location.reload();

@@ -366,7 +366,7 @@ for length in ['short','long']:
     finish()
 collection('Garments and footwear')
 # The hand of the game's CC0 harvester, already posed around an implement.
-hero=root/'public/hero'
+hero=root/'scripts/realhero/source'
 meta=json.loads((hero/'hero.json').read_text())
 body=next(p for p in meta['parts'] if p['name']=='body')
 buf=(hero/'hero.bin').read_bytes()

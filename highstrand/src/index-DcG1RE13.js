@@ -5653,35 +5653,7 @@ function iV() {
 }
 const RR = iV(),
   d0 = RR === "real",
-  u3 = () => RR,
-  OR = "crownbound_hero_outfit",
-  DR = [
-    { id: "peasant", name: "Field Hand" },
-    { id: "hood", name: "Woad Hood" },
-    { id: "ploughman", name: "Ploughman" },
-    { id: "harvester", name: "Harvester" },
-    { id: "shepherd", name: "Shepherd" },
-  ],
-  G8 = (e) => DR.some((t) => t.id === e);
-function lV() {
-  try {
-    const e = typeof location < "u" ? new URLSearchParams(location.search).get("outfit") : null;
-    if (G8(e)) return e;
-    const t = typeof localStorage < "u" ? localStorage.getItem(OR) : null;
-    return G8(t) ? t : "peasant";
-  } catch {
-    return "peasant";
-  }
-}
-const U8 = lV(),
-  Kz = () => U8,
-  cV = () => (U8 === "hood" ? "hero" : "hero-" + U8);
-function dV(e) {
-  if (G8(e))
-    try {
-      localStorage.setItem(OR, e);
-    } catch {}
-}
+  u3 = () => RR;
 function hV(e) {
   if (B8.includes(e))
     try {
@@ -25287,21 +25259,6 @@ function xte(e) {
   return { light: t, set: a, update: r, reset: c, room: () => n };
 }
 const { clamp: bte, smoothstep: N0 } = GF;
-function kte(e, t) {
-  // The Field Hand has its own Blender weights for a shorter hem.
-  if (Kz() === "peasant") return;
-  const { position: o, skinIndex: n, skinWeight: s } = e.attributes,
-    a = s.clone(),
-    r = (c) => t[c] === "thigh0" || t[c] === "thigh1";
-  for (let c = 0; c < a.count; c++) {
-    if (t[n.getX(c)] !== "hips" || !r(n.getY(c)) || (a.getZ(c) && !r(n.getZ(c)))) continue;
-    const i = N0(o.getZ(c), -0.09, 0.1),
-      d = (1 - N0(o.getY(c), 0.62 + 0.16 * i, 0.958)) * (0.78 + 0.17 * i),
-      u = d / (a.getY(c) + a.getZ(c));
-    a.setXYZ(c, 1 - d, u * a.getY(c), u * a.getZ(c));
-  }
-  e.setAttribute("skinWeight", a);
-}
 function vte(e, t, o) {
   var m;
   const { uv: n, skinIndex: s } = e.attributes,
@@ -25485,7 +25442,7 @@ function Tte() {
         ),
       ),
     o = async (n) => {
-      const s = await fetch(yI(cV() + "." + n));
+      const s = await fetch(yI("hero-peasant." + n));
       if (!s.ok) throw new Error(`Could not load hero ${n} (${s.status})`);
       return n === "bin" ? s.arrayBuffer() : s.json();
     };
@@ -25712,9 +25669,9 @@ async function aD(e) {
       g.setAttribute("skinWeight", new mn(h(y.skinWeight), 4)),
       g.setIndex(new mn(y.big ? x(y.index) : w(y.index), 1)),
       y.color && g.setAttribute("color", new mn(h(y.color), 3)),
-      y.name === "clothes" ? kte(g, t.joints) : Mte(g, y.name, t.joints));
+      Mte(g, y.name, t.joints));
     if (y.name === "body") complexion(g);
-    tailor(g, s[y.material], y.name, Kz());
+    tailor(g, y.name);
     const k = s[y.material],
       E = new NL(g, k);
     E.name = "real-" + y.name;
@@ -46286,12 +46243,11 @@ function uie(e, t) {
   return (t.copy(die), o > 0 && t.slerp(O3.copy(e.hold).invert().multiply(hie), o), t);
 }
 function fie(e, t) {
-  const o = ["hood", "shepherd"].includes(Kz()),
-    n = { sword: xd, wizard: bl, artificer: BN, dragic: $0, meric: df };
+  const n = { sword: xd, wizard: bl, artificer: BN, dragic: $0, meric: df };
   for (const [s, a] of Object.entries(n)) {
     e(s, [0, 1, 2], t.chest, (r) => {
       const c = new Ne();
-      (c.position.set(0, 0.27, o ? 0.154 : 0.124),
+      (c.position.set(0, 0.27, 0.124),
         (c.rotation.x = -0.36),
         c.add(p(pa(0.042, 0.044, 0.011, 16), ja, { rx: Math.PI / 2 })),
         c.add(p(pa(0.035, 0.036, 0.009, 16), a, { z: 0.006, rx: Math.PI / 2 })));
@@ -46467,11 +46423,9 @@ function renderPauseTab(tab) {
   if (HH.firstElementChild) return;
   checkpoint();
   renderCrownboundSettings(HH, {
-    display: { lighting: Y8(), look: u3(), outfit: Kz() },
-    outfits: DR,
+    display: { lighting: Y8(), look: u3() },
     setLighting: MX,
     setLook: hV,
-    setOutfit: dV,
     feels: G.mouse.feels,
     feel: kR(),
     setFeel: vX,
@@ -75511,7 +75465,6 @@ export {
   Qz as b5,
   soe as b6,
   aD as b7,
-  Kz as b8,
   HX as b9,
   qm as bA,
   yo as bB,
