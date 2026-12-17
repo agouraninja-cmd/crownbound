@@ -78,58 +78,82 @@ body = select(parts['body'], parts['body']['position'][:, 1] < 1.2)
 append(body, select(bare['body'], bare['body']['position'][:, 1] > 1.2))
 parts['body'], parts['hair'] = body, bare['hair']
 x, y, z = body['position'].T
-beard = smooth(y, 1.365, 1.4)*(1-smooth(y, 1.425, 1.46))*smooth(z, .027, .083)
-beard *= 1-smooth(z, .1, .118)*smooth(y, 1.41, 1.425)
-body['color'] *= 1-beard[:, None]*[.39, .32, .24]
-hair = parts['hair']['position']
-hair[:, 1] -= .019*smooth(hair[:, 1], 1.518, 1.59)
+# Leave the head uncovered. Shade the jaw below the cheekbone.
+beard = smooth(y, 1.364, 1.39)*(1-smooth(y, 1.424+.36*abs(x), 1.442+.36*abs(x)))*smooth(z, .003, .064)
+beard *= 1-smooth(z, .108, .119)*smooth(y, 1.414, 1.436)
+body['color'] *= 1-beard[:, None]*[.66, .63, .58]
 
+# Match the width of the open cuffs while keeping both grips intact.
+forearm = smooth(y,.79,.92)*(1-smooth(y,.985,1.02))
+x += .18*forearm*(x-.167*np.sign(x))
+z += .18*forearm*(z-.021)
+
+# Cut away the coif and cord. Keep the linen roll on the inside of the
+# sleeve and cut the working tunic to the hip so it clears the knees.
 cloth = parts['clothes']
 assert len(cloth['position']) == 15141, 'Harvester pattern has changed'
+i = np.arange(len(cloth['position']))
+cloth = parts['clothes'] = select(cloth, (i < 7004) | (i >= 10097))
 x, y, z = cloth['position'].T
 i = np.arange(len(x))
-# Roll the linen up over the elbows. Gather the wool into the belt and
-# re-cut the flared skirt into a shorter, uneven working hem.
+shirt = i < 2580
+trousers = (i >= 2580) & (i < 4191)
+hem = (i >= 4191) & (i < 5646)
+cuffs = (i >= 5646) & (i < 7004)
+wraps = i >= 7004
+
+# Ease the wool across the shoulder and pull in the excess above the belt.
 arm = np.sum((cloth['skinIndex'] >= 9)*cloth['skinWeight'], axis=1)
-sleeves = ((i < 2580) & (arm > .78)) | ((i >= 5646) & (i < 7004))
-skirt = (i >= 4191) & (i < 5646)
-drop = np.clip((.966-y)/.38, 0, 1)*skirt
+chest = shirt * (1-arm)
+top = smooth(y, 1.025, 1.27)*shirt
+x += .021*top*np.tanh(x/.105)
+z += .012*top*np.tanh((z-.014)/.055)
+waist = chest * (1-smooth(y,.977,1.16))
+x *= 1-.093*waist
+z -= .17*waist*(z-.028)
+fold = .004*np.sin(y*104+x*27+z*13) + .003*np.sin(y*68-x*21)
+z += fold*chest*smooth(y,.968,1.02)*(1-smooth(y,1.14,1.26))*np.sign(z-.018)
+z += (shirt | cuffs)*arm*np.sin(135*y+18*x)*.003
+y += cuffs*.004*np.sin(57*x+29*z)
+# Retain a little ease in the breeches, gathering them above the calf wraps.
+ease = trousers*smooth(y,.397,.45)*(1-smooth(y,.51,.654))
+x += .23*ease*(x-np.sign(x)*.098)
+z += ease*(.19*(z-.012)+.005*np.sin(y*121+23*x))
+
+# Bring the trouser fabric in under the hem. The thigh and the hanging
+# fabric travel different distances during a long stride.
+tuck = trousers*smooth(y,.65,.745)
+x *= 1-.14*tuck
+z -= .195*tuck*(z-.018)
+
+drop = np.clip((.971-y)/.382,0,1)*hem
 a = np.arctan2(x, z-.03)
-x *= 1-.14*drop
-z += drop*(.011*np.sin(a*7+drop) - .10*(z-.03))
-y += drop*(.054+.014*np.sin(2*a+.75)+.006*np.sin(a*5))
-fold = np.sin(y*109+x*29+z*11)*.003 + np.sin(y*64-x*18)*.004
-z += fold*smooth(y,.97,1.065)*(1-smooth(y,1.16,1.31))*(i<2580)*np.sign(z-.018)
-x += np.sign(x)*sleeves*(.004+.003*np.sin(126*y+23*z))
-z += np.sign(z-.012)*sleeves*(.003+.002*np.cos(y*131-x*29))
-cord = (i >= 7004) & (i < 8136)
-x[cord] *= 1.032
-z[cord] = .03+(z[cord]-.03)*1.076
+x *= 1-.055*hem-.136*drop
+z -= (.05*hem+.187*drop)*(z-.03)
+y += drop*(.158+.004*np.sin(3*a+.65))+.008*drop**4*np.sin(a)**8
+# Let the back and front panels bend with the leading thigh below the hips.
+w = cloth['skinWeight']
+follow = .71*smooth(drop[hem],.24,1)*(.74+.26*smooth(abs(x[hem]),.0,.095))
+w[hem,1:] *= (follow/np.maximum(.0001,w[hem,1:].sum(axis=1)))[:,None]
+w[hem,0] = 1-w[hem,1:].sum(axis=1)
+
 tone = cloth['color'][:, 0].copy()
 for mask, base, dye in [
-        (i < 7004,.25,'98653d'), (sleeves,.25,'dbc7a2'),
-        ((i>=2580)&(i<4191),.48,'534638'), (cord,.29,'c49b61'),
-        (i>=10097,.12,'766145')]:
+        (shirt | hem,.25,'49595c'), (cuffs,.25,'a89473'),
+        (trousers,.48,'51463e'), (wraps,.12,'78684f')]:
     shade = np.clip(tone[mask]/base, .32, 1.28)
-    grain = 1+.046*np.sin(105*x[mask]+19*y[mask])*.9+.028*np.cos(107*z[mask]+76*y[mask])
+    grain = 1+.055*np.sin(105*x[mask]+19*y[mask])+.038*np.cos(107*z[mask]+76*y[mask])
     cloth['color'][mask] = pigment(dye)*(shade*grain)[:, None]
-cloth['color'][skirt] *= (1-.25*drop[skirt]**5)[:,None]
-# Cut the patches from the same panels so they move with the hem.
-pattern = cloth.copy()
-for start, end, row in [(35, 42, 7), (85, 91, 8)]:
-    mask = skirt & ((i-4191)//97 >= row) & ((i-4191)//97 <= row+2)
-    mask &= ((i-4191)%97 >= start) & ((i-4191)%97 <= end)
-    patch = select(pattern, mask)
-    patch['position'] += patch['normal']*.0018
-    patch['color'] *= [.52,.65,.8]
-    append(cloth, patch)
-# Remove the coif. The folded felt cap is made separately below.
-keep = np.ones(len(cloth['position']), dtype=bool)
-keep[8136:10097] = False
-cloth = parts['clothes'] = select(cloth, keep)
-# Keep the linen smock whole under a second layer of wool. Clip triangles
-# at the armholes and neck so both use a turned edge, even at the shoulder.
-def vest(data):
+# Dust at the hem and knees, rubbed highlights on the folded sleeve.
+dust = .11*drop**5+.085*trousers*np.exp(-((y-.47)/.048)**2)*smooth(z,.01,.05)
+cloth['color'] += dust[:,None]*pigment('958161')
+cloth['color'][hem] *= (1-.39*drop[hem]**9)[:,None]
+cloth['color'][cuffs] *= (.9+.16*np.cos(173*y[cuffs]+21*x[cuffs]))[:,None]
+cloth['color'][wraps] *= (.77+.21*smooth(y[wraps],.15,.37))[:,None]
+
+# Fit a second layer of worn hide across the shoulders. Follow the sleeve
+# weights as the arms swing. The narrow V exposes the linen at the collar.
+def yoke(data):
     vertices, faces = [], []
     def point(j):
         weights = np.zeros(len(header['joints']))
@@ -138,35 +162,47 @@ def vest(data):
 
     def opening(v):
         x,y,z = v[:3]
-        neck = 1.175+1.68*abs(x)+max(0,.04-z)*3.8
-        arm = .142 + .025*(1-smooth(y,1.08,1.16)) + .010*np.sin(17*(y-1.22))
-        return min(arm-abs(x), .34*(neck-y), .4*(y-.96))
+        neck = 1.212+3.4*abs(x)+max(0,.04-z)*4
+        seam = 1.224 + .15*abs(x) - .032*smooth(z,-.04,.08)
+        return min(.23*(neck-y), y-seam, .205-abs(x))
 
-    def emit(v):
+    def emit(v, binding=False):
         x,y,z = v[:3]
         edge = opening(v) < .001
         weights = v[11:]
         joints = weights.argsort()[::-1][:4]
         nz = weights[joints]
-        off = .008 if edge else .004
-        vertices.append((v[:3]+v[3:6]*off, v[3:6], v[6:8], v[8:11]*(.42 if edge else 1),joints,nz/nz.sum()))
+        depth = .0035 if edge else .003
+        dye = pigment('5b3d29')*(.42 if edge else .97+.16*sin(80*x+96*z))
+        if binding:
+            depth, dye = .0048, pigment('946641')
+        vertices.append((v[:3]+v[3:6]*depth, v[3:6], v[6:8], dye,joints,nz/nz.sum()))
         return len(vertices)-1
+
+    def clip(pts, distance, sign=1):
+        result = []
+        for start,end in zip(pts, pts[1:]+pts[:1]):
+            a,b = sign*(opening(start)-distance),sign*(opening(end)-distance)
+            if a>=0:
+                result.append(start)
+            if (a>=0) != (b>=0):
+                result.append(start + a/(a-b)*(end-start))
+        return result
 
     for tri in data['index']:
         if max(tri)>=2580:
             continue
         pts = [point(j) for j in tri]
-        poly = []
-        for start,end in zip(pts, pts[1:]+pts[:1]):
-            a,b = opening(start),opening(end)
-            if a>=0:
-                poly.append(emit(start))
-            if (a>=0) != (b>=0):
-                cut = start + a/(a-b)*(end-start)
-                poly.append(emit(cut))
-        for j in range(2,len(poly)):
-            faces.append([poly[0],poly[j-1],poly[j]])
-    data['color'][:2580] = pigment('dfcaa7')*np.clip(tone[:2580,None]/.25,.24,1.15)
+        # Clip a fine seam allowance into the same surface as the yoke.
+        for binding in (False,True):
+            poly = clip(pts,.007 if binding else 0)
+            if binding:
+                poly = clip(poly,.009, -1)
+            ids = [emit(v,binding) for v in poly]
+            for j in range(2,len(ids)):
+                faces.append([ids[0],ids[j-1],ids[j]])
+    linen = shirt & (y > 1.2) & (abs(x) < .05) & (z > .04)
+    data['color'][linen] = pigment('85785d')*np.clip(tone[linen,None]/.25,.24,1.15)
     layer = dict(zip(['position','normal','uv','color','skinIndex','skinWeight'],map(np.array,zip(*vertices))))
     # Smooth adjacent panels together while preserving UV and skin splits.
     _, unique, remap = np.unique(np.round(np.hstack(tuple(layer.values())),6),axis=0,return_index=True,return_inverse=True)
@@ -175,10 +211,39 @@ def vest(data):
     append(data, layer)
 
 
-vest(cloth)
+leather = parts['leather']
+leather['color'] *= [.46,.47,.49]
 
-boots = parts['leather']
-boots['color'] *= [.64,.63,.65]
+wrap_surface = BVHTree.FromPolygons(cloth['position'].tolist(),
+    cloth['index'][wraps[cloth['index'][:,0]]].tolist(), all_triangles=True)
+
+# A narrow hide thong secures each wool wrap just below the knee. Cast
+# against the wrap so the ties follow the shape of the calf and its folds.
+def bindings(side, joint):
+    points, faces, colors = [], [], []
+    for section, (level, slope) in enumerate([(.365,.020),(.371,-.020),(.155,.007)]):
+        for j in range(65):
+            a = 2*pi*j/64
+            radial = Vector((sin(a),0,cos(a)))
+            for dy,depth in [(-.005,0),(-.004,.002),(.004,.002),(.005,0)]:
+                h = level + dy + slope*sin(a+.34*side)
+                start = Vector((side*.10,h,.01))+radial*.13
+                hit = wrap_surface.ray_cast(start,-radial)[0]
+                points.append(tuple(hit+radial*(depth+.001+.002*section)))
+                colors.append(pigment('4e301d' if depth else '865e3a'))
+            if j:
+                for k in range(len(points)-8,len(points)-5):
+                    faces.extend([(k,k+4,k+1),(k+1,k+4,k+5)])
+    n = len(points)
+    append(leather,dict(position=np.array(points),normal=np.zeros((n,3)),index=np.array(faces),
+        color=np.array(colors),uv=np.array(points)[:, :2],
+        skinIndex=np.tile([joint,0,0,0],(n,1)),skinWeight=np.tile([1,0,0,0],(n,1))))
+
+
+bindings(-1,4)
+bindings(1,7)
+yoke(cloth)
+
 rig = make_rig(header)
 textures = dict(body='skin.jpg', hair='hair.png', eyes='eye.png', lashes='lash.png', brows='brow.png')
 
@@ -247,9 +312,8 @@ def dress(name, data):
     return obj
 
 
-# Loft the hat, welt and small leather pouch in Blender. Apply the
-# subdivision before skinning, so the game uses the actual smoothed mesh.
-def loft(name, profile, shape, dye, joint, target, sides=32):
+# Bake the Blender subdivision and bevel modifiers before skinning.
+def loft(name, profile, shape, dye, target, sides=32):
     verts, faces = [], []
     for k, (h, r) in enumerate(profile):
         for j in range(sides):
@@ -265,39 +329,78 @@ def loft(name, profile, shape, dye, joint, target, sides=32):
     scene.collection.objects.link(obj)
     sub = obj.modifiers.new('Soft folds','SUBSURF')
     sub.levels = 1
+    hardware(obj, dye, target)
+
+
+def hardware(obj, dye, target, place=None):
     bpy.context.view_layer.update()
     surface = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
     surface.calc_loop_triangles()
     pos = game_xyz(np.array([v.co[:] for v in surface.vertices]))
-    normal = game_xyz(np.array([v.normal[:] for v in surface.vertices]))
+    if place:
+        pos = np.array([place(*p) for p in pos])
     n = len(pos)
     val = np.array([dye(*p) for p in pos])
-    attrs = dict(position=pos, normal=normal, color=val,
+    attrs = dict(position=pos, normal=np.zeros_like(pos), color=val,
                  uv=np.stack((pos[:,0]*1.7, pos[:,1]*1.9+pos[:,2]),axis=1),
                  index=np.array([t.vertices[:] for t in surface.loop_triangles]),
-                 skinIndex=np.tile([joint,0,0,0],(n,1)), skinWeight=np.tile([1,0,0,0],(n,1)))
+                 skinIndex=np.tile([0,1,0,0],(n,1)), skinWeight=np.tile([.55,.45,0,0],(n,1)))
     append(target, attrs)
     bpy.data.objects.remove(obj, do_unlink=True)
 
 
-def cap(h, r, a):
-    f = (h-1.51)/.119
-    d = r*(1+.026*sin(5*a+6*f)+.019*cos(9*a-2*f))
-    return (.087*d*sin(a)-.042*f*f, h-.023*f*f+.011*cos(a)*r+.012*sin(a)*r+.004*sin(3*a+f)*r,
-            .019+.109*d*cos(a)-.055*f*f)
+# A broad hide belt with rounded edges. The buckle and keeper move with
+# the same blend of hips and chest so the tongue stays inside its frame.
+belt_y = .966
+def belt_shape(h, r, a):
+    return (.157*r*sin(a), belt_y+h+.004*sin(a-.3), .029+.124*r*cos(a))
 
 
-loft('Felt cap',[(1.502,.89),(1.504,1.02),(1.546,1.03),(1.565,1.16),
-                 (1.59,1.17),(1.611,.92),(1.631,.47),(1.632,.02),(1.631,0)],
-     cap,lambda x,y,z:pigment('67452f')*(.88+.1*cos(149*y+34*x)),2,cloth)
-loft('Turned brim',[(1.539,.99),(1.502,.99),(1.499,1.06),(1.504,1.1),(1.532,1.11),
-                    (1.542,1.13),(1.544,1.1),(1.54,1.01)],
-     cap,lambda x,y,z:pigment('835136')*(.9+.12*cos(212*y+11*x)),2,cloth)
-loft('Drawstring bag',[(.806,.0),(.81,.73),(.83,1),(.878,1.05),(.91,.85),(.926,.48),(.935,.68),(.95,.78),(.949,.36),(.938,.01)],
-     lambda h,r,a:(-.103+.051*r*sin(a),h,.146+.035*r*cos(a)+.003*sin(8*a)-.12*(h-.846)),
-     lambda x,y,z:pigment('bd9560' if .919<y<.93 else '5e3825')*(.87+.10*sin(216*x)),0,boots)
+def belt_dye(x,y,z):
+    edge = abs(y-belt_y-.004*sin(np.arctan2(x,z-.029)-.3))
+    return pigment('59351f')*(.96+.12*cos(198*x+45*z)+.36*smooth(edge,.016,.022))
 
-# Leather ties sit just clear of the chest and move with the upper body.
+
+loft('Hide belt',[(.021,.921),(.023,.986),(.020,1),(.015,1.005),
+                  (-.015,1.005),(-.020,1),(-.023,.985),(-.021,.921)],
+     belt_shape,belt_dye,leather,64)
+
+
+def fitting(name, x, y, z, width, height, depth, color, angle=0):
+    bpy.ops.mesh.primitive_cube_add()
+    obj = bpy.context.object
+    obj.name = name
+    for v in obj.data.vertices:
+        v.co.x *= width/2
+        v.co.y *= depth/2
+        v.co.z *= height/2
+    bevel = obj.modifiers.new('Worn edges','BEVEL')
+    bevel.width = min(.003, min(width,height,depth)*.32)
+    bevel.segments = 2
+    def place(u,v,w):
+        return x+u*cos(angle)+w*sin(angle), belt_y+y+v, z+w*cos(angle)-u*sin(angle)
+    hardware(obj, lambda x,y,z:pigment(color), leather, place)
+
+
+iron = '9b8d72'
+for side in (-1,1):
+    fitting('Frame',side*.029,-.001,.158,.007,.054,.009,iron)
+    fitting('Frame',0,side*.024-.001,.158,.059,.007,.009,iron)
+fitting('Tongue',.010,-.001,.161,.049,.005,.006,iron)
+fitting('Keeper',.060,0,.148,.017,.053,.012,'77482c',.32)
+for x in (-.052,-.067,-.082):
+    fitting('Hole',x,-.003,.029+.125*np.sqrt(1-(x/.157)**2),.004,.004,.002,'241612',x*5)
+# A flat tool case kept close to the back of the hip, clear of his arm.
+angle = -2.43
+for name, h, r, width, height, depth, dye in [
+        ('Loop',-.016,.157,.051,.074,.017,'603e27'),
+        ('Case',-.077,.171,.102,.097,.029,'482c1d'),
+        ('Flap',-.057,.184,.105,.052,.014,'784b2d'),
+        ('Tab',-.084,.193,.019,.041,.007,'59331f'),
+        ('Stud',-.094,.197,.008,.008,.005,iron)]:
+    fitting(name,r*sin(angle),h,.029+r*cos(angle),width,height,depth,dye,angle)
+
+# Bind the cut edges of the neck opening to the chest.
 front = BVHTree.FromPolygons(cloth['position'].tolist(), cloth['index'].tolist(),all_triangles=True)
 
 
@@ -323,18 +426,14 @@ def thread(pts,radius,dye):
 
 
 for sign in (-1,1):
-    thread([(sign*(h-1.176)/1.68,h) for h in np.linspace(1.178,1.307,36)],.004,'593820')
-    for j in range(2):
-        lo = 1.194+j*.032
-        hi = lo+.032
-        thread([(sign*((1-u)*(lo-1.164)-u*(hi-1.164))/1.68,lo+u*.032) for u in np.linspace(0,1,18)],.0025,'754425')
+    thread([(sign*(h-1.212)/3.4,h) for h in np.linspace(1.213,1.302,28)],.004,'412b20')
 
 # Export the actual rest meshes. Keep the source split normals on the face
 # and the hair cards, and recalculate the reworked fabric from its surfaces.
 for name, data in parts.items():
     mesh = dress(name, data).data
     data['position'] = game_xyz(np.array([v.co[:] for v in mesh.vertices]))
-    if name == 'clothes':
+    if name in ('clothes','leather'):
         data['normal'] = game_xyz(np.array([v.normal[:] for v in mesh.vertices]))
     if 'color' in data:
         data['color'] = np.array([v.color[:3] for v in mesh.color_attributes['Dye'].data])
@@ -350,9 +449,30 @@ for name, data in parts.items():
         part[key] = dict(offset=len(out),length=array.size)
         out += array.astype('<u2' if key in ('skinIndex','index') else '<f4').tobytes()
     header['parts'].append(part)
+
+
+def check_hem():
+    # Test the deformed mesh through the whole stride. The source panels
+    # keep their original indices when the shoulder and collar are added.
+    faces = cloth['index']
+    panels = [faces[np.isin(faces[:,0], np.flatnonzero(mask))].tolist() for mask in (hem, trousers)]
+    garment = scene.objects['clothes']
+    for frame in range(scene.frame_start, scene.frame_end+1):
+        scene.frame_set(frame)
+        mesh = garment.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+        points = [v.co[:] for v in mesh.vertices]
+        edge, legs = [BVHTree.FromPolygons(points, panel, all_triangles=True) for panel in panels]
+        if edge.overlap(legs):
+            raise ValueError(f'Trousers clip through the tunic at frame {frame}')
+    scene.frame_set(scene.frame_start)
+
+
+animate(rig, header, ROOT/'src/player/walkClip.js')
+check_hem()
 (HERO/'hero-peasant.bin').write_bytes(out)
 (HERO/'hero-peasant.json').write_text(json.dumps(header,separators=(',',':')))
-animate(rig, header, ROOT/'src/player/walkClip.js')
+
+
 # A neutral review stage for scrubbing the action in the packed Blender file.
 def studio():
     scene.render.engine = 'CYCLES'

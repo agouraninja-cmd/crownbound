@@ -25419,6 +25419,8 @@ function xte(e) {
 }
 const { clamp: bte, smoothstep: N0 } = GF;
 function kte(e, t) {
+  // The Field Hand has its own Blender weights for a shorter hem.
+  if (Kz() === "peasant") return;
   const { position: o, skinIndex: n, skinWeight: s } = e.attributes,
     a = s.clone(),
     r = (c) => t[c] === "thigh0" || t[c] === "thigh1";
