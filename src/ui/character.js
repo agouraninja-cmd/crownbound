@@ -231,7 +231,8 @@ function keysSection(t) {
   const known = artsKnown();
   const puts = known
     .map((a) => {
-      const on = onKey.indexOf(a) + 1;
+      // The release's live game and sheet have separate copies of the art catalogue.
+      const on = onKey.findIndex((art) => art?.id === a.id) + 1;
       const buttons = keys
         .map((_, i) => `<button data-put="${a.id}:${i + 1}" title="Put ${esc(a.name)} on key ${i + 1}"${on === i + 1 ? ' class="on" disabled' : ''}>${i + 1}</button>`)
         .join('');
