@@ -6,9 +6,21 @@ export function isJournalDate(day) {
   return Number.isFinite(+date) && date.toISOString().slice(0, 10) === day;
 }
 
+// Free-form entries predate the prompts. Keep their text under its own
+// label so adding a reflection never assigns old writing to a new prompt.
+export function journalFields(entry) {
+  if (typeof entry === 'string') return entry.trim() ? { original: entry } : {};
+  const fields = {};
+  for (const key of ['wins', 'lessons', 'intention', 'original']) {
+    const text = entry?.[key];
+    if (typeof text === 'string' && text.trim()) fields[key] = text;
+  }
+  return fields;
+}
+
 export function vetJournal(state) {
   for (const [key, valid] of [
-    ['journalEntries', value => typeof value === 'string' && value.trim()],
+    ['journalEntries', value => Object.keys(journalFields(value)).length],
     ['calendarHistory', value => Array.isArray(value) && value.every(q => typeof q?.text === 'string')],
   ]) {
     const record = state[key];
