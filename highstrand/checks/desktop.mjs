@@ -20,7 +20,16 @@ await checkContents();
 assert.equal(expected.size, 0, 'Missing release files: ' + [...expected].join(', '));
 assert.equal(bundle.size, Object.keys(files).length);
 for (const [path, file] of bundle) {
-  assert.equal(checksum(await readFile(file)), files[path.slice(1)], path);
+  const data = await readFile(file);
+  assert.equal(checksum(data), files[path.slice(1)], path);
+  // A missing dynamic CSS preload rejects the entire campus import. These
+  // references are strings in Vite's dependency tables, not ES imports.
+  if (path.endsWith('.js')) {
+    for (const [, ref] of data.toString().matchAll(/["'](\.\/[\w-]+\.css)["']/g)) {
+      const url = new URL(ref, 'http://localhost' + path);
+      assert.ok(bundle.has(url.pathname), path + ' needs ' + ref);
+    }
+  }
 }
 for (const command of ['Crownbound', 'Highstrand']) {
   const cmd = await readFile('dist/Play ' + command + '.cmd', 'utf8');

@@ -20,7 +20,11 @@ npm run check:highstrand
 
 # Stage only dist, with a fresh index. No branch switch, force push or stale
 # files carried over from the last release. Keep the .cmd line endings intact.
-git fetch --depth=1 origin refs/heads/gh-pages
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  git fetch --depth=1 origin refs/heads/gh-pages
+else
+  git fetch origin refs/heads/gh-pages
+fi
 previous=$(git rev-parse FETCH_HEAD)
 scratch=$(mktemp -d)
 trap 'rm -f "$scratch/index" "$scratch/previous.json"; rmdir "$scratch"' EXIT
@@ -45,17 +49,17 @@ if [[ $tree != $(git rev-parse "$previous^{tree}") ]]; then
   git push origin "$release:refs/heads/gh-pages"
 fi
 
-# GitHub skips the normal Pages trigger on pushes made with GITHUB_TOKEN.
-if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-  gh api --method POST "repos/$repo/pages/builds" --silent
-fi
+# Give the branch trigger time to start. If GitHub suppresses it for a
+# token-based push, request a build explicitly. Also recover a failed build.
 for attempt in {1..60}; do
   build=$(gh api "repos/$repo/pages/builds/latest" --jq '.commit + " " + .status')
   if [[ $build == "$release built" ]]; then
     node highstrand/checks/published.mjs "$scratch/previous.json"
     exit 0
   fi
-  if [[ $build == "$release errored" ]]; then break; fi
+  if [[ $attempt == 4 && ( $build != "$release "* || $build == "$release errored" ) ]]; then
+    gh api --method POST "repos/$repo/pages/builds" --silent
+  fi
   sleep 5
 done
 echo "Could not confirm GitHub Pages release $release (last build: $build)." >&2

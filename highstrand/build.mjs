@@ -6,6 +6,17 @@ import { cp, readFile, writeFile, readdir, access } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 
 const out = 'dist/assets/';
+// The hosted modules preload CSS by its original Vite filename. Vite still
+// emits these stylesheets but the hashes change when their contents change.
+// Retain the old URLs for the bundled modules and existing browser caches.
+const styles = await readdir(out);
+for (const original of ['computer-BeEWj8hX.css', 'school-C4an8M_2.css', 'writer-Bz0-AQO7.css']) {
+  if (styles.includes(original)) continue;
+  const prefix = original.split('-')[0] + '-';
+  const matches = styles.filter(name => name.startsWith(prefix) && name.endsWith('.css'));
+  if (matches.length !== 1) throw Error('Expected one generated stylesheet for ' + original);
+  await cp(out + matches[0], out + original);
+}
 await cp('highstrand/assets', out, { recursive: true });
 await cp('highstrand/index.html', 'dist/index.html');
 await cp('src/state/position.js', out + 'position.js');
