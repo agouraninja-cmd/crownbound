@@ -1,0 +1,11 @@
+Additional soil and rock relief for Highstrand
+
+Brown Mud Dry, Poly Haven, CC0
+https://polyhaven.com/a/brown_mud_dry
+Diffuse, height and OpenGL normal maps at 1K
+
+Rock Face 03, Poly Haven, CC0
+https://polyhaven.com/a/rock_face_03
+Height map at 1K, paired with the existing diffuse and OpenGL normal maps
+
+https://polyhaven.com/license

@@ -1,0 +1,70 @@
+// The Vite build supplies the course modules, speech worker, WASM and public
+// assets. Overlay the editable Highstrand world and use the repository's live
+// Character sheet with this world's state, renderer, skinned mesh and animator.
+import { build, transform } from 'esbuild';
+import { cp, readFile, writeFile, readdir, access } from 'node:fs/promises';
+import { resolve, basename } from 'node:path';
+
+const out = 'dist/assets/';
+await cp('highstrand/assets', out, { recursive: true });
+await cp('highstrand/index.html', 'dist/index.html');
+await cp('highstrand/shared-three.js', out + 'shared-three.js');
+await cp('src/ui/brackenwood.svg', out + 'brackenwood.svg');
+await cp('src/ui/character.css', out + 'character.css');
+
+const engine = {
+  'playerMesh.js': ['buildPlayerMesh', 'applyLooks'],
+  'playerAnim.js': ['createPlayerAnimator'], 'heroLook.js': ['REAL_HERO'],
+  'realHero.js': ['hideClassic', 'wearRealBody'], 'armor.js': ['buildArmor'],
+  'arts.js': ['createArts'], 'artFx.js': ['createArtFx'], 'foeMesh.js': ['buildFoe']
+};
+const sheet = await build({
+  entryPoints: ['src/ui/character.js'], format: 'iife', globalName: 'sheet',
+  bundle: true, write: false, target: 'es2022', minify: true, charset: 'utf8',
+  loader: { '.css': 'empty' },
+  plugins: [{
+    name: 'highstrand-runtime',
+    setup(plugin) {
+      plugin.onLoad({ filter: /BufferGeometryUtils\.js$/ }, () => ({ contents: 'export const { mergeGeometries } = world;' }));
+      plugin.onResolve({ filter: /^three$/ }, () => ({ path: 'three', namespace: 'shared' }));
+      plugin.onLoad({ filter: /.*/, namespace: 'shared' }, async () => {
+        const bindings = await import('./assets/three-CJIW60EQ.js');
+        const code = await readFile('highstrand/shared-three.js', 'utf8');
+        const names = [...code.matchAll(/([\w$]+) as (\w+)/g)].map(([, key, name]) => {
+          if (!(key in bindings)) throw Error('Missing Three.js export ' + key);
+          return name;
+        });
+        return { contents: 'export const {' + names.join(',') + '} = sharedThree;' };
+      });
+      plugin.onLoad({ filter: /[\\/]src[\\/](state|combat|player)[\\/].*\.js$/ }, async ({ path }) => {
+        const file = basename(path);
+        if (file === 'state.js') {
+          const game = await readFile('highstrand/src/index-DcG1RE13.js', 'utf8');
+          const state = game.split('const qpe = Object.freeze(')[1].split('Symbol.toStringTag')[0];
+          const fields = [...state.matchAll(/^      (\w+):/gm)].map(m => m[1]);
+          return { contents: 'export const {' + fields.join(',') + '} = world.state;' };
+        }
+        if (engine[file]) return { contents: 'export const {' + engine[file].join(',') + '} = world;' };
+      });
+    }
+  }]
+});
+if (sheet.warnings.length) throw Error('Character sheet has unresolved imports');
+await writeFile(out + 'character.js',
+  'import * as sharedThree from "./shared-three.js";\nexport function createSheet(world) {\n' +
+  sheet.outputFiles[0].text + '\nreturn sheet;\n}\n');
+
+for (const name of await readdir('highstrand/src')) {
+  if (!name.endsWith('.js')) continue;
+  const input = await readFile('highstrand/src/' + name, 'utf8');
+  const { code } = await transform(input, { format: 'esm', charset: 'utf8',
+    minifyWhitespace: true, sourcefile: name, target: 'es2022' });
+  await writeFile(out + name, code);
+}
+for (const file of [...await readdir('highstrand/src'), 'character.js','shared-three.js']) {
+  if (!file.endsWith('.js')) continue;
+  const code = await readFile(out + file, 'utf8');
+  for (const [, ref] of code.matchAll(/(?:from\s*|import\s*\(?\s*)["']\.\/([^"']+\.js)["']/g))
+    await access(resolve(out, ref));
+}
+console.log('Highstrand and the Proving Ground are ready.');

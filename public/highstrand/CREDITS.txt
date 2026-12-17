@@ -1,0 +1,20 @@
+These 1K diffuse, OpenGL normal and displacement scans were released into the public domain by their
+creators via Poly Haven under CC0 1.0 (https://polyhaven.com/license).
+
+https://polyhaven.com/a/castle_brick_01
+https://polyhaven.com/a/rock_face_03
+https://polyhaven.com/a/brown_planks_03
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/roof_slates_02
+https://polyhaven.com/a/cobblestone_pavement
+https://polyhaven.com/a/palm_bark
+https://polyhaven.com/a/damp_beach_sand
+https://polyhaven.com/a/fine_grained_wood
+https://polyhaven.com/a/rock_08
+https://polyhaven.com/a/brown_mud_dry
+
+Open Access paintings from The Metropolitan Museum of Art, public domain
+Vincent van Gogh, Cypresses (1889), 49.30
+https://www.metmuseum.org/art/collection/search/437980
+Vincent van Gogh, Wheat Field with Cypresses (1889), 1993.132
+https://www.metmuseum.org/art/collection/search/436535

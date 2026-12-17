@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "vite build",
+    "build": "vite build && node highstrand/build.mjs",
+    "build:base": "vite build",
+    "check:highstrand": "node highstrand/checks/housing.mjs && node highstrand/checks/library.mjs && node highstrand/checks/road.mjs && node highstrand/checks/joinery.mjs && node highstrand/checks/terrain.mjs",
     "preview": "vite preview",
     "smoke": "vite build && node scripts/smoke.mjs",
     "guide": "node scripts/guide.mjs",

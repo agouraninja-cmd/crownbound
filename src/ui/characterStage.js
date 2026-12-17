@@ -78,8 +78,8 @@ function portrait() {
   const rim = new THREE.DirectionalLight(0xbfd0ff, 0.9);
   rim.position.set(-2.5, 2.2, -3);
   scene.add(rim);
-  rig.arms[0].upper.rotation.set(0.06, 0, -0.1);
-  rig.arms[1].upper.rotation.set(-0.12, 0, 0.1);
+  rig.arms[0].upper.rotation.set(0.06, 0, REAL_HERO ? -0.218 : -0.1);
+  rig.arms[1].upper.rotation.set(REAL_HERO ? 0.068 : -0.12, 0, REAL_HERO ? 0.218 : 0.1);
   rig.arms[0].fore.rotation.x = -0.22;
   rig.arms[1].fore.rotation.x = -0.3;
   if (REAL_HERO) model.loadBody().catch(() => {});
@@ -141,7 +141,17 @@ export function createCharacterStage(canvas) {
     } else {
       if (!drag) turn += dt * 0.35;
       rig.group.rotation.y = turn;
-      rig.chest.position.y = chestY + Math.sin(now / 900) * 0.006;
+      if (REAL_HERO) {
+        const breath = Math.sin(now * 0.0016);
+        rig.head.rotation.y = 0.066 * Math.sin(now * 0.00068);
+        rig.head.rotation.z = 0.012 * Math.cos(now * 0.00107);
+        rig.hips.rotation.y = 0.03 + 0.014 * Math.sin(now * 0.0007);
+        rig.chest.rotation.y = -0.036 + 0.009 * breath;
+        rig.arms[0].upper.rotation.x = 0.06 + 0.018 * breath;
+        rig.arms[1].upper.rotation.x = 0.068 - 0.016 * breath;
+        rig.chest.position.y = chestY + breath * 0.0028;
+        rig.real?.update(dt);
+      } else rig.chest.position.y = chestY + Math.sin(now / 900) * 0.006;
       renderer.render(hero.scene, hero.camera);
     }
     raf = requestAnimationFrame(frame);
