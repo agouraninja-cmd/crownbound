@@ -1,3 +1,4 @@
+import { loadWardrobe, dress, fitAccessories, restingFace, tradesman } from "./wardrobe.js";
 import { saves, mainSave, accountInfo } from "./account.js";
 import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
@@ -1629,7 +1630,6 @@ const hu = 0.45,
     hovel: { x: -9, z: 2, rotY: 0 },
     hovelFloor: { halfX: 1.9, halfZ: 1.65 },
     campfire: { x: -4.6, z: 6.2 },
-    tome: { x: -3.2, z: -5.5, rotY: Math.PI / 4 },
     exchequer: { x: 6.5, z: 3, rotY: Math.PI + 0.15 },
     dummy: { x: -8.5, z: 9.5 },
     granary: { x: 11, z: 11, rotY: -Math.PI / 5 },
@@ -5052,7 +5052,6 @@ function QX(e) {
     n = [
       { x: t.campfire.x, z: t.campfire.z, r: 1.3 },
       { x: 4, z: -2, r: 1.2 },
-      { x: t.tome.x, z: t.tome.z, r: 0.85 },
       { x: 1.2, z: 0.4, r: 0.5 },
       { x: t.exchequer.x, z: t.exchequer.z, r: 2 },
       { x: t.dummy.x, z: t.dummy.z, r: 0.75 },
@@ -6156,51 +6155,6 @@ function Td(e, { x: t, y: o = 0, z: n, r: s = 0.3, color: a = nn, lean: r = 0 })
       p(le(s * 0.26, s * 0.26, s * 0.07, 6), To, { x: t - Math.sin(r) * s * 0.8, y: o + s * 1.38, z: n, rz: r }),
     ));
 }
-function YR({ skin: e, brow: t = 4862496, r: o = 0.13 }) {
-  const n = new Ne();
-  (n.add(p(new Ho(o, 8, 6), e, {})),
-    n.add(p($(0.055, 0.045, 0.045), z(e, 0.93), { x: o * 0.97, y: -0.012, shadow: !1 })));
-  for (const s of [-1, 1])
-    (n.add(p($(0.02, 0.03, 0.028), Q8, { x: o * 0.9, y: 0.03, z: s * 0.05, shadow: !1 })),
-      n.add(p($(0.02, 0.012, 0.05), t, { x: o * 0.92, y: 0.058, z: s * 0.05, rx: s * 0.18, shadow: !1 })),
-      n.add(p($(0.03, 0.045, 0.02), z(e, 0.9), { y: -0.005, z: s * o * 0.97, shadow: !1 })));
-  return n;
-}
-function fb({
-  sleeve: e,
-  skin: t,
-  w: o = 0.06,
-  len: n = 0.36,
-  x: s = 0,
-  y: a = 0,
-  z: r = 0,
-  rx: c = 0,
-  rz: i = 0,
-}) {
-  const l = new Ne();
-  return (
-    l.position.set(s, a, r),
-    l.rotation.set(c, 0, i),
-    l.add(p($(o, n, o), e, {})),
-    l.add(p($(o * 1.15, 0.035, o * 1.15), z(e, 0.78), { y: n / 2 - 0.02 })),
-    l.add(p($(o * 0.95, 0.07, o * 0.95), t, { y: n / 2 + 0.03 })),
-    l
-  );
-}
-function WR(e, { robe: t, belt: o = An, x: n = 0, z: s = 0, girth: a = 1, front: r = [1, 0] }) {
-  const [c, i] = r;
-  (e.add(p(le(0.17 * a, 0.245 * a, 0.95, 8), t, { x: n, y: 0.32, z: s })),
-    e.add(p(le(0.232 * a, 0.238 * a, 0.07, 8), z(t, 0.78), { x: n, y: 0.06, z: s })),
-    e.add(p(le(0.188 * a, 0.188 * a, 0.06, 8), o, { x: n, y: 0.66, z: s })));
-  for (const l of [-1, 1])
-    e.add(
-      p(c ? $(0.13, 0.07, 0.08) : $(0.08, 0.07, 0.13), 4010279, {
-        x: n + c * 0.21 * a - i * l * 0.08,
-        y: 0.025,
-        z: s + i * 0.21 * a + c * l * 0.08,
-      }),
-    );
-}
 const T4 = {
     halfX: 1.7,
     halfZ: 1.45,
@@ -6660,31 +6614,6 @@ function kV(e, t) {
     }
   );
 }
-function vV() {
-  const e = new Ne(),
-    t = (o, n, s) => e.add(p(o, n, s));
-  (t(le(0.5, 0.56, 0.16, 8), vn, { y: 0.05 }),
-    t(le(0.4, 0.46, 0.12, 8), qo, { y: 0.18 }),
-    t(le(0.27, 0.36, 0.72, 8), qo, { y: 0.6 }),
-    t(le(0.4, 0.28, 0.12, 8), z(qo, 1.06), { y: 1.02 }),
-    t(le(0.44, 0.44, 0.07, 8), vn, { y: 1.1 }),
-    t($(0.46, 0.05, 0.62), Vm, { x: -0.22, y: 1.2, rz: 0.2 }),
-    t($(0.46, 0.05, 0.62), Vm, { x: 0.22, y: 1.2, rz: -0.2 }),
-    t($(0.5, 0.04, 0.68), An, { x: -0.24, y: 1.155, rz: 0.2 }),
-    t($(0.5, 0.04, 0.68), An, { x: 0.24, y: 1.155, rz: -0.2 }),
-    t($(0.3, 0.012, 0.56), z(Vm, 1.04), { x: 0.13, y: 1.27, rz: -0.55, shadow: !1 }));
-  for (const o of [-1, 1]) MV(e, o * 0.22, 1.226, o * -0.2);
-  return (
-    t($(0.05, 0.045, 0.3), 9053208, { y: 1.23, z: 0.18, shadow: !1 }),
-    t(le(0.045, 0.055, 0.07, 6), 2762274, { x: 0.36, y: 1.17, z: -0.2 }),
-    t($(0.012, 0.3, 0.05), 15327952, { x: 0.37, y: 1.33, z: -0.2, rz: -0.35, rx: 0.2, shadow: !1 }),
-    Wo(e)
-  );
-}
-function MV(e, t, o, n) {
-  for (let s = 0; s < 5; s++)
-    e.add(p($(0.3, 0.006, 0.016), $r, { x: t, y: o + 0.004, z: -0.2 + s * 0.09, rz: n, shadow: !1 }));
-}
 function zV() {
   const e = new Ne(),
     t = Jo(404),
@@ -6692,9 +6621,7 @@ function zV() {
     n = 11570511,
     s = 13214247,
     a = 14208942,
-    r = 5267514,
-    c = 5003830,
-    i = 13608047;
+    r = 5267514;
   for (const [h, w] of [
     [0.85, -1.25],
     [0.85, 1.25],
@@ -6747,23 +6674,7 @@ function zV() {
     o($(0.22, 0.02, 0.3), Vm, { x: 0.84, y: 1, z: 0.82, rz: -0.09 }),
     o(le(0.03, 0.035, 0.05, 6), 2762274, { x: 0.56, y: 1, z: 1.02 }),
     o($(0.01, 0.22, 0.035), 15327952, { x: 0.57, y: 1.12, z: 1.02, rz: -0.3, shadow: !1 }));
-  const l = new Ne();
-  ((l.name = "clerk"), WR(l, { robe: c }));
-  const d = new Ne();
-  (d.position.set(0, 0.78, 0),
-    d.add(p(le(0.15, 0.175, 0.34, 8), c, { y: 0.12 })),
-    d.add(p(le(0.1, 0.155, 0.06, 8), z(c, 0.8), { y: 0.3 })));
-  const u = YR({ skin: i, brow: 5916210 });
-  (u.position.set(0, 0.42, 0),
-    u.add(p(le(0.14, 0.15, 0.11, 8), a, { y: 0.07 })),
-    u.add(p($(0.06, 0.12, 0.27), a, { x: -0.07, y: 0 })),
-    d.add(u));
-  const m = fb({ sleeve: c, skin: i, x: 0.2, y: 0.1, z: -0.13, rz: -1.15 }),
-    f = fb({ sleeve: c, skin: i, x: 0.2, y: 0.1, z: 0.13, rz: -1.15 });
   return (
-    d.add(m, f),
-    l.add(d),
-    Wo(l),
     o($(0.52, 0.3, 0.36), Nt, { x: -0.5, y: 0.15, z: 0.7 }),
     o($(0.56, 0.09, 0.4), Je, { x: -0.5, y: 0.34, z: 0.7 }),
     o($(0.07, 0.44, 0.42), oo, { x: -0.62, y: 0.17, z: 0.7 }),
@@ -6774,7 +6685,7 @@ function zV() {
     o(le(0.11, 0.11, 0.05, 9), s, { x: 1.05, y: 1.72, z: -0.95, rz: Math.PI / 2, shadow: !1 }),
     o(le(0.11, 0.11, 0.05, 9), s, { x: 0.99, y: 1.72, z: -0.95, rz: Math.PI / 2, shadow: !1 }),
     Wo(e),
-    { group: e, clerk: { group: l, sway: d, head: u, armR: m, armL: f } }
+    { group: e, clerk: tradesman(f1) }
   );
 }
 function _V() {
@@ -6827,36 +6738,13 @@ function _V() {
   );
 }
 function $V() {
-  const e = new Ne(),
-    t = 12563874,
-    o = 14208942,
-    n = 13608047,
-    s = 7035460,
-    a = 9406070;
-  (WR(e, { robe: t, girth: 1.06 }),
-    e.add(p($(0.06, 0.56, 0.32), o, { x: 0.19, y: 0.36 })),
-    e.add(p($(0.065, 0.05, 0.34), z(o, 0.85), { x: 0.2, y: 0.64 })));
-  const r = new Ne();
-  (r.position.set(0, 0.78, 0),
-    r.add(p(le(0.17, 0.19, 0.34, 8), t, { y: 0.12 })),
-    r.add(p($(0.05, 0.3, 0.3), o, { x: 0.165, y: 0.1 })));
-  const c = YR({ skin: n, brow: a, r: 0.135 });
-  (c.position.set(0, 0.43, 0),
-    c.add(p(le(0.15, 0.165, 0.08, 8), s, { y: 0.1 })),
-    c.add(p($(0.14, 0.03, 0.14), s, { x: 0.13, y: 0.075, shadow: !1 })),
-    c.add(p($(0.07, 0.09, 0.2), a, { x: 0.1, y: -0.085 })),
-    c.add(p($(0.05, 0.025, 0.13), a, { x: 0.125, y: -0.04, shadow: !1 })),
-    r.add(c));
-  const i = fb({ sleeve: t, skin: n, w: 0.07, x: 0.16, y: 0.14, z: -0.08, rx: 1.25, rz: -0.35 }),
-    l = fb({ sleeve: t, skin: n, w: 0.07, x: 0.16, y: 0.1, z: 0.08, rx: -1.25, rz: -0.35 });
-  (r.add(i, l), e.add(r));
   const d = new Ne();
   (Td(d, { x: 0.38, z: -0.38, r: 0.25, color: 14010792 }),
     d.add(p($(0.04, 1.55, 0.04), Je, { x: -0.28, y: 0.74, z: 0.32, rz: 0.12 })),
     d.add(p($(0.035, 0.035, 0.2), Je, { x: -0.455, y: 1.46, z: 0.32, rz: 0.12 })));
   for (const u of [-0.08, 0, 0.08])
     d.add(p($(0.025, 0.24, 0.025), Je, { x: -0.47, y: 1.58, z: 0.32 + u, rz: 0.12 }));
-  return (Wo(e), Wo(d), { group: e, props: d, sway: r, head: c, armR: i, armL: l });
+  return (Wo(d), { ...tradesman(f1, true), props: d });
 }
 const hc = { half: 0.4, h: 1.55, open: 1.75 };
 function TV({ halfX: e, halfZ: t }) {
@@ -7838,6 +7726,7 @@ function oZ() {
 }
 const nZ = new jL({ depthPacking: CL });
 function Tu(e, t, { wear: o = t, shadow: n = !0 } = {}) {
+  const actor = fitAccessories(e, n);
   e.updateMatrixWorld(!0);
   const s = new Xs().copy(e.matrixWorld).invert(),
     a = new Xs(),
@@ -7869,7 +7758,7 @@ function Tu(e, t, { wear: o = t, shadow: n = !0 } = {}) {
     }),
     !c.length)
   )
-    return null;
+    return actor;
   for (const u of i) (u.parent.remove(u), u.geometry.dispose());
   const d = new NL(Rc(c, !1), o);
   return (
@@ -7881,7 +7770,7 @@ function Tu(e, t, { wear: o = t, shadow: n = !0 } = {}) {
     d.updateMatrixWorld(!0),
     d.bind(new HL(r)),
     (d.boundingSphere = new YL(new it(0, 0.8, 0), 2.2)),
-    d
+    actor ?? d
   );
 }
 const M9 = 11110997,
@@ -15731,6 +15620,7 @@ function $E({
         r.length &&
           (!i || i.idle()) &&
           ((S -= R), S <= 0 && ((E = { g: r[Math.floor(Math.random() * r.length)], t: 0 }), (k += 1)));
+      s.userData.gesture?.(R, h, M);
     },
     nod() {
       v = 0;
@@ -16797,7 +16687,7 @@ function Kp(e = {}) {
     n.traverse((W) => {
       W.isMesh && W.material.vertexColors && (W.material = V);
     }),
-    {
+    dress({
       group: n,
       body: s,
       skirtUpper: d,
@@ -16821,7 +16711,7 @@ function Kp(e = {}) {
       light: t.light,
       strand: B,
       child: !!t.child,
-    }
+    }, t)
   );
 }
 function uJ({ skin: e = vM.skin, linen: t = vM.linen } = {}) {
@@ -16863,6 +16753,7 @@ function uJ({ skin: e = vM.skin, linen: t = vM.linen } = {}) {
     }),
     (o.userData.eyes = u),
     (o.userData.cloth = m),
+    restingFace(o, { skin: e, linen: t }, true),
     { group: o, head: l, eyes: u, cloth: m }
   );
 }
@@ -18761,7 +18652,7 @@ function f1(e = {}) {
     o.traverse((y) => {
       y.isMesh && y.material.vertexColors && (y.material = M);
     }),
-    {
+    dress({
       group: o,
       body: n,
       legs: s,
@@ -18777,7 +18668,7 @@ function f1(e = {}) {
       shouldered: m,
       cloth: M,
       child: !!t.child,
-    }
+    }, t)
   );
 }
 const OJ = 0.32,
@@ -20511,6 +20402,7 @@ function fee({ scene: e, terrainHeight: t, colliders: o, clock: n }) {
       (u = d.seatBack),
       (x.userData.head.material = x.userData.head.material.clone()),
       x.userData.head.material.color.setHex(D.hair),
+      restingFace(x, D),
       (m.visible = !0),
       oe(T()));
   }
@@ -22947,7 +22839,7 @@ const Eee = {
   D5 = 7227948,
   lI = 5129776;
 function Iee(e) {
-  const t = f1(Eee),
+  const t = f1({ ...Eee, overcoat: true }),
     { group: o, body: n, chest: s, head: a, arms: r, cloth: c } = t,
     i = (
       g,
@@ -24731,7 +24623,7 @@ function cte(e, t, o = () => new Date(), n = {}) {
   function x(Fe) {
     for (const [de, re] of Object.entries(w)) re.visible = Fe.includes(de);
   }
-  (d(vV(), Kt.tome, 0.55), d(_V(), Kt.granary, 2.5));
+  d(_V(), Kt.granary, 2.5);
   const v = EV();
   d(v.group, Kt.dummy, 0.5);
   const M = QQ();
@@ -24908,7 +24800,6 @@ function cte(e, t, o = () => new Date(), n = {}) {
     });
   He.clerk = Tt;
   const _e = [
-    { id: "tome", label: "the Tome", x: Kt.tome.x, z: Kt.tome.z, radius: 2.4 },
     E,
     {
       id: "bed",
@@ -45091,7 +44982,7 @@ function H0e() {
         <p class="muted">Twenty-six houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
         door. Come near and she will talk to you and ask your name — the only one in the village who will
-        (you can change it later, in the Tome, where you can also change how tall and how old your character
+        (you can change it later, under Esc → Character → Chronicle, where you can also change how tall and how old your character
         is; to everyone else, you tell it yourself).
         At the clerk&#8217;s house on the north hill his wife,
         ${((f = G.folk.clerkwife) == null ? void 0 : f.name) ?? "the clerk’s wife"}, shells peas on the bench by the rose. She keeps the
@@ -45233,7 +45124,7 @@ function H0e() {
       didn&#8217;t happen, if you like, and the journal shows what most often stops you.</p>
       <p class="muted">A deed carried over, or made smaller, comes back without an hour and asks for one
       right away: a set hour and place make a deed far more likely to get done.</p>
-      <p class="muted">The Tome keeps <i>The Pattern</i> of your last thirty days: how many deeds
+      <p class="muted">The Chronicle (Esc → Character) keeps <i>The Pattern</i> of your last thirty days: how many deeds
       were done compared with those left undone, whether setting them at an hour helps you, which virtues
       your deeds trained and which they missed, and why the rest slipped.</p>
     </div>
@@ -45272,7 +45163,7 @@ function H0e() {
       more; only a jump is free. The cap is ${t.baseCap}; complete the day&#8217;s first daily deed and the
       pool refills, with the cap raised to ${t.questCap} for the rest of the day. Use it all up and your day
       is done: your legs carry you home to your cot, and you can play again tomorrow. From your
-      bed your journal, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
+      bed your journal, the Chronicle and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
       yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${t.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${t.dodgeCost} stamina</span></div>
@@ -46593,7 +46484,7 @@ function renderPauseTab(tab) {
   stopPauseMedia();
   Hp = tab;
   selectGameTab(gameMenu, tab);
-  if (tab === "character") return renderCharacterMenu(characterBody, Hie);
+  if (tab === "character") return renderCharacterMenu(characterBody, Hie, () => V0("tome"));
   // Keep unapplied display choices and the current section for this pause.
   if (HH.firstElementChild) return;
   renderCrownboundSettings(HH, {
@@ -47496,7 +47387,6 @@ function wle() {
     ...Object.fromEntries(Kt.houses.map((t) => [`house-${t.id}`, f_[t.id].note])),
     hovel: "Your hovel — cot, hearth, chest and weapon rack. The smallest roof in the village, and your own.",
     campfire: "The campfire — it burns as long as your streak does.",
-    tome: "The Tome — your deeds, your virtues and the pattern of your days.",
     exchequer: "The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.",
     granary: "The granary — the miller’s store, and the rats that plague it.",
     shed: `The miller’s shed — he sleeps there from ${Lm(G.miller.abed)} to ${Lm(G.miller.up)}, with the door shut.`,
@@ -47669,7 +47559,6 @@ function yle(e, t) {
         `<path d="${c(i.millerShed.x, i.millerShed.z, i.millerShed.halfX, i.millerShed.halfZ, i.millerShed.rotY)}" class="m-roof"/>`,
       ),
       N("exchequer", `<path d="${c(i.exchequer.x, i.exchequer.z, 0.95, 1.3, i.exchequer.rotY)}" class="m-roof"/>`),
-      N("tome", R(i.tome.x, i.tome.z, Math.max(0.5 * n, 2.2), "#7a5a34")),
       N("campfire", R(i.campfire.x, i.campfire.z, Math.max(0.6 * n, 2.4), "#d9822b")),
       N(
         "dummy",
@@ -47784,7 +47673,6 @@ function yle(e, t) {
     d.push(
       b("hovel", i.hovel.x, i.hovel.z, "Your hovel", 0, 34) +
         b("campfire", i.campfire.x, i.campfire.z, "Campfire", 0, 20) +
-        b("tome", i.tome.x, i.tome.z, "The Tome", 0, 20) +
         b("exchequer", i.exchequer.x, i.exchequer.z, "Exchequer", -40, 4) +
         b("granary", i.granary.x, i.granary.z, "Granary", 44, 30) +
         b("dummy", i.dummy.x, i.dummy.z, "Dummy", 0, 22),
@@ -52059,7 +51947,7 @@ function Jce({ dailyDone: e }) {
     ${e ? "" : '<p class="rest-note">Or finish today’s deed in your journal — your strength returns at once, and you’re up again.</p>'}
     <div class="rest-actions">
       <button data-rest="journal">Your Journal</button>
-      <button data-rest="tome">The Tome</button>
+      <button data-rest="tome">The Chronicle</button>
       <button data-rest="treasury">The Exchequer</button>
     </div>
     <p class="rest-small">Your journal holds your deeds, your sleep plan and your vow.</p>`),
@@ -52340,7 +52228,7 @@ const ude = {
         <p class="oath-lead">Look at him — that’s you. Make him as tall and as old as you like.</p>
         ${hC()}
         <div class="row right"><button class="primary" data-self-done>This is me</button></div>
-        <div class="panel-hint">You can change this later in the Tome · Enter when he’s right · Esc to skip the rest</div>
+        <div class="panel-hint">You can change this later under Esc → Character → Chronicle · Enter when he’s right · Esc to skip the rest</div>
       </div>`),
       uC(a0),
       a0.querySelector("[data-self-done]").addEventListener("click", () => eu("oath")),
@@ -57841,7 +57729,7 @@ function Jhe(e, t, o, n) {
     a = (Ze, lt) => Ze + s() * (lt - Ze),
     r = t.looks,
     c = r[((Math.round(n) % r.length) + r.length) % r.length],
-    i = f1({ pads: !1, palm: !1, ...c.man });
+    i = f1({ pads: !1, palm: !1, overcoat: !!(c.jerkin || c.jack || t.shield), ...c.man });
   for (const Ze of ["leggett", "handful", "rod", "hook", "shouldered"]) i[Ze].removeFromParent();
   t.dress(i, c, s);
   const l = Cd(i, i.chest, Zhe[c.weapon]),
@@ -58816,7 +58704,6 @@ function uue(e) {
     home: { x: t.x + 1.3, z: t.z },
     bed: e.wakeSpot,
     candle: e.interactables.find((o) => o.id === "vow"),
-    tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 },
@@ -59144,7 +59031,7 @@ const rg = [
       also: ["goto"],
       group: "The village",
       usage: "tp <place>",
-      about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${fn.join(", ")} (before each master, on his floor), “${fn[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${Pd.map((e) => e.id).join(", ")}.`,
+      about: `Go somewhere else: spawn, fire, home, bed, candle, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${fn.join(", ")} (before each master, on his floor), “${fn[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${Pd.map((e) => e.id).join(", ")}.`,
       run(e, t) {
         var i, l, d;
         ((i = t.place) == null ? void 0 : i.call(t)) === "campus" &&
@@ -64175,7 +64062,7 @@ const TP = {
   },
   EP = 1.1;
 function Jue({ seed: e = 5 } = {}) {
-  const t = f1(TP);
+  const t = f1({ ...TP, overcoat: true });
   for (const h of ["leggett", "handful", "rod", "hook", "shouldered"]) t[h].removeFromParent();
   const { body: o, chest: n, head: s, legs: a } = t,
     r = (h, w) => ((h.scale.z = w), h),
@@ -64674,7 +64561,7 @@ const mfe = {
   Hx = 5916210,
   Yx = 4863011;
 function pfe(e) {
-  const t = f1(mfe);
+  const t = f1({ ...mfe, overcoat: true });
   for (const l of jW) t[l].removeFromParent();
   const { chest: o, body: n, arms: s } = t;
   (Dc(t, o, (l) => {
@@ -72133,6 +72020,7 @@ Qr.shadowMap.type = oq;
 Qr.toneMapping = XL;
 Qr.toneMappingExposure = 1;
 document.getElementById("app").appendChild(Qr.domElement);
+await loadWardrobe();
 const Gc = new VL(),
   Jr = new ZL(60, window.innerWidth / window.innerHeight, 0.1, 1e3),
   Rh = (e, t = ["in", "out"]) => {
@@ -72646,7 +72534,7 @@ function pT(e = !1) {
 }
 setInterval(() => pT(), 1500);
 Bce().then((e) => {
-  e.prose && vt("The Chronicler has written up last week — read it in the Tome.");
+  e.prose && vt("The Chronicler has written up last week — read it under Esc → Character → Chronicle.");
 });
 function $k() {
   const e = Ft.hovelInterior;

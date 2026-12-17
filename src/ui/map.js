@@ -443,7 +443,6 @@ function siteNotes() {
     ...houses,
     hovel: 'Your hovel — cot, hearth, chest and weapon rack. The smallest roof in the village, and your own.',
     campfire: 'The campfire — it burns as long as your streak does.',
-    tome: 'The Tome — your deeds, your virtues and the pattern of your days.',
     exchequer: 'The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
     shed: `The miller’s shed — he sleeps there from ${hourWords(CONFIG.miller.abed)} to ${hourWords(CONFIG.miller.up)}, with the door shut.`,
@@ -600,7 +599,6 @@ function drawPlan(view, info) {
     site('granary', `<path d="${rect(L.granary.x, L.granary.z, 1.7, 1.3, L.granary.rotY)}" class="m-roof"/>`),
     site('shed', `<path d="${rect(L.millerShed.x, L.millerShed.z, L.millerShed.halfX, L.millerShed.halfZ, L.millerShed.rotY)}" class="m-roof"/>`),
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
-    site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),
     site('campfire', dot(L.campfire.x, L.campfire.z, Math.max(0.6 * k, 2.4), '#d9822b')),
     site('dummy', (() => {
       const [px, py] = P(L.dummy.x, L.dummy.z);
@@ -664,7 +662,6 @@ function drawPlan(view, info) {
     out.push(
       label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 34) +
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
-      label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
       label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22)

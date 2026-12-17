@@ -245,6 +245,7 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
           played += 1;
         }
       }
+      sway.userData.gesture?.(dt, t, voice);
     },
 
     // a nod, now (as a talk begins and ends)

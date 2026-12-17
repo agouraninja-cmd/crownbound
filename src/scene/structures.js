@@ -1,10 +1,12 @@
+import { tradesman } from '../folk/wardrobe.js';
+import { buildMan } from '../folk/man.js';
 import * as THREE from 'three';
 import { mesh, bake, makeRng, tone, raggedCone } from './meshUtils.js';
 import { glowSprite } from './sprites.js';
 import { weaponModel } from '../player/playerMesh.js';
 import {
   WOOD_DARK, WOOD, WOOD_PALE, THATCH, THATCH_DARK, STONE, STONE_DARK, STRAW, PARCHMENT, PAGE, LEATHER, DAUB, IRON, INK, ROPE,
-  box, cyl, thatchRoof, gableGeometry, boards, footing, sack, villagerHead, villagerArm, villagerRobe,
+  box, cyl, thatchRoof, gableGeometry, boards, footing, sack,
 } from './kit.js';
 
 // Every builder here assembles its prop from plain mesh() pieces and ends by
@@ -551,37 +553,6 @@ function furnish(g, rng) {
   return { upgrades: { rug, trophy, bolster, cloth }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
 }
 
-export function buildTome() {
-  const g = new THREE.Group();
-  const add = (geo, color, opts) => g.add(mesh(geo, color, opts));
-  // a carved stone lectern: stepped foot, tapered shaft, a capital and slab
-  add(cyl(0.5, 0.56, 0.16, 8), STONE_DARK, { y: 0.05 });
-  add(cyl(0.4, 0.46, 0.12, 8), STONE, { y: 0.18 });
-  add(cyl(0.27, 0.36, 0.72, 8), STONE, { y: 0.6 });
-  add(cyl(0.4, 0.28, 0.12, 8), tone(STONE, 1.06), { y: 1.02 });
-  add(cyl(0.44, 0.44, 0.07, 8), STONE_DARK, { y: 1.1 });
-
-  // open book: two leaves meeting in a shallow V, a page lifting in the air
-  add(box(0.46, 0.05, 0.62), PAGE, { x: -0.22, y: 1.2, rz: 0.2 });
-  add(box(0.46, 0.05, 0.62), PAGE, { x: 0.22, y: 1.2, rz: -0.2 });
-  add(box(0.5, 0.04, 0.68), LEATHER, { x: -0.24, y: 1.155, rz: 0.2 });
-  add(box(0.5, 0.04, 0.68), LEATHER, { x: 0.24, y: 1.155, rz: -0.2 });
-  add(box(0.3, 0.012, 0.56), tone(PAGE, 1.04), { x: 0.13, y: 1.27, rz: -0.55, shadow: false });
-  for (const s of [-1, 1]) scribbleFlat(g, s * 0.22, 1.226, s * -0.2);
-  add(box(0.05, 0.045, 0.3), 0x8a2418, { y: 1.23, z: 0.18, shadow: false }); // ribbon
-  // inkpot and quill at the slab's corner
-  add(cyl(0.045, 0.055, 0.07, 6), 0x2a2622, { x: 0.36, y: 1.17, z: -0.2 });
-  add(box(0.012, 0.3, 0.05), 0xe9e2d0, { x: 0.37, y: 1.33, z: -0.2, rz: -0.35, rx: 0.2, shadow: false });
-  return bake(g);
-}
-
-// lines of writing across one tilted leaf of the tome
-function scribbleFlat(g, x, y, tilt) {
-  for (let i = 0; i < 5; i++) {
-    g.add(mesh(box(0.3, 0.006, 0.016), INK, { x, y: y + 0.004, z: -0.2 + i * 0.09, rz: tilt, shadow: false }));
-  }
-}
-
 // The Exchequer: an open-fronted money-changer's booth — four posts, a pent
 // thatch roof, and a counting table across the front (the "banca" that named
 // banks; the checkered counting cloth is what named the royal Exchequer).
@@ -601,8 +572,6 @@ export function buildExchequer() {
   const COIN = 0xc9a227;
   const CLOTH_PALE = 0xd8cfae;
   const CLOTH_DARK = 0x50603a;
-  const ROBE = 0x4c5a36;
-  const SKIN = 0xcfa46f;
 
   // posts sunk below grade, braced to the front beam; pent roof, high edge over the counter
   for (const [px, pz] of [[0.85, -1.25], [0.85, 1.25], [-0.85, -1.25], [-0.85, 1.25]]) {
@@ -664,27 +633,6 @@ export function buildExchequer() {
   add(cyl(0.03, 0.035, 0.05, 6), 0x2a2622, { x: 0.56, y: 1.0, z: 1.02 }); // inkpot
   add(box(0.01, 0.22, 0.035), 0xe9e2d0, { x: 0.57, y: 1.12, z: 1.02, rz: -0.3, shadow: false }); // quill
 
-  // the clerk: robe and belt stand still; chest, head, coif and arms breathe.
-  // The head is its own pivot so alive.js can turn it. His own group, stood
-  // where he works (clerk.js moves it bodily from there).
-  const clerk = new THREE.Group();
-  clerk.name = 'clerk';
-  villagerRobe(clerk, { robe: ROBE });
-  const sway = new THREE.Group();
-  sway.position.set(0, 0.78, 0);
-  sway.add(mesh(cyl(0.15, 0.175, 0.34, 8), ROBE, { y: 0.12 }));
-  sway.add(mesh(cyl(0.1, 0.155, 0.06, 8), tone(ROBE, 0.8), { y: 0.3 })); // collar
-  const head = villagerHead({ skin: SKIN, brow: 0x5a4632 });
-  head.position.set(0, 0.42, 0);
-  head.add(mesh(cyl(0.14, 0.15, 0.11, 8), CLOTH_PALE, { y: 0.07 })); // linen coif
-  head.add(mesh(box(0.06, 0.12, 0.27), CLOTH_PALE, { x: -0.07, y: 0.0 })); // its flaps, over the ears and nape
-  sway.add(head);
-  const armR = villagerArm({ sleeve: ROBE, skin: SKIN, x: 0.2, y: 0.1, z: -0.13, rz: -1.15 });
-  const armL = villagerArm({ sleeve: ROBE, skin: SKIN, x: 0.2, y: 0.1, z: 0.13, rz: -1.15 });
-  sway.add(armR, armL);
-  clerk.add(sway);
-  bake(clerk);
-
   // iron-banded coffer at his heel
   add(box(0.52, 0.3, 0.36), WOOD, { x: -0.5, y: 0.15, z: 0.7 });
   add(box(0.56, 0.09, 0.4), WOOD_DARK, { x: -0.5, y: 0.34, z: 0.7 });
@@ -699,7 +647,7 @@ export function buildExchequer() {
   add(cyl(0.11, 0.11, 0.05, 9), COIN, { x: 0.99, y: 1.72, z: -0.95, rz: Math.PI / 2, shadow: false });
 
   bake(g);
-  return { group: g, clerk: { group: clerk, sway, head, armR, armL } };
+  return { group: g, clerk: tradesman(buildMan) };
 }
 
 export function buildGranary() {
@@ -769,36 +717,6 @@ export function buildGranary() {
 // his rounds (alive.js makeStroll). Returns { group, props, sway, head,
 // armR, armL } — props (sack + fork) stay planted at his home spot.
 export function buildMiller() {
-  const g = new THREE.Group();
-  const DUSTED = 0xbfb5a2; // wool gone grey-white with flour
-  const APRON = 0xd8cfae;
-  const SKIN = 0xcfa46f;
-  const CAP = 0x6b5a44;
-  const BEARD = 0x8f8676;
-
-  // stocky tunic, rope belt, floured apron down the front
-  villagerRobe(g, { robe: DUSTED, girth: 1.06 });
-  g.add(mesh(box(0.06, 0.56, 0.32), APRON, { x: 0.19, y: 0.36 }));
-  g.add(mesh(box(0.065, 0.05, 0.34), tone(APRON, 0.85), { x: 0.2, y: 0.64 })); // the apron's tie
-
-  // chest, head, flat cap — the breathing part; the head is its own pivot
-  const sway = new THREE.Group();
-  sway.position.set(0, 0.78, 0);
-  sway.add(mesh(cyl(0.17, 0.19, 0.34, 8), DUSTED, { y: 0.12 }));
-  sway.add(mesh(box(0.05, 0.3, 0.3), APRON, { x: 0.165, y: 0.1 })); // the bib
-  const head = villagerHead({ skin: SKIN, brow: BEARD, r: 0.135 });
-  head.position.set(0, 0.43, 0);
-  head.add(mesh(cyl(0.15, 0.165, 0.08, 8), CAP, { y: 0.1 }));
-  head.add(mesh(box(0.14, 0.03, 0.14), CAP, { x: 0.13, y: 0.075, shadow: false })); // cap brim over the eyes
-  head.add(mesh(box(0.07, 0.09, 0.2), BEARD, { x: 0.1, y: -0.085 })); // a miller's beard, floured like the rest of him
-  head.add(mesh(box(0.05, 0.025, 0.13), BEARD, { x: 0.125, y: -0.04, shadow: false }));
-  sway.add(head);
-  // arms folded across the apron — a man supervising his grain
-  const armR = villagerArm({ sleeve: DUSTED, skin: SKIN, w: 0.07, x: 0.16, y: 0.14, z: -0.08, rx: 1.25, rz: -0.35 });
-  const armL = villagerArm({ sleeve: DUSTED, skin: SKIN, w: 0.07, x: 0.16, y: 0.1, z: 0.08, rx: -1.25, rz: -0.35 });
-  sway.add(armR, armL);
-  g.add(sway);
-
   // a full flour sack and a hay-fork planted at his home spot — in their own
   // group so they stay put while he walks his rounds
   const props = new THREE.Group();
@@ -809,9 +727,8 @@ export function buildMiller() {
     props.add(mesh(box(0.025, 0.24, 0.025), WOOD_DARK, { x: -0.47, y: 1.58, z: 0.32 + tine, rz: 0.12 }));
   }
 
-  bake(g);
   bake(props);
-  return { group: g, props, sway, head, armR, armL };
+  return { ...tradesman(buildMan, true), props };
 }
 
 // The miller's shed: where he sleeps. A plank hut on a stone footing behind

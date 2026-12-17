@@ -49,7 +49,7 @@ export function showRest({ dailyDone }) {
     ${dailyDone ? '' : '<p class="rest-note">Or finish today’s deed in your journal — your strength returns at once, and you’re up again.</p>'}
     <div class="rest-actions">
       <button data-rest="journal">Your Journal</button>
-      <button data-rest="tome">The Tome</button>
+      <button data-rest="tome">The Chronicle</button>
       <button data-rest="treasury">The Exchequer</button>
     </div>
     <p class="rest-small">Your journal holds your deeds, your sleep plan and your vow.</p>`;

@@ -8,7 +8,7 @@ import { buildFlora } from './flora.js';
 import { dressBrackenley } from './bracken.js';
 import { withWind, windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
+import { buildHovel, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
@@ -101,7 +101,6 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
     }
   }
 
-  placeAt(buildTome(), LAYOUT.tome, 0.55);
   placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
   const dummy = buildDummy();
@@ -338,7 +337,6 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   exchequer.clerk = clerk;
 
   const interactables = [
-    { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },

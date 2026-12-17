@@ -596,7 +596,7 @@ const JERKIN = 0x6e4a2c;
 const HAT = 0x4e4630;
 
 function buildDealer(world) {
-  const rig = buildMan(DEALER_LOOK);
+  const rig = buildMan({ ...DEALER_LOOK, overcoat: true });
   const { group, body, chest, head, arms, cloth } = rig;
   // pieces of his own, worn on his joints and folded into his one skin with the rest of him
   const wear = (parent, geo, colour, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1 } = {}) => {

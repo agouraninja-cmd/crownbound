@@ -65,6 +65,7 @@ export default defineConfig({
   base: './',
   plugins: [saveMirror()],
   build: {
+    target: 'es2022',
     rollupOptions: {
       output: {
         // Two parts of what every load needs are cut into files of their own, so a

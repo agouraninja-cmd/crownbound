@@ -782,7 +782,7 @@ const KNIGHT_SIZE = 1.1; // a little taller than the villagers
 // man.js's animator moves him as it moves any villager: anim.update(dt, { gaze, speak, … }), anim.nod().
 //   → { group, rig, anim, height }   group: origin at his feet; rotation.y = a faces (sin a, cos a)
 export function buildKnight({ seed = 5 } = {}) {
-  const rig = buildMan(KNIGHT_LOOK);
+  const rig = buildMan({ ...KNIGHT_LOOK, overcoat: true });
   // the thatcher's things (his leggett, a handful of straw, the spar rod and hook, a yealm): hidden, they were never
   // drawn, but every one was walked each frame with the rest of him — as foeMesh.js's fighters, he goes without them
   for (const k of ['leggett', 'handful', 'rod', 'hook', 'shouldered']) rig[k].removeFromParent();

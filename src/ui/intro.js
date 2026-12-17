@@ -135,7 +135,7 @@ const BEATS = {
         <p class="oath-lead">Look at him — that’s you. Make him as tall and as old as you like.</p>
         ${looksHtml()}
         <div class="row right"><button class="primary" data-self-done>This is me</button></div>
-        <div class="panel-hint">You can change this later in the Tome · Enter when he’s right · Esc to skip the rest</div>
+        <div class="panel-hint">You can change this later under Esc → Character → Chronicle · Enter when he’s right · Esc to skip the rest</div>
       </div>`;
     bindLooks(stage);
     stage.querySelector('[data-self-done]').addEventListener('click', () => go('oath'));

@@ -11,8 +11,8 @@ await cp('highstrand/index.html', 'dist/index.html');
 for (const file of ['walking.js', 'walkClip.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
 // The release and the Vite game share one Blender library and the same shaders.
-for (const name of ['bracken.js', 'livestock.js']) {
-  const source = await readFile('src/scene/' + name, 'utf8');
+for (const name of ['bracken.js', 'livestock.js', 'wardrobe.js']) {
+  const source = await readFile((name === 'wardrobe.js' ? 'src/folk/' : 'src/scene/') + name, 'utf8');
   await writeFile(out + name, source.replace("from 'three'", "from './shared-three.js'"));
 }
 await cp('src/ui/brackenwood.svg', out + 'brackenwood.svg');
@@ -67,7 +67,7 @@ for (const name of await readdir('highstrand/src')) {
     minifyWhitespace: true, sourcefile: name, target: 'es2022' });
   await writeFile(out + name, code);
 }
-for (const file of [...await readdir('highstrand/src'), 'character.js','shared-three.js','bracken.js','livestock.js']) {
+for (const file of [...await readdir('highstrand/src'), 'character.js','shared-three.js','bracken.js','livestock.js','wardrobe.js']) {
   if (!file.endsWith('.js')) continue;
   const code = await readFile(out + file, 'utf8');
   for (const [, ref] of code.matchAll(/(?:from\s*|import\s*\(?\s*)["']\.\/([^"']+\.js)["']/g))

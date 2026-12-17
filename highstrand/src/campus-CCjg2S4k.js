@@ -140,11 +140,6 @@ import {
   W as Mh,
   b2 as k8,
   b3 as g8,
-  b4 as v8,
-  b5 as I8,
-  b6 as S8,
-  b7 as P8,
-  b8 as A8,
   b9 as E8,
   ba as D8,
   bb as T8,
@@ -1646,7 +1641,7 @@ function Gr({
   const y = Ph(s, { woman: r, role: c, colors: i }),
     m = kx(s),
     b = y.woman,
-    w = { ...y.look, ...l },
+    w = { ...y.look, ...l, seed: m, age: y.age, unarmed: c === "athlete" || c === "patient" },
     M = b ? vf(w) : If(w);
   (Su(M, b), !b && Pu.has(c) && Au(M));
   const k = (f ?? y.wear.filter((v) => !(v === "book" && x))).filter((v) => Ah[v]);
@@ -33231,72 +33226,6 @@ function Vb({ w: t, d: o }, { theme: a, items: e }) {
   }
   return hx(s);
 }
-function Qb(t, resident=false) {
-  if (!v8 || typeof Image > "u") return null;
-  const o = I8();
-  o.slot.visible = !1;
-  const a = o.group;
-  a.name = resident ? "lodge-host" : "resident-assistant";
-  const e = S8(o),
-    n = {
-      mode: "normal",
-      peaceful: !0,
-      restY: 0,
-      paceScale: 1,
-      slope: { x: 0, z: 0 },
-      vel: new Z1(),
-      turnRate: 0,
-      lie01: 0,
-      sit01: 0,
-      crouch01: 0,
-      onFootstep() {},
-    };
-  let s, r;
-  return (
-    P8(o)
-      .then((c) => {
-        if (!resident && ["hood", "shepherd"].includes(A8())) {
-          const i = new di({ color: 1326651, roughness: 0.86 }),
-            l = new di({ color: 13869393, roughness: 0.43, metalness: 0.28 }),
-            f = new qt(new Yt(1, 24, 14), i);
-          (f.scale.set(0.122, 0.062, 0.126), f.position.set(0.018, 0.216, 0.02), (f.rotation.z = -0.14));
-          const d = new qt(new h0(0.103, 0.091, 0.033, 28), i);
-          (d.position.set(0, 0.177, 0.02), (d.scale.z = 1.1));
-          const x = new qt(new Ut(0.093, 0.0034, 6, 32), l);
-          (x.position.set(0, 0.166, 0.02), (x.rotation.x = Math.PI / 2), (x.scale.y = 1.1), o.head.add(f, d, x));
-        }
-        ((s = c.group), (a.visible = !1), t.add(a));
-      })
-      .catch(() => {}),
-    function (i, l) {
-      if (!s) return;
-      if (r !== l) {
-        if ((r && (r.group.visible = !r.hidden), (r = l), (a.visible = !!l), !l)) return;
-        const h = Math.round(l.size * 100);
-        (a.scale.setScalar(l.size),
-          s.getObjectByName("real-clothes").material.color.setHex(resident ? 0x75a58b : 0x65d8ff),
-          s.getObjectByName("real-body").material.color.setHex([15647654, 12026466, 16772307, 9792338][h % 4]),
-          a.position.copy(l.group.position),
-          (a.rotation.y = l.group.rotation.y),
-          e.reset());
-      }
-      if (!r) return;
-      const f = r.group;
-      f.visible = !1;
-      const d = f.position;
-      n.vel.set(d.x - a.position.x, d.z - a.position.z);
-      const x = f.rotation.y - a.rotation.y,
-        u = i > 0 && Math.abs(a.position.y - d.y) < 0.2 && n.vel.length() < 0.5;
-      (u ? n.vel.multiplyScalar(1 / i) : n.vel.set(0, 0),
-        (n.turnRate = u ? Math.atan2(Math.sin(x), Math.cos(x)) / i : 0),
-        (n.facing = f.rotation.y),
-        (n.attend = n.vel.lengthSq() < 0.001),
-        (a.rotation.y = n.facing),
-        a.position.copy(d),
-        e.update(i, n));
-    }
-  );
-}
 function Jb(t) {
   const o = new P();
   ((o.name = "lodge-eye-scan"), (o.visible = !1), t.add(o));
@@ -33427,8 +33356,6 @@ function a9({ scene: t, floors: o, colliders: a, boxes: e, spots: n, signs: s, r
   const l = [],
     f = new Map(),
     d = Jb(t),
-    x = Qb(t),
-    hostAvatar = Qb(t,true),
     u = [];
   for (const [T, Z] of i.entries()) {
     let i0 = function (X, Y, j, R, y0, m0) {
@@ -33798,12 +33725,7 @@ function a9({ scene: t, floors: o, colliders: a, boxes: e, spots: n, signs: s, r
   }
   function A(T, Z, q) {
     const state=getState?.(), home=_8(state?.school?.major)??"commons";
-    if (ride) {
-      const current=w?.building??f.get(home);
-      ride(T);
-      x?.(T,current?.ra);
-      return;
-    }
+    if (ride) return ride(T);
     const privacy=!!state?.housing?.blackout;
     m.intensity=privacy?1.4:14;
     const homeLodge=f.get(home);
@@ -33820,8 +33742,6 @@ function a9({ scene: t, floors: o, colliders: a, boxes: e, spots: n, signs: s, r
         Object.assign(w.spot,{x:point.x,z:point.z,off:!$});
       }
     }
-    let hostModel=null,J = null,
-      _ = 16;
     for (const $ of f.values()) {
       const { tower: C, fellow: U, door: n0, ra: v0 } = $,
         A0 = Math.hypot(n0.x - Z.x, n0.z - Z.z),
@@ -33830,7 +33750,6 @@ function a9({ scene: t, floors: o, colliders: a, boxes: e, spots: n, signs: s, r
       const host=$.host;
       updateHost(host,Z,T);
       const own=$.id===home;
-      if(host.joined||host.returning||A0<12)hostModel=host.person;
       const allowed=own || (host.joined && withResident($,host,Z));
       const near=Math.abs(n0.y-Z.y)<1.95 && Math.abs(Z.x-n0.x)<1.92 && Math.abs(Z.z-n0.z)<1.82;
       // Keep the exit clear for visitors even if their host leaves or their major changes.
@@ -33847,13 +33766,10 @@ function a9({ scene: t, floors: o, colliders: a, boxes: e, spots: n, signs: s, r
         U0 !== v0.hidden && v0.setHidden(U0),
         (($.tour && !$.tour.upstairs)||$.returning) && !Od($.lobby, Z) && eh($),
         U0 || o9($, T, Z),
-        A0 < _ && ((J = v0), (_ = A0)),
         near
           ? $.scanTime < 1.3 && (($.scanTime += T), d.sweep($, Z, q, Math.min(1, $.scanTime / 1.3),!allowed))
           : ($.scanTime = 0));
     }
-    hostAvatar?.(T,hostModel);
-    x == null || x(T, J);
   }
   return { home: M, lamp: m, lamps: u, act: D, update: A, capacity: f.size * Yb, rects: [] };
 }

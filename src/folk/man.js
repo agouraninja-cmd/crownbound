@@ -1,3 +1,4 @@
+import { dress } from './wardrobe.js';
 import * as THREE from 'three';
 import { mesh, bake, tone } from '../scene/meshUtils.js';
 
@@ -274,7 +275,7 @@ export function buildMan(look = {}) {
   group.traverse((o) => {
     if (o.isMesh && o.material.vertexColors) o.material = cloth;
   });
-  return { group, body, legs, chest, arms, head, eyes, mouth, leggett, handful, rod, hook, shouldered, cloth, child: !!L.child };
+  return dress({ group, body, legs, chest, arms, head, eyes, mouth, leggett, handful, rod, hook, shouldered, cloth, child: !!L.child }, L);
 }
 
 // ---------- the animator ----------

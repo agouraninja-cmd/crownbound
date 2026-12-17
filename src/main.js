@@ -1,6 +1,7 @@
 import { PROVING } from './proving/proving.js'; // must stay first: the test world's clock is set before anything asks the time
 import * as THREE from 'three';
 import './ui/ui.css';
+import { loadWardrobe } from './folk/wardrobe.js';
 import { buildWorld } from './scene/world.js';
 import { createInsides } from './scene/insides.js';
 import { createRoomLight } from './scene/interior.js';
@@ -111,6 +112,7 @@ const folkParam = (id, may = ['in', 'out']) => {
   return may.includes(p) ? p : null;
 };
 
+await loadWardrobe();
 const world = buildWorld(scene, skyClock, worldClock, {
   flaxwife: folkParam('flaxwife'),
   clerkwife: folkParam('clerkwife'),
@@ -775,7 +777,7 @@ setInterval(() => stepSleepAsk(), 1500);
 // the chronicler catches up on finished weeks, quietly and off the critical
 // path — he swallows his own failures, and a later load is the retry
 keepChronicle().then((wrote) => {
-  if (wrote.prose) toast('The Chronicler has written up last week — read it in the Tome.');
+  if (wrote.prose) toast('The Chronicler has written up last week — read it under Esc → Character → Chronicle.');
 });
 
 function insideHovel() {

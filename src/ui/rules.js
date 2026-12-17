@@ -268,7 +268,7 @@ export function rulesHtml() {
         <p class="muted">Twenty-six houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
         door. Come near and she will talk to you and ask your name — the only one in the village who will
-        (you can change it later, in the Tome, where you can also change how tall and how old your character
+        (you can change it later, under Esc → Character → Chronicle, where you can also change how tall and how old your character
         is; to everyone else, you tell it yourself).
         At the clerk&#8217;s house on the north hill his wife,
         ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose. She keeps the
@@ -404,7 +404,7 @@ export function rulesHtml() {
       didn&#8217;t happen, if you like, and the journal shows what most often stops you.</p>
       <p class="muted">A deed carried over, or made smaller, comes back without an hour and asks for one
       right away: a set hour and place make a deed far more likely to get done.</p>
-      <p class="muted">The Tome keeps <i>The Pattern</i> of your last thirty days: how many deeds
+      <p class="muted">The Chronicle (Esc → Character) keeps <i>The Pattern</i> of your last thirty days: how many deeds
       were done compared with those left undone, whether setting them at an hour helps you, which virtues
       your deeds trained and which they missed, and why the rest slipped.</p>
     </div>
@@ -443,7 +443,7 @@ export function rulesHtml() {
       more; only a jump is free. The cap is ${ST.baseCap}; complete the day&#8217;s first daily deed and the
       pool refills, with the cap raised to ${ST.questCap} for the rest of the day. Use it all up and your day
       is done: your legs carry you home to your cot, and you can play again tomorrow. From your
-      bed your journal, the Tome and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
+      bed your journal, the Chronicle and the Exchequer stay open — and if today&#8217;s deed isn&#8217;t done
       yet, finish it there: the pool refills and you&#8217;re up again.</p>
       <div class="kv"><span>a swing of the stick</span><span class="v">${ST.attackCost} stamina</span></div>
       <div class="kv"><span>a dodge-roll</span><span class="v">${ST.dodgeCost} stamina</span></div>

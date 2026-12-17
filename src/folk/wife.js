@@ -1,3 +1,4 @@
+import { restingFace } from './wardrobe.js';
 import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { LAYOUT } from '../scene/layout.js';
@@ -169,6 +170,7 @@ export function createWife({ scene, terrainHeight, colliders, clock }) {
     seatBack = anim.seatBack;
     sleeper.userData.head.material = sleeper.userData.head.material.clone();
     sleeper.userData.head.material.color.setHex(look.hair);
+    restingFace(sleeper, look);
     things.visible = true;
     place(wanted());
   }

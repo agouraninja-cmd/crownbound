@@ -16,7 +16,6 @@ export const LAYOUT = {
   hovel: { x: -9, z: 2, rotY: 0 }, // door on local +x faces the path
   hovelFloor: { halfX: 1.9, halfZ: 1.65 }, // the hovel's footprint plus a margin: bare earth, no grass grows
   campfire: { x: -4.6, z: 6.2 },
-  tome: { x: -3.2, z: -5.5, rotY: Math.PI / 4 },
   exchequer: { x: 6.5, z: 3, rotY: Math.PI + 0.15 }, // money-changer's booth, counter toward the path
   dummy: { x: -8.5, z: 9.5 },
   granary: { x: 11, z: 11, rotY: -Math.PI / 5 },

@@ -1323,7 +1323,7 @@ function createFighter(kind, F, seed, lookAsked) {
   const between = (a, b) => a + dice() * (b - a);
   const looks = F.looks;
   const L = looks[((Math.round(lookAsked) % looks.length) + looks.length) % looks.length];
-  const rig = buildMan({ pads: false, palm: false, ...L.man });
+  const rig = buildMan({ pads: false, palm: false, overcoat: !!(L.jerkin || L.jack || F.shield), ...L.man });
   for (const k of ['leggett', 'handful', 'rod', 'hook', 'shouldered']) rig[k].removeFromParent(); // the thatcher's things
   F.dress(rig, L, dice);
   const weapon = kit(rig, rig.chest, WEAPONS[L.weapon]);

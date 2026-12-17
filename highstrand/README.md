@@ -47,3 +47,15 @@ blender -b --factory-startup --python-exit-code 1 -P scripts/realhero/peasant.py
 Both game builds use `src/scene/bracken.js` for the vegetation, cottage materials and ground cover. The game supplies tree locations, walking surfaces and house footprints. `Brackenwood.blend` contains the tree and understory models, botanical studies, thatching and door hardware.
 
 The exported assets are included in `public/bracken`, so a normal build needs no Blender installation. To regenerate the Blender file, indexed meshes and both Cycles texture atlases, edit `scripts/bracken/build.py` and run `blender -b -t 4 --python-exit-code 1 -P scripts/bracken/build.py` from the repository root with Blender 4.3. This overwrites `Brackenwood.blend`. Surface map sources are listed in `public/bracken/CREDITS.txt`.
+
+### Blender characters
+
+Open `Crownbound-Folk.blend` for four editable, rigged examples. The hidden Portraits, Hair and headdresses, and Garments and footwear collections contain the interchangeable source meshes. Both game builds use the same exports under `public/folk`. The site and portable launcher need only those exports.
+
+To regenerate the scene and assets with Blender 4.3, point this command at the [MakeHuman data directory](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data) containing `3dobjs/base.obj` and `targets/macrodetails`. Save any manual edits separately first.
+
+```sh
+blender -b --factory-startup -t 4 --python-exit-code 1 -P scripts/folk/build.py -- /path/to/makehuman/data
+```
+
+The exporter writes one atlas and one indexed mesh library. `src/folk/wardrobe.js` selects pieces and dyes from each character's look, and binds them to the existing animation joints. The miller and clerk keep their own gestures and routes. The village lectern has been removed. Open the Chronicle under **Esc → Character** or from the rest menu.

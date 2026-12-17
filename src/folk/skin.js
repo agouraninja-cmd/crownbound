@@ -1,3 +1,4 @@
+import { fitAccessories } from './wardrobe.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -33,6 +34,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const SKIN_DEPTH = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 
 export function skinFigure(root, material, { wear = material, shadow = true } = {}) {
+  const actor = fitAccessories(root, shadow);
   root.updateMatrixWorld(true);
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const m4 = new THREE.Matrix4();
@@ -63,7 +65,7 @@ export function skinFigure(root, material, { wear = material, shadow = true } = 
     geos.push(geo);
     folded.push(o);
   });
-  if (!geos.length) return null;
+  if (!geos.length) return actor;
   for (const o of folded) {
     o.parent.remove(o);
     o.geometry.dispose();
@@ -79,5 +81,5 @@ export function skinFigure(root, material, { wear = material, shadow = true } = 
   skinned.bind(new THREE.Skeleton(bones));
   // whatever the pose, he is within a pace or two of his own feet: no sphere to be worked out again each frame
   skinned.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 2.2);
-  return skinned;
+  return actor ?? skinned;
 }

@@ -31,6 +31,7 @@ import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
+let toChronicle = () => {};
 let toJournal = () => {}; // panels.js: the Journal tab — the journal panel shown in the settings' place
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
@@ -118,10 +119,11 @@ function bindTabs() {
   if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
-export function renderSettings(el, onResume, onJournal) {
+export function renderSettings(el, onResume, onJournal, onChronicle) {
   body = el;
   if (onResume) resume = onResume;
   if (onJournal) toJournal = onJournal;
+  if (onChronicle) toChronicle = onChronicle;
   draw();
 }
 
@@ -132,10 +134,12 @@ function draw() {
       <div class="sheet-section set-top">
         <p class="muted">The game is paused while this is open.</p>
         <button class="primary" data-resume>Return to the game</button>
+        <button data-chronicle>Chronicle</button>
       </div>
       <div data-character></div>`;
     body.querySelector('[data-resume]').addEventListener('click', () => resume());
     bindTabs();
+    body.querySelector('[data-chronicle]').addEventListener('click', toChronicle);
     renderCharacter(body.querySelector('[data-character]'));
     return;
   }

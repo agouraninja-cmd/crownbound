@@ -1864,7 +1864,7 @@ export function openPanel(id, opts) {
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'settings') {
     settingsAt = performance.now();
-    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'));
+    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'), () => openPanel('tome'));
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();

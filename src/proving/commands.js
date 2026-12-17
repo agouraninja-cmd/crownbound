@@ -211,7 +211,6 @@ function places(world) {
     home: { x: door.x + 1.3, z: door.z }, // the doorstep
     bed: world.wakeSpot, // indoors, beside the cot
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
-    tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
@@ -551,7 +550,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost; ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run(words, game) {
       if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)
