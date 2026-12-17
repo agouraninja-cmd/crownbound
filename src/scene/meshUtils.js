@@ -381,6 +381,9 @@ export function makeBatch({ sway = false } = {}) {
       if (sway && !geo.attributes.sway) setSway(geo, () => 0);
       geos.push(geo);
     },
+    get vertexCount() {
+      return geos.reduce((sum, geo) => sum + geo.attributes.position.count, 0);
+    },
     get count() {
       return geos.length;
     },

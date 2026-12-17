@@ -96,6 +96,8 @@ export function buildVillage(terrainHeight, today = {}) {
       rows.set(plot.row, row);
       group.add(row);
     }
+    // Leave fruit-tree foliage replaceable without separating the yard's other props.
+    c.g.traverse(o => { if (o.userData.orchard) o.userData.keep = true; });
     rows.get(plot.row).add(c.g);
     c.g.updateMatrixWorld(true);
     gather(c.openings, windows, (m) => m.userData.lit ?? 0, plot.id);

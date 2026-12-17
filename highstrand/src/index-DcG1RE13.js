@@ -1,5 +1,6 @@
 import { saves, mainSave, accountInfo } from "./account.js";
 import { gait as highstrandGait, contactReach, plantBoot, travelPose, tailor, drape } from "./tailor.js";
+import { dressBrackenley } from "./bracken.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
   i,
@@ -3267,6 +3268,9 @@ function oa({ sway: e = !1 } = {}) {
         e && !c.attributes.sway && K0(c, () => 0),
         t.push(c));
     },
+    get vertexCount() {
+      return t.reduce((sum, geo) => sum + geo.attributes.position.count, 0);
+    },
     get count() {
       return t.length;
     },
@@ -4979,6 +4983,7 @@ function KX() {
     const y = an(M.x, M.z) - 0.08;
     M.kind === "oak" ? V8(i, d, M, y) : M.kind === "birch" ? GX(i, d, M, y) : q8(i, d, M, y);
   }
+  const stoneStart = i.vertexCount;
   for (const M of t) {
     UX(i, d, M);
     const y = 1 + Math.floor(d() * 3);
@@ -4994,6 +4999,7 @@ function KX() {
       k = 5 * Math.sin(y * 0.045) + g * (1.5 + d() * 2.2);
     a9(i, d, k, y, 0.05 + d() * 0.1);
   }
+  const stoneCount = i.vertexCount - stoneStart;
   const u = { add() {} },
     m = [],
     f = Jo(31337),
@@ -5009,8 +5015,9 @@ function KX() {
         const C = { x: O, z: F, s: E.s0 + f() * E.s1, ry: f() * Math.PI * 2 },
           I = bd(O, F) - 0.1,
           b = Math.min(Bl(O, F), fu(O, F)) < E.clear(C.s) ? u : k;
-        (b === k && m.push({ x: O, z: F, s: C.s, near: k === i }),
-          f() < E.oaks ? V8(b, f, C, I, E.oak) : q8(b, f, C, I, E.pine),
+        const oak = f() < E.oaks;
+        (b === k && m.push({ ...C, y: I, kind: oak ? "oak" : "pine", near: k === i }),
+          oak ? V8(b, f, C, I, E.oak) : q8(b, f, C, I, E.pine),
           S++);
       }
     };
@@ -5034,7 +5041,7 @@ function KX() {
     x = i.build(w);
   x.name = "scatter";
   const v = l.build(w, { cast: !1, receive: !1 });
-  return ((v.name = "forest"), { meshes: [x, v], colliders: o, trees: e, rocks: t, wood: m });
+  return ((v.name = "forest"), { meshes: [x, v], colliders: o, trees: e, rocks: t, wood: m, backdrop: m, stoneStart, stoneCount });
 }
 const ua = (e) => new uo(e);
 function QX(e) {
@@ -5105,13 +5112,14 @@ function r9(e, { blades: t, height: o, width: n, splay: s, bend: a = 0 }) {
 }
 const JX = ua(11904867),
   i9 = 36;
-function l9(e, t, o) {
+function l9(e, t, o, species) {
   const n = new Map();
   for (const a of o) {
     const r = Math.floor(a.x / i9) + "," + Math.floor(a.z / i9);
     (n.has(r) || n.set(r, []), n.get(r).push(a));
   }
   const s = new Ne();
+  s.userData[species] = o;
   for (const a of n.values()) s.add(eV(e, t, a));
   return s;
 }
@@ -5261,7 +5269,7 @@ function oV(e) {
       });
   }
   const u = (g) => g.filter((k) => !s(k.x, k.z) && !a(k.x, k.z) && !r(k.x, k.z) && !c(k.x, k.z));
-  t.add(l9(r9(n, { blades: 5, height: 0.34, width: 0.05, splay: 0.42 }), i, u(d)));
+  t.add(l9(r9(n, { blades: 5, height: 0.34, width: 0.05, splay: 0.42 }), i, u(d), "sward"));
   const m = [];
   for (let g = 0; g < 4e4 && m.length < 1700; g++) {
     const k = n() * Math.PI * 2,
@@ -5282,7 +5290,7 @@ function oV(e) {
         tone: 0.95 + n() * 0.15,
       });
   }
-  t.add(l9(r9(n, { blades: 5, height: 0.78, width: 0.045, splay: 0.3, bend: 0.5 }), i, u(m)));
+  t.add(l9(r9(n, { blades: 5, height: 0.78, width: 0.045, splay: 0.3, bend: 0.5 }), i, u(m), "meadow"));
   const f = oa({ sway: !0 }),
     h = (g, k, E, S, N) => {
       for (let R = 0; R < S; R++) {
@@ -8249,6 +8257,7 @@ function SZ(e, t, { kind: o = "apple", h: n = 2.6, fruit: s = !0 }) {
     ];
   for (const [i, l, d, u] of c) {
     const m = p(new fs(u, 1), z(t() < 0.5 ? BR : n_, 0.9 + t() * 0.25), { x: i, y: l, z: d, ry: t() * u0 });
+    m.userData.orchard = n;
     if (((m.scale.y = 0.84), e.add(m), s))
       for (let f = 0; f < 4; f++) {
         const h = t() * u0,
@@ -15452,6 +15461,7 @@ function XQ(e, t = {}) {
       const N = new Ne();
       ((N.name = `row-${k.row}`), n.set(k.row, N), o.add(N));
     }
+    E.g.traverse(obj => { if (obj.userData.orchard) obj.userData.keep = true; });
     (n.get(k.row).add(E.g),
       E.g.updateMatrixWorld(!0),
       zE(E.openings, i, (N) => N.userData.lit ?? 0, k.id),
@@ -24500,6 +24510,8 @@ function Jee({ scene: e, wood: t = [], trees: o = [] }) {
             : Kee(m, I),
         s.push({ x: C.x, z: C.z, r: d.marker.kind === "stone" ? 0.42 : d.marker.kind === "cairn" ? 0.4 : 0.2 }));
     }
+    const markerCount = d.marker.kind === "trunks" ? 0 : m.vertexCount;
+    const ferns = [];
     const k = Jo(d.seed),
       E = Math.round((h.maxX - h.minX) * (h.maxZ - h.minZ) * dI);
     for (let C = 0; C < E; C++) {
@@ -24539,6 +24551,7 @@ function Jee({ scene: e, wood: t = [], trees: o = [] }) {
         const Q = 0.3 + T * 0.25;
         if (_ >= Oee / (C5 * 0.1) || P < 0.3 + Q || f.some((A) => Math.hypot(A.x - I, A.z - b) < 0.45 * A.s + Q))
           continue;
+        ferns.push({ x: I, z: b, size: Q });
         Z8(m, Jo(Y), I, b, Q, bd(I, b));
       } else if (j < 0.13) {
         const Q = 0.42 + T * 0.32;
@@ -24549,6 +24562,7 @@ function Jee({ scene: e, wood: t = [], trees: o = [] }) {
           f.some((A) => Math.hypot(A.x - I, A.z - b) < 0.45 * A.s + Q)
         )
           continue;
+        ferns.push({ x: I, z: b, size: Q });
         PR(m, Jo(Y), I, b, Q, bd(I, b));
       } else {
         if (_ >= jee / (C5 * 0.87) || P < -1.8 || P > 1.2 || fu(I, b) < 0.5 || zM.some((A) => Wy(A, I, b) < 0.4))
@@ -24572,8 +24586,10 @@ function Jee({ scene: e, wood: t = [], trees: o = [] }) {
     const O = new Ne();
     O.name = `masterwoods-${d.id}`;
     const F = m.build(r);
+    Object.assign(F.userData, { markerCount, ferns });
     if (((F.name = `masterwoods-${d.id}-trees`), O.add(F), S.length)) {
       const C = Yy(i, c, S, bd);
+      C.userData.meadow = S;
       ((C.name = `masterwoods-${d.id}-grass`), O.add(C));
     }
     (n.add(O), a.push(...f));
@@ -25067,6 +25083,8 @@ function cte(e, t, o = () => new Date(), n = {}) {
       crown: !0,
     }));
   wp() || ite(a, [...lt, ...ke.colliders, ...Ke.colliders, ...mt.colliders, ...Bt]);
+  dressBrackenley({ scene: e, terrain: a, scatter: r, flora: c, roadside: ke,
+    masterwoods: mt, surfaceHeight: bd, withWind: Cc, hovel: u, buildings: [m.group, m.live, ...l] });
   const Et = rV({
     smokeAt: { x: b + I.smoke.x, y: an(b, _) + I.smoke.y, z: _ + I.smoke.z },
     hearths: m.smokes,

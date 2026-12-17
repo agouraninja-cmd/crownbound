@@ -292,6 +292,7 @@ export function buildScatter() {
     else addPine(near, shapeRng, t, y);
   }
 
+  const stoneStart = near.vertexCount;
   for (const r of rocks) {
     addRock(near, shapeRng, r);
     // a couple of small stones keeping each boulder company
@@ -323,7 +324,9 @@ export function buildScatter() {
   // would draw a tree in its stead, and every tree after it would move. Never
   // let the places into the walkGap test: it is asked before the draw.) The
   // masters' own woods stand there instead (masterwoods.js).
+  const stoneCount = near.vertexCount - stoneStart;
   const THROWAWAY = { add() {} };
+  const backdrop = [];
   const wood = []; // every backdrop tree kept, { x, z, s, near } — for the masters' woods to keep their trunks apart from
   const woodRng = makeRng(31337);
   const plant = (count, rMin, rMax, batch, opts) => {
@@ -341,8 +344,12 @@ export function buildScatter() {
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;
       const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;
-      if (into === batch) wood.push({ x, z, s: t.s, near: batch === near });
-      if (woodRng() < opts.oaks) addOak(into, woodRng, t, y, opts.oak);
+      const oak = woodRng() < opts.oaks;
+      if (into === batch) {
+        wood.push({ x, z, s: t.s, near: batch === near });
+        backdrop.push({ ...t, y, kind: oak ? 'oak' : 'pine' });
+      }
+      if (oak) addOak(into, woodRng, t, y, opts.oak);
       else addPine(into, woodRng, t, y, opts.pine);
       n++;
     }
@@ -359,5 +366,5 @@ export function buildScatter() {
   const farMesh = far.build(material, { cast: false, receive: false });
   farMesh.name = 'forest';
 
-  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood };
+  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood, backdrop, stoneStart, stoneCount };
 }

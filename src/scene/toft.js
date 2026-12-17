@@ -369,6 +369,7 @@ function tree(g, rng, { kind = 'apple', h = 2.6, fruit = true }) {
   const crown = [[0, h * 0.74, 0, h * 0.3], [h * 0.2, h * 0.6, h * 0.08, h * 0.22], [-h * 0.17, h * 0.63, -h * 0.1, h * 0.23], [h * 0.02, h * 0.62, h * 0.2, h * 0.2]];
   for (const [x, y, z, r] of crown) {
     const blob = mesh(new THREE.IcosahedronGeometry(r, 1), tone(rng() < 0.5 ? LEAF : LEAF_DARK, 0.9 + rng() * 0.25), { x, y, z, ry: rng() * TAU });
+    blob.userData.orchard = h;
     blob.scale.y = 0.84;
     g.add(blob);
     if (fruit) {

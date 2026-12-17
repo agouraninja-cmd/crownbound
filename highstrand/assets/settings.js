@@ -2,10 +2,6 @@ import { saves, accountInfo, logout } from "./account.js";
 // Settings owns its markup and draft display choices for one pause session.
 // The game supplies the current values, text, and original storage and audio functions.
 const art = {
-  crown: '<path d="M3 7l5 4 4-7 4 7 5-4-2 11H5z" fill="currentColor" fill-opacity=".15"/><path d="M5 15h14M6 21h12M12 10v2"/><circle cx="2.5" cy="5.5" r="1"/><circle cx="12" cy="2.5" r="1"/><circle cx="21.5" cy="5.5" r="1"/>',
-  settings: '<circle cx="12" cy="12" r="3.3"/><path d="M9.6 4.2l.7-2.2h3.4l.7 2.2 2 .9 2.2-1.1L21 6.5l-1 2.1.8 2 2.2.5v3l-2.4.7-.9 2 1 2-2.4 2.3-2.1-1.1-2 .7-.7 1.8h-3.1l-.8-2-2-.9-2 1L3 18.2l1-2.1-.8-2-2.2-.7v-3l2.3-.7.9-2L3.3 6l2.3-2.3 2.1 1.2z"/>',
-  character: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2M8 14l4 4 4-4"/>',
-  journal: '<path d="M12 6Q8 3 2 4v15q5-1 10 2 5-3 10-2V4q-6-1-10 2v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1"/>',
   display: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   controls: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>',
   voices: '<path d="M8 9l6-5v16l-6-5H3V9h5zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14"/>',
@@ -333,9 +329,8 @@ export function renderCrownboundSettings(root, game) {
   const pages = { display: displayPage, controls: controlsPage, voices: voicePage, guide: guidePage, sage: sagePage, saves: savesPage };
   root.innerHTML = `<div class="cb-book" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1">
     <header class="cb-mast"><div>
-      <div class="cb-name">${icon("crown")}<span>Crownbound</span></div>
       ${game.tabs}
-      <button data-resume>Resume <kbd>Esc</kbd></button>
+      <button data-resume aria-label="Return to the game"><span>Return to the game</span><kbd>Esc</kbd></button>
     </div></header>
     <div class="cb-layout">
       <aside>
@@ -357,7 +352,6 @@ export function renderCrownboundSettings(root, game) {
   const top = Array.from(book.querySelectorAll("[data-tab]"));
   find(".set-tabs").setAttribute("aria-label", "Game menu");
   for (const button of top) {
-    button.insertAdjacentHTML("afterbegin", icon(button.dataset.tab));
     if (button.dataset.tab !== "settings") button.addEventListener("click", game.stopSample);
   }
   find("[data-resume]").onclick = game.resume;

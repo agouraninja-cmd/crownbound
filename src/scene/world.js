@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { LAYOUT } from './layout.js';
-import { buildTerrain, terrainHeight, landHeight } from './terrain.js';
+import { buildTerrain, terrainHeight, landHeight, surfaceHeight } from './terrain.js';
 import { createSky } from './sky.js';
 import { daylight } from './daylight.js';
 import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
-import { windTime } from './wind.js';
+import { dressBrackenley } from './bracken.js';
+import { withWind, windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
 import { buildHovel, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { buildField } from './field.js';
@@ -425,6 +426,9 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   const crowns = [...scatter.trees.filter((t) => Math.hypot(t.x, t.z) < 90), ...roadside.trees, ...masterwoods.trees] // (the backdrop's far trees stand on no land that is shaded)
     .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
   if (!classicLighting()) shadeGround(terrain, [...statics, ...roadside.colliders, ...hollin.colliders, ...masterwoods.colliders, ...crowns]);
+
+  dressBrackenley({ scene, terrain, scatter, flora, roadside, masterwoods, surfaceHeight, withWind,
+    hovel, buildings: [village.group, village.live, ...standing] });
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({

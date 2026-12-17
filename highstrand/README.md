@@ -31,3 +31,9 @@ The private Highstrand project was built from a hosted game. Its world and game 
 The production build first runs Vite to produce the lessons, speech worker, WebAssembly and public files. Then `highstrand/build.mjs` installs the Highstrand entry point, compiles the edited world modules and builds the Character sheet from `src/ui/character.js`. The sheet uses the running game's save, Three.js renderer classes, hero rig and combat systems. Its practice yard runs on a separate canvas. The adapter is in `highstrand/shared-three.js` and the `createSheet` call in `highstrand/src/index-DcG1RE13.js`.
 
 The original Vite entry point remains available with `npm run dev` and `npm run build:base`. Changes to that entry point alone will not change the Highstrand game loop. Test the production build after editing either project, especially when changing shared lesson or voice assets.
+
+### Brackenley and Brackenwood
+
+Both game builds use `src/scene/bracken.js` for the vegetation, cottage materials and ground cover. The game supplies tree locations, walking surfaces and house footprints. `Brackenwood.blend` contains the tree and understory models, botanical studies, thatching and door hardware.
+
+The exported assets are included in `public/bracken`, so a normal build needs no Blender installation. To regenerate the Blender file, indexed meshes and both Cycles texture atlases, edit `scripts/bracken/build.py` and run `blender -b -t 4 --python-exit-code 1 -P scripts/bracken/build.py` from the repository root with Blender 4.3. This overwrites `Brackenwood.blend`. Surface map sources are listed in `public/bracken/CREDITS.txt`.

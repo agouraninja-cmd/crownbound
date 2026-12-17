@@ -351,6 +351,8 @@ export function buildMasterwoods({ scene, wood = [], trees: clearing = [] }) {
     }
 
     // The trees: seven draws to each spot looked at, then the weeding.
+    const markerCount = W.marker.kind === 'trunks' ? 0 : batch.vertexCount;
+    const ferns = [];
     const rng = makeRng(W.seed);
     const looks = Math.round((box.maxX - box.minX) * (box.maxZ - box.minZ) * LOOKS);
     for (let i = 0; i < looks; i++) {
@@ -396,6 +398,7 @@ export function buildMasterwoods({ scene, wood = [], trees: clearing = [] }) {
         const r = 0.3 + size * 0.25;
         if (keep >= FERNS / (ULOOKS * 0.1) || on < 0.3 + r) continue;
         if (mine.some((t) => Math.hypot(t.x - x, t.z - z) < 0.45 * t.s + r)) continue;
+        ferns.push({ x, z, size: r });
         addFern(batch, makeRng(shapeSeed), x, z, r, surfaceHeight(x, z));
       } else if (pick < 0.13) {
         // a bush
@@ -403,6 +406,7 @@ export function buildMasterwoods({ scene, wood = [], trees: clearing = [] }) {
         if (keep >= BUSHES / (ULOOKS * 0.03) || on < 0.6 + r) continue;
         if (BUILT.some((b) => rectGap(b, x, z) < r + 0.5)) continue;
         if (mine.some((t) => Math.hypot(t.x - x, t.z - z) < 0.45 * t.s + r)) continue;
+        ferns.push({ x, z, size: r });
         addBush(batch, makeRng(shapeSeed), x, z, r, surfaceHeight(x, z));
       } else {
         // a tuft of tall grass at the margin of the open ground, never on a path's track, in a building or by a trunk
@@ -419,10 +423,13 @@ export function buildMasterwoods({ scene, wood = [], trees: clearing = [] }) {
     sub.name = `masterwoods-${W.id}`;
     const trees = batch.build(leafMat);
     trees.name = `masterwoods-${W.id}-trees`;
+    trees.userData.markerCount = markerCount;
+    trees.userData.ferns = ferns;
     sub.add(trees);
     if (spots.length) {
       const grass = plantTufts(tuft, bladeMat, spots, surfaceHeight);
       grass.name = `masterwoods-${W.id}-grass`;
+      grass.userData.meadow = spots;
       sub.add(grass);
     }
     group.add(sub);
