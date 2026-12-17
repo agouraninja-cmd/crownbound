@@ -13,7 +13,7 @@ var sheet=(()=>{var De=Object.defineProperty;var Or=Object.getOwnPropertyDescrip
           <span class="ch-k">${l}</span>
           ${i?`<button data-preview="${i.id}" aria-label="Preview ${Nt(i.name)}">`:""}<span class="ch-k-name">${i?Nt(i.name):"empty"}</span>${i?"</button>":""}
           <button class="ch-k-clear" data-clear="${l}" title="${Nt(c)}" aria-label="${Nt(c)}"${o[d]===null?" disabled":""}>×</button>
-        </div>`}).join(""),a=Ge(),r=a.map(i=>{let d=e.indexOf(i)+1,l=o.map((c,h)=>`<button data-put="${i.id}:${h+1}" title="Put ${Nt(i.name)} on key ${h+1}"${d===h+1?' class="on" disabled':""}>${h+1}</button>`).join("");return`<div class="ch-put" data-put-art="${i.id}">
+        </div>`}).join(""),a=Ge(),r=a.map(i=>{let d=e.findIndex(c=>c?.id===i.id)+1,l=o.map((c,h)=>`<button data-put="${i.id}:${h+1}" title="Put ${Nt(i.name)} on key ${h+1}"${d===h+1?' class="on" disabled':""}>${h+1}</button>`).join("");return`<div class="ch-put" data-put-art="${i.id}">
           <button class="ch-put-name" data-preview="${i.id}" aria-label="Preview ${Nt(i.name)}">${Nt(i.name)} <small>${zr[i.path]}</small></button>
           <span class="ch-put-on">${d?`on key ${d}`:"on no key"}</span>
           <span class="ch-put-keys">${l}</span>
@@ -37,7 +37,7 @@ var sheet=(()=>{var De=Object.defineProperty;var Or=Object.getOwnPropertyDescrip
         <p class="muted">${Nt(uc(l,s))}</p>
       </div>`}).join("");return`<div class="sheet-section" data-ch-arts>
       <div class="ch-arts-head"><h2>Fighting Styles</h2>
-        <span class="ch-hint">Left-click a style or art to preview</span></div>
+        <span class="ch-hint">Select a style or art to preview</span></div>
       <div class="ch-styles">${i}</div>
       ${d}
     </div>`}function pc(){let t=[...new Set(Qt.map(e=>Jt(e)[0].level))],o=[...new Set(Qt.map(e=>Jt(e).at(-1).level))];return t.length===1&&o.length===1?`a kind’s first art at level ${t[0]}, its last at level ${o[0]}`:`the first of them at level ${Math.min(...t)}, the last at level ${Math.max(...o)}`}function yc(){let t=g0(),o=Dn(),e=gt(At.length),n=Y.ranks.find(s=>s.title===Y.paths.minRank).totalLevels,a=Math.max(1,n-qn()),r=At.map(s=>{let i=$t[Y.masters[s].path];return`<div class="ch-master v-${i.virtue}" data-master="${s}"><b>${Ot(s)}</b> <span>${f0(i.name)}, of ${s0[i.virtue]}</span><p>${Nt(qo(la(s)))}.</p></div>`}).join("");return`<div class="sheet-section" data-ch-masters>
@@ -54,22 +54,24 @@ var sheet=(()=>{var De=Object.defineProperty;var Or=Object.getOwnPropertyDescrip
     </div>`}function wc(){let t=g0(),o=Zo(),e=Yn(),n=Wn(t.stats);return`
     <div class="ch-main">
       <div class="ch-profile">
-        <div class="ch-figure">
-          <canvas data-ch-canvas width="460" height="320" aria-label="Your character"></canvas>
-          <span class="ch-turn">Drag to turn</span>
-          <div class="ch-controls">
-            <span role="status"></span>
-            <button data-replay>Replay</button>
-            <button data-end-preview aria-label="Close preview" title="Close preview">×</button>
-            <progress value="0" max="1" aria-label="Preview progress"></progress>
+        <div class="ch-portrait">
+          <div class="ch-figure">
+            <canvas data-ch-canvas width="460" height="320" aria-label="Your character"></canvas>
+            <span class="ch-turn">Drag to turn</span>
+            <div class="ch-controls">
+              <span role="status"></span>
+              <button data-replay>Replay</button>
+              <button data-end-preview aria-label="Close preview" title="Close preview">×</button>
+              <progress value="0" max="1" aria-label="Preview progress"></progress>
+            </div>
           </div>
-        </div>
-        <div class="ch-who">
-          <div class="ch-name" data-ch-name>${e?Nt(e):"No name yet"}</div>
-          <div class="ch-rank" data-ch-rank>${mo()?"King, crowned":t.rank}</div>
-          ${ac(o,t)}
-          ${n.next?`<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(n.frac*100)}%"></i></span><span class="muted">${n.need} virtue level${n.need===1?"":"s"} to ${n.next} · ${n.total} of ${n.to}</span></div>`:""}
-          <div class="ch-vitals" data-ch-vitals>${rc()}</div>
+          <div class="ch-who">
+            <div class="ch-name" data-ch-name>${e?Nt(e):"No name yet"}</div>
+            <div class="ch-rank" data-ch-rank>${mo()?"King, crowned":t.rank}</div>
+            ${ac(o,t)}
+            ${n.next?`<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(n.frac*100)}%"></i></span><span class="muted">${n.need} virtue level${n.need===1?"":"s"} to ${n.next} · ${n.total} of ${n.to}</span></div>`:""}
+            <div class="ch-vitals" data-ch-vitals>${rc()}</div>
+          </div>
         </div>
         <div class="sheet-section" data-ch-virtues>
           <h2>The ${qo(gt(Object.keys(s0).length))} Virtues <span class="sub">earned by real deeds</span></h2>
@@ -79,7 +81,7 @@ var sheet=(()=>{var De=Object.defineProperty;var Or=Object.getOwnPropertyDescrip
       ${fc(o)}
     </div>
     ${o?dc(o):yc()}
-    ${mc()}`}function Ir(){if(!kt)return;let t=kt.ownerDocument?.activeElement,o=kt.contains?.(t)&&t.matches?.(":focus-visible")?t:null,e=o?.dataset?.put?`[data-put="${o.dataset.put}"]`:o?.dataset?.clear?`[data-clear="${o.dataset.clear}"]`:null,n=kt.querySelector?.(".ch-battle")?.open;Uo&&Hr(),kt.innerHTML=wc(),n&&kt.querySelector(".ch-battle")?.setAttribute("open",""),d0&&kt.querySelector("[data-ch-canvas]").replaceWith(d0.canvas);let a=e?kt.querySelector(e):null;if(!a)return;let r=[...kt.querySelectorAll("button")].filter(d=>d.dataset.put||d.dataset.clear),s=r.indexOf(a);(r.slice(s).find(d=>!d.disabled)??r.slice(0,s).reverse().find(d=>!d.disabled))?.focus({preventScroll:!0})}var xc={sword:"whirl",wizard:"fireball",artificer:"firepot",dragic:"doubles",meric:"vines"};function Er(t){Ko=t;for(let o of kt.querySelectorAll("[data-style]"))o.setAttribute("aria-pressed",String(o.dataset.style===t));for(let o of kt.querySelectorAll("[data-ch-path]"))o.hidden=o.dataset.chPath!==t}function On(t){if(!t||!d0)return;Uo=t;let o=kt.querySelector(".ch-figure");o.querySelector('[role="status"]').textContent=t.name,o.querySelector("canvas").setAttribute("aria-label",t.tell),kt.querySelector(".ch-art.active")?.classList.remove("active"),kt.querySelector(`.ch-art[data-art="${t.id}"]`).classList.add("active"),d0.play(t,o);let e=o.getBoundingClientRect();(e.top<0||e.bottom>window.innerHeight)&&o.scrollIntoView({block:"start"})}function Hr(){let t=kt.querySelector(".ch-figure");t.contains(document.activeElement)&&kt.querySelector('[data-style][aria-pressed="true"]').focus({preventScroll:!0}),delete t.dataset.playback,t.querySelector("canvas").setAttribute("aria-label","Your character"),kt.querySelector(".ch-art.active")?.classList.remove("active"),Uo=null,d0.reset()}function gc(t){if(!kt||t.button!=null&&t.button!==0)return;let o=t.target?.closest?.("[data-style]");if(o){let r=o.dataset.style;Er(r),On(p0(xc[r]));return}let e=t.target?.closest?.("[data-preview]");if(e){let r=p0(e.dataset.preview);return r&&r.path!==Ko&&Er(r.path),On(r)}if(t.target?.closest?.("[data-replay]"))return On(Uo);if(t.target?.closest?.("[data-end-preview]"))return Hr();let n=t.target?.closest?.("[data-put]");if(n){let[r,s]=n.dataset.put.split(":");Fe(Number(s),r);return}let a=t.target?.closest?.("[data-clear]");a&&Fe(Number(a.dataset.clear),null)}function bc(t){Ar(),kt=t,Ko=wo()??Qt[0],Ir(),kr.has(t)||(kr.add(t),t.addEventListener?.("click",gc));try{d0=br(t.querySelector?.("[data-ch-canvas]"))}catch{d0=null,Sr()}}function Sr(){let t=kt.querySelector?.(".ch-figure");if(t){t.classList.add("none"),kt.querySelector(".ch-hint").textContent="3D previews unavailable";for(let o of kt.querySelectorAll("[data-preview]"))o.disabled=!0}}_n(t=>{!kt||t!=="training"&&t!=="title"&&t!=="looks"||(Ir(),d0?d0.refresh():Sr())});return Dr(Mc);})();
+    ${mc()}`}function Ir(){if(!kt)return;let t=kt.ownerDocument?.activeElement,o=kt.contains?.(t)&&t.matches?.(":focus-visible")?t:null,e=o?.dataset?.put?`[data-put="${o.dataset.put}"]`:o?.dataset?.clear?`[data-clear="${o.dataset.clear}"]`:null,n=kt.querySelector?.(".ch-battle")?.open;Uo&&Hr(),kt.innerHTML=wc(),n&&kt.querySelector(".ch-battle")?.setAttribute("open",""),d0&&kt.querySelector("[data-ch-canvas]").replaceWith(d0.canvas);let a=e?kt.querySelector(e):null;if(!a)return;let r=[...kt.querySelectorAll("button")].filter(d=>d.dataset.put||d.dataset.clear),s=r.indexOf(a);(r.slice(s).find(d=>!d.disabled)??r.slice(0,s).reverse().find(d=>!d.disabled))?.focus({preventScroll:!0})}var xc={sword:"whirl",wizard:"fireball",artificer:"firepot",dragic:"doubles",meric:"vines"};function Er(t){Ko=t;for(let o of kt.querySelectorAll("[data-style]"))o.setAttribute("aria-pressed",String(o.dataset.style===t));for(let o of kt.querySelectorAll("[data-ch-path]"))o.hidden=o.dataset.chPath!==t}function On(t){if(!t||!d0)return;Uo=t;let o=kt.querySelector(".ch-figure");o.querySelector('[role="status"]').textContent=t.name,o.querySelector("canvas").setAttribute("aria-label",t.tell),kt.querySelector(".ch-art.active")?.classList.remove("active"),kt.querySelector(`.ch-art[data-art="${t.id}"]`).classList.add("active"),d0.play(t,o);let e=o.getBoundingClientRect(),n=o.closest(".panel")?.getBoundingClientRect().top??0;(e.top<n||e.bottom>window.innerHeight)&&o.scrollIntoView({block:"start"})}function Hr(){let t=kt.querySelector(".ch-figure");t.contains(document.activeElement)&&kt.querySelector('[data-style][aria-pressed="true"]').focus({preventScroll:!0}),delete t.dataset.playback,t.querySelector("canvas").setAttribute("aria-label","Your character"),kt.querySelector(".ch-art.active")?.classList.remove("active"),Uo=null,d0.reset()}function gc(t){if(!kt||t.button!=null&&t.button!==0)return;let o=t.target?.closest?.("[data-style]");if(o){let r=o.dataset.style;Er(r),On(p0(xc[r]));return}let e=t.target?.closest?.("[data-preview]");if(e){let r=p0(e.dataset.preview);return r&&r.path!==Ko&&Er(r.path),On(r)}if(t.target?.closest?.("[data-replay]"))return On(Uo);if(t.target?.closest?.("[data-end-preview]"))return Hr();let n=t.target?.closest?.("[data-put]");if(n){let[r,s]=n.dataset.put.split(":");Fe(Number(s),r);return}let a=t.target?.closest?.("[data-clear]");a&&Fe(Number(a.dataset.clear),null)}function bc(t){Ar(),kt=t,Ko=wo()??Qt[0],Ir(),kr.has(t)||(kr.add(t),t.addEventListener?.("click",gc));try{d0=br(t.querySelector?.("[data-ch-canvas]"))}catch{d0=null,Sr()}}function Sr(){let t=kt.querySelector?.(".ch-figure");if(t){t.classList.add("none"),kt.querySelector(".ch-hint").textContent="3D previews unavailable";for(let o of kt.querySelectorAll("[data-preview]"))o.disabled=!0}}_n(t=>{!kt||t!=="training"&&t!=="title"&&t!=="looks"||(Ir(),d0?d0.refresh():Sr())});return Dr(Mc);})();
 
 return sheet;
 }

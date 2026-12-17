@@ -81,6 +81,7 @@
 [data-character] .v-mnd { --color: #3c6849; }
 .ch-main { display: grid; grid-template-columns: 39% minmax(0, 1fr); gap: clamp(20px, 3vw, 46px); }
 .ch-profile { min-width: 0; position: sticky; top: 12px; align-self: start; }
+.ch-portrait { display: contents; }
 .ch-figure {
   position: relative;
   aspect-ratio: 1.46;

@@ -16,9 +16,8 @@
   font-display: swap;
 }
 
-/* All treatments belong to the Journal. Other game panels reuse many of
-   the same controls, including the calendar event and virtue classes. */
-#journal-panel {
+/* Shared Esc menu. The bar stays in place while each panel scrolls. */
+#game-menu {
   --pine: #203f38;
   --dark: #132f2c;
   --ink: #30271e;
@@ -31,7 +30,10 @@
   --inset: clamp(1rem, 1.65vw, 1.6rem);
   --gap: clamp(0.875rem, 1.6vw, 1.5rem);
   --gold: #ae803e;
-  padding: 0 0 max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   height: 100dvh;
   font:
     1.1rem/1.4 "Journal Garamond",
@@ -41,19 +43,29 @@
   background:
     radial-gradient(ellipse at 50% 20%, #fcf7e9, transparent 66%),
     linear-gradient(115deg, #e9dbbb, #f3e9ce 42%, #ebdfc1);
-  box-shadow: none;
-  scrollbar-color: #b2996f #eadfc3;
-  scrollbar-width: thin;
-  overscroll-behavior: contain;
-  overflow-x: hidden;
   cursor: auto;
+  outline: none;
 
   & * {
     scrollbar-width: thin;
     scrollbar-color: #b59d75 #f1e6cc;
   }
-  .journal-width,
-  #journal-top .set-tabs {
+  > .panel {
+    border: 0;
+    outline: none;
+    border-radius: 0;
+    max-height: none;
+    height: 100%;
+    width: 100%;
+    padding: 0 0 max(1rem, env(safe-area-inset-bottom));
+    background: transparent;
+    box-shadow: none;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    animation: none;
+  }
+  .menu-width {
     width: min(var(--width), 100% - 2 * var(--gutter));
     margin-inline: auto;
   }
@@ -75,6 +87,294 @@
     outline: 3px solid #ab6824;
     outline-offset: 2px;
   }
+  /* Game navigation and illustrated chapter tabs */
+  #menu-bar {
+    background: linear-gradient(110deg, #102d2b, #1d3e36 70%, #16332f);
+    box-shadow:
+      inset 0 -1px #c8a15d,
+      0 2px 6px #422e152e;
+    position: relative;
+    z-index: 1;
+    .menu-width, [role="tablist"] {
+      display: flex;
+      align-items: stretch;
+    }
+    [role="tablist"] {
+      min-height: 3.5rem;
+      gap: clamp(0.75rem, 2.5vw, 2.75rem);
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: #e9e1c9;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0.125rem 0.25rem 0;
+      margin: 0;
+      position: relative;
+      font-size: 1.125rem;
+      font-weight: 400;
+      font-variant: normal;
+      letter-spacing: 0;
+      &:focus-visible {
+        outline: 2px solid #edce8f;
+        outline-offset: -3px;
+      }
+      &.chosen,
+      &:hover:enabled {
+        color: #ffdb96;
+        background: none;
+      }
+      &.chosen::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 3px;
+        background: #e5b263;
+      }
+      &[data-resume] {
+        margin-left: auto;
+        text-decoration: none;
+        font-size: 1rem;
+        gap: 0.75rem;
+      }
+    }
+    .j-icon {
+      width: 1.15rem;
+      height: 1.15rem;
+    }
+    kbd {
+      font:
+        0.875rem "Journal Garamond",
+        serif;
+      border: 1px solid #eee1bc80;
+      padding: 0.1rem 0.45rem 0.15rem;
+      border-radius: 4px;
+    }
+  }
+  .menu-cover {
+    background:
+      linear-gradient(to right, #f8e6bd max(25%, 100% - 63rem), transparent max(53%, 100% - 43rem)),
+      url("highstrand.webp") right 41% / min(76%, 64rem) auto no-repeat,
+      #f8e6bd;
+    border-bottom: 1px solid #b69c68;
+    box-shadow: 0 2px 4px #3f260e10;
+    .menu-width {
+      padding: 1.1rem 0 1.25rem;
+    }
+  }
+  .menu-cover h1 {
+    font-size: clamp(2.85rem, 4.3vw, 3.85rem);
+    line-height: 1.12;
+    font-weight: 600;
+    font-variant: normal;
+    letter-spacing: -0.03em;
+    color: #23392e;
+    text-align: left;
+    padding: 0;
+    border: none;
+    margin: 0 0 0.85rem;
+  }
+  .menu-cover .menu-sections {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    button:focus-visible {
+      outline-offset: -4px;
+      outline-color: #e2a344;
+    }
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin: 0;
+      flex-shrink: 0;
+      padding: 0.5rem 1.1rem;
+      white-space: nowrap;
+      line-height: 1.15;
+      border-radius: 5px;
+      box-shadow: 0 1px 2px #61401612;
+      min-height: 2.5rem;
+      font-weight: 600;
+      letter-spacing: 0;
+      font-variant: normal;
+      background: #fff5dbeb;
+      border: 1px solid #a68e5f;
+      font-size: 1.125rem;
+      color: #3d392b;
+      &:not(.chosen, [aria-current=true]):hover:enabled {
+        background: #fffaec;
+      }
+      &:is(.chosen, [aria-current=true]) {
+        background: var(--pine);
+        color: #fffaeb;
+        border-color: var(--dark);
+        box-shadow: inset 0 0 0 2px #d5bb751c;
+      }
+      &:is(.chosen, [aria-current=true]) :is(.j-icon,.cb-icon) {
+        color: #f3d699;
+      }
+    }
+  }
+
+  .menu-paper,
+  [data-character] :is(.ch-portrait, .sheet-section),
+  :where(#journal-body) :is(.quest-block, .sheet-section, .vow-card, .vow-head, .vow-fold) {
+    margin: 0;
+    padding: var(--inset);
+    border: 1px solid var(--rule);
+    background: linear-gradient(120deg, #fffaf0c9, #fff7e754), var(--paper);
+    box-shadow:
+      0 3px 9px #573a1110,
+      inset 0 0 0 3px #fff9e9,
+      inset 0 0 0 4px #c8b07c47;
+    border-radius: 8px;
+  }
+  .j-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0 0 1rem;
+    & > :is(.j-icon, .cb-icon) {
+      width: 1.95rem;
+      height: 1.95rem;
+      color: var(--wax);
+      stroke-width: 1.4;
+    }
+    h2 {
+      flex: 1;
+      display: block;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: clamp(1.55rem, 2.1vw, 1.9rem);
+      font-variant: normal;
+      line-height: 1.15;
+      color: var(--pine);
+    }
+    h2 .sub {
+      display: block;
+      font-size: 0.97rem;
+      line-height: 1.3;
+      font-weight: 400;
+      font-style: normal;
+      color: #705232;
+      margin: 0.22rem 0 0;
+    }
+  }
+  .panel-hint {
+    margin: 1.35rem auto 0;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 68rem) {
+    --gutter: 1.5rem;
+    .menu-cover .menu-sections button { padding-inline: .8rem; }
+  }
+  @media (max-width: 60rem) {
+    .menu-cover { background-size: 100% 100%, 100% auto, auto; }
+    .menu-cover .cb-icon { display: none; }
+  }
+  @media (max-width: 44rem) {
+    --gutter: 0.875rem;
+    --inset: 1rem;
+    #menu-bar {
+      [role="tablist"] {
+        gap: 1.15rem;
+        min-height: 3rem;
+      }
+      button {
+        font-size: 1.03rem;
+        padding-inline: .3rem;
+      }
+      .j-icon,
+      [data-resume] span {
+        display: none;
+      }
+      kbd {
+        font-size: 0.94rem;
+      }
+    }
+    .menu-cover {
+      background:
+        linear-gradient(90deg, #f9e9c7f2, #f9e9c7ba 28%, transparent 66%),
+        url("highstrand.webp") 81% 48% / auto 15rem no-repeat,
+        #f8e6bd;
+      .menu-width {
+        padding: 1rem 0 0.9rem;
+      }
+    }
+    .menu-cover .menu-sections {
+      margin: 0;
+      gap: 0.45rem;
+    }
+    .menu-cover .menu-sections button {
+      font-size: 1.075rem;
+      flex: 1 0 auto;
+      padding: 0.5rem 0.55rem;
+      gap: 0.35rem;
+      background-color: #fff6e2ef;
+    }
+  }
+  @media (max-width: 40rem) {
+    /* Reserve two rows on every cover, so the six settings stay visible
+       and all three pages still begin on the same line. */
+    .menu-cover .menu-width {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 5.35rem;
+      padding-block: .75rem;
+    }
+    .menu-cover h1 { margin-bottom: .55rem; }
+    .menu-cover .menu-sections {
+      align-self: end;
+      gap: .35rem;
+    }
+    .menu-cover .menu-sections button { padding-inline: .35rem; }
+    #settings-panel .menu-sections {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+    }
+    #settings-panel .menu-sections button {
+      padding-inline: .1rem;
+      font-size: clamp(.92rem, 4.2vw, 1.075rem);
+    }
+    #character-panel .menu-sections:has([data-section=ascension]) button {
+      font-size: clamp(.9rem, 4.2vw, 1.075rem);
+      padding-inline: .1rem;
+    }
+  }
+  @media (max-width: 23rem) {
+    --gutter: 0.55rem;
+    --inset: 0.75rem;
+    #menu-bar [role="tablist"] { gap: .55rem; }
+    .menu-cover .menu-sections button { font-size: 1rem; padding-inline: .35rem; gap: .2rem; }
+  }
+  @media (max-height: 32rem) {
+    .menu-cover .menu-width { padding-block: .6rem; }
+    .menu-cover h1 { font-size: 2rem; margin-bottom: .4rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #menu-bar button, .menu-sections button {
+      transition: color .14s, background-color .14s, border-color .14s;
+    }
+    .menu-width:is(.cb-book, [data-character], #journal-body) {
+      animation: menu-in .14s ease-out;
+    }
+  }
+}
+@keyframes menu-in { from { opacity: .65; } }
+
+/* Calendar, quest, sleep and vow controls are local to the Journal. */
+#journal-panel {
   button:disabled {
     cursor: not-allowed;
     opacity: 0.55;
@@ -84,7 +384,7 @@
     letter-spacing: 0;
     font-weight: 600;
   }
-  button:not(.cal-q, .cal-deed, .cal-wk-deed, .cal-detail-title, .vow-words) {
+  button:not(.menu-sections button, .cal-q, .cal-deed, .cal-wk-deed, .cal-detail-title, .vow-words) {
     font-size: 1.025rem;
     color: var(--pine);
     background: #fff9eb;
@@ -199,10 +499,6 @@
   .kv .v {
     text-align: right;
   }
-  .panel-hint {
-    margin: 1.35rem auto 0;
-    font-size: 0.9375rem;
-  }
   .quest-text,
   .vow-words,
   .cal-detail-title {
@@ -218,124 +514,6 @@
     }
   }
 
-  /* Game navigation and illustrated chapter tabs */
-  #journal-top {
-    background: linear-gradient(110deg, #102d2b, #1d3e36 70%, #16332f);
-    box-shadow:
-      inset 0 -1px #c8a15d,
-      0 2px 6px #422e152e;
-    position: relative;
-    z-index: 1;
-    .set-tabs {
-      min-height: 3.5rem;
-      border: 0;
-      margin-block: 0;
-      gap: clamp(0.75rem, 2.5vw, 2.75rem);
-    }
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      color: #e9e1c9;
-      background: none;
-      border: 0;
-      border-radius: 0;
-      box-shadow: none;
-      padding: 0.125rem 0.25rem 0;
-      margin: 0;
-      position: relative;
-      font-size: 1.125rem;
-      font-weight: 400;
-      &:focus-visible {
-        outline: 2px solid #edce8f;
-        outline-offset: -3px;
-      }
-      &.chosen,
-      &:hover:enabled {
-        color: #ffdb96;
-        background: none;
-      }
-      &.chosen::after {
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        height: 3px;
-        background: #e5b263;
-      }
-      &.set-tabs-end {
-        margin-left: auto;
-        text-decoration: none;
-        font-size: 1rem;
-        gap: 0.75rem;
-      }
-    }
-    .j-icon {
-      width: 1.15rem;
-      height: 1.15rem;
-    }
-    kbd {
-      font:
-        0.875rem "Journal Garamond",
-        serif;
-      border: 1px solid #eee1bc80;
-      padding: 0.1rem 0.45rem 0.15rem;
-      border-radius: 4px;
-    }
-  }
-  .journal-cover {
-    background:
-      linear-gradient(to right, #f8e6bd max(25%, 100% - 63rem), transparent max(53%, 100% - 43rem)),
-      url("highstrand.webp") right 41% / min(76%, 64rem) auto no-repeat,
-      #f8e6bd;
-    border-bottom: 1px solid #b69c68;
-    box-shadow: 0 2px 4px #3f260e10;
-    .journal-width {
-      padding: 1.1rem 0 1.25rem;
-    }
-  }
-  #journal-title {
-    font-size: clamp(2.85rem, 4.3vw, 3.85rem);
-    line-height: 1.12;
-    font-weight: 600;
-    font-variant: normal;
-    letter-spacing: -0.03em;
-    color: #23392e;
-    text-align: left;
-    padding: 0;
-    border: none;
-    margin: 0 0 0.85rem;
-  }
-  #journal-tabs {
-    border: 0;
-    gap: 0.45rem;
-    margin: 0;
-    button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      margin: 0;
-      padding: 0.5rem 1.2rem;
-      background: #fff5dbb0;
-      border: 1px solid #a68e5f;
-      font-size: 1.125rem;
-      color: #3d392b;
-      &:not(.chosen):hover:enabled {
-        background: #fffaec;
-      }
-      &.chosen {
-        background: var(--pine);
-        color: #fffaeb;
-        border-color: var(--dark);
-        box-shadow: inset 0 0 0 2px #d5bb751c;
-      }
-      &.chosen .j-icon {
-        color: #f3d699;
-      }
-    }
-  }
-
   /* Page layout and paper */
   #journal-body {
     display: grid;
@@ -345,51 +523,6 @@
     overflow-wrap: anywhere;
     & > * {
       min-width: 0;
-    }
-  }
-  :is(.quest-block, .sheet-section, .vow-card, .vow-head, .vow-fold) {
-    margin: 0;
-    padding: var(--inset);
-    border: 1px solid var(--rule);
-    background: linear-gradient(120deg, #fffaf0c9, #fff7e754), var(--paper);
-    box-shadow:
-      0 3px 9px #573a1110,
-      inset 0 0 0 3px #fff9e9,
-      inset 0 0 0 4px #c8b07c47;
-    border-radius: 8px;
-  }
-  .j-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
-    margin: 0 0 1rem;
-    & > .j-icon {
-      width: 1.95rem;
-      height: 1.95rem;
-      color: var(--wax);
-      stroke-width: 1.4;
-    }
-    h2 {
-      flex: 1;
-      display: block;
-      border: 0;
-      margin: 0;
-      padding: 0;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-size: clamp(1.55rem, 2.1vw, 1.9rem);
-      font-variant: normal;
-      line-height: 1.15;
-      color: var(--pine);
-    }
-    h2 .sub {
-      display: block;
-      font-size: 0.97rem;
-      line-height: 1.3;
-      font-weight: 400;
-      font-style: normal;
-      color: #705232;
-      margin: 0.22rem 0 0;
     }
   }
   [data-page="deeds"]:not(.j-week) {
@@ -1108,7 +1241,6 @@
 
   /* Keep time slots at the game's fixed 14px per quarter hour. */
   @media (max-width: 68rem) {
-    --gutter: 1.5rem;
     .cal-week {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -1151,12 +1283,6 @@
     .j-goals .quest-block:last-child {
       grid-column: 1/-1;
     }
-    .journal-cover {
-      background-size:
-        100% 100%,
-        100% auto,
-        auto;
-    }
     .cal-dayleft {
       order: 0;
       flex-basis: auto;
@@ -1172,45 +1298,6 @@
     }
   }
   @media (max-width: 44rem) {
-    --gutter: 0.875rem;
-    --inset: 1rem;
-    #journal-top {
-      .set-tabs {
-        gap: 1.15rem;
-        min-height: 3rem;
-      }
-      button {
-        font-size: 1.03rem;
-        padding: 0;
-      }
-      .j-icon,
-      [data-resume] span {
-        display: none;
-      }
-      kbd {
-        font-size: 0.94rem;
-      }
-    }
-    .journal-cover {
-      background:
-        linear-gradient(90deg, #f9e9c7f2, #f9e9c7ba 28%, transparent 66%),
-        url("highstrand.webp") 81% 48% / auto 15rem no-repeat,
-        #f8e6bd;
-      .journal-width {
-        padding: 1rem 0 0.9rem;
-      }
-    }
-    #journal-tabs {
-      margin: 0;
-      gap: 0.45rem;
-    }
-    #journal-tabs button {
-      font-size: 1.075rem;
-      flex: 1 1 0;
-      padding: 0.5rem 0.25rem;
-      gap: 0.35rem;
-      background-color: #fff6e2ef;
-    }
     .j-goals,
     .j-week .j-goals {
       grid-template-columns: minmax(0, 1fr);
@@ -1406,15 +1493,6 @@
     }
   }
   @media (max-width: 23rem) {
-    --gutter: 0.55rem;
-    --inset: 0.75rem;
-    #journal-top .set-tabs {
-      gap: 0.75rem;
-    }
-    #journal-tabs button {
-      font-size: 1rem;
-      gap: 0.2rem;
-    }
     .cal-block .j-heading > .j-icon,
     .j-add .j-icon {
       display: none;

@@ -3,7 +3,7 @@
 const panel = document.getElementById("journal-panel");
 const body = document.getElementById("journal-body");
 const tabs = document.getElementById("journal-tabs");
-const top = document.getElementById("journal-top");
+const top = document.getElementById("menu-bar");
 const paths = {
   settings:
     "M10 2h4l.7 2.7 2.2 1.2 2.7-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.7-.7-2.2 1.2L14 22h-4l-.7-2.7-2.2-1.2-2.7.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.7.7 2.2-1.2Z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Z",
@@ -41,41 +41,17 @@ function element(tag, cls, text) {
   if (text) node.textContent = text;
   return node;
 }
+for (const link of top.querySelectorAll("[data-tab]")) link.prepend(icon(link.dataset.tab));
 function prepareNavigation() {
-  for (const link of panel.querySelectorAll('[role="tab"]')) {
+  for (const link of tabs.querySelectorAll("[data-journal-page]")) {
     const page = link.dataset.journalPage;
-    if (!link.querySelector("svg")) link.prepend(icon(page || link.dataset.tab));
-    if (page) {
-      link.id = "journal-" + page;
-      link.setAttribute("aria-controls", "journal-body");
-    }
-  }
-  top.querySelector(".set-tabs")?.setAttribute("aria-label", "Game menu");
-  const resume = top.querySelector("[data-resume]");
-  if (resume && !resume.querySelector("kbd")) {
-    resume.replaceChildren(element("span", "", "Return to the game"), element("kbd", "", "Esc"));
-    resume.setAttribute("aria-label", "Return to the game");
+    if (!link.querySelector("svg")) link.prepend(icon(page));
+    link.id = "journal-" + page;
+    link.setAttribute("aria-controls", "journal-body");
   }
 }
 prepareNavigation();
-new MutationObserver(prepareNavigation).observe(top, { childList: true });
-tabs.addEventListener("keydown", (event) => {
-  const controls = [...tabs.querySelectorAll("[role=tab]")];
-  const i = controls.indexOf(event.target);
-  const positions = {
-    Home: 0,
-    End: controls.length - 1,
-    ArrowRight: (i + 1) % controls.length,
-    ArrowLeft: (i + controls.length - 1) % controls.length,
-  };
-  const target = controls[positions[event.key]];
-  if (target) {
-    event.preventDefault();
-    event.stopPropagation();
-    target.click();
-    target.focus({ preventScroll: true });
-  }
-});
+new MutationObserver(prepareNavigation).observe(tabs, { childList: true });
 
 function heading(section, name) {
   const title = section.querySelector("h2");
