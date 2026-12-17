@@ -141,7 +141,7 @@
 .cb-confirm { padding: 1.2rem; margin-top: 1.25rem; border: 1px solid #914226; background: #fff4db90; border-radius: 5px; }
 .cb-confirm [data-import-confirm] { background: #842d1e; color: #fff9e8; border-color: #692719; }
 .cb-confirm [data-import-confirm]:hover { background: #671e12; }
-:is(#cb-saves, #cb-sage) .cb-group + .cb-group { border-top: 1px solid var(--thin); padding-top: 1.5rem; }
+#cb-saves .cb-group + .cb-group { border-top: 1px solid var(--thin); padding-top: 1.5rem; }
 .cb-search { display: flex; gap: .75rem; align-items: center; padding: .65rem .9rem; background: #fffbec99; border: 1px solid var(--stroke); border-radius: 5px; margin: 1.25rem 0 1.5rem; }
 .cb-search input { min-width: 0; flex: 1; font: inherit; color: inherit; background: transparent; border: 0; }
 .cb-search input::placeholder { color: var(--soft); }
