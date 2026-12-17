@@ -21,5 +21,5 @@ for (const game of ['Crownbound', 'Highstrand']) {
   await writeFile(join(out, 'Play ' + game + '.cmd'), lines.join('\r\n'));
 }
 await writeFile(join(out, '.nojekyll'), '');
-await writeFile(join(out, 'desktop-release.json'), JSON.stringify({ format: 1, files }) + '\n');
+await writeFile(join(out, 'desktop-release.json'), JSON.stringify({ format: 1, source: process.env.RELEASE_COMMIT, files }) + '\n');
 console.log('Packaged ' + Object.keys(files).length + ' game files for web and desktop.');

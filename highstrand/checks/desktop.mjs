@@ -1,11 +1,23 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checksum, selectRelease } from '../desktop/play.mjs';
 
 const bundle = await selectRelease('dist', undefined, true);
-const { files } = JSON.parse(await readFile('dist/desktop-release.json'));
+const { files, source } = JSON.parse(await readFile('dist/desktop-release.json'));
+assert.equal(source, process.env.RELEASE_COMMIT);
+const expected = new Set([...Object.keys(files), '.nojekyll', 'desktop-release.json',
+  'play.mjs', 'Play Crownbound.cmd', 'Play Highstrand.cmd']);
+async function checkContents(dir = '') {
+  for (const file of await readdir(join('dist', dir), { withFileTypes: true })) {
+    const name = dir + file.name;
+    if (file.isDirectory() && !file.name.startsWith('.')) await checkContents(name + '/');
+    else assert.ok(file.isFile() && expected.delete(name), 'Unexpected release entry: ' + name);
+  }
+}
+await checkContents();
+assert.equal(expected.size, 0, 'Missing release files: ' + [...expected].join(', '));
 assert.equal(bundle.size, Object.keys(files).length);
 for (const [path, file] of bundle) {
   assert.equal(checksum(await readFile(file)), files[path.slice(1)], path);

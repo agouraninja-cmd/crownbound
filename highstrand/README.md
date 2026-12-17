@@ -20,6 +20,12 @@ Chrome and Edge apps installed from [Crownbound](https://agouraninja-cmd.github.
 
 Older downloads need this ZIP once. The new launcher checks for game updates each time it starts. It verifies changed files before activating them and falls back to the last complete build when offline. Use `node play.mjs --offline` to skip the check. Launcher code itself ships only with new downloads. To see an existing local guest save, use the same browser profile at `http://127.0.0.1:48260/` and select the same world.
 
+### Publishing
+
+A push to `main` runs **Release web and desktop** in GitHub Actions. It builds once, checks both worlds, and publishes the complete `dist/` tree to `gh-pages`. That branch supplies the Windows ZIP and GitHub Pages. The workflow waits for Pages and verifies the live manifest, startup files and changed downloads against the build. The manifest's `source` field identifies the commit on `main`.
+
+To retry, run the workflow on `main`. For a local deployment, use a clean checkout of the latest `origin/main` with Node 24, Bash, Git and authenticated GitHub CLI. Run `npm ci` followed by `npm run deploy`.
+
 ## Player accounts
 
 Use **Create account** or **Log in** on the opening screen or from **Esc → Settings → Account & saves**. Usernames use 3–24 letters, digits or underscores. Keep the password in a password manager. Passwords cannot be reset. Logging out ends the current session. A new tab may ask you to log in again.
