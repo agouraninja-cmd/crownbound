@@ -168,7 +168,7 @@ import {
   w as _8,
 } from "./catalogue-DxaSIrMR.js";
 import { A as N8, C as B8, d as G8 } from "./boardmodel-CgTGsn14.js";
-import { buildMountainRoad, roadClamp, roadStation } from "./mountainRoad.js";
+import { buildMountainRoad, roadClamp, roadPoint, roadStation } from "./mountainRoad.js";
 import { archStones, towerCourses } from "./masonry.js";
 import { buildCourses,markCourse } from "./quarry.js";
 import { dressArchitecture,pavement } from "./surfaces.js";
@@ -27347,17 +27347,34 @@ function c7(t, { x0: o, x1: a, z0: e, z1: n, y: s = 0, floors: r, colliders: c, 
     (c.push(z), i.push({ minX: z.minX, maxX: z.maxX, minY: s - 1.2, maxY: s + 1, minZ: z.minZ, maxZ: z.maxZ }));
   }
 }
-function T6(t, { x: o, y: a, z: e, tx: n, tz: s, rng: r }) {
-  const c = Math.atan2(n - o, s - e);
-  (t.add(p(new h0(0.22, 0.3, 0.95, 8), at(r, V0, 0.03), { x: o, y: a + 0.47, z: e })),
-    t.add(p(new h0(0.3, 0.3, 0.08, 8), gh, { x: o, y: a + 0.97, z: e })),
-    t.add(p(new h0(0.05, 0.05, 0.3, 6), G0, { x: o, y: a + 1.15, z: e })));
-  const i = new P();
-  (i.position.set(o, a + 1.32, e),
-    i.rotation.set(0, c, 0),
-    i.add(p(new h0(0.07, 0.11, 0.85, 8), G0, { z: 0.12, rx: Math.PI / 2 - 0.12 })),
-    i.add(p(new h0(0.12, 0.12, 0.08, 8), 9202218, { z: 0.56, y: 0.05, rx: Math.PI / 2 - 0.12 })),
-    t.add(i));
+function addTelescope(group, colliders, spots, site, rng) {
+  const { id, label, x, y, z, at: target, line, zoom = 2 } = site;
+  group.add(
+    p(new h0(0.22, 0.3, 1.08, 8), at(rng, V0, 0.03), { x, y: y + 0.54, z }),
+    p(new h0(0.3, 0.3, 0.08, 8), gh, { x, y: y + 1.08, z }),
+    p(new h0(0.05, 0.05, 0.4, 6), G0, { x, y: y + 1.32, z }),
+  );
+
+  // Local +Z runs from the eyepiece through the objective. Use the same
+  // optical axis for the model and the camera, including the vertical angle.
+  const tube = new P();
+  tube.position.set(x, y + 1.52, z);
+  tube.lookAt(...target);
+  const section = (front, back, length, offset, color) =>
+    p(new h0(front, back, length, 12), color, { z: offset, rx: Math.PI / 2 });
+  tube.add(
+    section(0.104, 0.067, 0.8, 0.1, G0),
+    section(0.125, 0.125, 0.08, 0.5, 0x8c6a2a),
+    section(0.098, 0.098, 0.01, 0.545, 0x214952),
+    section(0.08, 0.08, 0.08, -0.31, 0x503523),
+  );
+  group.add(tube);
+  const eye = new Jt(0, 0, 0.64).applyQuaternion(tube.quaternion).add(tube.position);
+  colliders.push({ x, z, r: 0.35, y0: y - 0.5, y1: y + 1.8 });
+  spots.push({
+    id: "view:" + id, kind: "view", label, x, y, z, radius: 1.6, raise: 1.85,
+    view: { eye, at: target, line, zoom },
+  });
 }
 const Zo = (t) => new Xo(t),
   X6 = [Zo(3103274), Zo(3829296), Zo(4619573), Zo(2909252), Zo(5603118)],
@@ -28118,7 +28135,7 @@ function S7({ g: t, rock: o, floors: a, colliders: e, boxes: n, rng: s, signs: r
     (Do(h, (z, y, m, b, w) => w.setHex(12889738).multiplyScalar(0.9 + b * 0.15)),
       o.add(h, { x: (jt.x0 + jt.x1) / 2, y: jt.lip - 0.12, z: jt.face + 0.3 }));
     for (const [z, y] of [
-      [jt.x0 - 1.3, 1],
+      [jt.x0 - 1.3, 0.78],
       [jt.x1 + 1.2, 0.9],
       [jt.x0 - 0.5, 0.55],
       [jt.x1 + 0.4, 0.5],
@@ -28342,7 +28359,7 @@ function S7({ g: t, rock: o, floors: a, colliders: e, boxes: n, rng: s, signs: r
         o.add(D, { x: m, y: h.y + 0.02, z: b, ry: k }));
     };
     (y(-25.4, -45.2, 2.6, 2.2, 0.2, 31),
-      y(-25.8, -47.2, 1.9, 1.4, -0.3, 32),
+      y(-25.5, -47, 2.7, 1.75, -0.08, 32),
       y(-14.6, -45, 2.4, 1.9, -0.15, 33),
       y(-11.8, -46.6, 2.8, 2, 0.35, 34),
       y(-9.4, -45.1, 1.8, 1.6, 0.1, 35));
@@ -28358,7 +28375,6 @@ function S7({ g: t, rock: o, floors: a, colliders: e, boxes: n, rng: s, signs: r
         o.add(w, { x: m, y: h.y + 0.12, z: b, ry: m }));
     }
     for (const [m, b, w, M] of [
-      [-26.3, -47.6, 0.9, 41],
       [-15.2, -47.6, 0.8, 42],
       [-9, -47.5, 1, 43],
     ]) {
@@ -29825,7 +29841,7 @@ function V7({ floors: t, colliders: o }, a, e) {
   for (let l = -1; l <= 1; l++)
     mf(a, r(na + l * 5, -183), { x: na + l * 5, z: -196, y: Ja - 13 }, -0.46, 0.46, rc);
 }
-function Q7({ signs: t, spots: o, colliders: a }, e, n, s) {
+function Q7({ signs: t }, e, n) {
   const r = (i, l, f, d, x, u, h) => {
     const z = Xe({ width: h, height: 0.76, twoSided: !0 });
     (z.group.position.set(i, l + 3.25, f),
@@ -29858,71 +29874,7 @@ function Q7({ signs: t, spots: o, colliders: a }, e, n, s) {
       3.16,
     );
   }
-  r(na + e1, Ja, Zn, Math.PI / 2, "The Crown", "Look south for the telescope", 3.16);
-  let c = null;
-  for (const [i, l, f, d, x, u, h, z] of [
-    [
-      "summit",
-      "see all Highstrand from the Crown",
-      na,
-      -183.6,
-      [7, 0, 15],
-      0.65,
-      "The falls, the ten colleges, the silver road to Hollin Cross. All Highstrand lies at your feet.",
-      [0, 13, 20],
-    ],
-    [
-      "kingdom",
-      "look across Lake Laney",
-      na + 4.45,
-      -183.6,
-      [352, -205, 300],
-      0.42,
-      "Across the glittering water, Kingsholt keeps watch over the eastern road.",
-      [12, 22, 28],
-    ],
-    [
-      "fells",
-      "look west over the Grimfells",
-      na - 21.5,
-      Zn,
-      [-680, -70, -10],
-      0.24,
-      "On clear evenings, the last rays of the sun brush the ridges west of the university.",
-      [-15, 9, 0],
-    ],
-  ]) {
-    (T6(e, { x: f + 0.6, y: Ja, z: d, tx: x[0], tz: x[2], rng: s }),
-      a.push({ x: f + 0.6, z: d, r: 0.32, y0: Ja - 0.5, y1: Ja + 1.5 }));
-    const y = (m) => {
-      (c == null ? void 0 : c.id) === i
-        ? (c.returning = !0)
-        : (c = { id: i, pos: new Jt().copy(m), offset: new Jt(...z), t: 0 });
-    };
-    o.push({
-      id: "view:" + i,
-      kind: "view",
-      x: f,
-      z: d,
-      y: Ja,
-      radius: 1.65,
-      get label() {
-        return (c == null ? void 0 : c.id) === i ? "leave the telescope" : l;
-      },
-      view: { at: x, pitch: u, line: h, onLook: y },
-    });
-  }
-  return (i, l, f) => {
-    if (!c || !f) return;
-    const d = c.pos.distanceToSquared(l);
-    if (d > 64) {
-      c = null;
-      return;
-    }
-    (d > 0.12 && (c.returning = !0),
-      (c.t = Math.min(1, c.t + i * (c.returning ? -2.2 : 0.7))),
-      c.t <= 0 ? (c = null) : f.position.addScaledVector(c.offset, oe(c.t, 0, 1)));
-  };
+  r(na + e1, Ja, Zn, Math.PI / 2, "The Crown", "Telescopes on the south deck", 3.16);
 }
 function J7(t) {
   const { scene: o, floors: a } = t,
@@ -29931,8 +29883,8 @@ function J7(t) {
     s = new P(),
     r = { minX: na - 115, maxX: na + 115, minZ: Zn - 115, maxZ: Zn + 115 };
   (a.surfaces.push({ ...r, kind: "trail", at: (x, u) => K7(n, x, u) }), q7(t, s, e, n[0]), V7(t, s, n));
-  const c = Q7(t, s, n, e),
-    i = [];
+  Q7(t, s, n);
+  const i = [];
   o.add(U7(n, i), da(s, { smallBelow: 0.4 }));
   const l = { x: na, y: Ja, z: Zn, facing: 0 },
     f = N7(t, n, l, Pr, i),
@@ -29945,9 +29897,7 @@ function J7(t) {
     ];
   return {
     line: d,
-    update(x, u, h) {
-      (c(x, u, h), f(x, u));
-    },
+    update: f,
     rects: [r, { minX: Ee.x0, maxX: Ee.x1, minZ: n[0].z, maxZ: Ee.z1 }],
     places: {
       summit: l,
@@ -34112,104 +34062,92 @@ function i9(t, o, a, { x: e, z: n, w: s, d: r, y: c = 0, rng: i }) {
   }
   a.push({ minX: e - s / 2, maxX: e + s / 2, minZ: n - r / 2, maxZ: n + r / 2, y0: c - 0.5, y1: c + 1.2 });
 }
-function rh() {
-  const t = ce.realm;
+function campusViews() {
+  const bend = roadPoint(160);
   return [
     {
       id: "east",
-      label: "look out over the sea",
-      x: 58.4,
-      y: 0,
-      z: -6,
+      label: "look up the bridge to Coppercrown",
+      x: 59, y: 0, z: -4.4,
       bench: [56.2, -6.6],
-      finder: [59, -4.4],
-      at: [900, -205, -60],
-      pitch: 0.1,
-      line: "The Whale’s Road, the gray sea, running out to the edge of the sky.",
+      at: [105, 18, -2.4],
+      line: "A line of lamps marks the climb to Coppercrown.",
     },
     {
       id: "belvedere",
-      label: "look out from the Belvedere",
-      x: 42.8,
-      y: 10,
-      z: 31.4,
+      label: "look up at the Crown",
+      x: 39.8, y: 10, z: 28.6,
       bench: [40.4, 35.6],
-      finder: [43.9, 30.4],
-      at: [250, -205, 250],
-      pitch: 0.24,
-      line: `${t.lake} far below to the south-east, and on its far shore the walls of Kingsholt.`,
+      at: [na, 151, -186],
+      line: "High above the roofs, the last turns of the Crown Trail cling to the mountainside.",
     },
     {
       id: "falls",
-      label: "look out from the top of the falls",
-      x: -25.4,
-      y: mn.y,
-      z: -45,
-      bench: [-26, -47.1],
-      finder: [-24.3, -44.6],
-      at: [180, -205, 240],
-      pitch: 0.3,
-      line: `The lake far below you, the roofs of Highstrand in the trees, and ${t.lake} shining past it all.`,
+      label: "look down on the Great Lawn",
+      x: -25.6, y: mn.y, z: -44.68,
+      bench: [-25.45, -46.95],
+      at: [0, 1.5, 0],
+      line: "From the lip of the falls you can see straight to the fountain on the Great Lawn.",
     },
     {
       id: "gate",
       label: "look down the road",
-      x: 11.6,
-      y: Qc,
-      z: 61.6,
-      bench: [12.4, 58.2],
-      finder: [13.9, 62.2],
-      at: [30, -205, 420],
-      pitch: 0.26,
-      line: "The road winding down the fells and away south along the lake toward Hollin Cross.",
+      x: -3.9, y: xi(134.4), z: 134.4,
+      bench: [-1.85, 132.1],
+      at: [bend.x, bend.y, bend.z],
+      line: "The road to Hollin Cross winds down the cliff and disappears into the valley.",
     },
     {
       id: "west",
-      label: "look down the river",
-      x: -58.2,
-      y: 0,
-      z: -20.4,
-      bench: [-55.4, -19.1],
-      finder: [-59.5, -20.6],
-      at: [-190, -205, 120],
-      pitch: 0.3,
-      line: `The stream leaps off the edge and comes down the mountain as a river, winding south to ${t.lake}.`,
+      label: "look upstream to the falls",
+      x: -58.55, y: 0, z: -21.65,
+      bench: [-58.7, -19.9],
+      at: [-20, 7, -42],
+      line: "Beyond the little bridge, the falls tumble into the trees.",
     },
     {
       id: "observatory",
-      label: "look out to the east",
-      x: 57.2,
-      y: 8,
-      z: -33.9,
-      bench: [54, -33.8],
-      finder: [59.4, -34],
-      at: [520, -150, -160],
-      pitch: 0.08,
-      line: "The Grimfells running away east from the Atheneum’s knob, bare and high, and the gray sea past them.",
+      label: "look at the Scriptorium’s rose window",
+      x: 31.1, y: 8, z: -34.1,
+      at: [-26.3, 9.5, -0.9],
+      line: "A wheel of coloured glass catches the light above the archway.",
     },
     {
       id: "commerce",
-      label: "look out to the south-west",
-      x: -58.4,
-      y: 3,
-      z: 13.4,
+      label: "look across to Laurelcrest",
+      x: -59.2, y: 3, z: 14.4,
       bench: [-55.2, 14.6],
-      finder: [-59.2, 14.4],
-      at: [-420, -205, 420],
-      pitch: 0.18,
-      line: `Far to the south-west, the dark edge of the Brackenwood. ${t.village} is somewhere inside it.`,
+      at: [-128, 30, 12],
+      line: "The high windows of Laurelcrest look down on the bridge.",
     },
     {
       id: "greenhouse",
-      label: `look out over ${t.lake}`,
-      x: 45.6,
-      y: -3,
-      z: 51.4,
-      bench: [46.4, 54.4],
-      finder: [47.2, 50.6],
-      at: [150, -205, 240],
-      pitch: 0.3,
-      line: `${t.lake} below, and the road running down its western shore.`,
+      label: "look up at the bell tower",
+      x: 47.2, y: -3, z: 57.5,
+      bench: [45.2, 55.1],
+      at: [66.68, 11.9, 95.34],
+      line: "The bell tower rises above the palms of House Row.",
+    },
+    {
+      id: "summit",
+      label: "look down on Highstrand Commons",
+      x: na, y: Ja, z: -183.3,
+      at: [0, 1, 45], zoom: 3.4,
+      line: "Far below the Crown, the towers of the university gate look small enough to hold.",
+    },
+    {
+      id: "kingdom",
+      label: "look over the eastern colleges",
+      x: na + 4.3, y: Ja, z: -183.3,
+      at: [168, 48, 15], zoom: 3.6,
+      line: "Long bridges link the eastern colleges, high above the valley.",
+    },
+    {
+      id: "fells",
+      label: "look over the western colleges",
+      x: na - 4.7, y: Ja, z: -183.3,
+      at: [-180, 37, -25], zoom: 2.3,
+      line: "Towers and glasshouses crown the western heights of Highstrand.",
     },
   ];
 }
@@ -34419,6 +34357,11 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
           gaps: 0.25,
         }),
       ));
+    w({
+      x: 8.5, y: $, z: 69.25, width: 3, ry: Math.PI,
+      title: "Road lookout",
+      lines: ["Up the steps to South Lodge", "Follow the west rail south"],
+    });
     const hillside = po(9437);
     buildMountainRoad({
       scene: r, floors: l, colliders: f, sign: w, houseHeight: xi,
@@ -34438,7 +34381,8 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
             "Agora, Herald House — west terrace",
             "Math & Physics — east of the Lawn",
             "Scriptorium — west of the Lawn",
-            "Alembic, House Row — east terrace",
+            "Alembic — east terrace",
+            "House Row — up the south steps",
             "Atheneum — up the viaduct",
             "Lake and Library — northwest of Lawn",
           ],
@@ -34446,9 +34390,14 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
         { atOnce: !0 },
       ),
       u.push(C));
-    for (const V of [-1.2, 1.2]) h.add(p(new K0(0.16, 2.8, 0.16), ut, { x: -6.2, y: $ + 1.4, z: 49.5 + V }));
-    (f.push({ x: -6.2, z: 49.5, r: 0.9, y0: $ - 1, y1: $ + 3 }),
-      x.push({ id: "campus-map", label: "the campus map", x: -5.2, z: 49.8, y: $, radius: 1.8 }));
+    const cos = Math.cos(C.group.rotation.y), sin = Math.sin(C.group.rotation.y);
+    for (const offset of [-1.2, 1.2]) {
+      h.add(p(new K0(0.16, 0.9, 0.16), ut, {
+        x: C.group.position.x + offset * cos, y: $ + 0.45, z: C.group.position.z - offset * sin, ry: C.group.rotation.y,
+      }));
+    }
+    f.push({ x: -6.2, z: 49.5, halfX: 1.4, halfZ: 0.08, cos, sin, y0: $ - 1, y1: $ + 3 });
+    x.push({ id: "campus-map", label: "the campus map", x: C.group.position.x, z: C.group.position.z, y: $, radius: 2 });
     for (const V of [-6.4, -3.6]) h.add(p(new K0(0.16, 1.1, 0.16), ut, { x: V, y: $ + 0.55, z: 55.4 }));
     (h.add(p(new K0(3, 0.12, 0.12), Lt, { x: -5, y: $ + 1, z: 55.4 })),
       h.add(p(new K0(1.1, 0.4, 0.5), uo, { x: -5, y: $ + 0.2, z: 56.3 })),
@@ -34497,10 +34446,10 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
       width: 2.5,
       title: "The Landing",
       lines: [
-        "Up: the Lawn, Math, the Scriptorium",
-        "West: the Agora · the Herald House",
-        "East: the Alembic · House Row",
-        "Down: the gate · Student Center",
+        "Up to the Lawn, Math and Scriptorium",
+        "West to the Agora and Herald House",
+        "East to the Alembic and House Row",
+        "Down to the gate and Student Center",
       ],
     }));
   {
@@ -34764,23 +34713,17 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
       k(V, W0, 0, 1.2);
     Rs(h, -45.2, -20.4);
   }
-  for (const V of rh())
-    (Ol(h, f, V.bench[0], V.bench[1], Math.atan2(V.at[0] - V.bench[0], V.at[2] - V.bench[1]), V.y),
-      T6(h, { x: V.finder[0], y: V.y, z: V.finder[1], tx: V.at[0], tz: V.at[2], rng: s }),
-      f.push({ x: V.finder[0], z: V.finder[1], r: 0.35, y0: V.y - 0.5, y1: V.y + 1.6 }),
-      x.push({
-        id: `view:${V.id}`,
-        kind: "view",
-        label: V.label,
-        x: V.x,
-        y: V.y,
-        z: V.z,
-        radius: 1.6,
-        view: { at: V.at, pitch: V.pitch, line: V.line },
-      }));
+  const views = campusViews();
+  for (const site of views) {
+    if (site.bench) {
+      const [bx, bz] = site.bench;
+      Ol(h, f, bx, bz, Math.atan2(site.at[0] - bx, site.at[2] - bz), site.y);
+    }
+    addTelescope(h, f, x, site, s);
+  }
   const A0 = X7();
   r.add(A0.group);
-  const U0 = k7({ hedges: q, views: rh(), rng: po(4242) });
+  const U0 = k7({ hedges: q, views, rng: po(4242) });
   for (const V of U0.meshes) r.add(V);
   (f.push(...U0.colliders), m.push(...U0.strands));
   const i0 = {
@@ -34956,7 +34899,7 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
   x.push({ id: "gate", label: "continue downhill to Hollin Cross", ...roadStation, radius: 3.8 });
   w({ x: 2.95, y: $, z: 56.8, ry: Math.PI, width: 2.9, title: "Hollin Cross",
       lines: ["Through the arch, then west", "Plan a journey here"] });
-  x.push({ id:"road-guide", label:"plan a journey home or to Hollin Cross", x:1.72, z:55.79, y:$, radius:2.32 });
+  x.push({ id:"road-guide", label:"plan a journey home or to Hollin Cross", x:2.95, z:56.8, y:$, radius:2.32 });
   const ht = (V, W0, R0, $t = 0, no = {}) => ({ x: V, y: W0, z: R0, facing: $t, ...no }),
     Vt = n0.line[Math.floor(n0.line.length / 2)],
     _t = {
@@ -34968,14 +34911,14 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
       lawn: ht(0, 0, 9, Math.PI),
       hall: ht(20.5, 0, -1, Math.PI / 2),
       stair: ht(29.6, aa.floor0, -1, Math.PI / 2),
-      lantern: ht(31, aa.floor0, -8.4, Math.PI / 2),
-      tide: ht(31, aa.floor0, 6.4, Math.PI / 2),
-      ivy: ht(31, aa.floor1, -8.4, Math.PI / 2),
-      tower: ht(31, aa.floor1, 6.4, Math.PI / 2),
+      lantern: ht(31.6, aa.floor0, -8.4, Math.PI / 2),
+      tide: ht(31.6, aa.floor0, 6.4, Math.PI / 2),
+      ivy: ht(31.6, aa.floor1, -8.4, Math.PI / 2),
+      tower: ht(31.6, aa.floor1, 6.4, Math.PI / 2),
       gallery: ht(40.6, aa.floor1, -1, -Math.PI / 2),
       bridge: ht(40, aa.floor1, 20, 0),
-      keep: ht(39, aa.floor1, 30, 0),
-      belvedere: ht(39, aa.floor1, 30, 0),
+      keep: ht(39.6, aa.floor1, 30, 0),
+      belvedere: ht(39.6, aa.floor1, 30, 0),
       "belvedere-roof": ht(41, 10, 31, Math.PI * 0.75),
       terrace: ht(54, 0, -6, Math.PI / 2),
       platform: ht(54, 0, -6, Math.PI / 2),

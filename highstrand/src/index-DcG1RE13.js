@@ -72812,6 +72812,7 @@ function fme(e) {
 const mme = 2,
   Zi = new it();
 function pme(e) {
+  if (activeTelescope?.id === e.id) return [window.innerWidth / 2, Math.max(90, window.innerHeight * 0.14)];
   return (
     Jr.updateMatrixWorld(),
     Zi.set(e.x, (e.y ?? fF(e.x, e.z)) + (e.raise ?? mme), e.z).project(Jr),
@@ -72819,6 +72820,7 @@ function pme(e) {
   );
 }
 function wme() {
+  if (activeTelescope) return null;
   var r, c;
   const e = (r = Mu()) != null && r.waiting && Mu().station ? "station" : Ia,
     t = mT[e] ?? Si.waymark();
@@ -73820,6 +73822,7 @@ async function Gme() {
 import { setCampusBag } from "./libraryItems.js";
 const kL = (e) => `${Bd(e)} — ${A$(e)}`;
 function mg(e, t, o = null, n = null) {
+  leaveTelescope();
   var a, r, c, i, l, d;
   setCampusBag(
     e === "campus"
@@ -74151,7 +74154,8 @@ function Jme(e) {
     vT(e),
     aF(e),
     so.update(e, Ud ?? U.pos),
-    (U.mesh.group.visible = !so.crowded() && !U.shaped),
+    updateTelescope(),
+    (U.mesh.group.visible = !activeTelescope && !so.crowded() && !U.shaped),
     zt.update(e, U.pos, Jr, { player: U, sitting: (Cs == null ? void 0 : Cs.kind) === "sit" ? Cs.spot.id : null }),
     epe(),
     lpe(e));
@@ -74411,6 +74415,7 @@ function fpe() {
   return n ? { ...n, label: mpe(n) } : null;
 }
 function mpe(e) {
+  if (activeTelescope?.id === e.id) return "leave the telescope";
   var t, o, n, s, a, r;
   if (e.kind === "desk" && iT() === e.room) return "sit back down";
   if (e.id === "counselor") return Wl("counselor") ? "talk with " + ip.name : "talk with the counselor";
@@ -74675,16 +74680,37 @@ function p4(e = zt) {
         (to.paintBoard(a.canvas, sk(s.id)) && a.refresh());
     }
 }
-function vpe(e) {
-  var c, i, l;
-  (i = (c = e.view) == null ? void 0 : c.onLook) == null || i.call(c, U.pos);
-  const [t, o, n] = ((l = e.view) == null ? void 0 : l.at) ?? [];
-  if (t === void 0) return;
-  const s = Math.atan2(t - U.pos.x, n - U.pos.z);
-  U.faceToward(t, n);
-  const a = Math.atan2(U.pos.y + 1.6 - o, Math.hypot(t - U.pos.x, n - U.pos.z)),
-    r = e.view.pitch ?? Math.min(0.42, Math.max(0.04, a * 0.6));
-  (so.glideTo(s + Math.PI, r, 1.4), so.zoomTo(4.4), e.view.line && Gg(e.view.line, 7));
+let activeTelescope = null;
+function leaveTelescope() {
+  if (!activeTelescope) return;
+  Jr.zoom = activeTelescope.previousZoom;
+  Jr.updateProjectionMatrix();
+  const caption = document.getElementById("caption");
+  if (caption.textContent === activeTelescope.view.line) {
+    clearTimeout(Hv);
+    caption.classList.remove("on");
+    caption.classList.add("hidden");
+  }
+  activeTelescope = null;
+}
+function updateTelescope() {
+  if (!activeTelescope) return;
+  const { id, origin, view } = activeTelescope;
+  if (!U.isEnabled() || Pr?.id !== id || U.pos.distanceToSquared(origin) > 0.04) {
+    leaveTelescope();
+    return;
+  }
+  Jr.position.copy(view.eye);
+  Jr.lookAt(...view.at);
+}
+function vpe(spot) {
+  if (activeTelescope) return leaveTelescope();
+  const { id, view } = spot;
+  activeTelescope = { id, view, origin: U.pos.clone(), previousZoom: Jr.zoom };
+  U.faceToward(view.at[0], view.at[2]);
+  Jr.zoom = view.zoom;
+  Jr.updateProjectionMatrix();
+  Gg(view.line, 7);
 }
 async function c0(e) {
   ((_n = !0), U.setEnabled(!1), fr(null), so.unlock());

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { G as Group } from "../../dist/assets/three-CJIW60EQ.js";
+import { Raycaster, Vector3 } from "three";
 const read = (f) => fs.readFile(f, "utf8").then((text) => text.replaceAll("\r\n", "\n"));
 const game = await read("highstrand/src/index-DcG1RE13.js"),
   campus = await read("highstrand/src/campus-CCjg2S4k.js");
@@ -92,3 +93,25 @@ for (const mesh of scene.children) {
   console.log(mesh.name, mesh.geometry.attributes.position.count / 3, "triangles");
   for (const v of Object.values(mesh.geometry.attributes)) assert(v.array.every(Number.isFinite));
 }
+
+// The overlook must be on the upper terrace with a clear view over the
+// west rail. Cast through the actual road geometry, including its walls.
+const views = Function("roadPoint", "xi", "mn", "na", "Ja",
+  extract(campus, "campusViews") + ";return campusViews()",
+)(roadPoint, houseHeight, { y: 13.8 }, -12, 172);
+const scope = views.find(({ id }) => id === "gate");
+const { x, y, z, at } = scope;
+assert(x >= house.minX && x < house.maxX && z >= house.minZ && z < house.maxZ);
+assert.equal(floors.groundAt(x, z, y), y);
+const bend = roadPoint(at[2]);
+assert.deepEqual(at, [bend.x, bend.y, bend.z]);
+const pivot = new Vector3(x, y + 1.52, z);
+const target = new Vector3(...at);
+const direction = target.clone().sub(pivot).normalize();
+const ray = new Raycaster(pivot, direction);
+const rail = ray.ray.at((house.minX - x) / direction.x, new Vector3());
+assert(rail.y > houseHeight(rail.z) + 1.1, "road telescope points into the House Row rail");
+scene.updateMatrixWorld();
+const [hit] = ray.intersectObjects(scene.children);
+assert.equal(hit?.object.name, "highstrand-road");
+assert(hit.point.distanceTo(target) < 0.1, "road bend obscured by terrain or masonry");
