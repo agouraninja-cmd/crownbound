@@ -1,13 +1,17 @@
-import { STRIDE, WALK } from './walkClip.js';
+import { STRIDE, WALK, WALK_FPS } from './walkClip.js';
 
 // Both worlds use walkSpeed as the original travel pace (a jog on the realistic
 // rig). Keep that reference for sprinting, routes, and stamina per distance.
-export const WALK_MULT = 0.29; // 1.22 m/s at the 30 fps Blender playback rate
+// The clip has two samples per frame. Match the normal pace to its planted stride.
+const cadence = 4 * WALK_FPS / WALK.length;
+const jogSpeed = 4.2; // config.player.walkSpeed in both builds
+export const WALK_MULT = STRIDE * cadence / (2 * jogSpeed);
+const crouchMult = .2175; // Preserve the 0.91 m/s shuffle independently of the walking clip.
 
 export function groundPace(player, config, realistic, sprinting) {
   const p = config.player;
   if (player.route) return config.stamina.homewardPace;
-  if (player.crouching) return realistic ? WALK_MULT * 0.75 : p.crouchMult;
+  if (player.crouching) return realistic ? crouchMult : p.crouchMult;
   if (sprinting) return p.sprintMult;
   if (!realistic || player.jogging || player.aloft || player.shaped) return 1;
   return WALK_MULT;
@@ -41,7 +45,7 @@ export function bindJogToggle(player, panelOpen, toast) {
 export function strideDuration(speed, run, runRate) {
   // Keep full strides at the authored cadence. Shorten them on an incline
   // or for a taller body. A shorter body takes more steps per metre.
-  const walkRate = Math.max(1.25 + .51 * speed, 2 * speed / STRIDE);
+  const walkRate = Math.max(cadence * .65 + .7 * speed / STRIDE, 2 * speed / STRIDE);
   return 2 / (walkRate + (runRate - walkRate) * run);
 }
 
@@ -62,14 +66,23 @@ export function applyWalk(pose, feet, player, phase, weight, distance, forward, 
   pose.shift = mix(pose.shift, sample(1), weight);
   pose.hipYaw = mix(pose.hipYaw, sample(2), weight);
   pose.hipRoll = mix(pose.hipRoll, sample(3), weight);
-  pose.chestPitch = mix(pose.chestPitch, sample(4) + stoop, weight);
-  pose.chestYaw = mix(pose.chestYaw, sample(5), weight);
+  // Breathing and a small shift of attention carry on across successive strides.
+  const time = player.time || 0;
+  const breath = Math.sin(1.63 * time + .28 * Math.sin(.59 * time));
+  const glance = player.attend ? 0 : Math.sin(.85 * time) * Math.sin(.41 * time);
+  pose.chestPitch = mix(pose.chestPitch, sample(4) + stoop + .012 * breath, weight);
+  pose.chestYaw = mix(pose.chestYaw, sample(5) + .023 * glance, weight);
   pose.chestRoll = mix(pose.chestRoll, sample(6), weight);
   // Keep the existing look into a turn and the compensation for body lean.
-  pose.headPitch = mix(pose.headPitch, sample(7) - .7 * pose.pitch - .85 * stoop, weight);
-  pose.headYaw = mix(pose.headYaw, sample(8) + Math.max(-.45, Math.min(.45, player.turnRate * .05)), weight);
+  pose.headPitch = mix(pose.headPitch, sample(7) - .01 * breath - .7 * pose.pitch - .85 * stoop, weight);
+  pose.headYaw = mix(pose.headYaw, sample(8) + .095 * glance + Math.max(-.45, Math.min(.45, player.turnRate * .05)), weight);
 
+  // Yield the extra joint rotations to the full-body actions.
+  const free = player.mode === 'normal' && !player.airborne && !player.haul && !player.ropeSwing;
+  pose.headRoll = free ? sample(17) * weight : 0;
   const carrying = player.implement || !(player.peaceful || player.unarmed);
+  pose.armYaw0 = free ? sample(16) * weight : 0;
+  pose.armYaw1 = !free || carrying ? 0 : -sample(16, 1) * weight;
   for (let i = 0; i < 2; i++) {
     // Preserve the short swing when carrying a tool.
     if (!i || !carrying) {
@@ -79,22 +92,41 @@ export function applyWalk(pose, feet, player, phase, weight, distance, forward, 
     } else if (!player.implement) {
       // A carried stick follows the forearm, with the wrist taking up
       // part of the swing so the tip stays steady above the ground.
-      pose.swing1 = mix(pose.swing1, .08 + .4 * sample(9, i), weight);
-      pose.elbow1 = mix(pose.elbow1, -.29 + .35 * sample(10, i), weight);
-      pose.grip = mix(pose.grip, .38 - .28 * sample(9, i), weight);
+      pose.swing1 = mix(pose.swing1, .095 + .64 * sample(9, i) * scale, weight);
+      pose.elbow1 = mix(pose.elbow1, -.20 + .64 * sample(10, i), weight);
+      pose.spread1 = mix(pose.spread1, .04 + sample(11, i), weight);
+      pose.grip = mix(pose.grip, .38 - .32 * sample(9, i), weight);
+      pose.twist = mix(pose.twist, .065 * Math.sin(phase * 2 * Math.PI - .7), weight);
     }
     const foot = feet[i];
     const pitch = sample(15, i) * scale;
     const pivot = pitch > 0 ? toe : -heel;
-    const along = sample(14, i) * scale + pivot * (1 - Math.cos(pitch)) + sole * Math.sin(pitch);
-    const x = (i ? 1 : -1) * sample(12, i) + sideways * along;
-    const z = forward * along;
+    const roll = pivot * (1 - Math.cos(pitch)) + sole * Math.sin(pitch);
+    const along = sample(14, i) * scale;
+    const x = (i ? 1 : -1) * (sample(12, i) + roll * Math.sin(toeOut)) + sideways * along;
+    const z = forward * along + roll * Math.cos(toeOut);
     const y = sole * Math.cos(pitch) + pivot * Math.sin(pitch) + sample(13, i) * scale;
     foot.x = mix(foot.x, x, weight);
     foot.z = mix(foot.z, z, weight);
     foot.y = mix(foot.y, y + slopeF * z + slopeS * x, weight);
     foot.pitch = mix(foot.pitch, pitch - Math.atan(slopeF), weight);
   }
+}
+
+// Cancel the pelvis and shin rotation at the ankle. Otherwise the planted
+// boot twists with the hips, even when its centre stays in the right place.
+let parent, target;
+const toeOut = .085;
+export function alignWalkFoot(rig, side, pitch, weight) {
+  const leg = rig.legs[side];
+  parent ??= leg.foot.quaternion.clone();
+  target ??= parent.clone();
+  parent.copy(rig.roller.quaternion).multiply(rig.hips.quaternion)
+    .multiply(leg.thigh.quaternion).multiply(leg.shin.quaternion).invert();
+  const yaw = (side ? toeOut : -toeOut) / 2;
+  const c = Math.cos(pitch / 2), s = Math.sin(pitch / 2);
+  target.set(s * Math.cos(yaw), c * Math.sin(yaw), -s * Math.sin(yaw), c * Math.cos(yaw));
+  leg.foot.quaternion.slerp(parent.multiply(target), weight);
 }
 
 const toe = 0.227,

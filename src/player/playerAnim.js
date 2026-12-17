@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CONFIG } from '../state/config.js';
 import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
-import { applyWalk, strideDuration, contactReach, plantBoot } from './walking.js';
+import { alignWalkFoot, applyWalk, strideDuration, contactReach, plantBoot } from './walking.js';
 import { REAL_HERO } from './heroLook.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
@@ -471,7 +471,7 @@ export function createPlayerAnimator(m) {
     const hip = -(Math.atan2(tz, down) + fold); // the knee leads: thigh ahead of the hip→ankle line
     leg.thigh.rotation.set(hip, 0, Math.atan2(tx, -ty));
     leg.shin.rotation.x = knee;
-    leg.foot.rotation.x = solePitch - hip - knee;
+    leg.foot.rotation.set(solePitch - hip - knee, Math.sign(leg.thigh.position.x) * .12, 0);
   }
 
   // The off hand takes the hoe's shaft: find the spot RIG.hoeOffHand along
@@ -798,6 +798,7 @@ export function createPlayerAnimator(m) {
     pose.twist = 0;
 
     const walkWeight = walk * smooth(dirF, .55, .94) * (1 - crouch) * (1 - wWade) * (1 - load);
+    pose.headRoll = pose.armYaw0 = pose.armYaw1 = 0;
     if (walkWeight > .001) {
       applyWalk(pose, ground, pl, phase, walkWeight, speed * cycle, dirF, dirS, slopeF, slopeS, slopeDrop, bent);
     }
@@ -1129,10 +1130,10 @@ export function createPlayerAnimator(m) {
     if (spin !== 0) m.group.rotation.y = pl.facing + spin; // (player.js set it to his facing just before this)
     m.hips.rotation.set(0, pose.hipYaw, pose.hipRoll);
     m.chest.rotation.set(pose.chestPitch, pose.chestYaw, pose.chestRoll);
-    m.head.rotation.set(pose.headPitch, pose.headYaw, 0);
-    m.arms[0].upper.rotation.set(pose.swing0, 0, pose.spread0);
+    m.head.rotation.set(pose.headPitch, pose.headYaw, pose.headRoll);
+    m.arms[0].upper.rotation.set(pose.swing0, pose.armYaw0, pose.spread0);
     m.arms[0].fore.rotation.x = pose.elbow0;
-    m.arms[1].upper.rotation.set(pose.swing1, 0, pose.spread1);
+    m.arms[1].upper.rotation.set(pose.swing1, pose.armYaw1, pose.spread1);
     m.arms[1].fore.rotation.x = pose.elbow1;
     // the springs can carry the wrist a hair past its reach; the stick and
     // the hoe never go there (the sickle keeps its own line down the arm)
@@ -1159,6 +1160,7 @@ export function createPlayerAnimator(m) {
         lerp(v3.z, b0.z, bodyFeet),
         lerp(g0.pitch + Math.atan(slopeF) * treadFlat[i] - leanX, b0.pitch, bodyFeet)
       );
+      if (walkWeight > .001) alignWalkFoot(m, i, g0.pitch + Math.atan(slopeF) * treadFlat[i], walkWeight * (1 - bodyFeet));
     }
   }
 

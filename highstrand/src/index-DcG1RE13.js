@@ -1,4 +1,4 @@
-import { applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
 import { renderCrownboundSettings } from "./settings.js";
 const __vite__mapDeps = (
@@ -28240,7 +28240,7 @@ function soe(e) {
       no = -(Math.atan2(gt, ao) + Yt);
     (We.thigh.rotation.set(no, 0, Math.atan2(be, -Qe)),
       (We.shin.rotation.x = pt),
-      (We.foot.rotation.x = Ht - no - pt));
+      We.foot.rotation.set(Ht - no - pt, Math.sign(We.thigh.position.x) * .12, 0));
   }
   function ge(We) {
     const be = e.arms[1];
@@ -28501,12 +28501,13 @@ function soe(e) {
       (t.elbow1 = -Math.max(0.08, 0.6 * Se + 0.15 + 0.3 * eo + 0.15 * Ge * ee)),
       (t.spread1 = 0.1 + 0.08 * Oe + 0.05 * eo + ce * 0.008 * ne));
     const Le = Rn(-1, -1.5, Oe);
+    const walkWeight = ye ? Ge * (1 - Oe) * ss(no, .55, .94) * (1 - eo) * (1 - N) * (1 - _) : 0;
+    t.headRoll = t.armYaw0 = t.armYaw1 = 0;
     if (
       ((t.grip = Ws(Le - (t.swing1 + t.elbow1) + ho.hold, r5.back, r5.snap)),
       (t.twist = 0),
       ye && travelPose(t, be, Ge, Oe, Xe, ee, me, Se, ce, O),
-      ye && Ge > 0 && Oe < 1 && no > .55 && applyWalk(t, o, be, F,
-        Ge * (1 - Oe) * ss(no, .55, .94) * (1 - eo) * (1 - N) * (1 - _),
+      walkWeight > .001 && applyWalk(t, o, be, F, walkWeight,
         Yt * yt, no, go, ut, At, K, Ue),
       N > 0.001 &&
         ((t.chestPitch += 0.07 * N),
@@ -28732,7 +28733,7 @@ function soe(e) {
     if (ye && be.mode === "normal" && !be.airborne && !be.haul && !be.ropeSwing && ct < 0) {
       const breath = Math.sin(O * 1.53 + 0.23 * Math.sin(O * 0.62));
       const balance = Math.sin(O * 0.86) * 0.011 * ne;
-      const stride = Math.sin(F * ei - 0.38) * Ge;
+      const stride = Math.sin(F * ei - 0.38) * Ge * (1 - walkWeight);
       t.shift += balance;
       t.hipRoll -= balance * 0.75;
       t.chestRoll += balance * 0.55 - 0.009 * stride;
@@ -28781,10 +28782,10 @@ function soe(e) {
       ye && be.mode === "normal" && !be.airborne && !be.diving && !be.ropeSwing
         ? Ws(-(t.bank + t.chestRoll + t.hipRoll) * 0.53, -0.1, 0.1)
         : 0;
-    (e.head.rotation.set(t.headPitch, t.headYaw, Ns),
-      e.arms[0].upper.rotation.set(t.swing0, 0, t.spread0),
+    (e.head.rotation.set(t.headPitch, t.headYaw, Ns * (1 - walkWeight) + t.headRoll),
+      e.arms[0].upper.rotation.set(t.swing0, t.armYaw0, t.spread0),
       (e.arms[0].fore.rotation.x = t.elbow0),
-      e.arms[1].upper.rotation.set(t.swing1, 0, t.spread1),
+      e.arms[1].upper.rotation.set(t.swing1, t.armYaw1, t.spread1),
       (e.arms[1].fore.rotation.x = t.elbow1));
     const aa = (e.weapon.visible && e.slot.visible && e.weapon.parent !== e.back) || e.tools.hoe.visible;
     (e.grip.rotation.set(aa ? Ws(t.grip, r5.back, r5.snap) : t.grip, t.twist, 0),
@@ -28807,6 +28808,7 @@ function soe(e) {
           Rn(ft.z, No.z, ro),
           Rn(Uo.pitch + Math.atan(ut) * s[lo] - Sn, No.pitch, ro),
         ));
+      if (walkWeight > .001) alignWalkFoot(e, lo, Uo.pitch + Math.atan(ut) * s[lo], walkWeight * (1 - ro));
     }
     motion(be, We, O, F, Ge);
   }

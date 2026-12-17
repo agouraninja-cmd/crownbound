@@ -6,8 +6,9 @@ from mathutils import Matrix, Vector
 
 # Rotate Y-up game coordinates to Blender's Z-up scene.
 C = Matrix.Rotation(pi/2, 3, 'X')
-N = 32
-STRIDE = 1.30
+N = 34
+STRIDE = 1.26
+LEAD = .255
 
 
 def make_rig(header):
@@ -67,43 +68,69 @@ def animate(rig, header, dest):
                 setattr(bone,field,values)
                 bone.keyframe_insert(data_path=field,frame=1+(frame+offset)%N+k*N,group=name)
 
-    # The pelvis is low during weight acceptance. The supporting leg
-    # vaults over the ankle; the hip on the free side swings through lower.
+    # The first hip bears weight slightly before the shoulders follow. The
+    # supporting side rises as the opposite knee bends and swings through.
     lower = [
-        # frame, drop, lateral shift, pelvis turn, roll, local shoulder turn
-        (0,.033, .009, .079, .009,-.155),
-        (3,.027,-.016, .068,-.049,-.157),
-        (6,.012,-.032, .042,-.064,-.112),
-        (9,.015,-.038,-.003,-.034,-.027),
-        (12,.022,-.034,-.047,-.008, .071),
-        (14,.027,-.024,-.068, .002, .122)]
-    pelvis = [(f+k,d,sign*s,sign*y,sign*a,sign*c)
-              for k,sign in [(0,1),(16,-1)] for f,d,s,y,a,c in lower]
-    keys('root','location',[(f,(s,-d,0)) for f,d,s,y,a,c in pelvis])
-    keys('hips','rotation_euler',[(f,(0,y,a)) for f,d,s,y,a,c in pelvis])
-    keys('chest','rotation_euler',[(f,(.069+.29*d,c,-.72*a)) for f,d,s,y,a,c in pelvis])
-    keys('head','rotation_euler',[(f,(-.053-.25*d,-.68*(y+c),-.21*a)) for f,d,s,y,a,c in pelvis])
-    # Shoe space before rolling about heel or toe. Keep the ground moving
-    # at a constant speed through the support phase. Toe-off is at 59%.
+        # frame, drop, lateral shift, pelvis turn, roll
+        (0,.034, .010, .091, .012),
+        (1,.031,-.001, .091,-.008), (2,.030,-.005, .089,-.028),
+        (5,.019,-.025, .069,-.067),
+        (8,.011,-.037, .027,-.056),
+        (10,.015,-.039,-.012,-.037),
+        (12,.020,-.036,-.046,-.019),
+        (15,.029,-.023,-.082,-.009)]
+    pelvis = [(f+k,d,sign*s,sign*y,sign*a)
+              for k,sign in [(0,1),(N//2,-1)] for f,d,s,y,a in lower]
+    keys('root','location',[(f,(s,-d,0)) for f,d,s,y,a in pelvis])
+    keys('hips','rotation_euler',[(f,(0,y,a)) for f,d,s,y,a in pelvis])
+    # Let the trunk settle into the step. Keep the gaze steadier than the
+    # shoulders and allow a small difference between the two sides.
+    upper = [
+        # frame, chest pitch/yaw/roll, neck pitch/yaw/roll
+        (0,.112,-.174, .001,-.083, .062,-.009),
+        (3,.131,-.199, .061,-.090, .075,-.014),
+        (6,.128,-.161, .097,-.105, .063,-.022),
+        (9,.105,-.070, .078,-.097, .034,-.017),
+        (13,.089, .076, .032,-.068,-.014,-.007),
+        (16,.102, .151, .009,-.069,-.044, .002),
+        (19,.124, .188,-.047,-.081,-.065, .012),
+        (22,.132, .173,-.094,-.097,-.068, .020),
+        (26,.112, .062,-.074,-.099,-.033, .014),
+        (30,.095,-.079,-.036,-.074, .017, .006),
+        (32,.101,-.135,-.021,-.072, .040, .001)]
+    keys('chest','rotation_euler',[(v[0],v[1:4]) for v in upper])
+    keys('head','rotation_euler',[(v[0],v[4:]) for v in upper])
+
+    # Shoe space before rolling about heel or toe. The sole is planted
+    # from contact to frame 20. The foot passes low under the bent knee.
     steps = [
-        (0, .068,0, .255,-.215), (2,.069,0,.174,-.035),
-        (4, .069,0, .0925,0), (9,.069,0,-.111,0),
-        (11,.069,0,-.192, .035), (13,.069,0,-.273,.106),
-        (16,.069,0,-.395,.318), (18,.069,0,-.476,.54),
-        (19,.069,0,-.517,.69), (20,.070,.014,-.521,.739),
-        (21,.073,.033,-.484,.717), (23,.079,.035,-.315,.453),
-        (25,.083,.023,-.082,.128), (26,.081,.028,.036,-.022),
-        (28,.074,.045,.21,-.175), (30,.069,.032,.295,-.256),
-        (31,.068,.013,.286,-.249)]
-    arms = [(0,.362,.146),(3,.343,.122),(7,.221,.155),(11,-.012,.237),
-            (15,-.204,.303),(17,-.214,.324),(21,-.122,.33),(25,.089,.263),(29,.292,.188)]
-    for i,sign,offset in [('0',-1,0),('1',1,16)]:
+        # frame, half-width, clearance, travel, pitch
+        (0,.053,0,LEAD,-.215), (2,.053,0,.184,-.075),
+        (4,.053,0,.11,0), (9,.053,0,-.075,0),
+        (11,.053,0,-.15,.020), (14,.053,0,-.261,.106),
+        (17,.053,0,-.372,.264), (19,.053,0,-.446,.457),
+        (20,.053,0,-.483,.604), (21,.054,.010,-.492,.704),
+        (22,.057,.020,-.465,.73), (24,.066,.028,-.324,.55),
+        (26,.071,.016,-.105,.211), (27,.071,.018,.001,.089),
+        (28,.069,.031,.095,-.028), (30,.061,.029,.238,-.178),
+        (31,.057,.026,.274,-.217), (32,.055,.020,.287,-.236),
+        (33,.053,.010,.281,-.236), (33.5,.053,.004,.271,-.227)]
+    # The hand trails the elbow on the downswing. It swings in toward
+    # the centreline in front, then clears the belt on the return.
+    arms = [
+        # frame, shoulder, elbow flexion, abduction, inward turn
+        (0,.411,.257,.123,.105), (3,.422,.180,.120,.074),
+        (6,.353,.169,.148,.083), (9,.212,.221,.174,.12),
+        (12,.024,.317,.177,.206), (15,-.131,.402,.134,.266),
+        (18,-.185,.449,.095,.302), (20,-.153,.473,.103,.285),
+        (23,-.036,.477,.147,.226), (26,.114,.453,.179,.173),
+        (29,.278,.383,.176,.143), (32,.38,.307,.14,.118)]
+    for i,sign,offset in [('0',-1,0),('1',1,N//2)]:
         keys('step'+i,'location',[(f,(sign*x,h,z)) for f,x,h,z,p in steps],offset)
         keys('step'+i,'rotation_euler',[(f,(p,0,0)) for f,x,h,z,p in steps],offset)
-        # Arm bones point down. Conjugating around Z flips the local X axis.
-        keys('upper'+i,'rotation_euler',[(f,(-s,0,sign*(.155+.032*cos(2*pi*(f-8)/16))))
-                                         for f,s,b in arms],offset)
-        keys('fore'+i,'rotation_euler',[(f,(b,0,0)) for f,s,b in arms],offset)
+        # The arm bones point down with local X and Y reversed.
+        keys('upper'+i,'rotation_euler',[(f,(-s,sign*y,sign*a)) for f,s,b,a,y in arms],offset)
+        keys('fore'+i,'rotation_euler',[(f,(b,0,0)) for f,s,b,a,y in arms],offset)
     action = rig.animation_data.action
     action.name = 'Field hand | walk | 30 fps'
     for curve in action.fcurves:
@@ -121,7 +148,7 @@ def animate(rig, header, dest):
         _, turn, roll = bones['hips'].rotation_euler
         chest = bones['chest'].rotation_euler
         head = bones['head'].rotation_euler
-        s, _, spread = bones['upper0'].rotation_euler
+        s, inward, spread = bones['upper0'].rotation_euler
         swing = -s
         bend = -bones['fore0'].rotation_euler.x
         for i,sign in [('0',-1),('1',1)]:
@@ -129,14 +156,17 @@ def animate(rig, header, dest):
             side, height, z = b.location
             pitch = b.rotation_euler.x
             u = (t+int(i)*.5)%1
-            if u <= 19/32:
-                z = .255-STRIDE*u
+            if u <= 20/N:
+                z = LEAD-STRIDE*u
             if i=='0':
                 samples.append([round(float(v),6) for v in (
-                    -y,x,turn,roll,*chest,head.x,head.y,swing,bend,spread,-side,height,z,pitch)])
+                    -y,x,turn,roll,*chest,head.x,head.y,swing,bend,spread,-side,height,z,pitch,-inward,head.z)])
             # Pose the preview armature with the same two-link leg as the game.
             pivot = .227 if pitch>0 else -.012
-            z += pivot*(1-cos(pitch))+.07*sin(pitch)
+            roll_z = pivot*(1-cos(pitch))+.07*sin(pitch)
+            yaw = sign*.085
+            z += roll_z*cos(yaw)
+            side += roll_z*sin(yaw)
             height += .07*cos(pitch)+pivot*sin(pitch)
             hip = rot(0,turn,roll)
             target = hip.transposed() @ Vector((side-x,height-(r['waist']+r['pelvis']+y),z))
@@ -146,8 +176,10 @@ def animate(rig, header, dest):
             length = min(target.length,(l1+l2)*.998)
             knee = pi-acos((l1*l1+l2*l2-length*length)/(2*l1*l2))
             flex = -(atan2(d,hypot(a,h))+acos((l1*l1+length*length-l2*l2)/(2*l1*length)))
-            for bone, mat in [('thigh'+i,rot(z=atan2(a,-h))@rot(flex)),
-                              ('shin'+i,rot(knee)),('foot'+i,rot(pitch-flex-knee))]:
+            thigh = rot(z=atan2(a,-h)) @ rot(flex)
+            shin = rot(knee)
+            foot = (hip @ thigh @ shin).transposed() @ rot(y=yaw) @ rot(pitch)
+            for bone, mat in [('thigh'+i,thigh),('shin'+i,shin),('foot'+i,foot)]:
                 joint = bones[bone]
                 basis = C.transposed() @ joint.bone.matrix_local.to_3x3()
                 joint.rotation_mode = 'QUATERNION'
@@ -156,9 +188,9 @@ def animate(rig, header, dest):
     for name in ('thigh0','thigh1','shin0','shin1','foot0','foot1'):
         joint = bones[name]
         scene.frame_set(1)
-        joint.keyframe_insert(data_path='rotation_quaternion',frame=33,group=name)
+        joint.keyframe_insert(data_path='rotation_quaternion',frame=N+1,group=name)
     scene.frame_set(1)
     dest.write_text('// Generated by scripts/realhero/peasant.py from the Blender walk action.\n'
-                    '// Drop, shift, hip yaw/roll, chest XYZ, head XY, arm, elbow, spread, foot width, clearance, travel, pitch.\n'
-                    f'export const STRIDE = {STRIDE};\nexport const WALK = [\n'+
+                    '// Drop, shift, hip yaw/roll, chest XYZ, head XY, arm, elbow, spread, foot width, clearance, travel, pitch, arm turn, head roll.\n'
+                    f'export const STRIDE = {STRIDE};\nexport const WALK_FPS = {scene.render.fps};\nexport const WALK = [\n'+
                     ''.join('  '+json.dumps(row)+',\n' for row in samples)+'];\n')

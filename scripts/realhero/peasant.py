@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parents[2]
 HERO = ROOT / 'public/hero'
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from walk_action import make_rig, animate
+from walk_action import make_rig, animate, N
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.fps = 30
-scene.frame_start, scene.frame_end = 1, 32
+scene.frame_start, scene.frame_end = 1, N
 scene.unit_settings.system = 'METRIC'
 fields = dict(position=3, normal=3, uv=2, skinIndex=4, skinWeight=4, index=3, color=3)
 
@@ -114,7 +114,8 @@ z -= .17*waist*(z-.028)
 fold = .004*np.sin(y*104+x*27+z*13) + .003*np.sin(y*68-x*21)
 z += fold*chest*smooth(y,.968,1.02)*(1-smooth(y,1.14,1.26))*np.sign(z-.018)
 z += (shirt | cuffs)*arm*np.sin(135*y+18*x)*.003
-y += cuffs*.004*np.sin(57*x+29*z)
+y += cuffs*(.006*np.sin(57*x+29*z) + .009*np.sign(x))
+x += shirt*.003*np.sin(69*y+23*z)*smooth(abs(x),.06,.18)
 # Retain a little ease in the breeches, gathering them above the calf wraps.
 ease = trousers*smooth(y,.397,.45)*(1-smooth(y,.51,.654))
 x += .23*ease*(x-np.sign(x)*.098)
@@ -130,7 +131,8 @@ drop = np.clip((.971-y)/.382,0,1)*hem
 a = np.arctan2(x, z-.03)
 x *= 1-.055*hem-.136*drop
 z -= (.05*hem+.187*drop)*(z-.03)
-y += drop*(.158+.004*np.sin(3*a+.65))+.008*drop**4*np.sin(a)**8
+y += drop*(.159+.009*np.sin(3*a+.65))+.008*drop**4*np.sin(a)**8
+y += drop**8*(.004*np.sin(a*12+.8)+.003*np.sin(a*32+.2))
 # Let the back and front panels bend with the leading thigh below the hips.
 w = cloth['skinWeight']
 follow = .71*smooth(drop[hem],.24,1)*(.74+.26*smooth(abs(x[hem]),.0,.095))
@@ -139,8 +141,8 @@ w[hem,0] = 1-w[hem,1:].sum(axis=1)
 
 tone = cloth['color'][:, 0].copy()
 for mask, base, dye in [
-        (shirt | hem,.25,'49595c'), (cuffs,.25,'a89473'),
-        (trousers,.48,'51463e'), (wraps,.12,'78684f')]:
+        (shirt | hem,.25,'505b59'), (cuffs,.25,'968566'),
+        (trousers,.48,'51473c'), (wraps,.12,'72664c')]:
     shade = np.clip(tone[mask]/base, .32, 1.28)
     grain = 1+.055*np.sin(105*x[mask]+19*y[mask])+.038*np.cos(107*z[mask]+76*y[mask])
     cloth['color'][mask] = pigment(dye)*(shade*grain)[:, None]
@@ -150,6 +152,25 @@ cloth['color'] += dust[:,None]*pigment('958161')
 cloth['color'][hem] *= (1-.39*drop[hem]**9)[:,None]
 cloth['color'][cuffs] *= (.9+.16*np.cos(173*y[cuffs]+21*x[cuffs]))[:,None]
 cloth['color'][wraps] *= (.77+.21*smooth(y[wraps],.15,.37))[:,None]
+
+# Uneven dye loss on the outer sleeve, rubbed elbows and a darker sweat
+# line along the belt. Vary the deposits of earth where cloth meets boot.
+def wear(points):
+    x,y,z = points.T
+    return (.44*np.sin(36*x+17*y+31*z)*np.sin(56*y-18*z) +
+            .29*np.sin(114*z-97*x+28*y) + .20*np.cos(244*y+137*x+81*z) +
+            .20*np.sin(384*x+496*y-315*z))
+
+
+fleck = wear(cloth['position'])
+cloth['color'] *= (1+.39*fleck)[:,None]
+rub = shirt*arm*np.exp(-((y-1.075)/.080)**2)+.55*cuffs
+cloth['color'] += ((.22+.15*fleck)*rub)[:,None]*pigment('b2a381')
+cloth['color'] *= (1-.46*np.exp(-((y-.962)/.055)**2)*(hem | shirt))[:,None]
+soil = (hem*smooth(drop+.13*fleck,.57,1) + wraps*(1-smooth(y+.08*fleck,.15,.39))
+        + trousers*.72*np.exp(-((y-.476+.046*fleck)/.067)**2)*smooth(z,.01,.05))
+soil = np.clip(soil*(.59+.42*fleck),0,.85)[:,None]
+cloth['color'] = cloth['color']*(1-soil)+soil*pigment('59422c')*(1+.45*fleck[:,None])
 
 # Fit a second layer of worn hide across the shoulders. Follow the sleeve
 # weights as the arms swing. The narrow V exposes the linen at the collar.
@@ -163,7 +184,7 @@ def yoke(data):
     def opening(v):
         x,y,z = v[:3]
         neck = 1.212+3.4*abs(x)+max(0,.04-z)*4
-        seam = 1.224 + .15*abs(x) - .032*smooth(z,-.04,.08)
+        seam = 1.224 + .15*abs(x) - .032*smooth(z,-.04,.08) + .004*sin(59*x+16*z)
         return min(.23*(neck-y), y-seam, .205-abs(x))
 
     def emit(v, binding=False):
@@ -173,9 +194,9 @@ def yoke(data):
         joints = weights.argsort()[::-1][:4]
         nz = weights[joints]
         depth = .0035 if edge else .003
-        dye = pigment('5b3d29')*(.42 if edge else .97+.16*sin(80*x+96*z))
+        dye = pigment('594634')*(.33 if edge else .92+.2*sin(80*x+96*z)+.22*cos(176*y+82*x))
         if binding:
-            depth, dye = .0048, pigment('946641')
+            depth, dye = .0048, pigment('4b3524')
         vertices.append((v[:3]+v[3:6]*depth, v[3:6], v[6:8], dye,joints,nz/nz.sum()))
         return len(vertices)-1
 
@@ -202,7 +223,7 @@ def yoke(data):
             for j in range(2,len(ids)):
                 faces.append([ids[0],ids[j-1],ids[j]])
     linen = shirt & (y > 1.2) & (abs(x) < .05) & (z > .04)
-    data['color'][linen] = pigment('85785d')*np.clip(tone[linen,None]/.25,.24,1.15)
+    data['color'][linen] = pigment('948064')*np.clip(tone[linen,None]/.25,.24,1.15)
     layer = dict(zip(['position','normal','uv','color','skinIndex','skinWeight'],map(np.array,zip(*vertices))))
     # Smooth adjacent panels together while preserving UV and skin splits.
     _, unique, remap = np.unique(np.round(np.hstack(tuple(layer.values())),6),axis=0,return_index=True,return_inverse=True)
@@ -244,6 +265,59 @@ bindings(-1,4)
 bindings(1,7)
 yoke(cloth)
 
+# Fit scraps to the existing panels. Transfer their weights from the
+# triangles underneath so each stitch follows the knee or hem as it bends.
+def repair(mask, centre, size, angle, side, dye):
+    faces = cloth['index']
+    faces = faces[np.isin(faces[:,0], np.flatnonzero(mask))]
+    surface = BVHTree.FromPolygons(cloth['position'].tolist(), faces.tolist(), all_triangles=True)
+    verts, colors, joints, weights, triangles = [], [], [], [], []
+
+    def point(u, v, raised, color):
+        a = (u-.5)*size[0] + .0018*sin(v*15+u*4)
+        b = (v-.5)*size[1] + .0015*sin(u*13-v*3)
+        x = centre[0] + a*cos(angle)-b*sin(angle)
+        y = centre[1] + b*cos(angle)+a*sin(angle)
+        hit, normal, face, _ = surface.ray_cast(Vector((x,y,side*.3)),Vector((0,0,-side)))
+        ids = faces[face]
+        corners = cloth['position'][ids]
+        basis = np.column_stack([corners[:,:2],np.ones(3)]).T
+        share = np.linalg.solve(basis,[x,y,1])
+        influence = np.zeros(len(header['joints']))
+        np.add.at(influence,cloth['skinIndex'][ids],share[:,None]*cloth['skinWeight'][ids])
+        idx = influence.argsort()[::-1][:4]
+        w = influence[idx].clip(0)
+        joints.append(idx)
+        weights.append(w/w.sum())
+        verts.append(tuple(hit+normal*raised))
+        colors.append(color)
+        return len(verts)-1
+
+    def quad(a,b,c,d):
+        for tri in ((a,b,c),(a,c,d)):
+            triangles.append(tri if side>0 else tri[::-1])
+
+    n = 14
+    for j in range(n+1):
+        for k in range(n+1):
+            edge = min(j,k,n-j,n-k)
+            tint = (.56 if not edge else 1)+.12*sin(3*k+1.8*j)
+            q = point(k/n,j/n,.0026 if edge else .0015,pigment(dye)*tint)
+            if j and k:
+                quad(q-n-2,q-n-1,q,q-1)
+    for k in range(8):
+        u = (k+.42)/8
+        for v in (.052,.948):
+            for a,b,w,h in [(u,v,.012,.041),(v,u,.041,.012)]:
+                quad(*[point(a+dx,b+dy,.0037,pigment('b19a71'))
+                       for dx,dy in [(-w,-h),(w,-h),(w,h),(-w,h)]])
+    append(cloth,dict(position=np.array(verts),normal=np.zeros_like(verts),index=np.array(triangles),
+        color=np.array(colors),uv=np.array(verts)[:,:2],skinIndex=np.array(joints),skinWeight=np.array(weights)))
+
+
+repair(trousers,(-.102,.493),(.078,.092),-.14,1,'71634f')
+repair(hem,(.076,.815),(.074,.065),.16,-1,'665a45')
+
 rig = make_rig(header)
 textures = dict(body='skin.jpg', hair='hair.png', eyes='eye.png', lashes='lash.png', brows='brow.png')
 
@@ -253,7 +327,7 @@ def material(name):
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     shader = nodes.get('Principled BSDF')
-    shader.inputs['Roughness'].default_value = .84 if name == 'clothes' else .56
+    shader.inputs['Roughness'].default_value = .84 if name == 'clothes' else .74 if name == 'leather' else .56
     if name in ('clothes','leather'):
         noise = nodes.new('ShaderNodeTexNoise')
         noise.location = (-740,-400)
@@ -358,7 +432,7 @@ def belt_shape(h, r, a):
 
 def belt_dye(x,y,z):
     edge = abs(y-belt_y-.004*sin(np.arctan2(x,z-.029)-.3))
-    return pigment('59351f')*(.96+.12*cos(198*x+45*z)+.36*smooth(edge,.016,.022))
+    return pigment('473123')*(.96+.12*cos(198*x+45*z)+.36*smooth(edge,.016,.022))
 
 
 loft('Hide belt',[(.021,.921),(.023,.986),(.020,1),(.015,1.005),
@@ -382,12 +456,12 @@ def fitting(name, x, y, z, width, height, depth, color, angle=0):
     hardware(obj, lambda x,y,z:pigment(color), leather, place)
 
 
-iron = '9b8d72'
+iron = '625b4d'
 for side in (-1,1):
     fitting('Frame',side*.029,-.001,.158,.007,.054,.009,iron)
     fitting('Frame',0,side*.024-.001,.158,.059,.007,.009,iron)
 fitting('Tongue',.010,-.001,.161,.049,.005,.006,iron)
-fitting('Keeper',.060,0,.148,.017,.053,.012,'77482c',.32)
+fitting('Keeper',.060,0,.148,.017,.053,.012,'59351f',.32)
 for x in (-.052,-.067,-.082):
     fitting('Hole',x,-.003,.029+.125*np.sqrt(1-(x/.157)**2),.004,.004,.002,'241612',x*5)
 # A flat tool case kept close to the back of the hip, clear of his arm.
@@ -395,10 +469,16 @@ angle = -2.43
 for name, h, r, width, height, depth, dye in [
         ('Loop',-.016,.157,.051,.074,.017,'603e27'),
         ('Case',-.077,.171,.102,.097,.029,'482c1d'),
-        ('Flap',-.057,.184,.105,.052,.014,'784b2d'),
+        ('Flap',-.057,.184,.105,.052,.014,'5e412c'),
         ('Tab',-.084,.193,.019,.041,.007,'59331f'),
         ('Stud',-.094,.197,.008,.008,.005,iron)]:
     fitting(name,r*sin(angle),h,.029+r*cos(angle),width,height,depth,dye,angle)
+
+# The boots pick up earth in the creases. The hide is roughened by use.
+scuff = wear(leather['position'])
+leather['color'] *= (1+.38*scuff[:,None])
+mud = (.7*(1-smooth(leather['position'][:,1]+.04*scuff,.02,.116)))[:,None]
+leather['color'] = (1-mud)*leather['color']+mud*pigment('624c35')*(1+.62*scuff[:,None])
 
 # Bind the cut edges of the neck opening to the chest.
 front = BVHTree.FromPolygons(cloth['position'].tolist(), cloth['index'].tolist(),all_triangles=True)
@@ -514,7 +594,7 @@ def studio():
     mat.diffuse_color = (.15,.181,.19,1)
     floor.data.materials.append(mat)
     floor.hide_set(True)
-    for frame, name in [(1,'Contact'),(4,'Load'),(9,'Pass'),(13,'Rise'),(17,'Contact'),(20,'Load'),(25,'Pass'),(29,'Rise')]:
+    for frame, name in [(1,'Contact'),(4,'Load'),(9,'Pass'),(13,'Rise'),(18,'Contact'),(21,'Load'),(26,'Pass'),(30,'Rise')]:
         scene.timeline_markers.new(name,frame=frame)
     for screen in bpy.data.screens:
         for area in screen.areas:

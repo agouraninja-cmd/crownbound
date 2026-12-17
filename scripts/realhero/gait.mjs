@@ -51,6 +51,8 @@ try {
       let top = 0;
       const walk = p.mesh.real && gait === 'walk';
       let left = 0, right = 0, straight = Infinity, bent = 0;
+      const chest = [], elbow = [];
+      let lastKnee, kneeStep = 0;
       const point = new (p.mesh.group.position.constructor)();
       const clearance = (leg, z) => {
         leg.foot.localToWorld(point.set(0, -0.07, z));
@@ -66,6 +68,10 @@ try {
         }
         if (walk) {
           const shift = p.mesh.roller.position.x, knee = p.mesh.legs[0].shin.rotation.x;
+          chest.push(p.mesh.chest.rotation.x);
+          elbow.push(p.mesh.arms[0].fore.rotation.x);
+          if (lastKnee !== undefined) kneeStep = Math.max(kneeStep, Math.abs(knee - lastKnee));
+          lastKnee = knee;
           left = Math.min(left, shift);
           right = Math.max(right, shift);
           straight = Math.min(straight, knee);
@@ -79,6 +85,9 @@ try {
       if (walk && (p.crouching || speed > 1.8 || rate > 2.3)) throw Error('Expected an upright walk');
       if (walk && (left > -.025 || right < .025)) throw Error(`Missing weight transfer (${left}, ${right})`);
       if (walk && (straight > .35 || bent < .8)) throw Error(`Unexpected walking knee range (${straight}, ${bent})`);
+      const range = a => Math.max(...a) - Math.min(...a);
+      if (walk && (range(chest) < .025 || range(elbow) < .18)) throw Error('Rigid walking torso or elbow');
+      if (walk && kneeStep > .14) throw Error(`Walking knee snapped by ${kneeStep} radians in one frame`);
       if (p.mesh.real && gait === 'run' && speed < 3) throw Error('R did not switch to jogging');
       const cycle = 2 / rate; // seconds a stride (both feet)
       const frames = [];
