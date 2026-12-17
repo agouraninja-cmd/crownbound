@@ -7,7 +7,7 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 
-const site = 'https://agouraninja-cmd.github.io/crownbound/';
+export const site = 'https://agouraninja-cmd.github.io/crownbound/';
 const address = '127.0.0.1:48260';
 const cacheName = '.crownbound-updates';
 const types = {
