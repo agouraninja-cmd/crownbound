@@ -1,9 +1,11 @@
+import { renderDailyJournal, calendarViews } from '../journal/dailyJournal.js';
 import { isLockedDeed, protectLockedDeed, updateJournalHint } from './deedJournal.js';
 import { looksHtml, bindLooks } from './looks.js';
 import {
   weaponHungUp,
   hangUpWeapon,
   getState,
+  save,
   postDaily,
   completeDaily,
   removeWeekly,
@@ -79,18 +81,19 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 let settingsAt = -1e9; // when the settings last opened (performance.now())
 // The journal (2026-12-12, the owner: "Instead of the task board in settings and in the game
 // make it a journal that you open pressing e you have the sleep tracker in there also along with
-// the addiction thing"): one panel of three pages — Deeds (what was the Quest Board: the calendar,
-// what was left undone, the bounty, the campaign, the Epic), Sleep (journal.js) and The Vow
+// the addiction thing"): one panel of four pages — Deeds (what was the Quest Board: the calendar,
+// what was left undone, the bounty, the campaign, the Epic), Daily Journal, Sleep (journal.js) and The Vow
 // (vow.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
 // their page. Since the same evening (the owner: "Never mind just move that to settings with the
 // escape button it will be labeled in one of the tabs as journal") it is no longer carried on keys
 // of its own (J, or E with nothing near, are gone): it is the third tab of the Esc panel —
 // Settings · Character · Journal. The journal panel is drawn full screen in the settings' place
-// with the same row of tabs over its own three (showEscTab), so going from tab to tab is going from
+// with the same row of tabs over its own four (showEscTab), so going from tab to tab is going from
 // panel to panel, without the panels' easing in. The hovel's board and its candle, the rest card
 // and the sleep question still open it straight on their page.
 const JOURNAL_PAGES = [
   ['deeds', 'Deeds'],
+  ['diary', 'Daily Journal'],
   ['sleep', 'Sleep'],
   ['vow', 'The Vow'],
 ];
@@ -247,7 +250,7 @@ const DAY_MIN = 24 * 60;
 const DEFAULT_MINS = CONFIG.rewards.daily.minutes;
 const BLANK_DRAFT = (mins = DEFAULT_MINS) => ({ text: '', where: '', virtues: [], mins, also: [] });
 let calDay = null; // the day shown (null = today)
-let calView = 'day'; // 'day' (one day's hours) or 'week' (the seven days side by side)
+let calView = 'day'; // day, week or read-only history
 let calAlso = []; // the other days an open deed is to be copied onto (its editor's chips)
 let calAdd = null; // the minute (from midnight) a new deed's form is set at (on calDay), or null
 let calDraft = BLANK_DRAFT(); // that form's words so far, its length, and any virtue ticked
@@ -579,9 +582,7 @@ function calendarBlock(sub) {
     })
     .join('');
   const legend = VIRTUE_ORDER.map((k) => `<span class="v-${k}">${STAT_NAMES[k]}</span>`).join('');
-  const views = `<span class="cal-views">${['day', 'week']
-    .map((v) => `<button class="cal-view${calView === v ? ' chosen' : ''}" data-cal-view="${v}" aria-pressed="${calView === v}">${v === 'day' ? 'Day' : 'Week'}</button>`)
-    .join('')}</span>`;
+  const views = calendarViews(calView);
   if (calView === 'week')
     return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}" data-cal-mode="week">
@@ -1215,6 +1216,18 @@ function bindUnfinished() {
 }
 
 function renderBoard() {
+  if (calView === 'history') {
+    return renderDailyJournal(journalBody, {
+      state: getState(), today: todayStr(), history: true, spanLabel,
+      openEntry: day => showJournalPage('diary', day),
+      switchView(view) {
+        if (view === 'history') return;
+        calView = view;
+        calDay = null;
+        renderBoard();
+      },
+    });
+  }
   const s = getState();
   const epic = s.quests.epic;
   const r = CONFIG.rewards;
@@ -1747,6 +1760,7 @@ function renderChest() {
 // what a journal page holds while it is shown (a form half filled, a deed open), let go
 // as he turns to another page or shuts the journal
 function resetPages() {
+  if (calView === 'history') calView = 'day';
   pickFor = null;
   picked = [];
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
@@ -1809,7 +1823,7 @@ export function openJournalPage() {
 }
 
 // draw the journal's page: its tab chosen, its body, its hint
-function renderJournal() {
+function renderJournal(date) {
   for (const b of journalTabs.querySelectorAll('[data-journal-page]')) {
     const on = b.dataset.journalPage === journalPage;
     b.classList.toggle('chosen', on);
@@ -1817,20 +1831,21 @@ function renderJournal() {
   }
   updateJournalHint();
   journalPanel.scrollTop = 0;
-  if (journalPage === 'sleep') renderSleep(journalBody);
+  if (journalPage === 'diary') renderDailyJournal(journalBody, { state: getState(), today: todayStr(), save, date });
+  else if (journalPage === 'sleep') renderSleep(journalBody);
   else if (journalPage === 'vow') renderVow(journalBody);
   else renderBoard();
 }
 
 // another page of the journal, while it is open
-export function showJournalPage(page) {
+export function showJournalPage(page, date) {
   if (open !== 'journal' || (!PAGE_OF[page] && !JOURNAL_PAGES.some(([id]) => id === page))) return;
   const to = PAGE_OF[page] ?? page;
   if (to === journalPage) return;
   resetPages();
   journalPage = to;
   sfx.page();
-  renderJournal();
+  renderJournal(date);
 }
 
 export function openPanel(id, opts) {

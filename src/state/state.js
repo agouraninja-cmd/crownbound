@@ -1,3 +1,4 @@
+import { archiveCalendar, backupText, vetJournal } from '../journal/journalHistory.js';
 import { REAL_HERO } from '../player/heroLook.js';
 import { CONFIG, rankForTotalLevels, masterWho, masterOfPath, pathOfMaster } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
@@ -49,13 +50,9 @@ export function save() {
 
 // ---------- backup (the Scribe) ----------
 
-// The save as text. The vow (state.vow) is left out unless asked for: a copy
-// downloaded and kept or passed around should not carry it unless he chooses
-// (the Tome's Scribe asks). The dev mirror — a file on his own disk — keeps it.
-export function exportSave({ vow = false } = {}) {
-  if (vow || !state.vow) return JSON.stringify(state, null, 2);
-  const { vow: _left, ...rest } = state;
-  return JSON.stringify(rest, null, 2);
+// Personal entries and the vow travel in a downloaded copy only by request.
+export function exportSave(options) {
+  return backupText(state, options);
 }
 
 function parseSave(text) {
@@ -80,6 +77,7 @@ export function importSave(text) {
   if (!parsed) return false;
   // a copy made without the vow (the Scribe's default) leaves the vow he has where it is
   if (!parsed.vow && state?.vow) parsed.vow = state.vow;
+  if (!parsed.journalEntries && state?.journalEntries) parsed.journalEntries = state.journalEntries;
   const current = localStorage.getItem(SAVE_KEY);
   if (current) localStorage.setItem(SAVE_KEY + '_prev', current);
   localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
@@ -130,6 +128,7 @@ function defaultState(now = new Date()) {
 
 // future save versions translate old shapes here
 function migrate(s) {
+  vetJournal(s);
   if (s.saveVersion === 1) {
     s.quests.monthly = { text: '', completed: false, monthStart: monthStartStr() };
     s.saveVersion = 2;
@@ -1068,6 +1067,7 @@ export const MISS_REASONS = {
 // was set ahead for the new day. A day set ahead that went by unopened was
 // never done either: its deeds wait too. Returns how many were newly left waiting.
 function turnDailyList(today) {
+  archiveCalendar(state, today, deedTime);
   const old = state.quests.daily;
   const waiting = state.quests.unfinished ?? [];
   let left = 0;

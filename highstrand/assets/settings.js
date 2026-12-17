@@ -127,6 +127,8 @@ function savesPage(game) {
     <section class="cb-group">
       <h3>Back up your save</h3>
       <p>Download a copy of your progress before switching browsers or clearing your data.</p>
+      ${game.hasEntries ? `<label class="cb-vow"><input type="checkbox" data-export-journal>Include my daily journal entries in the backup</label>
+        <p class="cb-help">Restoring a copy without entries keeps your current journal.</p>` : ""}
       ${game.hasVow ? `<label class="cb-vow"><input type="checkbox" data-export-vow>Include my vow in the backup</label>
         <p class="cb-help">Your vow stays private by default. Restoring a copy without it keeps your current vow.</p>` : ""}
       <div class="cb-actions">
@@ -247,7 +249,7 @@ function bindSaves(page, game) {
   const picker = find("[data-import-pick]");
   let pending = null;
   find("[data-export]").onclick = () => {
-    const copy = game.exportSave({ vow: find("[data-export-vow]")?.checked ?? false });
+    const copy = game.exportSave({ journal: find("[data-export-journal]")?.checked, vow: find("[data-export-vow]")?.checked ?? false });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([copy], { type: "application/json" }));
     link.download = `crownbound-save-${game.saveDate()}.json`;

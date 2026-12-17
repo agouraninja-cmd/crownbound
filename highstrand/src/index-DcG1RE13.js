@@ -1,3 +1,5 @@
+import { archiveCalendar, backupText, vetJournal } from "./journalHistory.js";
+import { renderDailyJournal, calendarViews } from "./dailyJournal.js";
 import { loadWardrobe, dress, fitAccessories, restingFace, tradesman } from "./wardrobe.js";
 import { saves, mainSave, accountInfo } from "./account.js";
 import { createLivestock } from "./livestock.js";
@@ -33583,10 +33585,8 @@ let R_ = !1;
 function Xt() {
   R_ || saves.setItem(qm, JSON.stringify(he));
 }
-function O_({ vow: e = !1 } = {}) {
-  if (e || !he.vow) return JSON.stringify(he, null, 2);
-  const { vow: t, ...o } = he;
-  return JSON.stringify(o, null, 2);
+function O_(options) {
+  return backupText(he, options);
 }
 function ND(e) {
   try {
@@ -33602,6 +33602,7 @@ function D4(e) {
   const t = ND(e);
   if (!t) return !1;
   !t.vow && he != null && he.vow && (t.vow = he.vow);
+  if (!t.journalEntries && he?.journalEntries) t.journalEntries = he.journalEntries;
   const o = saves.getItem(qm);
   if (o && !accountInfo) localStorage.setItem(qm + "_prev", o);
   saves.setItem(qm, JSON.stringify(t));
@@ -33698,6 +33699,7 @@ function yne(e) {
       xp: Number.isFinite(s.xp) && s.xp >= 0 ? s.xp : 0,
     };
   }
+  vetJournal(e);
   (Array.isArray((n = e.quests.daily) == null ? void 0 : n.deeds) || (e.quests.daily = { date: $t(), deeds: [] }),
     e.farm || (e.farm = { stage: 0, done: [], workedOn: null }),
     e.farm.part || (e.farm.part = {}),
@@ -34232,6 +34234,7 @@ function ej(e, t) {
 }
 const Xy = { big: "Too big", forgot: "Forgot", time: "No time", want: "Didn’t want to" };
 function K_(e) {
+  archiveCalendar(he, e, Tr);
   const t = he.quests.daily,
     o = he.quests.unfinished ?? [];
   let n = 0;
@@ -46482,6 +46485,7 @@ function renderPauseTab(tab) {
     emotions: hearEmotions,
     stopSample: () => Cg("sample"),
     hasVow: Yd(),
+    hasEntries: !!Object.keys(yo().journalEntries ?? {}).length,
     exportSave: O_,
     saveDate: $t,
     validSave: HD,
@@ -50308,6 +50312,7 @@ let vy,
   WH = -1e9;
 const N$ = [
     ["deeds", "Deeds"],
+    ["diary", "Daily Journal"],
     ["sleep", "Sleep"],
     ["vow", "The Vow"],
   ],
@@ -50718,7 +50723,7 @@ function Tce(e) {
       })
       .join(""),
     r = ZH.map((S) => `<span class="v-${S}">${Eo[S]}</span>`).join(""),
-    c = `<span class="cal-views">${["day", "week"].map((S) => `<button class="cal-view${_y === S ? " chosen" : ""}" data-cal-view="${S}" aria-pressed="${_y === S}">${S === "day" ? "Day" : "Week"}</button>`).join("")}</span>`;
+    c = calendarViews(_y);
   if (_y === "week")
     return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${t}" data-cal-mode="week">
@@ -51264,6 +51269,18 @@ function Pce() {
   }
 }
 function Qo() {
+  if (_y === "history") {
+    return renderDailyJournal(cr, {
+      state: yo(), today: $t(), history: true, spanLabel: tl,
+      openEntry: day => Nce("diary", day),
+      switchView(view) {
+        if (view === "history") return;
+        _y = view;
+        iu = null;
+        Qo();
+      },
+    });
+  }
   const e = yo(),
     t = e.quests.epic,
     o = G.rewards,
@@ -51668,6 +51685,7 @@ function uz() {
     }));
 }
 function s4() {
+  if (_y === "history") _y = "day";
   ((sp = null),
     (xi = []),
     (Fw += 1),
@@ -51714,19 +51732,20 @@ function F$() {
 function Cce() {
   return Vr === "journal" ? Lc : null;
 }
-function dY() {
+function dY(date) {
   for (const t of C3.querySelectorAll("[data-journal-page]")) {
     const o = t.dataset.journalPage === Lc;
     (t.classList.toggle("chosen", o), t.setAttribute("aria-selected", o ? "true" : "false"));
   }
   (updateJournalHint(),
     (a1.scrollTop = 0),
+    Lc === "diary" ? renderDailyJournal(cr, { state: yo(), today: $t(), save: Xt, date }) :
     Lc === "sleep" ? OH(cr) : Lc === "vow" ? P$(cr) : Qo());
 }
-function Nce(e) {
+function Nce(e, date) {
   if (Vr !== "journal" || (!e4[e] && !N$.some(([o]) => o === e))) return;
   const t = e4[e] ?? e;
-  t !== Lc && (s4(), (Lc = t), po.page(), dY());
+  t !== Lc && (s4(), (Lc = t), po.page(), dY(date));
 }
 function V0(e, t) {
   if ((e4[e] && ((t = { ...t, page: e4[e] }), (e = "journal")), e === "journal")) {

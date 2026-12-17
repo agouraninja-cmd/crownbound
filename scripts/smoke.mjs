@@ -2780,7 +2780,7 @@ try {
     want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && fromJ.settingsHidden && !fromJ.enabled, `the Journal tab opened ${JSON.stringify(fromJ)}`);
     want(fromJ.title === 'Journal' && fromJ.top === 'settings:Settings,character:Character,journal:Journal*' && fromJ.resume, `the journal's row of tabs ${JSON.stringify(fromJ)}`);
     want(fromJ.still && fromJ.full, `the journal is not drawn in the settings' place (still ${fromJ.still}, full ${fromJ.full})`);
-    want(fromJ.tabs === 'deeds:Deeds*,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
+    want(fromJ.tabs === 'deeds:Deeds*,diary:Daily Journal,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
     want(fromJ.weekly && fromJ.monthly && fromJ.calendar, 'the journal\'s Deeds page is not the full board');
     want(/Esc to return to the game/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
     want(Math.hypot(fromJ.x - stood.x, fromJ.z - stood.z) < 0.05, 'opening the journal moved him');
@@ -8395,7 +8395,7 @@ try {
   } else if (scenario === 'journal') {
     // The journal (2026-12-12): the Quest Board's post and the settings' button are
     // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of
-    // it, since the same evening); three pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
+    // it, since the same evening); four pages — Deeds (the board as it was), Daily Journal, Sleep, The Vow — and the ledger on the wall
     // and the candle open its Sleep and Vow pages. On the Sleep page a plan is written
     // (in bed by, up by); once a night's planned waking has passed, the next time the
     // game is open the journal opens itself there and asks whether it was kept — in
@@ -8437,7 +8437,7 @@ try {
       enabled: window.__game.player.isEnabled(),
     }));
     console.log('the journal:', JSON.stringify(first));
-    want(first.title === 'Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
+    want(first.title === 'Journal' && first.tabs === 'deeds*,diary,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
     want(first.calendar && first.weekly && !first.enabled, 'the Deeds page is not the board (or the keys were left his)');
     await setDeed('Journal run', { hour: 7, where: 'the park' });
     want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]?.text)) === 'Journal run', 'a deed set in the journal was not kept');

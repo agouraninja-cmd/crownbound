@@ -13,7 +13,7 @@
 // panel's third tab, Journal (the owner: "just move that to settings with the escape
 // button it will be labeled in one of the tabs as journal"): it is the journal panel
 // itself (panels.js), shown in the settings' place with the same row of tabs.
-import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
+import { getState, exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { heroLookId, setHeroLook, HERO_OUTFITS, heroOutfitId, setHeroOutfit } from '../player/heroLook.js';
 import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoicesOn, voiceVolume, setVoiceVolume, voicesMoveOn, setVoicesMoveOn } from '../state/prefs.js';
@@ -149,6 +149,8 @@ function draw() {
     <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>
       <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
+      ${!pendingImport && Object.keys(getState().journalEntries ?? {}).length
+        ? '<label class="scribe-vow"><input type="checkbox" data-export-journal /> Include daily journal entries in the copy</label>' : ''}
       ${
         getVow() && !pendingImport
           ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
@@ -297,7 +299,7 @@ function bind() {
   body.querySelector('[data-voice-sample]')?.addEventListener('click', () => sampleVoices(SAMPLE));
 
   body.querySelector('[data-export]')?.addEventListener('click', () => {
-    const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });
+    const blob = new Blob([exportSave({ vow: copyVow, journal: body.querySelector('[data-export-journal]')?.checked })], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `crownbound-save-${todayStr()}.json`;

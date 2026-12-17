@@ -9,6 +9,7 @@ const paths = {
     "M10 2h4l.7 2.7 2.2 1.2 2.7-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.7-.7-2.2 1.2L14 22h-4l-.7-2.7-2.2-1.2-2.7.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.7.7 2.2-1.2Z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Z",
   character: "M16 7a4.4 4.4 0 1 1-8.8 0 4.4 4.4 0 1 1 8.8 0Z M3 21v-2c0-3.5 4.2-5.5 8.6-5.5s8.6 2 8.6 5.5v2Z",
   journal: "M12 6Q8 3 2 4v15q5-1 10 2 4-3 10-2V4Q16 3 12 6v15M5 8l4 1M5 12l4 1M15 9l4-1M15 13l4-1",
+  diary: "M3 21l5-1L21 7a2.8 2.8 0 0 0-4-4L4 16l-1 5Zm11-15 4 4M4 16l4 4m4 1h9",
   deeds:
     "M6 5c0-3 4-3 4 0v1H5m3-3h11a2 2 0 0 1 2 2v12h-5M6 6v13a2 2 0 1 1-4 0v-2h14v2a2 2 0 0 1-2 2H4M10 11l2 2 5-5",
   sleep: "M19 16A9 9 0 0 1 8 4a9.2 9.2 0 1 0 12 11.5Zm-2-14v5m-2.5-2.5h5M21 9v3m-1.5-1.5h3",
@@ -241,7 +242,14 @@ function enhance() {
   if (page !== "deeds") previousEditor = false;
   body.setAttribute("aria-labelledby", active.id);
   for (const tab of tabs.children) tab.tabIndex = tab === active ? 0 : -1;
-  if (page === "deeds") deeds();
+  const book = body.querySelector("[data-day-book]");
+  if (book) {
+    body.classList.remove("j-week");
+    const row = heading(book, page === "diary" ? "feather" : "daily");
+    if (book.querySelector(".cal-views")) row.append(book.querySelector(".cal-views"));
+    heading(body.querySelector(".book-index"), "journal");
+    previousEditor = false;
+  } else if (page === "deeds") deeds();
   if (page === "sleep") sleep();
   if (page === "vow") {
     vow();
