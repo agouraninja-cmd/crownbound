@@ -13,7 +13,7 @@ export {
   a6 as WebGLRenderer, a4 as MeshStandardMaterial, a3 as MeshPhysicalMaterial,
   r as ShaderMaterial, Z as OctahedronGeometry, X as CircleGeometry,
   W as LatheGeometry, a1 as MathUtils, N as BackSide, as as Object3D,
-  a5 as RepeatWrapping, K as Path, t as Shape, u as ExtrudeGeometry,
+  a2 as TextureLoader, a5 as RepeatWrapping, K as Path, t as Shape, u as ExtrudeGeometry,
   ag as ShapeGeometry, ar as MeshPhongMaterial, w as PointLight,
   n as PointsMaterial, m as Points, aq as InstancedMesh, aa as RingGeometry,
   J as Sphere, L as Line3, P as Plane, T as Triangle, aw as Box3,
