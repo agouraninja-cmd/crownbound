@@ -333,11 +333,21 @@ function writtenDown(list) {
   });
 }
 
+// The marks are drawn over everything (no depth test), in three's LATE list (transparent, at full opacity: the
+// same colors): the sky's dome is painted after every opaque thing, where nothing else stands (sky.js), and a mark
+// drawn with the opaque things, writing no depth, was painted over wherever it crossed bare sky (RULINGS R47). Their
+// renderOrder puts them right after the sky (−10, −9) and before every other transparent thing, the colliders, then
+// the spots, then the rooms, then the eye's boxes (depth-tested) — the order they were drawn in among the opaque
+// things, so the picture is the same (three sorts a late list by renderOrder first, then by depth, which would
+// otherwise mix the kinds).
 function drawMarks(scene, { colliders, spots, rooms, boxes, floorAt, roomFloor }) {
   const lift = 0.06;
+  const ORDER = { 0xff3df0: -8, 0x3dffe1: -7, 0xffe23d: -6 }; // colliders, spots, rooms
   const loop = (pts, color, y) => {
     const g = new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x, (y ?? floorAt(x, z)) + lift, z)));
-    scene.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, depthTest: false })));
+    const line = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }));
+    line.renderOrder = ORDER[color] ?? -6;
+    scene.add(line);
   };
   const circle = (x, z, r, color, y) => loop(Array.from({ length: 28 }, (_, i) => [x + Math.cos((i / 28) * 6.283) * r, z + Math.sin((i / 28) * 6.283) * r]), color, y);
   for (const k of colliders) {
@@ -350,6 +360,8 @@ function drawMarks(scene, { colliders, spots, rooms, boxes, floorAt, roomFloor }
   for (const r of rooms) loop([[r.minX, r.minZ], [r.maxX, r.minZ], [r.maxX, r.maxZ], [r.minX, r.maxZ]], 0xffe23d, roomFloor(r));
   for (const b of boxes) {
     const helper = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(b.minX, b.minY, b.minZ), new THREE.Vector3(b.maxX, b.maxY, b.maxZ)), 0xff9a2a);
+    helper.material.transparent = true; // (depth-tested as before, drawn after the marks as before: over them)
+    helper.renderOrder = -5;
     scene.add(helper);
   }
 }

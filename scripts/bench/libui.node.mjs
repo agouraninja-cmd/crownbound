@@ -325,7 +325,7 @@ ok('…and an empty one leaves the save', S.pathTicks('professor').length === 0 
 S.dropMinor();
 S.leavePhd();
 ok('dropMinor and leavePhd', !S.school().minor && !S.school().phd);
-ok('the save keeps its version (optional fields only)', JSON.parse(store.get('crownbound_save')).saveVersion === 14);
+ok('the save keeps its version (optional fields only)', JSON.parse(store.get('crownbound_save')).saveVersion === 15); // 15 since The Five Virtues (6bb20f8)
 // the librarian, for a book kept on another peak
 S.setMajor('spanish');
 const far = await L.readNext({ done: [], book: S.school() });

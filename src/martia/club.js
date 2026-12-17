@@ -858,10 +858,17 @@ export function createClub(ctx) {
 
   // the six pips (where there is a document). As wide as what it holds (width: max-content): a box fixed at left 50%
   // is otherwise held to half the screen's width, and on a 390-wide phone "You ○○○" broke onto two lines (R46).
+  // At the top, between his bars (HP and stamina, to x 233) and the rank's column (its bar 150 wide at the right
+  // edge), wherever a window is wide enough for the card to pass between them (it is about 250 wide: from about 720).
+  // On a narrower screen it stands under his bars instead, at 100, below the HUD's top row (the bars on the left; the
+  // rank, its bar and the road to the next rank on the right, to y 95 with his name over them), and on the left, far
+  // from the coins and the streak (their boxes grow leftward with the count), so it covers no bar and none of the
+  // HUD down to a 360-wide phone (RULINGS R47).
   let pipsEl = null;
   const CSS = `.martia-club-pips{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;white-space:nowrap;background:var(--parchment);color:var(--ink);border:2px solid var(--parchment-edge);border-radius:6px;padding:6px 14px;font:16px 'IM Fell English',serif;z-index:30;display:flex;gap:18px;pointer-events:none}
 .martia-club-pips[hidden]{display:none}.martia-club-pips span{margin-right:6px}.martia-club-pips i{display:inline-block;width:11px;height:11px;margin:0 2px;border-radius:50%;border:1.5px solid var(--ink-faded);vertical-align:-1px}
-.martia-club-pips i.on{background:var(--wax);border-color:var(--wax)}`;
+.martia-club-pips i.on{background:var(--wax);border-color:var(--wax)}
+@media (max-width:760px){.martia-club-pips{top:100px;left:14px;transform:none}}`;
   const hasDocument = () => typeof document !== 'undefined' && document && typeof document.createElement === 'function' && !!document.body;
   function initStyle() {
     if (!hasDocument() || document.getElementById?.('martia-club-style')) return;
