@@ -115,8 +115,6 @@
 .cb-looks button > .cb-icon { width: 2rem; height: 2rem; stroke-width: 1.35; color: #79613a; }
 .cb-looks button.chosen > .cb-icon { color: var(--fir); }
 .cb-speed { grid-template-columns: repeat(3,minmax(0,1fr)); }
-.cb-outfits { grid-template-columns: repeat(auto-fit,minmax(10rem,1fr)); gap: .75rem; }
-.cb-outfits button { padding: .75rem; }
 .cb-apply {
   grid-column: 1 / -1;
   position: sticky;
@@ -176,7 +174,6 @@
 }
 @media (max-width: 48rem) {
   .cb-looks, #cb-voices .cb-options { grid-template-columns: 1fr; }
-  .cb-outfits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cb-options { gap: .6rem; }
   .cb-options button:not(.cb-scenes button) { padding: .7rem; }
   .cb-page .kv { grid-template-columns: 6.4rem 1fr; gap: .7rem; }
@@ -187,7 +184,6 @@
   .cb-scenes img { aspect-ratio: 1.8; }
   .cb-scenes .cb-choice-text { padding: .45rem; }
   .cb-scenes .cb-mark { top: .6rem; right: .6rem; }
-  .cb-outfits button { gap: .3rem; }
   .cb-apply > span { display: none; }
   .cb-apply { justify-content: space-between; padding: .5rem; }
   .cb-apply button, .cb-apply button.cb-solid { font-size: 1rem; padding: .6rem .8rem; }
