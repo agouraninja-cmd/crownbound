@@ -158,7 +158,8 @@ import {
 })();
 const fq = "modulepreload",
   mq = function (e, t) {
-    return new URL(e, t).href;
+    const path = new URL(e, t).href;
+    return e.endsWith(".js") && import.meta.resolve ? import.meta.resolve(path) : path;
   },
   OT = {},
   X = function (t, o, n) {
@@ -4182,8 +4183,8 @@ function TR() {
 function $X(e) {
   localStorage.setItem(_R, e ? "on" : "off");
 }
-const TX = 0.16,
-  EX = 0.24,
+const TX = 0.055,
+  EX = 0.11,
   IX = 1,
   AX = `
 vec3 gradeDisplay( vec3 c ) {
@@ -24905,7 +24906,7 @@ function cte(e, t, o = () => new Date(), n = {}) {
       crown: !0,
     }));
   wp() || ite(a, [...lt, ...ke.colliders, ...Ke.colliders, ...mt.colliders, ...Bt]);
-  dressBrackenley({ scene: e, terrain: a, scatter: r, flora: c, roadside: ke,
+  const scenery = dressBrackenley({ scene: e, terrain: a, scatter: r, flora: c, roadside: ke,
     masterwoods: mt, surfaceHeight: bd, withWind: Cc, hovel: u, buildings: [m.group, m.live, ...l] });
   const Et = rV({
     smokeAt: { x: b + I.smoke.x, y: an(b, _) + I.smoke.y, z: _ + I.smoke.z },
@@ -24953,6 +24954,7 @@ function cte(e, t, o = () => new Date(), n = {}) {
     colliders: i,
     interactables: _e,
     sky: s,
+    scenery,
     campfire: M,
     dummy: v,
     door: P,
@@ -25442,7 +25444,7 @@ function Tte() {
         ),
       ),
     o = async (n) => {
-      const s = await fetch(yI("hero-peasant." + n));
+      const s = await fetch(e.manager.resolveURL(yI("hero-peasant." + n)));
       if (!s.ok) throw new Error(`Could not load hero ${n} (${s.status})`);
       return n === "bin" ? s.arrayBuffer() : s.json();
     };
@@ -30113,8 +30115,8 @@ const q5 = -0.08,
 function uoe(e, t, o) {
   var He;
   let n = Math.PI,
-    s = 0.38,
-    a = 6,
+    s = 0.22,
+    a = 4.6,
     r = !1,
     c = !1,
     i = !1,
@@ -73521,11 +73523,19 @@ const mF = async () =>
     __vite__mapDeps([3, 4, 2, 5, 6, 7, 8, 9, 1, 10]),
     import.meta.url,
   ));
+async function waitForScenery(ready) {
+  let timer;
+  try {
+    await Promise.race([ready, new Promise(resolve => { timer = setTimeout(resolve, 8000); })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 async function bT() {
   if (Nl.commons) return Nl.commons;
   const e = document.createElement("div");
   ((e.className = "mountain-loading"), e.setAttribute("role", "status"));
-  const t = new URL("./highstrand/waterfall.png", document.baseURI);
+  const t = new URL(new UF().manager.resolveURL("./highstrand/waterfall.png"), document.baseURI);
   (e.style.setProperty("--falls", 'url("' + t.href + '")'),
     (e.innerHTML =
       "<span>Loading Highstrand University</span><small>Step into a glass capsule and press E to travel across the mountain.</small>"),
@@ -73564,6 +73574,7 @@ async function Gme() {
   } finally {
     s ? s.add(n) : o.scene.remove(n);
   }
+  await waitForScenery(o.scenery);
   return ((Nl.commons = o), o);
 }
 import { setCampusBag } from "./libraryItems.js";
@@ -73665,7 +73676,7 @@ function mg(e, t, o = null, n = null, position) {
     (U.hp = s),
     U.onHpChange(s, U.maxHp),
     so.snap(),
-    so.setView(U.facing + Math.PI, 0.3, t ? 4.6 : 6),
+    so.setView(U.facing + Math.PI, 0.18, 4.6),
     $f(t ? e : Kd(), h0, position),
     S8 == null || S8(o));
 }
@@ -74726,7 +74737,7 @@ if (Yl() || cu) {
     U.respawn(point.x, point.z, point.y);
     U.faceYaw(point.facing);
     so.snap();
-    so.setView(U.facing + Math.PI, 0.3, 6);
+    so.setView(U.facing + Math.PI, 0.22, 4.6);
   }
 } else $f("village");
 const checkpoint = trackPosition(U, he, () => !Sa && !Yl() && !Zc() && !R_, Xt);
@@ -75339,7 +75350,7 @@ function Spe(e) {
   ((hm = e > 1 / 45 ? hm + e : Math.max(0, hm - e * 2)),
     hm > 2 && s3 > 1 && ((s3 = Math.max(1, s3 - 0.25)), Qr.setPixelRatio(s3), (hm = 0)));
 }
-import { renderCampus } from "./campusLight.js";
+import { renderLandscape } from "./campusLight.js";
 function jF() {
   (L8++,
     (L8 === 12 || L8 === 90) &&
@@ -75357,9 +75368,14 @@ function jF() {
     o && Aoe(o.pos, o.edge),
     yoe(Math.min(e, $L), Jr),
     zt || Si.frame(Jr),
-    !(Hp === "character" && Mie()) && (zt?.id === "campus" && !wp() ? renderCampus(Qr, zt.scene, Jr, U.pos) : Qr.render(zt ? zt.scene : Gc, Jr)),
+    !(Hp === "character" && Mie()) && (!wp() && (!zt || zt.id === "campus")
+      ? renderLandscape(Qr, zt ? zt.scene : Gc, Jr, U.pos)
+      : Qr.render(zt ? zt.scene : Gc, Jr)),
     requestAnimationFrame(jF));
 }
+// Let the detailed landscape replace the placeholder batches before the
+// first frame. A slow connection can still play while the rest streams in.
+if (destination !== "campus") await waitForScenery(Ft.scenery);
 jF();
 export {
   Une as $,

@@ -18,7 +18,6 @@ for (const original of ['computer-BeEWj8hX.css', 'school-C4an8M_2.css', 'writer-
   await cp(out + matches[0], out + original);
 }
 await cp('highstrand/assets', out, { recursive: true });
-await cp('highstrand/index.html', 'dist/index.html');
 await cp('src/state/position.js', out + 'position.js');
 for (const file of ['walking.js', 'walkClip.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');

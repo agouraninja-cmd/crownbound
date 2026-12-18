@@ -15,6 +15,32 @@ async function collect(folder = '') {
   }
 }
 await collect();
+
+// Highstrand edits existing filenames, including modules with old Vite hashes.
+// Use the bytes we actually ship for each URL. Keep the paths unchanged for
+// existing Windows launchers, which route by pathname and verify the manifest.
+const imports = {}, scenery = {};
+const overlay = new Set([...await readdir('highstrand/src'), ...await readdir('highstrand/assets')]);
+const versioned = name => {
+  if (!files[name]) throw Error('Missing browser asset ' + name);
+  return './' + name + '?v=' + files[name].slice(0, 16);
+};
+for (const [name, hash] of Object.entries(files)) {
+  if (/^assets\/.*\.js$/.test(name) && (
+    !/-[\w-]{8}\.js$/.test(name) || overlay.has(name.slice('assets/'.length))
+  )) imports['./' + name] = versioned(name);
+  if (/^(bracken|highstrand|hero|folk)\/.*\.(bin|json|webp|png|jpg)$/.test(name))
+    scenery['./' + name] = hash.slice(0, 16);
+}
+const revision = process.env.RELEASE_COMMIT || checksum(JSON.stringify(files));
+if (!/^[a-f0-9]{7,64}$/.test(revision)) throw Error('Invalid release revision');
+const html = (await readFile('highstrand/index.html', 'utf8'))
+  .replace(/(src|href)="\.\/([^"]+\.(?:js|css))"/g, (_, attr, name) => attr + '="' + versioned(name) + '"')
+  .replace('<script type="importmap"></script>', '<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
+  .replace('id="scene-assets"></script>', 'id="scene-assets">' + JSON.stringify(scenery) + '</script>')
+  .replace('id="game-build"></span>', 'id="game-build">' + revision.slice(0, 7) + '</span>');
+await writeFile(join(out, 'index.html'), html);
+files['index.html'] = checksum(html);
 await copyFile(new URL('./play.mjs', import.meta.url), join(out, 'play.mjs'));
 for (const game of ['Crownbound', 'Highstrand']) {
   const lines = ['@echo off', 'cd /d "%~dp0"', 'node play.mjs --open' + (game === 'Highstrand' ? ' --campus' : ''), 'if errorlevel 1 pause', ''];

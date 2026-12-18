@@ -16,9 +16,13 @@ The realistic hero walks by default. Press **R** to toggle jogging and hold **Sh
 
 ## Desktop releases
 
-Chrome and Edge apps installed from [Crownbound](https://agouraninja-cmd.github.io/crownbound/) load the live game when reopened. For the portable Windows launcher, [download the current desktop ZIP](https://github.com/agouraninja-cmd/crownbound/archive/refs/heads/gh-pages.zip) and extract the whole folder. Use Node.js 18 or newer. Open **Play Crownbound.cmd** for the main world or **Play Highstrand.cmd** for campus. Keep the launcher running during play.
+Chrome and Edge apps installed from [Crownbound](https://agouraninja-cmd.github.io/crownbound/) check for the latest release when reopened. The opening screen shows the first seven characters of the published commit. If a previous version predates this check, press **Ctrl+Shift+R** once. Keep the same browser profile and site data to retain guest progress.
 
-Older downloads need this ZIP once. The new launcher checks for game updates each time it starts. It verifies changed files before activating them and falls back to the last complete build when offline. Use `node play.mjs --offline` to skip the check. Launcher code itself ships only with new downloads. To see an existing local guest save, use the same browser profile at `http://127.0.0.1:48260/` and select the same world.
+For contact shadows on the ground and around buildings, choose **Esc → Settings → Display → Rich** and apply the change. Supported graphics cards keep this effect through 4K. Classic lighting remains available for slower machines.
+
+For the portable Windows launcher, [download the current desktop ZIP](https://github.com/agouraninja-cmd/crownbound/archive/refs/heads/gh-pages.zip) and extract the whole folder. Use Node.js 18 or newer. Open **Play Crownbound.cmd** for the main world or **Play Highstrand.cmd** for campus. Keep the launcher running during play.
+
+Older downloads need this ZIP once. The new launcher checks for game updates each time it starts. It repairs missing or damaged scenery and character assets, verifies changed files before activating them and falls back to the last complete build when offline. Use `node play.mjs --offline` to skip the check. Launcher code itself ships only with new downloads. To see an existing local guest save, use the same browser profile at `http://127.0.0.1:48260/` and select the same world.
 
 ### Publishing
 

@@ -33,7 +33,7 @@ const fragmentShader = `
    float range=-hit.z;
    if(range<29. && range>.1) {
      float occ=0.;
-     float radius=min(38.,size.y*.21/(lens.y*range));
+     float radius=min(64.,size.y*.31/(lens.y*range));
      float start=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(start),sin(start));
      for(int i=0;i<12;i++){
@@ -42,10 +42,10 @@ const fragmentShader = `
        vec3 delta=viewAt(uv)-hit;
        float d=dot(delta,delta);
        float casting=max(0.,(dot(delta,n)-.004)*inversesqrt(.000025+d)-.076);
-       occ+=casting*max(0.,1.-d*3.48);
+       occ+=casting*max(0.,1.-d*1.8);
        dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
      }
-     float contact=1.-min(.48,occ*.116)*(1.-smoothstep(16.,29.,range));
+     float contact=1.-min(.55,occ*.168)*(1.-smoothstep(16.,29.,range));
      vec3 offset=hit-feet;
      float altitude=dot(offset,up);
      float r2=dot(offset,offset)-altitude*altitude;
@@ -54,7 +54,7 @@ const fragmentShader = `
    }
    // Slightly cooler skylight in shadow balances the warm late-afternoon sun.
    float dark=1.-smoothstep(.03,.54,dot(rgb,vec3(.24,.66,.1)));
-   rgb*=mix(vec3(.995,1.,1.01),vec3(1.095,1.165,1.25),dark);
+   rgb*=mix(vec3(.995,1.,1.01),vec3(1.16,1.22,1.31),dark);
    gl_FragColor=vec4(rgb,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
@@ -65,13 +65,13 @@ function build(renderer) {
   const gl = renderer.getContext();
   if (!renderer.extensions.has("EXT_color_buffer_float")) return null;
   const samples = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES);
-  if (!samples || !samples.some((x) => x >= 2)) return null;
+  const canSmooth = samples?.some(x => x >= 2);
   const screen = new Scene(),
     camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const target = new WebGLRenderTarget(1, 1, {
     type: 1016,
     depthTexture: new DepthTexture(1, 1),
-    samples: 2,
+    samples: 0,
   });
   const params = {
     imageMap: { value: target.texture },
@@ -89,6 +89,13 @@ function build(renderer) {
   quad.frustumCulled = false;
   screen.add(quad);
   return (scene, eye, w, h, player) => {
+    // Retina and 4K screens already have dense pixels. Keep contact
+    // shadows and trade the extra multisample buffer for native resolution.
+    const samples = canSmooth && w * h <= 4200000 ? 2 : 0;
+    if (target.samples !== samples) {
+      target.dispose();
+      target.samples = samples;
+    }
     target.setSize(w, h);
     params.size.value.set(w, h);
     params.clipAt.value.set(eye.near, 1 - eye.near / eye.far);
@@ -105,9 +112,9 @@ function build(renderer) {
   };
 }
 
-export function renderCampus(renderer, scene, camera, player) {
+export function renderLandscape(renderer, scene, camera, player) {
   const { width, height } = renderer.domElement;
   if (pipeline === undefined) pipeline = build(renderer);
-  if (!pipeline || width * height > 4200000 || width * height < 1) return renderer.render(scene, camera);
+  if (!pipeline || width * height > 8500000 || width * height < 1) return renderer.render(scene, camera);
   pipeline(scene, camera, width, height, player);
 }

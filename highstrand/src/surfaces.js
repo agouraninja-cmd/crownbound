@@ -8,12 +8,15 @@ export const pavement = `
       // Trace the depression twice. Use the final height for self-shading.
       float h0=texture2D(u_pavingHeight,grid).r;
       if(h0>.0001) {
-        vec2 ray=slide*(.0135*detail);
+        vec2 ray=slide*(.019*detail);
         vec2 q=grid+ray*(h0-.52);
         float h1=texture2D(u_pavingHeight,q).r;
         grid+=ray*(mix(h0,h1,.81)-.52);
         float h2=texture2D(u_pavingHeight,grid).r;
-        mineralShade=mix(.59,1.04,smoothstep(.085,.61,h2));
+        // Recessed joints collect dark grit. Smooth the edges at a
+        // distance so the relief does not shimmer as the camera moves.
+        float wear = max(.06, fwidth(h2));
+        mineralShade=mix(.43,1.05,smoothstep(.26-wear,.58+wear,h2));
       }
       groutNormal=slopeOf(u_pavingNormal,grid);
       scanSlope=vec3(groutNormal.x,0.,groutNormal.y)*1.08;
@@ -21,7 +24,8 @@ export const pavement = `
     }
     texel=texture2D(u_paving,grid).rgb / vec3(.421,.387,.344);
     vec3 weather=texture2D(u_paving,p.yx*.052).rgb;
-    texel*=clamp(.80+.53*weather.g,.86,1.14);
+    float patina = smoothstep(.25,.52,weather.g);
+    texel *= mix(vec3(.76,.79,.74),vec3(1.13,1.08,1.02),patina);
     strength=ground?.9:.81;
     relief=.058;
 `;

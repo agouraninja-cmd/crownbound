@@ -7,6 +7,23 @@ import { checksum, selectRelease } from '../desktop/play.mjs';
 const bundle = await selectRelease('dist', undefined, true);
 const { files, source } = JSON.parse(await readFile('dist/desktop-release.json'));
 assert.equal(source, process.env.RELEASE_COMMIT);
+// Reopening a cached installation must request the same modules and scans
+// as a new install. Check the generated URLs, including the Vite overlay.
+const html = await readFile('dist/index.html', 'utf8');
+const { imports } = JSON.parse(html.match(/<script type="importmap">(.+?)<\/script>/)[1]);
+const scans = JSON.parse(html.match(/id="scene-assets">(.+?)<\/script>/)[1]);
+if (source) assert.ok(html.includes('id="game-build">' + source.slice(0, 7) + '</span>'));
+for (const name of [...await readdir('highstrand/src'), ...await readdir('highstrand/assets'), 'bracken.js', 'wardrobe.js', 'character.js', 'shared-three.js']) {
+  if (!name.endsWith('.js')) continue;
+  const key = './assets/' + name;
+  assert.equal(imports[key], key + '?v=' + files['assets/' + name].slice(0, 16));
+}
+for (const [, name, suffix] of html.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:js|css))([^"]*)"/g))
+  assert.equal(suffix, '?v=' + files[name].slice(0, 16), name);
+for (const [name, hash] of Object.entries(files)) {
+  if (/^(bracken|highstrand|hero|folk)\//.test(name) && !name.endsWith('.txt'))
+    assert.equal(scans['./' + name], hash.slice(0, 16), name);
+}
 const expected = new Set([...Object.keys(files), '.nojekyll', 'desktop-release.json',
   'play.mjs', 'Play Crownbound.cmd', 'Play Highstrand.cmd']);
 async function checkContents(dir = '') {
@@ -57,7 +74,22 @@ try {
   const broken = async path => Buffer.from(path.startsWith('desktop-release.json?') ? manifest('next') : 'bad bytes');
   assert.equal(await readStart(await selectRelease(root, broken)), 'new');
   assert.equal(await readStart(await selectRelease(root, undefined, true)), 'new');
+
+  // The manifest already matches, but a missing ZIP texture would otherwise
+  // leave the village on its simple fallback even after a successful update.
+  const damaged = JSON.parse(manifest('old'));
+  damaged.files['bracken/sprays.webp'] = checksum('foliage');
+  await writeFile(join(root, 'desktop-release.json'), JSON.stringify(damaged));
+  const repair = async path => {
+    if (path.startsWith('desktop-release.json?')) return Buffer.from(JSON.stringify(damaged));
+    assert.equal(path, 'bracken/sprays.webp?release=' + checksum('foliage'));
+    return Buffer.from('foliage');
+  };
+  const repaired = await selectRelease(root, repair);
+  assert.equal(await readFile(repaired.get('/bracken/sprays.webp'), 'utf8'), 'foliage');
+  const offline = await selectRelease(root, undefined, true);
+  assert.equal(offline.get('/bracken/sprays.webp'), repaired.get('/bracken/sprays.webp'));
 } finally {
   await rm(root, { recursive: true, force: true });
 }
-console.log('PASS desktop bundle, changed files, cache reuse, interrupted update and offline startup');
+console.log('PASS desktop bundle, changed files, cache reuse, missing graphics repair, interrupted update and offline startup');

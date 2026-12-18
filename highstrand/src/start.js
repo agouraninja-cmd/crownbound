@@ -1,5 +1,13 @@
 import { authenticate, session, logout, forget, saveKey, guestData, loadWorld, connect } from "./account.js";
 
+import { a2 as TextureLoader } from "./three-CJIW60EQ.js";
+
+// Textures and binary meshes live outside the ES module graph. Keep the
+// browser cache for unchanged scans and refresh only changed files.
+const versions = JSON.parse(document.getElementById("scene-assets").textContent || "{}");
+new TextureLoader().manager.setURLModifier(path =>
+  Object.hasOwn(versions, path) ? path + "?v=" + versions[path] : path);
+
 const gate = document.getElementById("account-gate");
 const title = gate.querySelector("h1");
 const description = gate.querySelector("p");
@@ -131,9 +139,37 @@ async function open(user) {
   }
 }
 
-const action = sessionStorage.getItem("crownbound:action");
-sessionStorage.removeItem("crownbound:action");
-if (session()) await open(session());
-else if (action === "login" || action === "create") form(action);
-else if (action === "guest") await play();
-else welcome();
+// Pages caches even index.html. Check once at startup, before reading any
+// save or consuming a pending login. Windows already does this in play.mjs.
+async function refreshBuild() {
+  if (location.hostname !== "agouraninja-cmd.github.io") return false;
+  const url = new URL(location.href);
+  if (url.searchParams.has("cb-release")) {
+    url.searchParams.delete("cb-release");
+    history.replaceState(history.state, "", url);
+    return false;
+  }
+  try {
+    const response = await fetch("./desktop-release.json?check=" + Date.now(), {
+      cache: "no-store", signal: AbortSignal.timeout(2500),
+    });
+    if (!response.ok) return false;
+    const { source } = await response.json();
+    if (!/^[a-f0-9]{40}$/.test(source) || source.startsWith(document.getElementById("game-build").textContent))
+      return false;
+    url.searchParams.set("cb-release", source);
+    location.replace(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+if (!await refreshBuild()) {
+  const action = sessionStorage.getItem("crownbound:action");
+  sessionStorage.removeItem("crownbound:action");
+  if (session()) await open(session());
+  else if (action === "login" || action === "create") form(action);
+  else if (action === "guest") await play();
+  else welcome();
+}

@@ -47,11 +47,14 @@ export async function selectRelease(root, get = download, offline = false) {
   const bundled = validate(JSON.parse(await readFile(join(root, 'desktop-release.json'))));
   const cache = join(root, cacheName);
   const current = join(cache, 'current.json');
-  async function prepare(files, fetchMissing) {
+  // The ZIP's manifest describes the original download. A partial extraction
+  // or a ZIP unpacked over an older version can leave different bytes on disk.
+  async function prepare(files, fetchMissing, verifyGraphics = true) {
     const paths = new Map();
     const changes = [];
     for (const [name, hash] of Object.entries(files)) {
-      if (bundled[name] === hash) paths.set('/' + name, join(root, name));
+      const graphics = /^(bracken|highstrand|hero|folk)\//.test(name);
+      if (bundled[name] === hash && !(verifyGraphics && graphics)) paths.set('/' + name, join(root, name));
       else {
         paths.set('/' + name, join(cache, hash));
         changes.push([name, hash]);
@@ -60,12 +63,20 @@ export async function selectRelease(root, get = download, offline = false) {
     const install = async () => {
       while (changes.length) {
         const [name, hash] = changes.pop();
+        if (bundled[name] === hash) {
+          const local = join(root, name);
+          const bytes = await readFile(local).catch(() => null);
+          if (bytes && checksum(bytes) === hash) {
+            paths.set('/' + name, local);
+            continue;
+          }
+        }
         const path = join(cache, hash);
         const copy = await readFile(path).catch(() => null);
         if (copy && checksum(copy) === hash) continue;
         if (!fetchMissing) throw Error('Incomplete cache');
         const data = await get(name + '?release=' + hash, 45000);
-        if (checksum(data) !== hash) throw Error('Mismatched release file');
+        if (checksum(data) !== hash) throw Error('Mismatched release file ' + name);
         await store(path, data);
       }
     };
@@ -86,7 +97,7 @@ export async function selectRelease(root, get = download, offline = false) {
     }
   }
   try { return await prepare(validate(JSON.parse(await readFile(current))), false); }
-  catch { return prepare(bundled, false); }
+  catch { return prepare(bundled, false, false); }
 }
 
 export function gameServer(files) {

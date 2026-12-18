@@ -30929,11 +30929,19 @@ const ub = {
   slateNormal: "roof_slates_02_nor_gl",
 };
 let J4;
+const surfaceLoads = [];
 function yb() {
   const t = new r8(),
     o = {};
   for (const [a, e] of Object.entries(ub)) {
-    const n = t.load("./highstrand/" + e + ".jpg");
+    const path = "./highstrand/" + e + ".jpg";
+    let n;
+    surfaceLoads.push(new Promise(resolve => {
+      n = t.load(path, resolve, undefined, () => {
+        console.warn("Could not load campus texture", path);
+        resolve();
+      });
+    }));
     ((n.wrapS = n.wrapT = p2), (n.anisotropy = 8), (o["u_" + a] = { value: n }));
   }
   return o;
@@ -34916,6 +34924,7 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
     id: "campus",
     scene: r,
     sky: c,
+    scenery: Promise.all(surfaceLoads),
     peak: "commons",
     name: ((Ao = (ro = Br) == null ? void 0 : ro.commons) == null ? void 0 : Ao.name) ?? "Highstrand Commons",
     spawn: e2.spawn,
