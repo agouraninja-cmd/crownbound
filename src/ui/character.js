@@ -1,14 +1,11 @@
-import * as THREE from 'three';
 import './character.css';
 import { CONFIG, rankProgress, MASTER_ORDER, masterWho, masterOfPath } from '../state/config.js';
 import { getState, onChange, heroName, heroLooks, totalLevels, totalXp, STAT_NAMES, staminaCap, wieldedWeapon, weaponHungUp, getTraining, titlePath, canChooseMentor, virtueLevelOf, pathPower, armorShare, outfitShare, ownsHorse, horseName, healthShare, focusInHand, artToBuild, artsKnown, keysOf, setKey, stoneShown, taskState, militiaRaised, militiaStrength, knownFolk, coronationOwed, isCrowned } from '../state/state.js';
 import { handDamage, hasGear, gearRows, materialById, wornGear } from '../state/gear.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, ARTS, an, artById, artsOf, artStatus, armorTier, rankStep, levelsOf, nextOf, teachable, inWords } from '../state/paths.js';
 import { homeOf, benchOf } from '../ascent/mentorTalk.js';
-import { buildPlayerMesh, applyLooks, setWeaponMetal } from '../player/playerMesh.js';
-import { REAL_HERO } from '../player/heroLook.js';
-import { hideClassic, wearRealBody } from '../player/realHero.js';
-import { buildArmor } from '../player/armor.js';
+import { createCharacterStage } from './characterStage.js';
+import { crest } from './characterCrests.js';
 
 // The Character page (v5; The Four Masters; The Five Virtues, 2026-12-14): the second tab of the Esc
 // panel, beside Settings. His figure, turning, in the outfit of his title and rank — a small scene and
@@ -68,145 +65,13 @@ export function setCharacterView(fn) {
 }
 
 // ---------- the figure ----------
-let stage = null; // { renderer, scene, camera, rig, armor, materials, raf, turn, drag, canvas }
-let page = null; // the element the page is drawn in, while the tab is open (null once it is shut)
-let noFigure = false; // no drawing surface could be had for the figure on this opening
-const bound = new WeakSet(); // the elements whose clicks are already listened to
+let stage = null;
+let page = null;
+let shownPath = null;
+let preview = null;
+const bound = new WeakSet();
 
-function buildStage(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xdfe8f2, 0x9a8460, 1.5));
-  const key = new THREE.DirectionalLight(0xffe6b8, 2.6);
-  key.position.set(2.2, 3.6, 3.4);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbfd0ff, 0.9);
-  rim.position.set(-2.5, 2.2, -3);
-  scene.add(rim);
-  // the ground he stands on: a round of trodden earth
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(0.95, 28), new THREE.MeshLambertMaterial({ color: 0x8a744f }));
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
-
-  const rig = buildPlayerMesh();
-  // the realistic hero (a test): the figure built in code hidden before the armour takes note of its meshes
-  if (REAL_HERO) hideClassic(rig);
-  // at his ease: arms a little out from his sides, the weapon hand a touch forward
-  rig.arms[0].upper.rotation.set(0.06, 0, -0.1);
-  rig.arms[1].upper.rotation.set(-0.12, 0, 0.1);
-  rig.arms[0].fore.rotation.x = -0.22;
-  rig.arms[1].fore.rotation.x = -0.3;
-  scene.add(rig.group);
-  const armor = buildArmor(rig);
-  // Everything on this stage wears materials of its OWN — copies of the ones the whole game shares
-  // (meshUtils' BAKED and its mat() cache). three hangs a 'dispose' listener on each material a
-  // renderer draws and takes it off only when that MATERIAL is disposed; left on the shared ones,
-  // each opening of the tab would leave its dead renderer held by them for good. The copies are
-  // disposed with the stage (disposeCharacter), and the shared ones never meet this renderer.
-  const own = new Map();
-  const copy = (m) => own.get(m) ?? own.set(m, m.clone()).get(m);
-  scene.traverse((o) => {
-    if (o.material) o.material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
-  });
-
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
-  const s = { renderer, scene, camera, rig, armor, ground, fit: 1, own, copy, materials: [...own.values()], raf: 0, turn: 0.5, drag: null, last: performance.now(), canvas };
-  // ...and the real body put on once it has loaded, in materials of the stage's own
-  if (REAL_HERO) {
-    wearRealBody(rig)
-      .then((real) => {
-        if (stage !== s) {
-          for (const m of real.meshes) { m.geometry.dispose(); m.material.dispose(); }
-          return;
-        }
-        for (const m of real.meshes) {
-          const shared = m.material;
-          m.material = copy(shared);
-          shared.dispose();
-        }
-        s.materials = [...own.values()];
-      })
-      .catch(() => {});
-  }
-
-  const size = () => {
-    const w = canvas.clientWidth || 300;
-    const h = canvas.clientHeight || 420;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  size();
-  s.size = size;
-
-  // a hand on him turns him; let go, and he turns slowly by himself again
-  canvas.addEventListener('pointerdown', (e) => {
-    s.drag = { x: e.clientX, turn: s.turn };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (s.drag) s.turn = s.drag.turn + (e.clientX - s.drag.x) * 0.012;
-  });
-  const drop = () => (s.drag = null);
-  canvas.addEventListener('pointerup', drop);
-  canvas.addEventListener('pointercancel', drop);
-  return s;
-}
-
-// the figure dressed as the save says: the weapon in his fist, his TITLE's outfit for his rank (none
-// before he has a mentor), his crown
-function dressStage() {
-  if (!stage) return;
-  const s = getState();
-  // his height and age, as he is in the world (His Height and Age): his size, his head, his hair and beard, the
-  // years' bend in his back (the animator's stoop: the chest forward, the head brought up)
-  const look = applyLooks(stage.rig, heroLooks());
-  // (his hair is built afresh with the game's shared materials: put the stage's own copies on it, as on the rest)
-  stage.rig.hairdo.traverse((o) => {
-    if (o.material) o.material = Array.isArray(o.material) ? o.material.map(stage.copy) : stage.copy(o.material);
-  });
-  stage.materials = [...stage.own.values()];
-  stage.rig.chest.rotation.x = look.stoop;
-  stage.rig.head.rotation.x = -0.85 * look.stoop;
-  // the eye framed to him: a tall man (and his hat) kept in the picture, a small one smaller in it but never lost
-  stage.fit = Math.max(0.62, look.scale);
-  stage.ground.scale.setScalar(Math.max(0.5, look.scale));
-  const tier = wieldedWeapon().tier ?? 0;
-  stage.rig.weaponTiers.forEach((w, i) => (w.group.visible = i === tier));
-  const item = focusInHand();
-  stage.rig.slot.visible = !weaponHungUp() && !item;
-  stage.rig.back.visible = false;
-  stage.armor.set({ path: titlePath(), tier: armorTier(s.rank), crowned: isCrowned() });
-  // what he wears of the smith's work, as the game's own figure wears it (GEAR-looks)
-  const worn = wornGear(s);
-  stage.armor.setMetal(worn.armor);
-  setWeaponMetal(stage.rig, 'sword', worn.sword);
-  setWeaponMetal(stage.rig, 'mace', worn.mace);
-  stage.armor.setHand(item);
-}
-
-function frame() {
-  if (!stage) return;
-  const now = performance.now();
-  const dt = Math.min(0.1, (now - stage.last) / 1000);
-  stage.last = now;
-  if (!stage.drag) stage.turn += dt * 0.5;
-  stage.rig.group.rotation.y = stage.turn;
-  // he breathes
-  const breath = Math.sin(now / 900) * 0.006;
-  stage.rig.chest.position.y += (breath - (stage.breath ?? 0));
-  stage.breath = breath;
-  const k = stage.fit ?? 1;
-  stage.camera.position.set(0, 1.12 * k, 5.1 * k);
-  stage.camera.lookAt(0, 0.92 * k, 0);
-  stage.renderer.render(stage.scene, stage.camera);
-  stage.raf = requestAnimationFrame(frame);
-}
-
-// what is drawn of him just now, for the smoke suite: null while the tab is shut
-export const characterStage = () => (stage ? { triangles: stage.renderer.info.render.triangles, worn: stage.armor.worn(), hand: stage.armor.hand(), weapon: stage.rig.slot.visible } : null);
+export const characterStage = () => stage?.info() ?? null;
 
 // the tab shut (settings.js calls this on every redraw of the panel and as it closes): the figure's
 // drawing surface is given back, and a change to his training no longer redraws the page
@@ -216,15 +81,8 @@ export function disposeCharacter() {
   const held = page?.ownerDocument?.activeElement;
   if (held && page.contains?.(held)) held.blur?.();
   page = null;
-  noFigure = false;
-  if (!stage) return;
-  cancelAnimationFrame(stage.raf);
-  stage.scene.traverse((o) => {
-    if (o.isMesh || o.isSkinnedMesh) o.geometry?.dispose();
-  });
-  for (const m of stage.materials) m.dispose(); // (the stage's own copies: see buildStage)
-  stage.renderer.dispose();
-  stage.renderer.forceContextLoss();
+  preview = null;
+  stage?.dispose();
   stage = null;
 }
 
@@ -270,17 +128,23 @@ function vitals() {
   // (his health is his title's too — CONFIG.paths.health, state.js healthShare: a Meric's alone is more than a man's own)
   const more = t ? healthShare() - 1 : 0;
   const hardy = more > 0 ? ` — ${an(PATHS[t.title].name)} has ${pct(more)} more than any other title` : '';
+  const bar = (fraction, type) => `<i class="ch-meter ${type}"><i style="width:${pct(Math.min(1, Math.max(0, fraction)))}"></i></i>`;
   let out = [
     // (in whole points: a title's share of a man's own health need not come out even)
     ['Health', live.maxHp ? `${Math.ceil(live.hp)} of ${Math.ceil(live.maxHp)}${hardy}` : '—'],
     ['Stamina today', `${Math.floor(s.stamina.current)} of ${staminaCap()}`],
     ['In hand', hand],
   ]
-    .map((r, i) => row(r, i === 0 ? 'data-health' : ''))
+    .map(([label, value], i) => {
+      if (i === 2) return row([label, value]);
+      const meter = i === 0 ? bar(live.hp / live.maxHp || 0, 'hp') : bar(s.stamina.current / staminaCap(), 'stamina');
+      return `<div class="ch-row ch-stat"${i === 0 ? ' data-health' : ''}><span>${label}</span><b>${esc(value)}</b>${meter}</div>`;
+    })
     .join('');
   // the smith's work he owns (none: no rows), after the rest
   const gear = gearLines(s).map((r) => row(r)).join('');
   if (!t) return out + gear; // (no mentor: no outfit, and his swing is the weapon in his hand alone — the row above)
+  out += '<details class="ch-battle"><summary>Outfit and combat details</summary>';
   // (the outfit's own share: the smith's armor has its own row below)
   out += row(['Outfit', `the ${PATHS[t.title].name}’s, as ${an(TIERS[armorTier(s.rank)])} wears it — turns aside ${pct(outfitShare())} of every blow`], 'data-outfit');
   out += row(['Your blow', blowWords(s.rank, w)], 'data-blow');
@@ -289,7 +153,7 @@ function vitals() {
     out += row(['Arts strike', 'each kind with its own virtue'], 'data-strike');
     for (const id of PATH_ORDER) if (known.has(id)) out += row([cap(KIND[id]), strikeWords(id, s.rank, w, item)], `data-strike="${id}"`, 'ch-sub');
   }
-  return out + gear;
+  return out + '</details>' + gear;
 }
 
 // How hard he strikes, every part of it shown — the rule itself is src/combat/arts.js (damageOf, cast,
@@ -381,14 +245,14 @@ function virtues() {
   const weigh = mindArts();
   return `${rows}
       <div class="ch-row ch-xp" data-ch-xp><span>All your XP</span><b>${count(totalXp())} — every point you have ever earned, in all ${inWords(names.length)} virtues</b></div>
-      ${weigh.length ? `<p class="muted" data-ch-minds>${esc(`${listOf(weigh.map((a) => a.name))} weigh a creature’s XP against this number (${listOf([...new Set(weigh.map((a) => `the ${PATHS[a.path].name}’s`))])} arts, below).`)}</p>` : ''}`;
+      ${weigh.length ? `<p class="muted" data-ch-minds>${esc(`${listOf(weigh.map((a) => a.name))} weigh a creature’s XP against this number (${listOf([...new Set(weigh.map((a) => `the ${PATHS[a.path].name}’s`))])} arts).`)}</p>` : ''}`;
 }
 
 // ---------- the keys 1–6 ----------
 // Six boxes, each with the art on it (or "empty") and a × that empties it; and for every art he has
 // learned (never the F-arts), the keys to put it on. An art already on another key changes places with
-// the one there (setKey). Every button here calls setKey and nothing else: the page draws itself again
-// when the training changes (the listener at the foot of this file).
+// the one there (setKey). The names play their previews. Only the number and clear
+// buttons set a key, which tells the page to draw itself again.
 function keysSection(t) {
   const keys = keysOf();
   // (an id he does not know — a stale save — is no art: arts.js treats that key as empty, and so does this)
@@ -399,7 +263,7 @@ function keysSection(t) {
       const what = art ? `Take ${art.name} off key ${k}` : keys[i] === null ? `Key ${k} is empty` : `Clear key ${k}`;
       return `<div class="ch-keybox${art ? '' : ' empty'}" data-key-slot="${k}" data-art="${art ? art.id : ''}">
           <span class="ch-k">${k}</span>
-          <span class="ch-k-name">${art ? esc(art.name) : 'empty'}</span>
+          ${art ? `<button data-preview="${art.id}" aria-label="Preview ${esc(art.name)}">` : ''}<span class="ch-k-name">${art ? esc(art.name) : 'empty'}</span>${art ? '</button>' : ''}
           <button class="ch-k-clear" data-clear="${k}" title="${esc(what)}" aria-label="${esc(what)}"${keys[i] === null ? ' disabled' : ''}>×</button>
         </div>`;
     })
@@ -407,12 +271,13 @@ function keysSection(t) {
   const known = artsKnown();
   const puts = known
     .map((a) => {
-      const on = onKey.indexOf(a) + 1;
+      // The release's live game and sheet have separate copies of the art catalogue.
+      const on = onKey.findIndex((art) => art?.id === a.id) + 1;
       const buttons = keys
         .map((_, i) => `<button data-put="${a.id}:${i + 1}" title="Put ${esc(a.name)} on key ${i + 1}"${on === i + 1 ? ' class="on" disabled' : ''}>${i + 1}</button>`)
         .join('');
       return `<div class="ch-put" data-put-art="${a.id}">
-          <span class="ch-put-name">${esc(a.name)} <small>${KIND_ONE[a.path]}</small></span>
+          <button class="ch-put-name" data-preview="${a.id}" aria-label="Preview ${esc(a.name)}">${esc(a.name)} <small>${KIND_ONE[a.path]}</small></button>
           <span class="ch-put-on">${on ? `on key ${on}` : 'on no key'}</span>
           <span class="ch-put-keys">${buttons}</span>
         </div>`;
@@ -451,9 +316,9 @@ function artWords(a, f) {
   }
   if (f.learned[a.id]) {
     const key = f.onKey.indexOf(a.id) + 1;
-    return ['learned', key ? `Learned · on key ${key}` : 'Learned · on no key', key ? String(key) : ''];
+    return ['learned', key ? 'Learned' : 'Learned · on no key', key ? String(key) : ''];
   }
-  if (!f.mentor) return ['mentor', `${by} teaches this to a squire, from ${V} ${a.level}`, ''];
+  if (!f.mentor) return ['mentor', `${CONFIG.paths.minRank} · ${V} ${a.level}`, ''];
   if (f.building === a.id) return ['build', sentence(`Taught — build it at ${f.bench}`), ''];
   if (f.ready.has(a.id)) return ['ready', `${by} can teach you this now`, ''];
   const reached = f.levels[PATHS[a.path].virtue] >= a.level;
@@ -505,6 +370,12 @@ function artsSection(t) {
     ready: new Set(mentor ? teachable(levels, learned, building).map((a) => a.id) : []),
     onKey: keysOf().map((id) => (typeof id === 'string' && learned[id] ? id : null)),
   };
+  const styles = PATH_ORDER.map((id) => {
+    const { name, virtue } = PATHS[id];
+    return `<button class="ch-style v-${virtue}" data-style="${id}" aria-pressed="${id === shownPath}" aria-label="Show and preview ${name} arts">
+        <span>${crest(id)}</span>${name}
+      </button>`;
+  }).join('');
   const groups = PATH_ORDER.map((id) => {
     const P = PATHS[id];
     const V = STAT_NAMES[P.virtue];
@@ -513,21 +384,25 @@ function artsSection(t) {
       .map((a) => {
         const [state, word, key] = artWords(a, f);
         return `<div class="ch-art" data-art="${a.id}" data-state="${state}">
-          <span class="ch-key">${key}</span>
-          <span class="ch-art-name">${esc(a.name)}</span>
-          <span class="ch-art-state">${esc(word)}</span>
-          <span class="ch-art-tell">${esc(a.tell)}</span>
+          <button data-preview="${a.id}" aria-label="Preview ${esc(a.name)}" aria-describedby="art-${a.id} status-${a.id}">
+            <span class="ch-play" aria-hidden="true"></span>
+            <span class="ch-art-name">${esc(a.name)}</span>
+            <span id="status-${a.id}"><span class="ch-art-state">${esc(word)}</span><span class="ch-key">${key}</span></span>
+            <span id="art-${a.id}"><span class="ch-art-tell">${esc(a.tell)}</span></span>
+          </button>
         </div>`;
       })
       .join('');
-    return `<div class="ch-artgroup" data-ch-path="${id}">
+    return `<div class="ch-artgroup v-${P.virtue}" data-ch-path="${id}"${id === shownPath ? '' : ' hidden'}>
         <h3>The ${P.name}’s arts <span class="sub">${counted(id)}, by ${V}, taught by ${masterWho(masterOfPath(id))} — yours is ${levels[P.virtue]}</span></h3>
         ${rows}
         <p class="muted">${esc(kindNote(id, f))}</p>
       </div>`;
   }).join('');
   return `<div class="sheet-section" data-ch-arts>
-      <h2>The Arts <span class="sub">all ${inWords(PATH_ORDER.length)} kinds, each from its own master and by its own virtue</span></h2>
+      <div class="ch-arts-head"><h2>Fighting Styles</h2>
+        <span class="ch-hint">Select a style or art to preview</span></div>
+      <div class="ch-styles">${styles}</div>
       ${groups}
     </div>`;
 }
@@ -626,26 +501,39 @@ function pageHtml() {
   const name = heroName();
   const prog = rankProgress(s.stats);
   return `
-    <div class="ch-top">
-      <div class="ch-figure"><canvas data-ch-canvas width="300" height="420"></canvas><span class="muted">drag to turn</span></div>
-      <div class="ch-who">
-        <div class="ch-name" data-ch-name>${name ? esc(name) : 'No name yet'}</div>
-        <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}</div>
-        ${titleLines(t, s)}
-        ${
-          prog.next
-            ? `<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(prog.frac * 100)}%"></i></span><span class="muted">${prog.need} virtue level${prog.need === 1 ? '' : 's'} to ${prog.next} · ${prog.total} of ${prog.to}</span></div>`
-            : ''
-        }
-        <div class="ch-vitals" data-ch-vitals>${vitals()}</div>
+    <div class="ch-main">
+      <div class="ch-profile">
+        <div class="ch-portrait">
+          <div class="ch-figure">
+            <canvas data-ch-canvas width="460" height="320" aria-label="Your character"></canvas>
+            <span class="ch-turn">Drag to turn</span>
+            <div class="ch-controls">
+              <span role="status"></span>
+              <button data-replay>Replay</button>
+              <button data-end-preview aria-label="Close preview" title="Close preview">×</button>
+              <progress value="0" max="1" aria-label="Preview progress"></progress>
+            </div>
+          </div>
+          <div class="ch-who">
+            <div class="ch-name" data-ch-name>${name ? esc(name) : 'No name yet'}</div>
+            <div class="ch-rank" data-ch-rank>${isCrowned() ? 'King, crowned' : s.rank}</div>
+            ${titleLines(t, s)}
+            ${
+              prog.next
+                ? `<div class="ch-road"><span class="ch-v-bar"><i style="width:${Math.round(prog.frac * 100)}%"></i></span><span class="muted">${prog.need} virtue level${prog.need === 1 ? '' : 's'} to ${prog.next} · ${prog.total} of ${prog.to}</span></div>`
+                : ''
+            }
+            <div class="ch-vitals" data-ch-vitals>${vitals()}</div>
+          </div>
+        </div>
+        <div class="sheet-section" data-ch-virtues>
+          <h2>The ${cap(inWords(Object.keys(STAT_NAMES).length))} Virtues <span class="sub">earned by real deeds</span></h2>
+          ${virtues()}
+        </div>
       </div>
-    </div>
-    <div class="sheet-section" data-ch-virtues>
-      <h2>The ${cap(inWords(Object.keys(STAT_NAMES).length))} Virtues <span class="sub">earned by real deeds</span></h2>
-      ${virtues()}
+      ${artsSection(t)}
     </div>
     ${t ? keysSection(t) : mastersSection()}
-    ${artsSection(t)}
     ${ascension()}`;
 }
 
@@ -659,20 +547,71 @@ function paint() {
   const active = page.ownerDocument?.activeElement;
   const had = page.contains?.(active) && active.matches?.(':focus-visible') ? active : null;
   const mark = had?.dataset?.put ? `[data-put="${had.dataset.put}"]` : had?.dataset?.clear ? `[data-clear="${had.dataset.clear}"]` : null;
+  const battleOpen = page.querySelector?.('.ch-battle')?.open;
+  if (preview) endPreview();
   page.innerHTML = pageHtml();
-  if (stage) page.querySelector?.('[data-ch-canvas]')?.replaceWith?.(stage.canvas);
-  else if (noFigure) page.querySelector?.('.ch-figure')?.classList.add('none');
+  if (battleOpen) page.querySelector('.ch-battle')?.setAttribute('open', '');
+  if (stage) page.querySelector('[data-ch-canvas]').replaceWith(stage.canvas);
   const again = mark ? page.querySelector(mark) : null;
   if (!again) return;
-  const buttons = [...page.querySelectorAll('button')];
+  const buttons = [...page.querySelectorAll('button')].filter((b) => b.dataset.put || b.dataset.clear);
   const at = buttons.indexOf(again);
   const on = buttons.slice(at).find((b) => !b.disabled) ?? buttons.slice(0, at).reverse().find((b) => !b.disabled);
   on?.focus({ preventScroll: true });
 }
 
-// a click on the page: a key set or emptied (setKey) — and nothing else. setKey tells 'training', and
-// the page draws itself again from that (below).
+// A style shows its list and a sample. These choices last only for this
+// opening of the tab. They never change his title or the six equipped arts.
+const SAMPLE = { sword: 'whirl', wizard: 'fireball', artificer: 'firepot', dragic: 'doubles', meric: 'vines' };
+
+function showArts(id) {
+  shownPath = id;
+  for (const button of page.querySelectorAll('[data-style]')) button.setAttribute('aria-pressed', String(button.dataset.style === id));
+  for (const group of page.querySelectorAll('[data-ch-path]')) group.hidden = group.dataset.chPath !== id;
+}
+
+function playArt(art) {
+  if (!art || !stage) return;
+  preview = art;
+  const panel = page.querySelector('.ch-figure');
+  panel.querySelector('[role="status"]').textContent = art.name;
+  panel.querySelector('canvas').setAttribute('aria-label', art.tell);
+  page.querySelector('.ch-art.active')?.classList.remove('active');
+  page.querySelector(`.ch-art[data-art="${art.id}"]`).classList.add('active');
+  stage.play(art, panel);
+  const box = panel.getBoundingClientRect();
+  const top = panel.closest('.panel')?.getBoundingClientRect().top ?? 0;
+  if (box.top < top || box.bottom > window.innerHeight) panel.scrollIntoView({ block: 'start' });
+}
+
+function endPreview() {
+  const panel = page.querySelector('.ch-figure');
+  if (panel.contains(document.activeElement)) page.querySelector('[data-style][aria-pressed="true"]').focus({ preventScroll: true });
+  delete panel.dataset.playback;
+  panel.querySelector('canvas').setAttribute('aria-label', 'Your character');
+  page.querySelector('.ch-art.active')?.classList.remove('active');
+  preview = null;
+  stage.reset();
+}
+
 function onPageClick(e) {
+  if (!page || (e.button != null && e.button !== 0)) return;
+  const style = e.target?.closest?.('[data-style]');
+  if (style) {
+    const id = style.dataset.style;
+    showArts(id);
+    playArt(artById(SAMPLE[id]));
+    return;
+  }
+  const play = e.target?.closest?.('[data-preview]');
+  if (play) {
+    const art = artById(play.dataset.preview);
+    if (art && art.path !== shownPath) showArts(art.path);
+    return playArt(art);
+  }
+  if (e.target?.closest?.('[data-replay]')) return playArt(preview);
+  if (e.target?.closest?.('[data-end-preview]')) return endPreview();
+  // Only the numbered buttons and × change the save.
   const put = e.target?.closest?.('[data-put]');
   if (put) {
     const [id, k] = put.dataset.put.split(':');
@@ -686,21 +625,27 @@ function onPageClick(e) {
 export function renderCharacter(el) {
   disposeCharacter();
   page = el;
+  shownPath = titlePath() ?? PATH_ORDER[0];
   paint();
   if (!bound.has(el)) {
     bound.add(el);
     el.addEventListener?.('click', onPageClick); // (the benches' stand-in elements listen to nothing)
   }
   try {
-    stage = buildStage(el.querySelector?.('[data-ch-canvas]'));
-    dressStage();
-    frame();
+    stage = createCharacterStage(el.querySelector?.('[data-ch-canvas]'));
   } catch {
     // (no second drawing surface to be had on this device: the page is still his stats)
     stage = null;
-    noFigure = true;
-    el.querySelector?.('.ch-figure')?.classList.add('none');
+    unavailable();
   }
+}
+
+function unavailable() {
+  const panel = page.querySelector?.('.ch-figure');
+  if (!panel) return;
+  panel.classList.add('none');
+  page.querySelector('.ch-hint').textContent = '3D previews unavailable';
+  for (const button of page.querySelectorAll('[data-preview]')) button.disabled = true;
 }
 
 // While the tab is open, a change to his training (a key set here, or anything else that tells it) or
@@ -708,5 +653,6 @@ export function renderCharacter(el) {
 onChange((reason) => {
   if (!page || (reason !== 'training' && reason !== 'title' && reason !== 'looks')) return;
   paint();
-  dressStage();
+  if (stage) stage.refresh();
+  else unavailable();
 });

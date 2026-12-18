@@ -9,6 +9,11 @@
 // be in place before any other module asks the time.
 import { CONFIG } from '../state/config.js';
 
+// The production shell connects the active account before loading the game.
+// Standalone Vite builds and guest sessions continue to use browser storage.
+export const release = globalThis.crownboundRelease;
+export const storage = () => release?.account.saves ?? globalThis.localStorage;
+
 const param = new URLSearchParams(location.search).get('test');
 export const PROVING = param !== null && param !== '0';
 
@@ -38,7 +43,7 @@ let shift = 0;
 
 function storedClock() {
   try {
-    const c = JSON.parse(localStorage.getItem(CLOCK_KEY));
+    const c = JSON.parse(storage().getItem(CLOCK_KEY));
     if (c && Number.isFinite(c.days) && Number.isFinite(c.ms)) return c;
   } catch {}
   return { days: 0, ms: 0 };
@@ -77,7 +82,7 @@ export function clockMoved() {
 // load (the game finds it there, as on a real morning) — so the caller reloads.
 export function passDays(n) {
   const c = { days: storedClock().days + n, ms: storedClock().ms };
-  localStorage.setItem(CLOCK_KEY, JSON.stringify(c));
+  storage().setItem(CLOCK_KEY, JSON.stringify(c));
   shift = shiftFor(c);
 }
 
@@ -90,12 +95,12 @@ export function setHour(hours, minutes) {
   const moved = then.getTime() - now.getTime();
   shift += moved;
   const c = storedClock();
-  localStorage.setItem(CLOCK_KEY, JSON.stringify({ days: c.days, ms: c.ms + moved }));
+  storage().setItem(CLOCK_KEY, JSON.stringify({ days: c.days, ms: c.ms + moved }));
 }
 
 // back to the real day and hour (the caller reloads)
 export function realClock() {
-  localStorage.removeItem(CLOCK_KEY);
+  storage().removeItem(CLOCK_KEY);
 }
 
 // ---------- reloading ----------
@@ -104,7 +109,8 @@ export function realClock() {
 // and the line left here is shown once it is back.
 const NOTE_KEY = 'crownbound_test_note';
 
-export function reloadWith(note, url) {
+export async function reloadWith(note, url) {
+  if (release?.account.accountInfo) await storage().flush();
   sessionStorage.setItem(NOTE_KEY, note);
   if (url) location.href = url;
   else location.reload();

@@ -202,7 +202,7 @@ export async function introduce(t, { at, now }) {
     await t.say(name, 'Come by when you like. I’m at the fence most of the day, and on my bench in the evening.', { replies: [`Goodbye, ${name}.`] });
     return;
   }
-  const want = await t.say(name, 'I could use a pair of hands on it, if they come with a head. Paid by the day. And I’d teach you the work.', {
+  const want = await t.say(name, `I could use a hand, if it comes with a head. ${cap(count(FARM.wage))} coins a day, ${count(FARM.harvestPay)} at harvest. I’d teach you the work.`, {
     replies: ['I’d be glad of the work.', `Not just now. Goodbye, ${name}.`],
   });
   if (want !== 0) return;
@@ -311,7 +311,7 @@ export async function theCall(t, call, { from = 'near' } = {}) {
   }
   // the rule broken: he puts it right — and warns him, or turns him off
   const begun = from === 'house' ? 'You have hardly begun when a shutter bangs open at the farmhouse.' : `You have hardly begun when ${name} shouts from the fence.`;
-  for (const [i, line] of rule.fix.entries()) await t.say(name, line, i === 0 ? { aside: begun } : {});
+  for (const [i, line] of rule.fix.entries()) await t.say(name, line, { emotion: 'angry', aside: i === 0 ? begun : '' });
   if (out.result === 'fired') {
     await t.say(name, `I warned you about ${rule.mistake}. Once. I told you there’d be no second time.`);
     await t.say(name, `You’re off my field. Go on. If you still want the work in ${days(FARM.firedDays)}, come and ask me. Not before.`);

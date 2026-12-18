@@ -1326,7 +1326,7 @@ function createFighter(kind, F, seed, lookAsked) {
   // a number: a row of the kind's own looks (taken round); a string: a row of the duelists' table (F is DUELIST)
   const looks = F.looks;
   const L = typeof lookAsked === 'string' ? DUELISTS[lookAsked] : looks[((Math.round(lookAsked) % looks.length) + looks.length) % looks.length];
-  const rig = buildMan({ pads: false, palm: false, ...L.man });
+  const rig = buildMan({ pads: false, palm: false, overcoat: !!(L.jerkin || L.jack || F.shield), ...L.man });
   for (const k of ['leggett', 'handful', 'rod', 'hook', 'shouldered']) rig[k].removeFromParent(); // the thatcher's things
   F.dress(rig, L, dice);
   const weapon = kit(rig, rig.chest, WEAPONS[L.weapon]);

@@ -128,7 +128,6 @@ const SHARED = {
     art101: 'Drawing I',
     thea101: 'Intro to Theater',
     mus101: 'Music Fundamentals',
-    rel101: 'World Religions',
   },
   // Goldmark — the business core
   business: {

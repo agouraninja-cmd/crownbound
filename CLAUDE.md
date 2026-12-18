@@ -65,7 +65,7 @@ src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the mon
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
 src/state/gear.js     gear (Martia, 2026-12-07; pure, in the first load, loads in plain node; it does not import state.js): what his sword, mace and armor and his horse's barding are MADE OF and what that is worth in a fight — GRADES (the owner's basic / rare / scarce / coveted / legacy), SLOTS (sword, mace, armor, barding), MATERIALS (twelve metals: edge, keen, holds, share, the prices, color and sheen), WON (the three scarce pieces won, never sold), WEAR, SHARPEN_PRICE, MACE_OVER_SWORD; priceOf / reforgePrice / mendPrice, canBuy / canSharpen / canMend (the smith asks, and state.js asks the same), handDamage / armorShareWith (a save with no gear computes v5's numbers exactly), parryBreakEvery / armorTurnEvery (the ring's counters), oldBlade / keepOldBlade (HIS OLD BLADE: a sword or mace he owns with no row of its slot is soft steel and dull, written as a row the first time anything is written in its slot), addGearRow (a blade bought also gives him its form, `shop.owned`, and puts it in his hand: since the peddler went the city's smith is the only seller of blades), owedWon / grantWon, vetGear (from migrate), the wear hooks blowLanded / blowTaken and wearNotices (a dull blade or dented armor told once); state.js buyGear / wearGear / putByGear / reforge / sharpen / mend are the acts that write it
 src/state/martiaState.js  Martia's part of the save, `state.martia` (pure, in the first load; it does not import state.js): vetMartia (from migrate) and bindMartiaState → martiaSave / dayCount / purseLeft / purseWin, which the glue puts into its ctx.state; a read writes nothing; the ONE purse of a day's winnings (`CONFIG.martia.purse`; the day the real date)
-src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load), own localStorage slots outside the save
+src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load; the voices — on, volume, move on by itself), own localStorage slots outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
 src/scene/layout.js   where everything stands: LAYOUT positions, NORTH (the compass), the path's centreline, dirt patches, the field's own frame (fieldToWorld / worldToField / fieldGap / trackGap), the neighbours' plots and the lanes between them (houseToWorld / worldToHouse / doorstep / houseGap / yardGap / doorGap / laneGap); `masters`, the four masters' places out in the Brackenwood (The Four Masters: each a few walkable `pieces`, a `path` in from its `mouth`, its own rects and its `ceremony` mark — v5's `drill` and drillGap are gone)
@@ -157,7 +157,8 @@ src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep 
 src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, through the game's server — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
-src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
+src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his); since The Voices every line spoken aloud (speech.js), the box its subtitles
+src/ui/speech.js      the folk's voices (The Voices): every speaker in a voice of their own from the browser's speechSynthesis — castVoice (who is a man or a woman, young or old), speakLine / stopSpeaking / lineSaid, the voices chosen by name, sort and accent, pitched and paced by age and a hash
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag — since v5 over whatever a blow struck (a rat, a pell, a wolf), fractions shown to a tenth
 src/ui/panels.js      the journal (#journal-panel, the Esc panel's third tab, drawn full screen in the settings' place under the same row of tabs — #journal-top, showEscTab: three pages — Deeds, the old Quest Board: its daily deeds on a calendar, days, hours, coloured boxes —, Sleep (journal.js) and The Vow (vow.js); openPanel('journal', { page }), and 'board' / 'ledger' / 'vow' opening it on their page; openJournalPage / showJournalPage), Character Sheet, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings); crownText() (exported): the crown's word — his mentor waits at his place to set it on his head, or, with no mentor, choose one
@@ -2671,6 +2672,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Fell's old-style 1 reads as I — the damage numbers' reason).
   - The Proving Ground: `vow` (how it stands), `vow swear <words>`, `vow kept <days>`, `vow slip`
     (yesterday), `vow burn` (the lit candle out now), `vow forget`; `tp candle`. Smoke scenario `vow`.
+  - Renamed (2026-12-14, the owner: "when you left click on the vow add a way to rename it"): a click on the vow's words at the top of its page opens a box in their place — Enter or Rename keeps the new name (`editVow({ text })`: only the words change, every day kept stays), Cancel keeps the old; an empty name is refused. Hooks `[data-vow-words]` (a button now), `[data-vow-rename-input]`, `-save`, `-cancel`; the `vow` scenario checks it.
   - Not done (ask first): rewards or tokens for days kept (idea 6), a villager who asks after it (7 —
     Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
     once, notifications or reminders outside the game, the vow on the Map.
@@ -4926,6 +4928,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     follows it there. Refused for a full day. ("Moving a deed to another day", under The Calendar's "Not done",
     is done now.)
   - Still a rolling seven days from today (`CONFIG.quests.calendarDays`), not a Monday-to-Sunday week.
+  - **Renamed** (2026-12-16, the owner: "Above where it says tomorrow, you should be able to left click and rename the
+    task"): an open undone deed's title, at the top of its editor, is a button; a click opens a box in its place —
+    Enter or Rename keeps the new words (state.js `renameDeed(date, which, text)`: its time, place, virtues and day
+    kept, the lock's line written for the old words, `quote`, let go), Esc or Cancel keeps the old, an empty name is
+    refused. Hooks `[data-deed-rename]`, `[data-deed-rename-input]`, `-save`, `-cancel`; the `quests` scenario checks it.
   - Not done (ask first): repeating deeds that renew every week by themselves, dragging a deed between days in
     the Week view, more than seven days ahead.
 
@@ -5125,6 +5132,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     wakeAt? })` → a log entry (kept / partly / missed, with ISO bed and wake times where known); `passSleep(night)`
     ("I don't remember": asked no more, nothing written). A night is named by its evening; a planned bedtime
     before noon is after midnight.
+  - Log a night (2026-12-16, the owner: "make sure I can log my sleep in the sleep tab in settings"): the Sleep page
+    has a "Log a night" card — any of the last seven nights (last night first), when he went to bed and got up —
+    with or without a plan (state.js `logSleep`, sleep.js `loggedEntry`: `logged: true`, ISO bed and wake; judged
+    kept / partly / missed against a plan if there is one, else verdict 'logged'). A night already written is
+    replaced; the log is kept in the order of its nights. Pays nothing. Hooks `[data-sleep-log-night]`,
+    `-bed`, `-wake`, `-save`; the `journal` scenario's step 8 checks it.
   - The question: main.js `stepSleepAsk` (every 1.5 s, from 3 s after boot) opens the journal on its Sleep page
     once a night a sitting when `sleepAsks()` has one and the moment is his (no panel, talk, opening, journey,
     class, lock, nap or walk home; keys his or abed). Shut without answering, it waits for the next load, on the Journal tab's Sleep page.
@@ -6168,21 +6181,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     was taken out for no religion and what was kept as plain; at the merge, his old blade from the peddler's form ("a
     smith in the city forged it"), the ring's refusals, and two of main's lines reworded for no religion (v4's
     wedding: "…made your promises in front of everyone"; the farmer's rooks "for a mile around").
-  - **Not done: the owner's questions** (ask first; one a line). They were gathered at the end, 2026-12-17, from the
-    rulings' LEFT lists (docs/martia/RULINGS.md R41 … R47) and these notes, with R48's: the second merge with main,
-    what its sweep found on main's peaks, and stall 15. Lady Basilia's great chair is not asked: its gold cross is a
-    gold flame since R48; the city's build in slices is asked as R48 left it.
-    1. Publish (merge into main, deploy)? Main must be merged in first: on 2026-12-18 it is at fbc0702, 37 commits on.
-    2. Take all 37: voices, Blender-made scenery and rigs, save sync, resume where he stood, daily journal, releases?
+  - **Owner decisions for release.** Merge current main and deploy Martia. Keep the built footprint
+    (10.4 times Brackenley’s houses and yards), tungsten steel, cobalt steel, star iron, orichalcum and
+    adamant. Horse armor stays cosmetic and the race tests the rider. Keep the guide’s fictional setting.
+    Remove the Religious Studies program and devotional scenery and references identified in the review.
+  - **Remaining design questions** (original numbering, for future work).
     3. Main's Brackenley is now made in Blender and Martia is built in code: are the two looks right side by side?
-    4. "Ten times Brackenley": ten clearings (the city is 4.2, so it grows) or ten houses and yards (10.4, it stays)?
     5. The first load grew about 26 KB gzip (the design said 25), and the city's arrival costs ~19 ms once: accept?
-    6. The top metals' names are placeholders (tungsten steel, cobalt steel, star iron, orichalcum, adamant): keep?
-    7. Is the city's name Martia, as built, or Maria (your message wrote both)?
     8. Does "find it by fighting" take in the wise ways (the boar and the camp give their piece by arms or by wits)?
     9. Only three pieces are won now (no campaign yet): should scarce and coveted gear drop from more fights?
-    10. Horse armor is for show only: keep it so, or make it do something?
-    11. The race tests the rider, not the horse: should the dealer sell horses that differ?
     12. A Squire can't buy a sword at the smith (the rank gate): keep that, or let him?
     13. The peddler is gone and the smith sells only gear: does the city need a seller of other wares?
     14. Titanium and aluminum armor differ only by warmth: keep, or make titanium darker (a sample exists)?
@@ -6190,14 +6197,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     16. The bandits' tungsten blade lets a masher win rung 5 eight bouts in twelve: keep, or tame it in the ring?
     17. Should the city ever take a stake on anything but his own race or bout?
     18. Should he be able to enter a contest himself?
-    19. The university's Religious Studies, world-culture scenery, ~80 mentions and campanile: keep or remove?
-    20. And on main's peaks: gold crosses on 3 onion domes, a torii's "sacred place", a "Roman goddess": remove?
     21. Kept as plain: the crowning bells, Sir Warin's arming stand and pell, the candle icon, the vow candle. Keep?
     22. Straw figures with arms across their stakes (Lady Basilia's, Elder Oswin's) may read as crosses: change?
     23. The sports peak's green first-aid banner (a white "+") and cross-pattern flags are not religious: keep them?
     24. Old Chronicle entries the AI wrote before the rule (a church, Hollin Cross): retell, hide, or keep?
     25. Agree with the rewordings for no religion: the wedding's promises, the rooks' "mile around", the old blade?
-    26. The guide no longer names a real place, year or date ("England, around 1250"): agree?
     27. The club hushes once a day when a lord is near, and a Lord or King still hears gossip after: keep both?
     28. At the city's peace: Absorb's element held, the hush in the ring, the grove refused as an engine. Keep?
     29. The stone reads pale sand in full sun: keep, or make it cooler?
@@ -6216,12 +6220,56 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Known and left, not asked (docs/martia/RULINGS.md R43): the sword at rest is thin (a model choice from before
     Martia), and a race or bout across midnight is booked to the new day (no coin gained or lost; each day still pays
     at most 30).
-  - For the second merge (read on main, 2026-12-18): main changes src/scene/hollin.js, which Martia renamed
-    src/scene/foregate.js (one line, the horse dealer's overcoat: carry it over by hand); main's src/state/position.js
-    resumes a save where he last stood, while in Martia's build no save begins him inside the walls (the city is built
-    in slices as he nears it): prove that a save made in the city lands him on its ground; and main now keeps image,
-    sound and Blender files (public/bracken, public/folk, public/voices, two .blend files), so the art rule here needs
-    main's exception carried in.
+  - The release uses the Vite game below the mountain and the Highstrand runtime on campus.
+    See highstrand/README.md for the production entry points and travel between them.
+- The Voices (2026-12-15), the owner: "I want to make all of the NPCs actually speak instead of you having to read.
+  but with subtitles". Every line said in the speech box is now spoken aloud in its speaker's own voice, and the box
+  is its subtitles. No rule, reward or save changed. What a future session must know:
+  - The voice is the BROWSER'S OWN (window.speechSynthesis): free, nothing downloaded, nothing sent to the game's
+    server, no key. What it sounds like is the machine's — Edge on Windows has many natural British and Irish voices,
+    Chrome on Windows has Microsoft David, Mark and Zira and Google's UK and US voices, a phone its own. Claude's
+    choice (the owner may revisit): a paid voice service would need a second key on the server and a budget, and
+    recorded lines would break "no model files" and could not say his name or the day's numbers.
+  - src/ui/speech.js: `castVoice(names, { key, sex, age, pitch?, rate? })` — who a speaker is, by every name the box
+    may call them (a stranger's name and their own share a key, so Mabel is one voice as "A neighbor" and as
+    "Mabel"); main.js `castTheVoices()` tells it at load of the folk, the householders (old by `stoop` or "old" in the
+    title, young by "young"), Hugh, the librarian, every counselor, professor, tutor and classroom person (the catalogue's
+    `woman`), the theater's cast; the child is told as it speaks. A name nobody told of is guessed from its words
+    (Lady, Dame, wife, maid… a woman; else a man). `CONFIG.speech.cast` tunes a few by hand (the masters, the
+    miller, the folk). A voice is chosen from the machine's English voices of that sex (`sexOfVoice`: known by NAME,
+    the browsers say nothing of sex), the best sort first (natural/neural/online > Google > the rest; with fewer than
+    three of the best, the next sort too), the voices of these islands first when there are two or more; then a
+    pitch and rate by age (`CONFIG.speech.ages`) set apart by a hash of the speaker's key (`jitter`) — the same voice
+    on every load. Child voices (Maisie, Ana…) only for a child. `spokenText` strips what is for the eye (links,
+    backticks, ♪, " — " and " · " made commas).
+  - The box (talk.js "SPOKEN ALOUD"): a voiced line is shown WHOLE at once (no letter-by-letter writing) and its
+    replies or answer box at once; the lips move until the voice ends (onVoice false then, not as the writing ends).
+    Said to its end, a line with nothing to answer moves the talk on by itself `CONFIG.speech.beat` (650 ms) later —
+    unless the settings say "Wait for E", the line was cut off or refused by the browser (it waits for a press, as
+    every line did), or a sheet of his stands over the talk (body.talk-held: the notebook, a question box — it waits
+    for them). E / Enter / Space move on at once and CUT the voice; choosing a reply or writing an answer cuts it too;
+    Esc stops it. The narrator's lines and his own are never spoken. runTalk's `voice(who, step)` may return false to
+    keep a line silent (the classroom: never over a phrase of the room's language on the screen). A callOut is spoken
+    too (tag 'call') and its subtitle stands until the voice is done; a talk whose first line is the very line just
+    called out takes it up without saying it twice. Lines are tied to their own talk (`step.talk`).
+  - Spoken outside the box as well: the theater's stage captions (in the performer's voice, never over a talk of his;
+    a song's lines are not), the miller's tally at E, and a neighbour's words called through a shut door (main.js
+    `sayToast`: "X calls through the door: “…”"). The Coronation's and the stone's showing's timed call-outs wait
+    for the master's words to end before the next (speech.js `lineSaid`), so he is never cut off by himself — with the
+    voices off that wait is nothing. A classroom person's card (E at a person mid-lesson) is NOT spoken: it would cut
+    the professor.
+  - The classroom's old "Read aloud" (its own speak() of the professor's lines, off by default) is gone: the speech
+    box speaks her lines; the bar's button is now "Voices", the game's own setting. Her typed answers and her reading
+    of a draft are spoken in her voice (`speakLine(T.short, …)`); a line cut that way waits for his press.
+  - Settings (Esc) → Voices: "Spoken, with subtitles" / "Subtitles only" (`crownbound_voices`), the volume
+    (`crownbound_voice_volume`, default `CONFIG.speech.volume` 0.9), "Hear the village" (four voices in turn), and
+    "Move on by itself" / "Wait for E" (`crownbound_voice_auto`) — device preferences in prefs.js, outside the save,
+    read live. The section says how many women's and men's voices the browser has.
+  - OFF under the smoke suite (`?smoke=`) unless `&voices=1`, and with `?voices=0` anywhere. Scenario `speech` (the
+    browser's speaker stood in by a silent recorder) checks it; every other scenario is as it was.
+  - How to Play ("Your Neighbors") and CROWNBOUND-Guide.docx (rebuilt) say so.
+  - Not done (ask first): a voice for the narrator or for his own lines; voices fading with distance; a paid,
+    more natural voice service; the classroom people's cards spoken; the toasts read aloud; lip shapes.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -7878,6 +7926,27 @@ headlessly; everything else covered by the regression suite below.
   Step toward a straw figure carries him out of the glade; a lob does not clear Lady Basilia's court wall (as the
   Fire Pot before); the other four virtues are still not vetted at a load as `mnd` now is (a level written as a word
   in a hand-edited save — older than this change). Details: "The Five Virtues" under Noted decisions.
+- [x] Post-v5 — "The Voices" (2026-12-15), the owner: "make all of the NPCs actually speak instead of you having to
+  read. but with subtitles". Everyone who talks in the speech box speaks aloud in a voice of their own (the browser's
+  speech; a woman's or a man's, older or younger, the same each time), the box showing the line whole as its subtitle;
+  a line said moves the talk on by itself, E skips ahead. Also the stage's players, the miller's tally and words called
+  through a door. Settings → Voices: on / subtitles only, volume, a sample, wait for E. New: src/ui/speech.js,
+  `CONFIG.speech`, prefs.js's voice slots, smoke scenario `speech`. Details: "The Voices" under Noted decisions.
+- [x] Expressive voices. The local neural cast keeps each person's identity across lines. In
+  `t.say`, use the optional `emotion` field for scripted beats (happy, angry, scared, sad or neutral).
+  Other lines use the words and stage directions in `src/ui/expression.js`. Short sentences with the
+  same mood can share a take. The model takes stress and pause controls from `src/ui/voiceModel.js`
+  before synthesis, and `src/ui/intonation.js` gently adjusts pitch and volume afterwards. Browser speech approximates one mood per line if the model fails.
+  Settings → Voices → Hear Mabel’s moods plays the four examples in order. Rebuild the fixed clips
+  with `node scripts/render-greetings.mjs` after tuning. Check `scripts/bench/cast.node.mjs`,
+  `scripts/bench/emotion.node.mjs` and the `neural` and `speech` smoke scenarios.
+
+- [x] Post-v5 — Character previews (2026-12-16). Esc → Character now puts the portrait and vitals beside
+  the five fighting styles. Click a style for a sample or any of the 43 arts for its own three- or four-second
+  clip, even before choosing a mentor. Replay repeats it and × returns to the portrait. The clips use the
+  game's animator, arts and effects in a separate practice yard. They leave the player, stamina and keys
+  alone. See src/ui/characterStage.js, artDemo.js and previewYard.js, the character and held benches and
+  the character browser smoke test.
 
 - [x] Post-v2 — "Martia, the City of Knights and Artificers" (2026-12-07 … 2026-12-18), the owner: "Change the name of
   Hollen cross to Martia there is going to be no religion in this game. And make it a bustling city 10 times the area
@@ -8234,6 +8303,7 @@ headlessly; everything else covered by the regression suite below.
   `character` the Character page: Esc opens the panel on Settings with its two tabs; a peasant's page (its title, "No name yet", health, stamina and the stick in hand, the four virtues, the Four Paths told, no Ascension, the figure drawn — triangles on its own canvas, nothing worn); Esc shuts it and frees the figure, and it opens on Settings again; a wounded Knight wizard (his vitals, with "Arts strike" and every part of its sum — Wisdom's, a Knight's, the staff's —, his own virtue marked, each art's state, the Ascension's rows — the wolves done, the boar taken, the bandits closed —, the militia's "3 of 8 neighbors know you by name", the crown's row, "never XP", the figure in a wizard's second outfit with the staff in hand, nothing on the page to press, the Settings tab back, "Return to the game"); a Lord swordsman who has done none of the work ("Your blow" with the weapon's, a Lord's training and Athleticism's share; the wolves "Sir Warin has it to give", the boar "After the wolves", the camp "After the boar") (screenshot → scripts/smoke-character.png) ·
   `ascension` the Ascension's work (saves seeded; the fights stepped by hand): a peasant's gates; a Squire swordsman takes the wolves from Sir Warin in talk — the mark, the pack of five whole, a watch fire refused to a man of little Wisdom, the pack fought and killed after its first bite is taken on purpose (each bite its damage less his outfit's 30%), +60 coins and no XP, the 'chapter' deed, the caption and the bounty's toast, quiet afterwards, and "That is work for a Knight."; a Squire wizard felled by them (the line of the wolves, awake and whole at home, the foes gone, the work kept, nothing paid), the pack whole again, the three fires lit with real presses of E (by wits, +60, its deed); the road — with the pack on him he takes the Map's road to Highstrand, is not touched behind the journey's card, arrives whole with no foe abroad and the work still his; a Knight wizard: Sir Warin raises the militia and gives the boar, the pit covered, the boar seen to wind up and charge and taken in the pit with him unhurt (by wits, +120); a Knight swordsman kills it by arms (its blows 5 less 45%); a Lord wizard: the camp of six, three of the militia fallen in, the toll post's "call for a parley", Fulk talked off the road (by wits, +250, "without a blow"); a Lord swordsman of little Wisdom: "Not today." in the speech box — Fulk beside him seven seconds into his own talk, "Then go back the way you came.", the truce holding while he stands, no one marking him, no "Take him" —, then a second parley that offers no wise word and names the Wisdom it wants, the threat answered, and the camp broken by arms with the militia ("…, with the militia") (screenshots → scripts/smoke-ascension-wolves.png, -fires.png, -pit.png, -parley.png, -camp.png) ·
   `coronation` a King not yet crowned (seeded): owed, and not crowned; the Quest Board's "The crown is earned. Sir Warin waits in the training yard to set it on your head."; "Not yet" holds nothing and the talk goes on as a visit; "I am ready" → the village come to the yard, the keys withheld, a deed's lock told to wait (`ascent.busy()`), he kneels, the guard drawn up (six or more, gone afterwards), `arc.crowned`, the crown worn, "Long live the King", the gold toast, the keys back, the lock no longer held off, nothing paid; the Board then giving the day the crown was SET (today), not the day it was earned; a visit after is only a visit; a reload keeps the crown; the Character page reads "King, crowned" (screenshots → scripts/smoke-coronation-kneel.png, -crowned.png, -page.png) ·
+  `speech` the folk's voices (the browser's speaker stood in by a silent recorder, `&voices=1`): three speakers spoken whole at once in voices of their own (women's and men's, Roger lower and slower), the talk running to its end by itself a beat after each, the words tidied for the voice, the volume the setting's, the cast's voices the same on every ask; E cutting a line short; a line with replies waiting once said and a reply ending it; the narrator unspoken and waiting; a sheet of his (talk-held) holding a spoken line; a hail taken up by the talk said once; Mabel's real greeting in her voice; the settings' Voices section and what the browser has, Subtitles only kept and the box as it was (written out, nothing spoken, waiting for E), and on again (screenshot → scripts/smoke-speech-settings.png) ·
   `aerial`/`front` screenshots.
 - The Four Paths' own checks (2026-12-06), besides its four scenarios. (As v5 built them. Since The Four Masters `npm
   run ascent-check` runs FOURTEEN — "The Four Masters' own checks", below: warin.node.mjs was remade as

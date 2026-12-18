@@ -3,6 +3,7 @@ import { coronationOwed, holdCoronation, heroName } from '../state/state.js';
 import { buildFoe, disposeFoe } from '../combat/foeMesh.js';
 import { solidAt } from '../combat/bump.js';
 import { ceremonyWords } from './mentorTalk.js';
+import { lineSaid } from '../ui/speech.js';
 
 // The Coronation (v5; The Four Masters). The crown is EARNED the moment his virtues reach King
 // (state.js addXp: coronationAt, the bells) — this is the ceremony held for it, at his mentor's place,
@@ -105,12 +106,15 @@ export async function holdCeremony({ game, masters, id, place, fx, sound, pause,
     master.speaking(true);
     callOut(who, words.kneel, { seconds: 3 });
     await beat(0.7);
+    await lineSaid(); // (spoken aloud: his words are heard to their end before the next — speech.js)
     if (player.mode === 'normal') player.startArt({ anim: 'kneel', time: 14.5, turn: false });
     await beat(2.7);
     callOut(who, words.over[0], { seconds: 4.6 });
     await beat(4.7);
+    await lineSaid();
     callOut(who, words.over[1], { seconds: 3 });
     await beat(3.1);
+    await lineSaid();
 
     // the crown
     holdCoronation(); // (the outfit follows the save: the crown is on his head from here)

@@ -1,0 +1,113 @@
+#journal-panel {
+  .day-book, .book-index {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .day-book .j-heading, .cal-block .j-heading { flex-wrap: wrap; }
+  .book-nav, .book-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .book-nav { margin: 1rem 0; }
+  .book-foot {
+    justify-content: space-between;
+    margin-top: .85rem;
+    color: var(--ink-faded, #645542);
+  }
+  .day-book :is(h3, h4) {
+    margin: 1.2rem 0 .7rem;
+    color: var(--pine, #203f38);
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .book-fields {
+    display: grid;
+    gap: .85rem;
+    margin-bottom: 1rem;
+    strong {
+      display: block;
+      color: var(--pine, #203f38);
+      font-size: 1.18rem;
+      margin-bottom: .25rem;
+    }
+  }
+  .day-book textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    resize: vertical;
+    min-height: 5rem;
+    padding: .45rem .85rem;
+    font: inherit;
+    font-size: 1.18rem;
+    line-height: 2rem;
+    border: 1px solid var(--rule, #cdb991);
+    border-radius: 5px;
+    color: var(--ink, #30271e);
+    background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), #ded2b7 calc(2rem - 1px) 2rem)
+      0 .25rem / 100% 2rem #fffdf6;
+    user-select: text;
+    cursor: text;
+    &:focus-visible { outline: 2px solid var(--pine, #203f38); outline-offset: 2px; }
+    &::placeholder { color: #75654d; }
+  }
+  .book-list {
+    display: grid;
+    gap: .55rem;
+    max-height: 52vh;
+    overflow: auto;
+    padding: .25rem;
+    button {
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    span {
+      margin-top: .3rem;
+      display: block;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book-deeds > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: .7rem 0;
+    border-bottom: 1px solid var(--rule, #cdb991);
+    gap: .2rem .8rem;
+    small { grid-column: 1/-1; font-size: 1rem; }
+    span { color: var(--wax, #8a3125); }
+    .done { color: var(--pine, #203f38); }
+  }
+  .book-note { white-space: pre-wrap; user-select: text; margin: 0; }
+}
+@media (min-width: 64rem) {
+  #journal-panel #journal-body:has(.day-book) {
+    grid-template-columns: minmax(0, 1.88fr) minmax(18rem, 1fr);
+  }
+}
+@media (max-width: 64rem) {
+  #journal-panel #journal-body:has(.day-book) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 40rem) {
+  #journal-panel #journal-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #journal-panel .book-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    input { grid-area: 1/1; width: 100%; }
+    [data-today] { grid-area: 1/2; }
+  }
+  #journal-panel .cal-block .j-heading .cal-views {
+    grid-column: 1/-1;
+    grid-row: 3;
+    justify-self: start;
+  }
+}

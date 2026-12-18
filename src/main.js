@@ -1,12 +1,16 @@
-import { PROVING } from './proving/proving.js'; // must stay first: the test world's clock is set before anything asks the time
+import { PROVING, release } from './proving/proving.js'; // must stay first: the test world's clock is set before anything asks the time
 import * as THREE from 'three';
+import { resumePoint, trackPosition } from './state/position.js';
 import './ui/ui.css';
+import { loadWardrobe } from './folk/wardrobe.js';
 import { buildWorld } from './scene/world.js';
 import { createInsides } from './scene/insides.js';
 import { createRoomLight } from './scene/interior.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
+import { REAL_HERO } from './player/heroLook.js';
+import { bindHeroControls } from './player/heroControls.js';
 import { createPlayer } from './player/player.js';
 import { WEAPON_LOOKS, setWeaponMetal } from './player/playerMesh.js';
 import { KNOCK_RAPS } from './player/playerAnim.js';
@@ -20,18 +24,22 @@ import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, heroLooks, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, sleepAsks, sleepPlan, setSleepPlan, answerSleep, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farmStanding, farmLessonDue, farmCall, farmFired, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, openJournalPage, isPanelOpen, hostPanel } from './ui/panels.js';
+import { settingsTab } from './ui/settings.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
 import { keepChronicle } from './ai/chronicler.js';
 import { toast } from './ui/toasts.js';
 import { initRest, showRest, setRestVisible } from './ui/rest.js';
+import { showJournalOverLock } from './ui/deedJournal.js';
 import { initLock, showLock, setLockLine, tickLock, redrawLock, hideLock } from './ui/lock.js';
 import { notify, askNotify } from './ui/notify.js';
 import { motivate, writtenLine } from './ai/motivator.js';
 import { spanLabel } from './state/plans.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
+import { castVoice, speakLine, stopSpeaking, voicesUsable, speechVoiceOf } from './ui/speech.js';
+import { TUTORS } from './school/tutors.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
 import { farmerWants, FARMER } from './folk/farmer.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
@@ -86,6 +94,7 @@ function worldClock() {
   return Number.isFinite(hourParam) ? new Date(worldStart + (performance.now() - loadedAt)) : new Date();
 }
 
+if (release) THREE.DefaultLoadingManager.setURLModifier(release.assetURL);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -110,6 +119,7 @@ const folkParam = (id, may = ['in', 'out']) => {
   return may.includes(p) ? p : null;
 };
 
+await loadWardrobe();
 const world = buildWorld(scene, skyClock, worldClock, {
   flaxwife: folkParam('flaxwife'),
   clerkwife: folkParam('clerkwife'),
@@ -121,6 +131,7 @@ const world = buildWorld(scene, skyClock, worldClock, {
   village: folkParam('village'),
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
+if (REAL_HERO) bindHeroControls(player, isPanelOpen, toast);
 player.bound = REALM_BOUND; // the village's clearing, the east road and Martia's Foregate: one walkable land (realm.js)
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
 
@@ -543,6 +554,7 @@ initDamage();
 initPanels(
   (opened) => {
     player.setEnabled(!opened && !keysWithheld());
+    if (deedLock) showJournalOverLock(opened && openPanelId() === 'journal');
     if (resting) {
       if (opened) setRestVisible(false);
       else drawRest(); // a deed posted from bed changes his line
@@ -575,7 +587,7 @@ initPanels(
       travel: roadsFromHere(),
     }),
     settingsAllowed,
-    onResume: () => orbitCam.lock(), // "Return to the game" is a click: the mouse may be taken at once
+    onResume: () => !deedLock && orbitCam.lock(), // "Return to the game" is a click: the mouse may be taken at once
   }
 );
 
@@ -833,7 +845,7 @@ setInterval(() => stepSleepAsk(), 1500);
 // the chronicler catches up on finished weeks, quietly and off the critical
 // path — he swallows his own failures, and a later load is the retry
 keepChronicle().then((wrote) => {
-  if (wrote.prose) toast('The Chronicler has written up last week — read it in the Tome.');
+  if (wrote.prose) toast('The Chronicler has written up last week — read it under Esc → Character → Chronicle.');
 });
 
 let wasInHovel = true; // (the songbird's tune: true at the start, so waking inside does not sing — R37)
@@ -1211,13 +1223,17 @@ function millerGreeting() {
     return;
   }
   const n = getState().counters.ratsKilled;
-  if (n === 0) {
-    toast('Rats in my grain again, friend. Two coins a tail — the offer stands.', '');
-  } else if (n < CONFIG.rats.count) {
-    toast(`${n === 1 ? 'One tail' : `${n} tails`} today. The grain breathes easier.`, 'gold');
-  } else {
-    toast('The granary is quiet at last. Until tomorrow, anyway.', 'gold');
-  }
+  const line = n === 0 ? 'Rats in my grain again, friend. Two coins a tail — the offer stands.' : n < CONFIG.rats.count ? `${n === 1 ? 'One tail' : `${n} tails`} today. The grain breathes easier.` : 'The granary is quiet at last. Until tomorrow, anyway.';
+  toast(line, n === 0 ? '' : 'gold');
+  speakLine('The miller', line); // (his own words, said aloud)
+}
+
+// A toast that tells of words called through a door ("The potter calls through the door: “…”"): told, and the words
+// said aloud in the caller's voice (speech.js).
+function sayToast(text) {
+  toast(text, '');
+  const m = /^(.+?) calls (?:through the door|from inside): “(.+)”$/.exec(text ?? '');
+  if (m) speakLine(m[1], m[2]);
 }
 
 // ---------- the folk ----------
@@ -1304,6 +1320,38 @@ function stepAgnesAsleep() {
   agnesAsleep = now;
 }
 initTalk();
+
+// ---------- the voices (src/ui/speech.js) ----------
+// Every line said in the speech box is spoken aloud in its speaker's own voice. Who is a man or a woman, and young
+// or old, is told here by every name the box may call them by (a stranger's name and their own share one voice);
+// CONFIG.speech.cast tunes a few by hand.
+function castTheVoices() {
+  const F = CONFIG.folk;
+  castVoice(['A neighbor', F.flaxwife.name], { key: 'flaxwife', sex: 'f', age: 'young' });
+  castVoice(['A woman', F.clerkwife.name], { key: 'clerkwife', sex: 'f', age: 'adult' });
+  castVoice(['The farmer', F.farmer.name], { key: 'farmer', sex: 'm', age: 'old' });
+  for (const id of ['weaver', 'chandler']) castVoice([F[id].name], { key: id, sex: 'f', age: 'young' });
+  for (const h of HOUSEHOLDS) {
+    const old = (h.stoop ?? 0) >= 0.15 || /\bold\b/i.test(h.title);
+    const young = /\byoung\b|maid\b/i.test(h.title);
+    castVoice([h.name, h.title], { key: h.id, sex: h.sex, age: old ? 'old' : young ? 'young' : 'adult' });
+  }
+  castVoice([DEALER.name, DEALER.trade], { key: 'hugh', sex: 'm', age: 'adult' });
+  castVoice(['Aldous Penn', 'Aldous', 'the librarian'], { key: 'librarian', sex: 'm', age: 'old' });
+  const { CAMPUSES = {}, ROOMS = {} } = CATALOGUE;
+  const sexOf = (o) => (o?.woman ? 'f' : 'm');
+  castVoice([COUNSELOR.name, COUNSELOR.short], { key: 'counselor', sex: sexOf(COUNSELOR) });
+  for (const c of Object.values(CAMPUSES)) if (c.advisor && c.advisor.name !== COUNSELOR.name) castVoice([c.advisor.name, c.advisor.short], { key: `advisor:${c.advisor.name}`, sex: sexOf(c.advisor) });
+  for (const [id, r] of Object.entries(ROOMS)) {
+    if (r.teacher) castVoice([r.teacher.name, r.teacher.short], { key: `prof:${id}`, sex: sexOf(r.teacher) });
+    for (const p of r.people ?? []) if (p.name) castVoice([p.name], { key: `person:${id}:${p.name}`, sex: sexOf(p) });
+  }
+  for (const tu of TUTORS) castVoice([tu.name, tu.short], { key: `tutor:${tu.id}`, sex: sexOf(tu) });
+  for (const show of CONFIG.theater?.shows ?? [])
+    for (const c of Object.values(show.cast ?? {})) castVoice([c.name], { key: `cast:${show.id}:${c.name}`, sex: sexOf(c), age: /\bold\b/i.test(c.name) ? 'old' : 'adult' });
+  // (the masters, the miller and the folk's own are tuned by hand: CONFIG.speech.cast)
+}
+castTheVoices();
 
 const NEIGHBOURS = [
   {
@@ -1723,7 +1771,7 @@ async function knockAt(n) {
     player.knock();
     setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
     await until(() => false, 1.5);
-    if (!abed() && b.stance() === 'within') toast(n.words.within(skyClock().getHours(), folkMet(n.id)), '');
+    if (!abed() && b.stance() === 'within') sayToast(n.words.within(skyClock().getHours(), folkMet(n.id)));
   } finally {
     if (mine && player.route === mine) player.route = null;
     player.attend = null;
@@ -2319,7 +2367,7 @@ const peakWords = (id) => `${peakName(id)} — ${peakPlain(id)}`;
 // setDown: in the village, { x, z, facing } — where in its world to set him down instead (the
 // Foregate's north road); at a peak, the ARRIVAL: 'gate' (the road up from the village: the Commons),
 // 'dock' (off the blimp), 'bridge:<the peak he came from>' — p.arrivals[key], else p.spawn
-function enterPlace(id, p, from = null, setDown = null) {
+function enterPlace(id, p, from = null, setDown = null, position) {
   const hp = player.hp;
   place = id;
   away = p;
@@ -2343,9 +2391,9 @@ function enterPlace(id, p, from = null, setDown = null) {
     orbitCam.setGround(p.groundAt);
     orbitCam.setInterior(p.rooms ?? null);
     orbitCam.setGuard(p.sight ?? null);
-    const s = (typeof setDown === 'string' && p.arrivals?.[setDown]) || p.spawn;
+    const s = position ?? p.arrivals?.[setDown] ?? p.spawn;
     arrivedAt = { x: s.x, z: s.z };
-    player.respawn(s.x, s.z, (s.y ?? 0) + 0.5); // (the campus is built on several levels: the spawn says which)
+    player.respawn(s.x, s.z, position ? s.y : (s.y ?? 0) + 0.5);
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
     // a sky gate he is set down within must be left once before it can take him over again
@@ -2398,7 +2446,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   player.onHpChange(hp, player.maxHp);
   orbitCam.snap();
   orbitCam.setView(player.facing + Math.PI, 0.3, p ? 4.6 : 6);
-  setWhereAmI(p ? id : regionHere(), peak);
+  setWhereAmI(p ? id : regionHere(), peak, position);
   horseAfterJourney?.(from);
 }
 
@@ -2478,6 +2526,11 @@ async function travelTo(to, how = 'walk') {
   const from = regionHere();
   try {
     await wait(750);
+    if (release && to === 'campus') {
+      await journey(from, to, how);
+      setWhereAmI('campus');
+      return await release.crossPass();
+    }
     const p = to === 'campus' ? await buildPeak('commons') : null;
     await journey(from, to, how);
     enterPlace(p ? to : 'village', p, from, to === 'martia' ? northRoadMark() : p ? 'gate' : null);
@@ -2603,6 +2656,10 @@ async function goAtOnce(to, arrival = null) {
   let failed = null;
   try {
     if (toPeak) {
+      if (release) {
+        setWhereAmI('campus', toPeak);
+        return await release.crossPass();
+      }
       const p = await buildPeak(toPeak);
       enterPlace('campus', p, from, arrival ?? (toPeak === 'commons' ? 'gate' : 'dock'));
     } else {
@@ -2709,11 +2766,14 @@ function stepStage() {
     stageEl.classList.add('hidden');
     return;
   }
+  // spoken from the stage too, in the player's own voice (never over a talk of his: the box has the voice then)
+  if (cap.name && !cap.sing && !talking()) speakLine(cap.name, cap.text, { tag: 'stage' });
   const words = cap.sing ? `♪ ${escHtml(cap.text)} ♪` : escHtml(cap.text);
   stageEl.innerHTML = `${cap.rehearsal ? '<span class="stage-note">In rehearsal</span>' : ''}${cap.name ? `<b>${escHtml(cap.name)}</b>` : ''}<span${cap.sing ? ' class="stage-sung"' : ''}>${words}</span>`;
   stageEl.classList.remove('hidden');
 }
 function hushStage() {
+  if (stageSaid) stopSpeaking('stage');
   stageSaid = null;
   stageEl?.classList.add('hidden');
 }
@@ -3108,9 +3168,11 @@ function talkWithPerson(a) {
     return;
   }
   const face = a.person ?? { x: a.x, z: a.z };
+  const voiceAs = a.room ? `person:${a.room}:${who}` : a.woman !== undefined ? `person:${a.id ?? who}` : who;
+  if (a.woman !== undefined) castVoice([who], { key: voiceAs, sex: a.woman ? 'f' : 'm' });
   talkTo(face, () =>
     runTalk(async (t) => {
-      for (const line of lines) await t.say(who, line);
+      for (const line of lines) await t.say(who, line, { voiceAs });
     }, { you: () => heroName() || 'You' })
   );
 }
@@ -3526,27 +3588,51 @@ async function talkWithDealer() {
   if (ownsHorse() && !horseHere()) bringHorseOut(); // bought: the dealer's lad brings her out to the rail
 }
 
-// a load begins him where he was (not abed for the day, not in the opening): at Martia, on the Foregate's street; at the university
-if (whereAmI() === 'martia') {
-  if (staminaSpent() || opening) setWhereAmI('village');
-  else {
-    const s = world.foregate.marks.spawn;
-    player.respawn(s.x, s.z);
-    player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
+// Old saves only specify the region. Keep their usual arrival points.
+if (staminaSpent() || opening) {
+  if (getState().travel || getState().lastPosition) setWhereAmI('village');
+} else if (whereAmI() === 'village' || whereAmI() === 'martia') {
+  const arrival = getState().travel?.northGate ? northRoadMark() : world.foregate.marks.spawn;
+  if (getState().travel?.northGate) setWhereAmI('martia');
+  const s = resumePoint(getState().lastPosition, player) ?? (whereAmI() === 'martia' ? arrival : null);
+  if (s) {
+    player.respawn(s.x, s.z, s.y);
+    player.faceYaw(s.facing);
+    // On an interior save, load the walls and interactions before accepting
+    // movement. An unavailable chunk must still leave a playable way home.
+    if (world.martia.holds(s.x, s.z)) {
+      travelling = true;
+      player.setEnabled(false);
+      fadeEl.classList.add('show');
+      world.martia.load();
+      Promise.race([martia.ready, wait(30000)]).then((ready) => {
+        if (!ready) {
+          const start = world.foregate.marks.spawn;
+          player.respawn(start.x, start.z);
+          player.faceYaw(start.facing);
+          orbitCam.snap();
+          toast('Martia is still loading. You begin outside the South Gate.', 'grim');
+        }
+        travelling = false;
+        fadeEl.classList.remove('show');
+        player.setEnabled(!isPanelOpen() && !keysWithheld());
+      });
+    }
     orbitCam.snap();
     orbitCam.setView(player.facing + Math.PI, 0.3, 6);
   }
-} else if (whereAmI() !== 'village') {
+} else {
   const at = whereAmI();
   // (a place the game no longer knows — only 'campus' is a place beyond the one world — begins him at home, as it always did)
-  if (staminaSpent() || opening || at !== 'campus') setWhereAmI('village');
+  if (at !== 'campus') setWhereAmI('village');
   else {
     travelling = true;
     player.setEnabled(false);
     fadeEl.classList.add('show');
     // on the peak he left: at its dock (the Commons: its gate); a peak that will not build → the Commons, with a word
     const left = wherePeak() ?? 'commons';
-    const begin = (id) => buildPeak(id).then((p) => enterPlace('campus', p, null, id === 'commons' ? 'gate' : 'dock'));
+    const begin = (id) => buildPeak(id).then((p) => enterPlace('campus', p, null, id === 'commons' ? 'gate' : 'dock',
+      id === left ? resumePoint(getState().lastPosition, p) : null));
     begin(left)
       .catch((e) => {
         console.error('[travel] could not rebuild', at, left, e);
@@ -3565,7 +3651,9 @@ if (whereAmI() === 'martia') {
   }
 }
 
-// his horse, if he has one: tied by the hovel — or at the Foregate's rail, if he begins there
+trackPosition(player, getState(), () => !travelling && !martia.busy() && !staminaSpent() && !introPlaying(), saveState);
+
+// his horse, if he has one: tied by the hovel — or at Martia's rail, if he begins there
 if (ownsHorse()) {
   world.foregate.setSold(true);
   standSteed(whereAmI() === 'martia' ? tetherRail() : TETHER_HOME);
@@ -3637,11 +3725,14 @@ window.addEventListener('keydown', (e) => {
     millerGreeting();
   } else if (a.id === 'child') {
     const w = wifeWords.childWord();
-    if (w?.line) callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    if (w?.line) {
+      castVoice([w.who], { key: 'child', sex: getState().family?.child?.sex === 'daughter' ? 'f' : 'm', age: 'child' });
+      callOut(w.who, w.line, { aside: w.aside, seconds: 3 });
+    }
     else if (w) toast(w.aside, '');
   } else if (neighbour(a.id)) {
     const n = neighbour(a.id);
-    if (n.gone?.()) toast(n.words.gone(), '');
+    if (n.gone?.()) sayToast(n.words.gone());
     else if (a.kind === 'knock' && n.light) knockAt(n);
     else visit(n, a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
@@ -3754,7 +3845,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, closePanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, farmer, bonds: { isabel, beatrice, wife, kid, courtOf, courtKindWord, courtWalkReady, courtAskReady, wifeDeeds, tomorrowStr, daysKeptSince, save: saveState, familyOf, childOf, childStage, setBondStage, setFamilyStage, homeWife, sheet: bondSheet, visit: (id) => visit(neighbour(id), 'talk'), words: maidenWords, wifeWords, lines: maidenWords.ALL_LINES }, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, farmerWants, FARMER, visitHer, visitFolk, visitFarmer: (how) => visit(neighbour('farmer'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, farm: { standing: farmStanding, lessonDue: farmLessonDue, call: farmCall, fired: farmFired, schooling: () => farmSchooling, makeCall: () => makeTheCall(() => {}), words: farmerWords }, homeUpgrades: world.homeUpgrades, sleepAtCot, sleep: { asks: sleepAsks, plan: sleepPlan, setPlan: setSleepPlan, answer: answerSleep, check: () => stepSleepAsk(true) }, openJournalPage, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue }, speech: { runTalk, callOut, voiceOf: speechVoiceOf, usable: voicesUsable } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -3941,8 +4032,8 @@ const todayKey = () => new Date().toDateString();
 function engageLock(due) {
   const first = !deedLock;
   deedLock = due;
+  if (isPanelOpen()) closePanel();
   if (first) {
-    if (isPanelOpen()) closePanel();
     if (talking()) leaveTalk();
     hush();
     martia.abortAll('lock');
@@ -3987,6 +4078,7 @@ function checkDeedTime() {
 }
 
 initLock({
+  journal: () => openPanel('journal'),
   done(shown, picked) {
     if (!shown) return;
     const i = dailyDeeds().indexOf(shown.deed);
@@ -4063,7 +4155,9 @@ function tick() {
   if (!away) ascent.frame(camera); // the bars over the foes
   if (!away) martia.frame(camera); // Martia's tags over heads
 
-  renderer.render(away ? away.scene : scene, camera);
+  // The full-screen Character sheet has its own 3D view. Keep the clock
+  // running, but don't draw the entire world behind its portrait and clips.
+  if (openPanelId() !== 'settings' || settingsTab() !== 'character') renderer.render(away ? away.scene : scene, camera);
   requestAnimationFrame(tick);
 }
 

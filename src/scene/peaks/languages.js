@@ -9,7 +9,7 @@ import { box, cyl, ball, fruitGeo, add, lit, K, tableOn, chairAt, potAt, azulejo
 // way its language's own country builds, set in a ring round a plaza with a great globe turning at its middle.
 // Go round it clockwise from the west and the streets change under your feet: whitewash and orange trees, a
 // café terrace under plane trees, black-and-white wave pavement and palms; half-timbering and a linden, a log
-// house under onion domes, a moon gate and a lotus pond; a hanok on its stone platform among sauce jars, a torii
+// house under onion domes, a moon gate and a lotus pond; a hanok on its stone platform among sauce jars, a garden gate
 // and a raked garden under a five-storey pagoda, a stepped pool hung with marigolds. On the plaza itself, either
 // side of the avenue up from the blimp, an ochre villa with its fountain and a white court with its long pool.
 //
@@ -19,7 +19,7 @@ import { box, cyl, ball, fruitGeo, add, lit, K, tableOn, chairAt, potAt, azulejo
 //   west terrace y 1.5               the plaza y 0 (paving, two lawns)                east terrace y 1.5
 //   [the French House] café terrace  the Word Line ·  THE GLOBE in its pool  · the     [Morning Calm] on its stone
 //   [the Spanish House] patio,       ring of eleven house banners · the Rosetta Stone   platform y 2.4, its jars
-//     its arched gate, orange trees  the recitation circle · the bookcase               the torii → [Sakura Pavilion]
+//     its arched gate, orange trees  the recitation circle · the bookcase               the garden gate → [Sakura Pavilion]
 //   [the Portuguese House] wave      [the Italian House]  the avenue  [the Jasmine Court]  behind it the raked garden
 //     pavement, palms, a hammock      its fountain        fingerpost   its long pool       and the five-storey pagoda
 //   bridge to the Commons (west)     ── the dock steps ──                                [Marigold Pavilion] stepwell
@@ -36,7 +36,7 @@ import { box, cyl, ball, fruitGeo, add, lit, K, tableOn, chairAt, potAt, azulejo
 // SIGHT LINES. Off the blimp he faces north up the dock steps: the bell tower rises on his left, the avenue runs
 // between the villa's loggia and the white court's arches to the globe turning in its pool, the eleven banners round
 // it, and over everything the Birchwood's onion domes on the north terrace. From the globe each terrace stair opens
-// on a house straight ahead (the Spanish patio's arched gate to the west, the torii and the Sakura Pavilion to the
+// on a house straight ahead (the Spanish patio's arched gate to the west, the garden gate and the Sakura Pavilion to the
 // east). The look-outs: north from the birch lawn over the fells, east from the raked garden at sunrise, west from
 // the olive grove, south from the dock over the cloud. The pagoda, the bell tower, the domes and the pagoda roofs
 // are the skyline seen from the neighbouring peaks.
@@ -288,7 +288,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.animate((dt, t) => {
     bell.swing.rotation.x = Math.sin(t * 1.4) * 0.32;
   });
-  P.exhibit({ x: -10.4, z: 25.2, label: 'the bell tower', title: 'The Campanile', text: 'Italian towns grew up around a bell tower, the campanile, that often stood apart from its church. Its bells told the town the hour, called people to the square and rang out news before there was a clock in every house. The most famous, in Pisa, began to lean while it was still being built, because the ground under it was soft.' });
+  P.exhibit({ x: -10.4, z: 25.2, label: 'the bell tower', title: 'The Campanile', text: 'Italian towns grew up around a bell tower, the campanile, overlooking the market square. Its bells told the town the hour, called people to the square and rang out news before there was a clock in every house. The most famous, in Pisa, began to lean while it was still being built, because the ground under it was soft.' });
   P.dock({ x: 0, z: 44, face: 's' });
   P.bridge('west', { z: 8 });
   P.bridge('east', { z: 8 });
@@ -366,7 +366,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.exhibit({ x: 26, z: -43.4, label: 'the stone lions', title: 'The Guardian Lions', text: 'Stone lions guard the door in a pair. The male rests a paw on a ball, the world; the female rests hers on a cub. Run your hand over the ball in the male lion’s mouth on a carved one: it turns, but it was carved from the same single stone.' });
 
   // ==================================================================================
-  // THE EAST TERRACE: the sauce jars and the pine, the torii, the raked garden and the pagoda, the stepwell
+  // THE EAST TERRACE: the sauce jars and the pine, the garden gate, the raked garden and the pagoda, the stepwell
   // ==================================================================================
   for (const [x0, z0] of [[50.8, -42.4], [50.8, -24.4]]) {
     stand(jarYard(rng), x0, z0, 0, 2.4);
@@ -375,9 +375,9 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   stand(twistedPine(), 45, -39);
   P.solid(45, -39, 0.5, { y1: 1.5 + 4 });
   P.exhibit({ x: 49, z: -37.5, y: 1.5, label: 'the sauce jars', title: 'Onggi', text: 'Onggi are brown clay jars, glazed and fired, where families keep kimchi, soy sauce and red pepper paste to ferment. Their clay is full of tiny pores that let air through but hold the liquid in, so the jars are said to breathe. A sunny yard of them, a jangdokdae, still stands outside many homes.' });
-  stand(torii(), 46.5, -6, HALF);
+  stand(gardenGate(), 46.5, -6, HALF);
   for (const z of [-7.85, -4.15]) P.solid(46.5, z, 0.3, { y1: 1.5 + 4 });
-  P.exhibit({ x: 45, z: -9, label: 'the torii', title: 'The Torii', text: 'A torii marks the way into a sacred place: walking under it, you leave the everyday world behind. The Fushimi Inari shrine in Kyoto has about ten thousand of them, standing so close together up its mountain paths that they make tunnels of orange.' });
+  P.exhibit({ x: 45, z: -9, label: 'the garden gate', title: 'The Garden Gate', text: 'A low roof keeps the rain off the timber. Look through the opening and notice how the posts frame a view of the garden, like the edges of a painting.' });
   for (const [x, z] of [[47, -15.5], [47, 4.5]]) P.put(PR.tree({ kind: 'cherry', rng, h: 5 }), { x, z });
   stand(stoneLantern(), 49.6, -9.6);
   P.solid(49.6, -9.6, 0.45, { y1: 1.5 + 2 });
@@ -435,7 +435,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.place('lotus', 19, 4.5, -32.8, Math.PI);
   P.place('zigzag', 17.5, 4.5, -40.6, Math.PI);
   P.place('jars', 48.4, 1.5, -32, HALF);
-  P.place('torii', 44.4, 1.5, -6, HALF);
+  P.place('gardenGate', 44.4, 1.5, -6, HALF);
   P.place('zen', 74.6, 1.5, -2.6, Math.PI);
   P.place('pagoda', 79, 1.5, -13.8, Math.PI);
   P.place('stepwell', 51.6, 1.5, 22, -HALF);
@@ -635,8 +635,6 @@ function russianFront(g, plan) {
     const yb = y + h - 0.1;
     add(g, cyl(R * 0.6, R * 0.66, R * 1.6, 8), x === 0 ? WHITE : 0xe8e0cc, { x, y: yb + R * 0.8, z: zm });
     g.add(mesh(new THREE.LatheGeometry(PROFILE.map(([a, b]) => new THREE.Vector2(a * R, b * R)), 8), color, { x, y: yb + R * 1.6, z: zm }));
-    add(g, box(0.05, R * 1.1, 0.05), GOLD, { x, y: yb + R * 4.4 + R * 0.55, z: zm });
-    add(g, box(R * 0.55, 0.05, 0.05), GOLD, { x, y: yb + R * 4.4 + R * 0.75, z: zm });
   }
 }
 // the hanok: its roof's corners turned up, white paper doors framed in wood
@@ -1046,17 +1044,14 @@ function twistedPine() {
   }
   return g;
 }
-// the torii: two red pillars, the upswept black top beam, the tie beam beneath (its front toward +z)
-function torii() {
+function gardenGate() {
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
-    add(g, cyl(0.2, 0.24, 4.2, 8), 0xd0402a, { x: s * 1.85, y: 2.1 });
-    add(g, cyl(0.3, 0.3, 0.3, 8), 0x2a2a2a, { x: s * 1.85, y: 0.15 });
+    add(g, box(0.38, 3.55, 0.38), 0x71462a, { x: s * 1.85, y: 1.775 });
+    add(g, box(0.58, 0.4, 0.58), 0x89857c, { x: s * 1.85, y: 0.2 });
+    add(g, box(5, 0.15, 1.15), 0x49535c, { z: s * 0.5, y: 3.72, rx: s * 0.45 });
   }
-  add(g, box(4.6, 0.26, 0.3), 0xd0402a, { y: 3.4 });
-  g.add(mesh(hull([[-2.9, 4.2, -0.25], [2.9, 4.2, -0.25], [-2.9, 4.2, 0.25], [2.9, 4.2, 0.25], [-3.2, 4.65, -0.25], [3.2, 4.65, -0.25], [-3.2, 4.65, 0.25], [3.2, 4.65, 0.25], [0, 4.5, 0]]), 0x2a2a2a));
-  add(g, box(5.6, 0.22, 0.34), 0xd0402a, { y: 4.08 });
-  add(g, box(0.3, 0.6, 0.12), 0xd0402a, { y: 3.75 });
+  add(g, box(4.5, 0.32, 0.4), 0x71462a, { y: 3.4 });
   return g;
 }
 // a stone lantern: foot, post, the lamp box (lit), a wide cap

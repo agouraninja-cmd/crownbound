@@ -428,7 +428,7 @@ export function buildCampus({ clock, horse = null, theater = null, sound = null 
   {
     for (const [x, z] of [[-24, 19.4], [-10.2, 25.8], [-59.2, 46.8]]) padPalm(x, z, -3);
     for (const [x, z] of [[15.4, 41.8], [15.8, 30.0]]) padPalm(x, z, -3);
-    sign({ x: 42.8, y: 0, z: -19.0, ry: -Math.PI / 2, width: 2.1, title: 'The Atheneum', lines: ['Up the viaduct', 'History · Philosophy · Religion'] });
+    sign({ x: 42.8, y: 0, z: -19.0, ry: -Math.PI / 2, width: 2.1, title: 'The Atheneum', lines: ['Up the viaduct', 'History · Philosophy'] });
   }
 
   // ---------- round the Hall ----------

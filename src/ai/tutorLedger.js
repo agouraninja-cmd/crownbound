@@ -1,7 +1,4 @@
-// What the library's tutors have cost on this device (src/ai/tutor.js) — kept
-// apart from the tutor module itself so that the settings (Esc, the Sage's
-// section) can say it without loading the school's chunk. Both live in the
-// device's localStorage, never the save, as the folk's and the Sage's do.
+// Tutor costs live in this device's localStorage, outside the save.
 //
 //   spentToday()   → { date, replies, cents }   today's answers and their true cost
 //   keepSpend(c)   one more answer, of c cents

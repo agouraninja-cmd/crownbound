@@ -216,7 +216,7 @@ export function introduceFor(id) {
     const her = M.F.name;
     const known = heroName();
     const first = M.first(at, now.hour);
-    await t.say(M.stranger, first.text, { aside: first.aside, replies: [M.meetReply] });
+    await t.say(M.stranger, first.text, { voiceAs: her, aside: first.aside, replies: [M.meetReply] });
     await t.say(her, M.name(), { replies: [known ? `Good to meet you, ${her}. I’m ${known}.` : `Good to meet you, ${her}.`] });
     meetFolk(id, `Met ${her}, the ${id === 'weaver' ? 'weaver' : 'chandler'}’s daughter`);
     noteCourtVisit(id);
@@ -317,8 +317,8 @@ export function visitFor(id) {
         } else {
           await t.say(her, M.askGo, { replies: [`Will you marry me, ${her}?`] });
           betroth(id);
-          await t.say(her, M.yes[0].line, { aside: M.yes[0].aside });
-          await t.say(her, M.yes[1].line);
+          await t.say(her, M.yes[0].line, { emotion: 'happy', aside: M.yes[0].aside });
+          await t.say(her, M.yes[1].line, { emotion: 'happy' });
           line = id === 'weaver' ? `Three days, ${him}. Don’t you dare change your mind.` : `Three days, ${him}. I’ll be counting them.`;
         }
       } else if (choice.id === 'chat') {

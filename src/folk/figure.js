@@ -1,3 +1,4 @@
+import { dress, restingFace } from './wardrobe.js';
 import * as THREE from 'three';
 import { mesh, bake, tone } from '../scene/meshUtils.js';
 import { glowSprite } from '../scene/sprites.js';
@@ -534,7 +535,7 @@ export function buildWoman(look = {}) {
   group.traverse((o) => {
     if (o.isMesh && o.material.vertexColors) o.material = cloth;
   });
-  return { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, halo, cloth, pod, craft: L.craft, light: L.light, strand, child: !!L.child };
+  return dress({ group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, halo, cloth, pod, craft: L.craft, light: L.light, strand, child: !!L.child }, L);
 }
 
 // A babe in swaddling: wound in linen bands from its feet to its shoulders, a linen cap on its head, only its face
@@ -600,6 +601,7 @@ export function buildBabe({ skin = WOMAN_LOOK.skin, linen = WOMAN_LOOK.linen } =
   });
   group.userData.eyes = eyes;
   group.userData.cloth = cloth;
+  restingFace(group, { skin, linen }, true);
   return { group, head, eyes, cloth };
 }
 

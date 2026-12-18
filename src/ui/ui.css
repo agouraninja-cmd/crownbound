@@ -855,6 +855,14 @@ button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: b
 .cal-ask { margin: 2px 0 0; }
 .cal-detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
 .cal-detail-title { font-size: 16px; font-style: italic; }
+button.cal-detail-title {
+  background: none; border: 0; box-shadow: none; padding: 0; margin: 0;
+  font-family: inherit; color: inherit; text-align: left; text-transform: none; letter-spacing: 0;
+  cursor: text; border-bottom: 1px dashed transparent;
+}
+button.cal-detail-title:hover, button.cal-detail-title:focus-visible { border-bottom-color: var(--ink-faded); }
+.cal-rename { flex: 1 1 100%; margin: 0; gap: 6px; }
+.cal-rename input[type='text'] { flex: 1 1 200px; font-style: italic; }
 .cal-detail-span { font-size: 13px; color: var(--ink-faded); }
 .cal-field { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-faded); }
 .cal-remind { margin: 6px 0 0; font-size: 13px; }
@@ -2130,6 +2138,9 @@ body.talking #stage-caption { display: none; }
 /* the count, and the one big button for when the pull comes */
 .vow-head { text-align: center; margin: 10px 0 14px; }
 .vow-words { font-size: 22px; font-style: italic; }
+button.vow-words { background: none; border: 1px dashed transparent; border-radius: 4px; padding: 2px 8px; color: inherit; font-family: inherit; cursor: inherit; }
+button.vow-words:hover, button.vow-words:focus-visible { border-color: currentColor; }
+.vow-rename input { font-size: 18px; font-style: italic; }
 .vow-kindline { font-variant: small-caps; letter-spacing: 1.2px; color: var(--ink-faded); font-size: 14px; margin-bottom: 8px; }
 .vow-count { font-size: 17px; }
 .vow-count .big {
@@ -2428,7 +2439,7 @@ body.deed-locked #proving-console { z-index: 26; }
 .jr-yn button { min-width: 64px; }
 .jr-yn button.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.3); font-weight: bold; }
 .jr-when { margin: 0 0 6px 14px; gap: 8px; font-size: 15px; }
-.jr-when input, .jr-times input { font: inherit; padding: 2px 6px; }
+.jr-when input, .jr-times input, .jr-times select { font: inherit; padding: 2px 6px; }
 .jr-plan { display: flex; gap: 18px; flex-wrap: wrap; align-items: baseline; font-size: 18px; margin: 6px 0 8px; }
 .jr-times { gap: 18px; flex-wrap: wrap; margin: 8px 0; }
 .jr-times label { display: inline-flex; align-items: center; gap: 8px; }
@@ -2462,3 +2473,8 @@ body.deed-locked #proving-console { z-index: 26; }
 @media (prefers-reduced-motion: reduce) {
   .bond-lines p { transition: opacity 0.4s ease; transform: none; }
 }
+
+/* the Voices section of the settings (src/ui/settings.js): the volume, in the game's wax like the looks' sliders */
+.voice-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 8px 0; }
+.voice-row label { display: flex; align-items: center; gap: 10px; }
+.voice-row input[type='range'] { width: 220px; accent-color: var(--wax); cursor: pointer; }

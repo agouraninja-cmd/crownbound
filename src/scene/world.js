@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { LAYOUT } from './layout.js';
-import { buildTerrain, terrainHeight, landHeight } from './terrain.js';
+import { buildTerrain, terrainHeight, landHeight, surfaceHeight } from './terrain.js';
 import { createSky } from './sky.js';
 import { daylight } from './daylight.js';
 import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
-import { windTime } from './wind.js';
+import { dressBrackenley } from './bracken.js';
+import { withWind, windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
+import { buildHovel, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
@@ -98,7 +99,7 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
   // the flax garth and the farmhouse, whose doors work (village.live holds their leaves).
   const village = buildVillage(terrainHeight, folk.today);
-  scene.add(village.group, village.live);
+  scene.add(village.group, village.live, village.livestock.group);
   colliders.push(...village.colliders);
 
   // the window keeps the hour: from within it shows the sky's own colour, from
@@ -124,7 +125,6 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
     }
   }
 
-  const tome = placeAt(buildTome(), LAYOUT.tome, 0.55);
   const granary = placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
   const dummy = buildDummy();
@@ -361,7 +361,6 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   exchequer.clerk = clerk;
 
   const interactables = [
-    { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },
@@ -461,6 +460,9 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
     .map((t) => ({ x: t.x, z: t.z, r: (crown[t.kind] ?? 1.6) * t.s, crown: true }));
   if (!classicLighting()) shadeGround(terrain, [...statics, ...roadside.colliders, ...foregate.colliders, ...masterwoods.colliders, ...crowns]);
 
+  dressBrackenley({ scene, terrain, scatter, flora, roadside, masterwoods, surfaceHeight, withWind,
+    hovel, buildings: [village.group, village.live, ...standing] });
+
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({
     smokeAt: { x: hx + H.smoke.x, y: terrainHeight(hx, hz) + H.smoke.y, z: hz + H.smoke.z },
@@ -484,7 +486,6 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
     homeHandle('flora', flora),
     homeHandle('scatter-near', scatter.meshes[0]),
     homeHandle('hovel', hovel.group),
-    homeHandle('tome', tome),
     homeHandle('granary', granary),
     homeHandle('dummy', dummy.group),
     homeHandle('campfire', campfire.group),
@@ -528,6 +529,7 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   // opts: { riding } — whether he is mounted, handed on to the city (its crowd gives a horse more room: R33, R34)
   function update(dt, playerPos, camera, opts) {
     stepHens(dt);
+    village.livestock.update(dt, playerPos);
     // the wayside house's windows: lit while either of them is up, dark once he is abed and she asleep
     village.setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1);
     // the hearth indoors: a small unsteady flame and the glow it throws

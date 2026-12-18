@@ -1,8 +1,12 @@
+import { release } from '../proving/proving.js';
+import { renderDailyJournal, calendarViews } from '../journal/dailyJournal.js';
+import { isLockedDeed, protectLockedDeed, updateJournalHint } from './deedJournal.js';
 import { looksHtml, bindLooks } from './looks.js';
 import {
   weaponHungUp,
   hangUpWeapon,
   getState,
+  save,
   postDaily,
   completeDaily,
   removeWeekly,
@@ -50,6 +54,7 @@ import {
   isCrowned,
   mentorId,
   sleepAsks,
+  renameDeed,
 } from '../state/state.js';
 import { CONFIG, MASTER_ORDER, masterWho } from '../state/config.js';
 import { inWords } from '../state/paths.js';
@@ -80,18 +85,19 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 let settingsAt = -1e9; // when the settings last opened (performance.now())
 // The journal (2026-12-12, the owner: "Instead of the task board in settings and in the game
 // make it a journal that you open pressing e you have the sleep tracker in there also along with
-// the addiction thing"): one panel of three pages — Deeds (what was the Quest Board: the calendar,
-// what was left undone, the bounty, the campaign, the Epic), Sleep (journal.js) and The Vow
+// the addiction thing"): one panel of four pages — Deeds (what was the Quest Board: the calendar,
+// what was left undone, the bounty, the campaign, the Epic), Daily Journal, Sleep (journal.js) and The Vow
 // (vow.js). openPanel('journal', { page }); the old names 'board', 'ledger' and 'vow' open it on
 // their page. Since the same evening (the owner: "Never mind just move that to settings with the
 // escape button it will be labeled in one of the tabs as journal") it is no longer carried on keys
 // of its own (J, or E with nothing near, are gone): it is the third tab of the Esc panel —
 // Settings · Character · Journal. The journal panel is drawn full screen in the settings' place
-// with the same row of tabs over its own three (showEscTab), so going from tab to tab is going from
+// with the same row of tabs over its own four (showEscTab), so going from tab to tab is going from
 // panel to panel, without the panels' easing in. The hovel's board and its candle, the rest card
 // and the sleep question still open it straight on their page.
 const JOURNAL_PAGES = [
   ['deeds', 'Deeds'],
+  ['diary', 'Daily Journal'],
   ['sleep', 'Sleep'],
   ['vow', 'The Vow'],
 ];
@@ -248,12 +254,13 @@ const DAY_MIN = 24 * 60;
 const DEFAULT_MINS = CONFIG.rewards.daily.minutes;
 const BLANK_DRAFT = (mins = DEFAULT_MINS) => ({ text: '', where: '', virtues: [], mins, also: [] });
 let calDay = null; // the day shown (null = today)
-let calView = 'day'; // 'day' (one day's hours) or 'week' (the seven days side by side)
+let calView = 'day'; // day, week or read-only history
 let calAlso = []; // the other days an open deed is to be copied onto (its editor's chips)
 let calAdd = null; // the minute (from midnight) a new deed's form is set at (on calDay), or null
 let calDraft = BLANK_DRAFT(); // that form's words so far, its length, and any virtue ticked
 let calOpen = null; // the deed whose editor is open (the deed itself)
 let calMove = null; // the open deed's time and place as they are being changed: { at, mins, where }
+let calRename = null; // the deed whose name is being rewritten (a click on its title in its editor)
 let calNote = ''; // a word over the open deed (a carried deed is asked its time outright)
 let calFocus = null; // a minute to bring into view at the next drawing
 let calSwallow = false; // a drag just ended: the click that follows it is not a click
@@ -394,7 +401,10 @@ function deedDetail(q, i, date) {
         title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to Google Calendar</a>`
     : '';
   return `<div class="cal-detail" data-deed-detail="${i}">
-      <div class="cal-detail-head"><span class="cal-detail-title">${esc(q.text)}</span>${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
+      <div class="cal-detail-head">${calRename === q
+        ? `<span class="row cal-rename"><input type="text" class="grow" data-deed-rename-input maxlength="120" value="${esc(q.text)}" aria-label="The deed's name" />
+            <button data-deed-rename-save>Rename</button><button class="tr-quiet" data-deed-rename-cancel>Cancel</button></span>`
+        : `<button class="cal-detail-title" data-deed-rename title="Click to rename it">${esc(q.text)}</button>`}${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
       ${calNote ? `<p class="cal-note">${calNote}</p>` : ''}
       <div class="row cal-move">
         <label class="cal-field">Day <select data-move-day aria-label="Which day">${dayOptions(date)}</select></label>
@@ -576,9 +586,7 @@ function calendarBlock(sub) {
     })
     .join('');
   const legend = VIRTUE_ORDER.map((k) => `<span class="v-${k}">${STAT_NAMES[k]}</span>`).join('');
-  const views = `<span class="cal-views">${['day', 'week']
-    .map((v) => `<button class="cal-view${calView === v ? ' chosen' : ''}" data-cal-view="${v}" aria-pressed="${calView === v}">${v === 'day' ? 'Day' : 'Week'}</button>`)
-    .join('')}</span>`;
+  const views = calendarViews(calView);
   if (calView === 'week')
     return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}" data-cal-mode="week">
@@ -796,7 +804,7 @@ function bindCalendar() {
     const t = deedTime(q);
     const label = box.querySelector('.cal-deed-time');
     box.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || isLockedDeed(q)) return;
       const resizing = !!e.target.closest('[data-cal-grip]');
       let at = t.at;
       let mins = t.mins;
@@ -921,9 +929,46 @@ function bindCalendar() {
   if (!detail) return;
   const i = Number(detail.dataset.deedDetail);
   const q = list[i];
+  protectLockedDeed(detail, q);
   const startSel = detail.querySelector('[data-move-start]');
   const lenSel = detail.querySelector('[data-move-len]');
   const whereIn = detail.querySelector('[data-move-where]');
+  const renameBtn = detail.querySelector('[data-deed-rename]');
+  renameBtn?.addEventListener('click', () => {
+    calRename = q;
+    renderBoard();
+    const box = journalBody.querySelector('[data-deed-rename-input]');
+    box?.focus();
+    box?.select();
+  });
+  const renameIn = detail.querySelector('[data-deed-rename-input]');
+  if (renameIn) {
+    const keep = () => {
+      if (!renameIn.value.trim()) {
+        toast('A deed needs a name.', 'grim');
+        return;
+      }
+      renameDeed(date, i, renameIn.value);
+      calRename = null;
+      renderBoard();
+    };
+    renameIn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') keep();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        calRename = null;
+        renderBoard();
+        return;
+      }
+      e.stopPropagation();
+    });
+    detail.querySelector('[data-deed-rename-save]').addEventListener('click', keep);
+    detail.querySelector('[data-deed-rename-cancel]').addEventListener('click', () => {
+      calRename = null;
+      renderBoard();
+    });
+  }
   const keepMove = () => (calMove = { at: Number(startSel.value), mins: Number(lenSel.value), where: whereIn.value });
   for (const sel of [startSel, lenSel]) {
     sel.addEventListener('change', keepMove);
@@ -1175,6 +1220,18 @@ function bindUnfinished() {
 }
 
 function renderBoard() {
+  if (calView === 'history') {
+    return renderDailyJournal(journalBody, {
+      state: getState(), today: todayStr(), history: true, spanLabel,
+      openEntry: day => showJournalPage('diary', day),
+      switchView(view) {
+        if (view === 'history') return;
+        calView = view;
+        calDay = null;
+        renderBoard();
+      },
+    });
+  }
   const s = getState();
   const epic = s.quests.epic;
   const r = CONFIG.rewards;
@@ -1523,7 +1580,7 @@ function renderTome() {
       }
     </div>
     <div class="sheet-section">
-      <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
+      <p class="muted tome-foot">Camera speed, save backups and the test world are in the settings — press Esc.</p>
     </div>`;
 
   bindLooks(tomeBody.querySelector('[data-tome-looks]'));
@@ -1712,6 +1769,7 @@ function renderChest() {
 // what a journal page holds while it is shown (a form half filled, a deed open), let go
 // as he turns to another page or shuts the journal
 function resetPages() {
+  if (calView === 'history') calView = 'day';
   pickFor = null;
   picked = [];
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
@@ -1733,6 +1791,7 @@ function close() {
   resetTreasury();
   const was = open; // (the smith's panel is told it is shut: below)
   open = null;
+  document.getElementById('game-menu')?.classList.add('hidden');
   resetSettings();
   settingsPanel.classList.remove('tab-switch');
   journalPanel.classList.remove('tab-switch');
@@ -1777,29 +1836,29 @@ export function openJournalPage() {
 }
 
 // draw the journal's page: its tab chosen, its body, its hint
-function renderJournal() {
+function renderJournal(date) {
   for (const b of journalTabs.querySelectorAll('[data-journal-page]')) {
     const on = b.dataset.journalPage === journalPage;
     b.classList.toggle('chosen', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   }
-  const hint = journalPanel.querySelector('.panel-hint');
-  if (hint) hint.textContent = journalPage === 'vow' ? 'Esc to return to the game · the candle keeps burning' : 'Esc to return to the game';
+  updateJournalHint();
   journalPanel.scrollTop = 0;
-  if (journalPage === 'sleep') renderSleep(journalBody);
+  if (journalPage === 'diary') renderDailyJournal(journalBody, { state: getState(), today: todayStr(), save, date });
+  else if (journalPage === 'sleep') renderSleep(journalBody);
   else if (journalPage === 'vow') renderVow(journalBody);
   else renderBoard();
 }
 
 // another page of the journal, while it is open
-export function showJournalPage(page) {
+export function showJournalPage(page, date) {
   if (open !== 'journal' || (!PAGE_OF[page] && !JOURNAL_PAGES.some(([id]) => id === page))) return;
   const to = PAGE_OF[page] ?? page;
   if (to === journalPage) return;
   resetPages();
   journalPage = to;
   sfx.page();
-  renderJournal();
+  renderJournal(date);
 }
 
 export function openPanel(id, opts) {
@@ -1831,11 +1890,16 @@ export function openPanel(id, opts) {
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
   smithPanel.classList.toggle('hidden', id !== 'smith');
+  if (release) {
+    const menu = document.getElementById('game-menu');
+    menu.classList.toggle('hidden', id !== 'settings' && id !== 'journal');
+    if (id === 'journal') release.menu.selectGameTab(menu, id);
+  }
   if (id === 'journal') renderJournal();
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'settings') {
     settingsAt = performance.now();
-    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'));
+    renderSettings(settingsBody, resumeGame, () => showEscTab('journal'), () => openPanel('tome'));
   }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
@@ -1885,10 +1949,15 @@ export function initPanels(openChangeCallback, shopHooks) {
   journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
   for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
   // over them, the Esc panel's row of tabs (Journal chosen), and the way back to the game
+  if (release) {
+    release.menu.bindGameMenu(document.getElementById('game-menu'), showEscTab, resumeGame);
+  } else {
   journalTop.innerHTML = escTabsHtml('journal');
   journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
   for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
   journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
+
+  }
 
   // an Esc pressed with nothing in particular in focus — not in a box, nor in
   // one of the school's overlays (the notebook, the library, the slate), which

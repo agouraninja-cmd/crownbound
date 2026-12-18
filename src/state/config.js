@@ -47,6 +47,37 @@ export const CONFIG = {
     dayMinutes: 960, // a day's deeds, together, may take at most 16 hours; a deed with no length counts as rewards.daily.minutes
   },
 
+  // Dialogue and subtitles. The neural cast is in ui/voiceCast.js. Ages and
+  // speaker aliases also guide the browser fallback, which uses pitch, rate,
+  // jitter and pick (the index into the available voices). Beat is in ms.
+  speech: {
+    volume: 0.9,
+    beat: 650,
+    rate: 1.0,
+    ages: {
+      child: { pitch: 1.3, rate: 1.06 },
+      young: { pitch: 1.08, rate: 1.03 },
+      adult: { pitch: 1.0, rate: 1.0 },
+      old: { pitch: 0.86, rate: 0.9 },
+    },
+    jitter: { pitch: 0.08, rate: 0.05 },
+    cast: {
+      'Sir Warin': { sex: 'm', age: 'old', pitch: 0.9, pick: 1 },
+      'Dame Idonea': { sex: 'f', age: 'adult', pitch: 0.94, rate: 0.94, pick: 0 },
+      'Master Gervase': { sex: 'm', age: 'old', pitch: 0.8, rate: 0.92, pick: 0 },
+      'Lady Basilia': { sex: 'f', age: 'adult', pitch: 0.97, pick: 1 },
+      'Elder Oswin': { sex: 'm', age: 'old', pitch: 0.93, rate: 0.85, pick: 2 },
+      'The miller': { sex: 'm', age: 'old', pick: 0 },
+      Roger: { sex: 'm', age: 'old', pitch: 0.84, pick: 2 },
+      Mabel: { sex: 'f', age: 'young', pick: 2 },
+      Agnes: { sex: 'f', age: 'adult', pick: 1 },
+      Isabel: { sex: 'f', age: 'young', pitch: 1.1, pick: 0 },
+      Beatrice: { sex: 'f', age: 'young', pitch: 1.02, rate: 0.97, pick: 2 },
+      Hugh: { sex: 'm', age: 'adult', pick: 1 },
+      'Aldous Penn': { sex: 'm', age: 'old', pick: 2 },
+    },
+  },
+
   // The deed's hour (2026-12-03, the owner: "add a reminder when a deed's hour comes
   // and make it so you cant play the game during that hour unless you are at school
   // in the game"). While a deed's time runs and it is not done, the game is locked —

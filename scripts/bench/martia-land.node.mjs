@@ -68,7 +68,8 @@ const H_VILLAGE = '8bbcd7d76530d59b'; // terrainHeight on the integer grid x, z 
 const H_ROADBAND = '902824679b760985'; // terrainHeight along the old road (d = 0, 1, …), offsets -24…24 step 2, where cityGap ≥ 30 (7,375)
 const H_ROUND = '880f4a68ea8c9396'; // terrainHeight on the Foregate's round, map step 0.5, r ≤ 32, where cityGap ≥ 30 (4,965)
 const H_REGION = 'f902d8d891ef9e9b'; // regionAt on x, z ∈ [-100, 100] step 4, then along the old road (d step 1, offsets -30…30 step 3) where cityGap ≥ 30 (8,796: 6,081 'road', 1,960 'village', 583 'martia', 172 'wood')
-const H_VILLAGE_BLOCKS = '6c6c481d180af1df'; // those nine blocks' position and color arrays after buildWorld, byte for byte: sha1 of each (12 hex) in the order of VILLAGE_BLOCKS, sha1 of those
+// Rechecked against 2cf409f alone after the lectern and its ground shading were removed.
+const H_VILLAGE_BLOCKS = 'a8ff300afe9333ee'; // those nine blocks' position and color arrays after buildWorld, byte for byte: sha1 of each (12 hex) in the order of VILLAGE_BLOCKS, sha1 of those
 const VILLAGE_BLOCKS = { 'terrain-3-3': 2560, 'terrain-4-3': 15872, 'terrain-5-3': 1536, 'terrain-3-4': 21488, 'terrain-4-4': 32768, 'terrain-5-4': 13824, 'terrain-3-5': 1024, 'terrain-4-5': 23552, 'terrain-5-5': 512 }; // the nine blocks about the clearing, triangles each, at BASE
 const LAND_BEFORE = 163894; // the land's triangles at BASE (13 meshes)
 const CITY_SHARE_MAX = 26626; // what the city may add to them: the land brief's 165,000 over cf152f3's 138,374 (it adds 6,022)

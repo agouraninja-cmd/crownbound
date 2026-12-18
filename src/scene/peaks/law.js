@@ -139,7 +139,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // THE PLAZA: Lady Justice, flowers, benches, lamps
   // ==================================================================================
   ladyJustice(P, 0, 20);
-  P.exhibit({ x: 0, z: 23.4, label: 'Lady Justice', title: 'Lady Justice', text: 'She comes from Justitia, the Roman goddess of justice — the word itself comes from her name. Her blindfold means the law should not care who you are, her scales weigh each side’s evidence, and her sword means a ruling can be enforced. Watch the scales: they never quite settle.' });
+  P.exhibit({ x: 0, z: 23.4, label: 'Lady Justice', title: 'Lady Justice', text: 'Her blindfold means the law should not care who you are, her scales weigh each side’s evidence, and her sword means a ruling can be enforced. Watch the scales: they never quite settle.' });
   for (const [x, z] of [[-5.5, 15], [5.5, 15], [-5.5, 25], [5.5, 25]]) P.put(PR.flowerBed({ w: 2.6, d: 1.2, blooms: [0xf4f1ea, 0x8a5ab8, 0xc9c9d2] }), { x, z, ry: x < 0 ? HALF : -HALF });
   for (const [x, ry] of [[-8.2, HALF], [8.2, -HALF]]) P.put(PR.bench({ len: 2.0, back: true, stone: true, color: GRANITE_LIGHT }), { x, z: 20, ry });
   for (const [x, z] of [[-20, 6], [20, 6], [-20, 32], [20, 32], [-8, 33], [8, 33], [-13, 4], [13, 4]]) P.put(PR.lampPost({ h: 3.4, color: IRON }), { x, z });

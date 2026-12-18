@@ -1,0 +1,602 @@
+.classic-sheet {
+  position: relative;
+  height: min(810px, calc(100dvh - 42px));
+  background: linear-gradient(105deg, #f7eed4, #eee0bc);
+  box-shadow:
+    inset 0 0 38px #a374302b,
+    0 10px 45px #1c110f77;
+}
+.classic-sheet [hidden] {
+  display: none !important;
+}
+.classic-head,
+.classic-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.classic-head {
+  justify-content: space-between;
+  line-height: 1.12;
+}
+.classic-head h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.2rem, 3.7vw, 1.85rem);
+}
+.classic-tools {
+  margin: 14px 0;
+}
+.classic-tools input,
+.classic-tools select {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #927448;
+  border-radius: 3px;
+  background: #fffbef;
+  font:
+    1rem Georgia,
+    serif;
+  color: var(--ink);
+}
+.classic-tools input,
+.classic-tools [data-sections] {
+  flex: 1;
+}
+.classic-tools input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+.classic-tools select {
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 30px;
+  background: #fffbef
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2355412d' stroke-width='2'/%3E%3C/svg%3E")
+    right 10px center no-repeat;
+}
+.classic-tools [data-size] {
+  padding-inline: 10px;
+}
+.classic-sheet :is(button, select, input, article):focus-visible {
+  outline: 2px solid var(--sc-teal-dark);
+  outline-offset: 2px;
+}
+.classic-sheet .classic-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+  align-content: start;
+}
+.classic-sheet .classic-entry {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  padding: 15px;
+  border: 1px solid #a8885866;
+  border-bottom-color: #a78852;
+  box-shadow: none;
+  background: #fffdf360;
+  font-size: 1rem;
+}
+.classic-sheet .classic-entry:hover {
+  background: #fffcef;
+  border-color: var(--sc-teal-dark);
+}
+.classic-cover {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 85px;
+  border-radius: 4px 2px 1px 3px;
+  background:
+    linear-gradient(90deg, #0006, #fff2 6%, #0003 10%, transparent 16%, #fff1 90%, #0002),
+    repeating-linear-gradient(35deg, #ffffff08 0px 1px, transparent 1px 3px), var(--cloth);
+  border-bottom: 3px double #d8b66c;
+  box-shadow:
+    0 2px var(--cloth),
+    2px 4px 5px #52361b5c;
+  font-size: 2.1rem;
+  padding-left: 5px;
+  color: #f0cf81;
+}
+.classic-cover:after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  bottom: 6px;
+  left: 9px;
+  border: 1px solid #edce89b3;
+}
+.classic-cover svg {
+  width: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.classic-cover.marked:before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 8px;
+  width: 10px;
+  height: 20px;
+  background: #b8372a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+.classic-info {
+  display: grid;
+  gap: 3px;
+}
+.classic-line {
+  font:
+    600 0.75rem Georgia,
+    serif;
+  text-transform: uppercase;
+  color: var(--sc-teal-dark);
+  letter-spacing: 0.06em;
+}
+.classic-info strong {
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.classic-summary {
+  margin-top: 2px;
+  font:
+    0.94rem/1.36 Georgia,
+    serif;
+  color: #55412d;
+}
+.classic-sheet .sc-foot {
+  margin-top: 10px;
+  padding-top: 0;
+  border: none;
+}
+@media (max-width: 760px) {
+  .classic-sheet {
+    padding: 12px;
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 18px);
+  }
+  .classic-sheet .classic-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .classic-tools {
+    gap: 5px;
+    margin: 9px 0;
+  }
+  .classic-tools [data-genre] {
+    max-width: 40%;
+  }
+  .classic-tools input,
+  .classic-tools select {
+    padding-left: 6px;
+  }
+  .classic-sheet .sc-btn {
+    padding-inline: 7px;
+  }
+  .classic-sheet .classic-entry {
+    gap: 10px;
+    padding: 10px;
+  }
+  .classic-page {
+    padding: 0.7em;
+  }
+}
+@media (max-height: 460px) {
+  .classic-sheet {
+    padding: 8px 12px;
+    max-height: calc(100dvh - 16px);
+    height: calc(100dvh - 16px);
+  }
+  .classic-head .lib-kicker {
+    display: none;
+  }
+  .classic-head h2 {
+    font-size: 1.15rem;
+  }
+  .classic-tools {
+    margin: 5px 0;
+  }
+}
+
+@font-face {
+  font-family: "Lantern Caslon";
+  src: url("../lantern/fonts/libre-caslon-text-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lantern Caslon";
+  font-style: italic;
+  src: url("../lantern/fonts/libre-caslon-text-latin-400-italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lantern Garamond";
+  src: url("../lantern/fonts/eb-garamond-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lantern Garamond";
+  font-style: italic;
+  src: url("../lantern/fonts/eb-garamond-latin-400-italic.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lantern Standard";
+  src: url("../lantern/fonts/old-standard-tt-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lantern Standard";
+  font-style: italic;
+  src: url("../lantern/fonts/old-standard-tt-latin-400-italic.woff2") format("woff2");
+  font-display: swap;
+}
+.classic-order {
+  grid-column: 1/-1;
+  align-self: center;
+  justify-self: center;
+  max-width: 29em;
+  margin: clamp(0.5em, 5vh, 3em) auto;
+  font:
+    1.16rem/1.5 "Lantern Garamond",
+    Georgia,
+    serif;
+}
+.classic-sheet .classic-order .classic-entry {
+  cursor: default;
+  width: 100%;
+  pointer-events: none;
+}
+.classic-sheet.reading {
+  width: min(1130px, calc(100vw - 24px));
+  max-height: calc(100dvh - 20px);
+  height: min(960px, calc(100dvh - 20px));
+  background: radial-gradient(ellipse at 50% 10%, #392820 0%, #1b1411 90%);
+  border: 1px solid #96734a;
+  color: #f6eacc;
+  padding: 14px clamp(12px, 2.5vw, 32px);
+}
+.classic-sheet.reading .lib-kicker {
+  display: none;
+}
+.classic-sheet.reading .classic-head > div {
+  min-width: 0;
+}
+.classic-sheet.reading .classic-head h2 {
+  font:
+    1.4rem/1.28 "Lantern Garamond",
+    Georgia,
+    serif;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.classic-sheet.reading .classic-tools {
+  margin-block: 6px 14px;
+}
+.classic-sheet.reading .classic-tools select,
+.classic-sheet.reading .sc-btn {
+  background-color: #34241e;
+  border: 1px solid #ab885c88;
+  border-radius: 3px;
+  font:
+    15px/1.1 Georgia,
+    serif;
+  color: #f9eed7;
+  box-shadow: none;
+  text-shadow: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.classic-sheet.reading .classic-tools select {
+  padding-right: 8px;
+  color: #d9c09b;
+  background-image: none;
+  appearance: auto;
+}
+.classic-sheet.reading .sc-btn {
+  padding: 8px 12px;
+  background-image: none;
+}
+.classic-sheet.reading .sc-btn:hover:not(:disabled) {
+  background: #624535;
+  color: #fff4e1;
+}
+.classic-sheet.reading .sc-btn.primary {
+  color: #2a1b0e;
+  background: #e8ca93;
+}
+.classic-sheet.reading .sc-btn:focus-visible,
+.classic-sheet.reading select:focus-visible {
+  outline-color: #fbdfaa;
+}
+.classic-sheet.reading .sc-foot {
+  margin-block: 14px 0;
+  padding: 0;
+  border: none;
+}
+.classic-sheet.reading .sc-foot .sc-left {
+  color: #d6c3a2;
+  font:
+    15px/1.25 "Lantern Garamond",
+    Georgia,
+    serif;
+}
+.classic-full {
+  background: #191310;
+  padding: 0;
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+}
+.classic-full .classic-sheet.reading {
+  width: min(1540px, 100vw);
+  height: 100dvh;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+}
+.classic-sheet.reading .classic-page {
+  --face: "Lantern Standard";
+  --leading: 1.43;
+  --paper: #f7efdd;
+  --edge: clamp(13px, 5%, 84px);
+  --margin: clamp(32px, 8%, 70px);
+  position: relative;
+  width: 100%;
+  max-width: 150ch;
+  align-self: center;
+  padding: 0;
+  overflow: hidden;
+  overflow: clip;
+  outline: none;
+  cursor: text;
+  isolation: isolate;
+  color: #291d17;
+  border: 5px solid var(--binding);
+  border-width: 4px 7px 6px;
+  border-radius: 6px 9px 7px 7px;
+  background:
+    linear-gradient(92deg, #87623944, transparent 3.5%, transparent 92%, #ae875417 99%, #91643644),
+    radial-gradient(ellipse at 40% 30%, #fffdf4, transparent 80%), var(--paper);
+  box-shadow:
+    inset 0 -2px #c6af82,
+    inset 0 -3px #f8f1dc,
+    inset 0 -5px #ae8c5c,
+    inset 0 -6px #eddec2,
+    inset 0 0 22px #99642d26,
+    0 1px 0 #75522c,
+    0 6px 10px #09050199;
+  font:
+    20px/var(--leading) var(--face),
+    Georgia,
+    serif;
+}
+.classic-sheet.reading .classic-page[data-edition="caslon"] {
+  --face: "Lantern Caslon";
+  --leading: 1.55;
+}
+.classic-sheet.reading .classic-page[data-edition="garamond"] {
+  --face: "Lantern Garamond";
+  --leading: 1.38;
+}
+.classic-sheet.reading .classic-page[data-genre="Poetry"] {
+  --leading: 1.38;
+}
+.classic-page .folio-head::before {
+  content: "";
+  position: absolute;
+  right: -2.2%;
+  top: calc(-1 * clamp(25px, 5vh, 55px));
+  width: clamp(8px, 1.15%, 16px);
+  height: clamp(46px, 8vh, 82px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+  background: linear-gradient(90deg, #541d21, #aa3e38 25%, #87292a 75%, #5c131a);
+}
+.classic-page.spread:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 40%,
+    #b0884e0d 44%,
+    #8f704533 48.5%,
+    #50331277 49.8%,
+    #301a0d90 50%,
+    #74552f54 50.3%,
+    #ad865425 52.5%,
+    #fff7dc50 54%,
+    transparent 60%
+  );
+}
+.classic-page .folio-head,
+.classic-page .folio-foot {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  justify-content: space-around;
+  font:
+    small-caps 15px/1.25 "Lantern Garamond",
+    Georgia,
+    serif;
+  letter-spacing: 0.11em;
+  color: #754d32;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  gap: 10%;
+}
+.folio-head {
+  top: calc(var(--margin) * 0.31);
+}
+.folio-foot {
+  bottom: calc(var(--margin) * 0.28);
+}
+.classic-page :is(.folio-head, .folio-foot) span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.classic-page:not(.spread) :is(.folio-head, .folio-foot) span:last-child {
+  display: none;
+}
+.folio-clip {
+  position: absolute;
+  inset: var(--margin) var(--edge);
+  overflow: hidden;
+  overflow: clip;
+  touch-action: pan-y;
+}
+.folio-flow {
+  width: 100%;
+  height: 100%;
+  column-fill: auto;
+  overflow-wrap: anywhere;
+  font-variant-numeric: oldstyle-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  color: inherit;
+}
+.folio-flow h3 {
+  text-align: center;
+  font:
+    small-caps 1.12em/1.2 var(--face),
+    Georgia,
+    serif;
+  margin: 0 0 1em;
+  padding-top: 0.65em;
+  letter-spacing: 0.04em;
+  break-after: avoid;
+  color: #533323;
+}
+.folio-flow p {
+  text-align: left;
+  text-indent: 1.32em;
+  margin: 0;
+  hyphens: auto;
+  white-space: pre-line;
+  orphans: 2;
+  widows: 2;
+}
+.folio-flow p:first-of-type,
+.folio-flow .classic-credit + p {
+  text-indent: 0;
+}
+.folio-flow .classic-credit {
+  text-align: center;
+  font-size: 0.85em;
+  font-style: italic;
+  color: #7e5b39;
+  margin-block: -0.5em 1em;
+}
+.classic-page:is([data-genre="Poetry"], [data-genre="Drama"]) .folio-flow p {
+  text-indent: 0;
+  margin-bottom: 0.58em;
+  text-align: left;
+  white-space: pre-wrap;
+  hyphens: none;
+}
+.folio-flow pre {
+  white-space: pre-wrap;
+  font:
+    0.85em/1.27 var(--face),
+    Georgia,
+    serif;
+}
+@media (max-width: 620px) {
+  .classic-sheet.reading {
+    width: calc(100vw - 6px);
+    padding: 7px 5px;
+  }
+  .classic-sheet.reading .classic-tools {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    gap: 6px;
+    margin-block: 5px 8px;
+  }
+  .classic-sheet.reading select {
+    grid-column: 1/-1;
+    grid-row: 1;
+    width: 100%;
+  }
+  .classic-sheet.reading [data-full] {
+    justify-self: end;
+    grid-column: 4;
+  }
+  .classic-sheet.reading .sc-btn,
+  .classic-sheet.reading .classic-tools select {
+    padding: 6px 8px;
+  }
+  .classic-sheet.reading .classic-head h2 {
+    font-size: 1.16rem;
+  }
+  .classic-sheet.reading .sc-foot {
+    margin-top: 7px;
+    gap: 5px;
+  }
+  .classic-sheet.reading .sc-foot .sc-left {
+    font-size: 14px;
+  }
+  .classic-sheet.reading .sc-foot .sc-btn {
+    font-size: 14px;
+  }
+  .classic-sheet.reading .classic-page {
+    border-inline-width: 4px;
+  }
+}
+@media (max-height: 540px) {
+  .classic-sheet.reading {
+    padding: 4px 9px;
+  }
+  .classic-sheet.reading .classic-page {
+    --margin: 13px;
+  }
+  .classic-sheet.reading .classic-head {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+  }
+  .classic-sheet.reading .classic-head > div {
+    display: none;
+  }
+  .classic-sheet.reading .classic-tools {
+    margin: 2px 66px 6px 0;
+  }
+  .classic-sheet.reading .sc-foot {
+    margin-top: 6px;
+  }
+  .classic-sheet.reading .sc-btn {
+    padding: 6px 8px;
+  }
+  .classic-page :is(.folio-head, .folio-foot) {
+    display: none;
+  }
+  .folio-flow h3 {
+    padding: 0;
+    margin-bottom: 0.4em;
+  }
+}
+@media (max-height: 540px) and (max-width: 620px) {
+  .classic-sheet.reading .classic-tools { margin-right: 0; }
+  .classic-sheet.reading .classic-tools select { width: calc(100% - 66px); }
+}
+.classic-sheet .classic-entry { min-width: 0; overflow-wrap: anywhere; }
+.classic-sheet .classic-info { min-width: 0; }
+.classic-sheet .classic-list { overscroll-behavior: contain; scrollbar-color: #927448 #e4d3aa; }

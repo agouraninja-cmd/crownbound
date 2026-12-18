@@ -10,13 +10,13 @@
 // else captures its meshes — armor.js keeps the body meshes it finds visible);
 // wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
 import * as THREE from 'three';
+import { fitHood } from './heroControls.js';
 import { buildPlayerMesh } from './playerMesh.js';
-import { heroOutfitFile } from './heroLook.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
 const url = (f) => `${BASE}hero/${f}`;
 
-// the rig's joints, in the order the build wrote them (hero.json `joints`)
+// the rig's joints, in the order the build wrote them (hero-peasant.json `joints`)
 function jointsOf(m) {
   return {
     hips: m.hips, chest: m.chest, head: m.head,
@@ -46,8 +46,8 @@ function load() {
       }, undefined, () => res(null))
     );
   loaded = Promise.all([
-    fetch(url(heroOutfitFile() + '.json')).then((r) => r.json()), // the outfit chosen (heroLook.js): each its own body and clothes
-    fetch(url(heroOutfitFile() + '.bin')).then((r) => r.arrayBuffer()),
+    fetch(url('hero-peasant.json')).then((r) => r.json()),
+    fetch(url('hero-peasant.bin')).then((r) => r.arrayBuffer()),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
   ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }));
   return loaded;
@@ -211,6 +211,7 @@ export async function wearRealBody(m) {
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(f32(p.skinWeight), 4));
     geo.setIndex(new THREE.BufferAttribute(p.big ? u32(p.index) : u16(p.index), 1));
     if (p.color) geo.setAttribute('color', new THREE.BufferAttribute(f32(p.color), 3));
+    if (p.hoodStart != null) fitHood(geo, p.hoodStart);
     const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.name = 'real-' + p.name;

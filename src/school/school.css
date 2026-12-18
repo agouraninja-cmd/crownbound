@@ -725,3 +725,49 @@ body:has(#sc-bar) #talk .talk-answer { max-height: 42vh; overflow-y: auto; }
 .lib-lab .lib-think { margin-left: 0; }
 .lib-say { font-size: 0.85em; color: var(--ink-faded); font-weight: normal; }
 .lib-said { margin: 4px 0; font-size: 18px; font-style: italic; }
+
+/* Keep the reading area scrollable independently of the book controls. */
+.lib-overlay {
+  background: radial-gradient(ellipse at center, #251a12dc, #100c09f5);
+  cursor: default;
+}
+.lib-sheet button { cursor: pointer; }
+.lib-sheet .lib-page {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #927448 #e4d3aa;
+  overflow-wrap: anywhere;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.lib-sheet .lib-page .lib-code { overflow-wrap: normal; }
+.lib-sheet .lib-head { overflow-wrap: anywhere; }
+.lib-sheet .lib-page .sc-gloss { grid-template-columns: fit-content(36%) minmax(0, 1fr); }
+.lib-book .sc-foot [data-said]:empty { display: none; }
+.lib-book .sc-foot [data-said]:not(:empty) { flex-basis: 100%; }
+@media (max-width: 760px), (max-height: 600px) {
+  .lib-sheet:not(.classic-sheet) {
+    width: min(860px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    padding: 10px 12px;
+  }
+  .lib-sheet.lib-book { height: min(780px, calc(100dvh - 16px)); }
+  .lib-sheet .lib-head h2 { font-size: 21px; }
+  .lib-sheet .lib-head .sc-sub { margin-bottom: 6px; font-size: 14px; }
+  .lib-sheet .lib-page { font-size: 16px; line-height: 1.45; }
+  .lib-sheet .lib-ch { padding: 7px; font-size: 16px; gap: 6px; }
+  .lib-sheet .lib-case .lib-ch { grid-template-columns: 5.7em minmax(0, 1fr) auto; }
+  .lib-sheet .lib-ch-m { display: none; }
+  .lib-sheet:not(.classic-sheet) .sc-foot { gap: 6px; margin-top: 6px; padding-top: 6px; }
+  .lib-book .sc-foot .sc-btn { font-size: 15px; padding: 6px 8px; }
+}
+@media (max-width: 520px) {
+  .lib-book .sc-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lib-book .sc-foot [data-said] { grid-column: 1 / -1; grid-row: 3; }
+  .lib-book .sc-foot [data-act="copy"] { grid-column: 1 / 3; grid-row: 2; }
+  .lib-book .sc-foot [data-act="next"] { grid-column: 3; grid-row: 1; }
+  .lib-book .sc-foot [data-act="close"] { grid-column: 3; }
+  .lib-book .sc-foot [data-act="prev"][hidden] ~ [data-act="next"] { grid-column: 1 / 3; }
+  .lib-sheet .lib-ch .lib-tag { grid-column: 2; justify-self: start; }
+  .lib-sheet .lib-case .lib-ch { grid-template-columns: 5.2em minmax(0, 1fr); }
+  .lib-sheet .lib-case .lib-ch-n { font-size: 15px; }
+}

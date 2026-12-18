@@ -161,7 +161,7 @@ export function createPeak(def) {
     if (solid && !rest.seat && !rest.lie) colliders.push({ x: p.x, z: p.z, r: 0.3, y0: p.y - 0.3, y1: p.y + 1.7 });
     if (lines?.length && !room) {
       const n = spots.filter((s) => s.kind === 'person' && String(s.id).startsWith(`person:${id}:`)).length;
-      spots.push({ id: `person:${id}:${n}`, kind: 'person', label: title ?? who ?? rest.role ?? 'someone', name: who, title, lines: [...lines], x: p.x, y: p.y, z: p.z, radius: 1.6 });
+      spots.push({ id: `person:${id}:${n}`, kind: 'person', label: title ?? who ?? rest.role ?? 'someone', name: who, title, woman: !!rest.woman, lines: [...lines], x: p.x, y: p.y, z: p.z, radius: 1.6 });
     }
     const face = Object.create(p);
     face.update = (dt, { gaze = null, speak = false } = {}) => {

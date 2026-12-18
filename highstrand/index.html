@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crownbound</title>
+  <link rel="icon" href="data:," />
+  <style>
+    @font-face { font-family: "IM Fell English"; font-display: swap; src: url("./fonts/im-fell-english-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IM Fell English"; font-style: italic; font-display: swap; src: url("./fonts/im-fell-english-latin-400-italic.woff2") format("woff2"); }
+  </style>
+  <!-- The packager fills these from the final files, including shared modules. -->
+  <script type="importmap"></script>
+  <script type="application/json" id="scene-assets"></script>
+  <meta name="lowlands" />
+  <script type="module" src="./assets/start.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-CJIW60EQ.js">
+
+  <link id="world-style" rel="stylesheet" crossorigin href="./assets/index-E2_IdfHs.css">
+  <link rel="stylesheet" href="./journal/journal.css" />
+  <script type="module" src="./journal/journal.js"></script>
+  <link rel="stylesheet" href="./assets/settings.css">
+  <link rel="stylesheet" href="./assets/character.css">
+  <link rel="stylesheet" href="./journal/daily.css">
+</head>
+<body>
+  <div id="account-gate">
+    <section>
+      <img src="./assets/settings-valley.webp" width="1056" height="352" alt="">
+      <small>Highstrand · Build <span id="game-build"></span></small>
+      <h1>Crownbound</h1>
+      <p role="status">Opening your world…</p>
+      <nav aria-label="Account"></nav>
+    </section>
+  </div>
+  <div id="account-warning" role="status" hidden></div>
+  <div id="app"></div>
+  <div id="vignette"></div>
+
+  <div id="hud">
+    <div id="hud-vitals">
+      <div class="bar-row" id="hp-row">
+        <span class="bar-label">HP</span>
+        <div class="bar hp-bar"><div class="bar-fill" id="hp-fill"></div></div>
+      </div>
+      <div class="bar-row" id="stamina-row">
+        <span class="bar-label">ST</span>
+        <div class="bar stamina-bar"><div class="bar-fill" id="stamina-fill"></div></div>
+      </div>
+    </div>
+    <div id="hud-status">
+      <div id="hud-name" class="hidden"></div>
+      <div id="hud-rank">Peasant</div>
+      <div id="hud-rankup" title="The road to the next rank">
+        <div class="bar rank-bar"><div class="bar-fill" id="rankup-fill"></div></div>
+        <div id="rankup-text"></div>
+      </div>
+      <div id="hud-coins"><span class="coin-icon"></span><span id="coin-count">0</span></div>
+      <div id="hud-streak"><span class="flame-icon" id="flame-icon"></span><span id="streak-count">0</span></div>
+      <div id="hud-candle" class="hidden" title="The vow candle is burning"><span class="candle-icon"></span><span id="candle-left"></span></div>
+    </div>
+    <div id="interact-prompt" class="hidden"></div>
+    <div id="waymark" class="hidden"></div>
+    <div id="toasts"></div>
+  </div>
+
+  <div id="fade"></div>
+  <div id="rest-card" class="hidden"></div>
+  <div id="deed-lock" class="hidden" role="dialog" aria-modal="true" aria-label="A deed’s time"></div>
+  <div id="caption" class="hidden"></div>
+  <div id="talk" class="hidden"></div>
+
+  <div id="intro" class="hidden">
+    <div class="intro-black"></div>
+    <div class="intro-stage"></div>
+    <div class="intro-keys">
+      <span class="intro-hurry">Enter &#8212; continue</span>
+      <button data-intro-skip>Skip the opening &#183; Esc</button>
+    </div>
+  </div>
+
+  <div id="panel-overlay" class="hidden">
+    <div id="game-menu" role="dialog" aria-modal="true" aria-label="Game menu" class="hidden" tabindex="-1">
+      <header id="menu-bar">
+        <div class="menu-width">
+          <div role="tablist" aria-label="Game menu">
+            <button role="tab" data-tab="settings" aria-controls="settings-panel">Settings</button>
+            <button role="tab" data-tab="character" aria-controls="character-panel">Character</button>
+            <button role="tab" data-tab="journal" aria-controls="journal-panel">Journal</button>
+          </div>
+          <button data-resume aria-label="Return to the game"><span>Return to the game</span><kbd>Esc</kbd></button>
+        </div>
+      </header>
+      <div id="settings-panel" class="panel hidden" role="tabpanel" aria-labelledby="settings-title">
+        <div class="panel-body" id="settings-body"></div>
+        <div class="panel-hint">Game paused · Esc to return to the game</div>
+      </div>
+      <div id="character-panel" class="panel hidden" role="tabpanel" aria-labelledby="character-title">
+        <div class="panel-body" id="character-body"></div>
+        <div class="panel-hint">Game paused · Esc to return to the game</div>
+      </div>
+      <div id="journal-panel" class="panel hidden" role="tabpanel" aria-labelledby="journal-title">
+        <header class="menu-cover">
+          <div class="menu-width">
+            <h1 id="journal-title">Journal</h1>
+            <div class="menu-sections" id="journal-tabs" role="tablist" aria-label="Journal pages"></div>
+          </div>
+        </header>
+        <div class="panel-body menu-width" id="journal-body" role="tabpanel"></div>
+        <div class="panel-hint">Esc to return to the game</div>
+      </div>
+    </div>
+    <div id="tome-panel" class="panel hidden">
+      <h1>The Chronicle</h1>
+      <div class="panel-body" id="tome-body"></div>
+      <div class="panel-hint">Esc to close</div>
+    </div>
+    <div id="treasury-panel" class="panel hidden">
+      <h1>The Treasury</h1>
+      <div class="panel-body" id="treasury-body"></div>
+      <div class="panel-hint">Esc to close</div>
+    </div>
+    <div id="rack-panel" class="panel hidden">
+      <h1>The Weapon Rack</h1>
+      <div class="panel-body" id="rack-body"></div>
+      <div class="panel-hint">Esc to close</div>
+    </div>
+    <div id="chest-panel" class="panel hidden">
+      <h1>The Chest</h1>
+      <div class="panel-body" id="chest-body"></div>
+      <div class="panel-hint">Esc to close</div>
+    </div>
+    <div id="smith-panel" class="panel hidden">
+      <h1>The Smithy</h1>
+      <div class="panel-body" id="smith-body"></div>
+      <div class="panel-hint">Esc to close</div>
+    </div>
+    <div id="map-panel" class="panel hidden">
+      <h1>The Map of the Kingdom</h1>
+      <div class="panel-body" id="map-body"></div>
+      <div class="panel-hint">M or Esc to close</div>
+    </div>
+  </div>
+
+</body>
+</html>

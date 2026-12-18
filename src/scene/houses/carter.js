@@ -13,7 +13,6 @@ import { box, cyl, WOOD, WOOD_DARK, WOOD_PALE, IRON, LEATHER, ROPE } from '../ki
 
 const HAY = 0xc8ab5c;
 const DUNG = 0x4b3a26;
-const HEMP = 0x6a5d43; // a tarred rope: dark enough to show against daub
 const ASH = 0xa98d5c; // the cart's ladders and shafts: ash, kept under cover and still pale
 const RADIUS = 0.45; // a cart wheel stands to a man's waist
 
@@ -152,12 +151,8 @@ function harness(c) {
 // the pony, haltered and tied to a ring in the wall post, with hay in a log trough under its nose
 function pony(c) {
   const [u, v] = [-1.75, 2.55];
-  const sub = c.beast(u, v, { kind: 'pony' });
-  const ring = [0.88, 1.0 - c.ground(u, v), c.hz + 0.07 - v]; // on the house, so measured from its floor
-  sub.add(mesh(box(0.045, 0.23, 0.23), HEMP, { x: 0.93, y: 1.2, rz: -0.5 })); // the halter's noseband
-  // the tether, hanging slack between its chin and the ring
-  span(sub, [0.92, 1.08, 0], [0.9, 0.74, -0.42], 0.025, 0.025, HEMP);
-  span(sub, [0.9, 0.74, -0.42], ring, 0.025, 0.025, HEMP);
+  const ring = [0.88, 1.0 - c.ground(u, v), c.hz + 0.07 - v];
+  const sub = c.beast(u, v, { kind: 'pony', tether: ring });
   sub.add(mesh(box(0.06, 0.06, 0.04), IRON, { x: ring[0], y: ring[1], z: ring[2] }));
   const manger = c.trough(-0.5, 2.62, { len: 0.8, ry: Math.PI / 2, water: false });
   const hay = mesh(lump(0.2), HAY, { y: 0.33 });

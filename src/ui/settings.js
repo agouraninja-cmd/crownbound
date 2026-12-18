@@ -2,34 +2,31 @@
 // is thy character. The realm waits while they are open, as under any panel.
 //   Return to the game · The Reins (how the camera answers)
 //   · The Keys (a fold) · How to Play (a fold: the rules of the realm, once the
-//   Village Charter) · The Sage (what he costs; nothing to set up) · The Scribe
+//   Village Charter) · The Scribe
 //   (a copy of the save) · The Proving Ground
 // Since v5 the panel has a second tab, Character (ui/character.js): his figure
 // in his path's outfit, his virtues, his arts and the Ascension's work.
-// The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
+// The Reins, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
 // The Quest Board was opened from here from 2026-12-09 until 2026-12-12, when it
 // became the journal's Deeds page. Since the same day's evening the journal is the
 // panel's third tab, Journal (the owner: "just move that to settings with the escape
 // button it will be labeled in one of the tabs as journal"): it is the journal panel
 // itself (panels.js), shown in the settings' place with the same row of tabs.
-import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
+import { getState, exportSave, isSaveText, importSave, getVow } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
-import { mouseFeelId, setMouseFeel, lightingId, setLighting } from '../state/prefs.js';
-import { heroLookId, setHeroLook, HERO_OUTFITS, heroOutfitId, setHeroOutfit } from '../player/heroLook.js';
-import { PROVING, worldUrl } from '../proving/proving.js';
+import { heroLookId, setHeroLook } from '../player/heroLook.js';
+import { mouseFeelId, setMouseFeel, lightingId, setLighting, voicesOn, setVoicesOn, voiceVolume, setVoiceVolume, voicesMoveOn, setVoicesMoveOn } from '../state/prefs.js';
+import { voicesSummary, sampleEmotions, sampleVoices, stopSpeaking } from './speech.js';
+import { PROVING, worldUrl, release } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
-import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
-import { spentToday } from '../ai/voices.js';
-import { spentToday as tutorSpentToday, lastTutorCost } from '../ai/tutorLedger.js';
-import { aiReady } from '../ai/line.js';
-import { TUTORS } from '../school/tutors.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
 import { renderCharacter, disposeCharacter } from './character.js';
 
 let body = null;
 let resume = () => {}; // panels.js: shut the settings and give the game the mouse again
+let toChronicle = () => {};
 let toJournal = () => {}; // panels.js: the Journal tab — the journal panel shown in the settings' place
 const openFolds = new Set(); // the folds unfolded this sitting ('keys', 'rules')
 let pendingImport = null; // { name, text } awaiting the player's confirmation
@@ -47,37 +44,6 @@ const TABS = ESC_TABS.filter(([id]) => id !== 'journal'); // the two drawn here
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
-function sageCostLine() {
-  const last = lastJudgmentCost();
-  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
-    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
-  }</p>`;
-}
-
-// the neighbours' free talk, through the same server: the day's replies against the day's limit, and what they cost
-function voicesLine() {
-  const v = CONFIG.voices;
-  const s = spentToday();
-  return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.farmer.name} can also talk freely: visit one and choose “Talk about something else…”, then type
-    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
-      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
-    }.</p>`;
-}
-
-// the library's tutors, through the same server (src/ai/tutor.js): the day's answers on this device and the last one's cost
-function tutorLine() {
-  const t = CONFIG.tutor;
-  const s = tutorSpentToday();
-  const last = lastTutorCost();
-  const names = TUTORS.map((x) => x.short).join(', ').replace(/, ([^,]*)$/, ' and $1');
-  return `<p class="muted" data-tutor-line>The tutors in the library’s Quiet Rooms (${names}) answer questions about
-    your lessons too — about a cent an answer, at most ${t.perDay} a day on this device${
-      aiReady() || s.replies ? ` — ${s.replies} so far today (${s.cents.toFixed(2)}¢)` : ''
-    }${last ? `; the last cost ${last.cents.toFixed(2)}¢` : ''}. Without the server they answer from the lesson’s own words.</p>`;
-}
-
 function fold(key, title, sub, inner) {
   return `<details class="set-fold" data-fold="${key}"${openFolds.has(key) ? ' open' : ''}>
       <summary>${title} <span class="sub">${sub}</span></summary>
@@ -87,6 +53,8 @@ function fold(key, title, sub, inner) {
 
 // everything put back as it was when the settings shut
 export function resetSettings() {
+  stopSpeaking('sample');
+  if (release) body?.replaceChildren();
   openFolds.clear();
   pendingImport = null;
   copyVow = false;
@@ -116,24 +84,44 @@ function bindTabs() {
   if (title) title.textContent = TABS.find(([id]) => id === tab)[1];
 }
 
-export function renderSettings(el, onResume, onJournal) {
+export function renderSettings(el, onResume, onJournal, onChronicle) {
   body = el;
   if (onResume) resume = onResume;
   if (onJournal) toJournal = onJournal;
+  if (onChronicle) toChronicle = onChronicle;
   draw();
 }
 
 function draw() {
   disposeCharacter();
+  if (release) {
+    const menu = release.menu;
+    menu.selectGameTab(document.getElementById('game-menu'), tab);
+    if (tab === 'character') return menu.renderCharacterMenu(document.getElementById('character-body'), renderCharacter, toChronicle);
+    if (body.firstElementChild) return;
+    return menu.renderCrownboundSettings(body, {
+      display: { lighting: lightingId(), look: heroLookId() },
+      setLighting, setLook: setHeroLook, feels: CONFIG.mouse.feels, feel: mouseFeelId(), setFeel: setMouseFeel,
+      keys: keysHtml, rules: rulesHtml,
+      voice: voicesSummary(), voicesOn: voicesOn(), volume: voiceVolume(), auto: voicesMoveOn(),
+      setVoices: setVoicesOn, setVolume: setVoiceVolume, setAuto: setVoicesMoveOn,
+      sample: () => sampleVoices(SAMPLE), emotions: sampleEmotions, stopSample: () => stopSpeaking('sample'),
+      hasVow: !!getVow(), hasEntries: !!Object.keys(getState().journalEntries ?? {}).length,
+      exportSave, saveDate: todayStr, validSave: isSaveText, restore: importSave,
+      testWorld: PROVING, worldURL: worldUrl,
+    });
+  }
   if (tab === 'character') {
     body.innerHTML = `${tabsHtml()}
       <div class="sheet-section set-top">
         <p class="muted">The game is paused while this is open.</p>
         <button class="primary" data-resume>Return to the game</button>
+        <button data-chronicle>Chronicle</button>
       </div>
       <div data-character></div>`;
     body.querySelector('[data-resume]').addEventListener('click', () => resume());
     bindTabs();
+    body.querySelector('[data-chronicle]').addEventListener('click', toChronicle);
     renderCharacter(body.querySelector('[data-character]'));
     return;
   }
@@ -161,37 +149,22 @@ function draw() {
     </div>
     <div class="sheet-section">
       <h2>Your Character's Look <span class="sub">a test</span></h2>
-      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in a wool tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
+      <p class="muted">Classic is the figure the game has always had. Realistic is a test of a lifelike body: real proportions, skin, eyes and hair, in the Field Hand’s wool hood, tunic, hose and boots, moving with the same animations. It is only you: the villagers are unchanged, and your outfit as a squire or knight is not made for it yet. Changing it reloads the game (your progress is saved). Kept in this browser, outside your save.</p>
       <div class="stat-pick">
         <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>
         <button data-hero-look="real"${heroLookId() === 'real' ? ' class="chosen"' : ''}>Realistic (test)</button>
       </div>
-      ${heroLookId() === 'real' ? `<p class="muted">The realistic body's outfit: mock-ups to compare. Changing it reloads the game.</p>
-      <div class="stat-pick">
-        ${HERO_OUTFITS.map((o) => `<button data-hero-outfit="${o.id}"${heroOutfitId() === o.id ? ' class="chosen"' : ''}>${o.name}</button>`).join('')}
-      </div>` : ''}
     </div>
+    ${voicesSection()}
     <div class="sheet-section set-folds">
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
     </div>
     <div class="sheet-section">
-      <h2>The Sage <span class="sub">names each deed&#8217;s virtue</span></h2>
-      <p class="muted" data-sage-line>${
-        sageEnabled()
-          ? `The sage is working for you — he names the virtue of each deed you set on the calendar
-              (its color there), and of each bounty and campaign you complete. Whenever he can’t, you
-              choose by hand.`
-          : `The sage can’t be reached just now, so you name each deed’s virtue by hand. He will be back
-              on a later visit.`
-      } Nothing to set up: the sage works for every player.</p>
-      ${sageCostLine()}
-      ${voicesLine()}
-      ${tutorLine()}
-    </div>
-    <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>
       <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
+      ${!pendingImport && Object.keys(getState().journalEntries ?? {}).length
+        ? '<label class="scribe-vow"><input type="checkbox" data-export-journal /> Include daily journal entries in the copy</label>' : ''}
       ${
         getVow() && !pendingImport
           ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
@@ -225,6 +198,52 @@ function draw() {
       }
     </div>`;
   bind();
+}
+
+// ---------- the voices (src/ui/speech.js) ----------
+
+// a few of the village, for "Hear the village": each in the voice the game gives them
+const SAMPLE = [
+  { who: CONFIG.folk.flaxwife.name, text: 'Good morning, neighbor. The flax is coming up well.' },
+  { who: CONFIG.folk.farmer.name, text: 'Ground’s fit today. Mind the furrows.' },
+  { who: 'Sir Warin', text: 'Again. Slower this time, and keep your feet under you.' },
+  { who: CONFIG.folk.weaver.name, text: 'You again? I was starting to hope you’d come by.' },
+];
+
+function voicesSection() {
+  const v = voicesSummary();
+  const kinds = v.cast
+    ? 'The cast speaks on this device. The first time you play with voices on, the game downloads about 50 MB of voice files. Your browser’s voices can fill in if needed.'
+    : !v.can
+      ? 'Speech is unavailable here. You can still read every line in the box.'
+      : !v.any
+        ? 'Waiting for an English voice from this browser.'
+        : `This browser has ${v.women} ${v.women === 1 ? 'woman’s voice' : 'women’s voices'} and ${v.men} ${v.men === 1 ? 'man’s voice' : 'men’s voices'} available as a fallback.`;
+  const on = voicesOn();
+  const auto = voicesMoveOn();
+  return `
+    <div class="sheet-section" data-voices-section>
+      <h2>Voices <span class="sub">the folk speak aloud</span></h2>
+      <p class="muted">Each character keeps their own voice. Your lines and the narrator’s stay in the subtitles. These settings apply to this browser.</p>
+      <p class="muted" data-voice-kinds>${kinds}</p>
+      <div class="stat-pick">
+        <button data-voices="on"${on ? ' class="chosen"' : ''}>Spoken, with subtitles</button>
+        <button data-voices="off"${!on ? ' class="chosen"' : ''}>Subtitles only</button>
+      </div>
+      ${
+        on && v.can
+          ? `<div class="voice-row"><label>Volume <input type="range" min="0" max="1" step="0.05" value="${voiceVolume()}" data-voice-volume /></label>
+              <button data-voice-sample>Hear the village</button>
+              <button data-voice-emotions title="Happy, angry, scared, sad">Hear Mabel’s moods</button></div>
+            <p class="muted">Once a line has been said:</p>
+            <div class="stat-pick">
+              <button data-voice-auto="on"${auto ? ' class="chosen"' : ''}>Move on by itself</button>
+              <button data-voice-auto="off"${!auto ? ' class="chosen"' : ''}>Wait for E</button>
+            </div>
+            <p class="muted">E, Enter or Space always moves on at once, cutting the voice short.</p>`
+          : ''
+      }
+    </div>`;
 }
 
 function bind() {
@@ -267,18 +286,25 @@ function bind() {
     });
   }
 
-  for (const btn of body.querySelectorAll('[data-hero-outfit]')) {
+  for (const btn of body.querySelectorAll('[data-voices]')) {
     btn.addEventListener('click', () => {
-      if (btn.dataset.heroOutfit === heroOutfitId()) return;
-      setHeroOutfit(btn.dataset.heroOutfit);
-      const url = new URL(location.href);
-      url.searchParams.delete('outfit');
-      location.replace(url.toString());
+      setVoicesOn(btn.dataset.voices === 'on');
+      if (!voicesOn()) stopSpeaking();
+      draw();
     });
   }
+  for (const btn of body.querySelectorAll('[data-voice-auto]')) {
+    btn.addEventListener('click', () => {
+      setVoicesMoveOn(btn.dataset.voiceAuto === 'on');
+      draw();
+    });
+  }
+  body.querySelector('[data-voice-volume]')?.addEventListener('change', (e) => setVoiceVolume(e.target.value));
+  body.querySelector('[data-voice-emotions]')?.addEventListener('click', sampleEmotions);
+  body.querySelector('[data-voice-sample]')?.addEventListener('click', () => sampleVoices(SAMPLE));
 
   body.querySelector('[data-export]')?.addEventListener('click', () => {
-    const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });
+    const blob = new Blob([exportSave({ vow: copyVow, journal: body.querySelector('[data-export-journal]')?.checked })], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `crownbound-save-${todayStr()}.json`;

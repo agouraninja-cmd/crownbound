@@ -1,12 +1,7 @@
 // Highstrand Commons, the Gen Ed & Liberal Arts Campus — the arts and
-// humanities (the College of Arts & Sciences): the Atheneum, hall of History,
-// Philosophy and Religious Studies, and the Great Theater, with its art studio,
+// humanities (the College of Arts & Sciences): the Atheneum, hall of History and
+// Philosophy, and the Great Theater, with its art studio,
 // its music room and the stage itself as the Theater major's classroom.
-//
-// Six majors: History, Philosophy, Religious Studies, Visual Arts, Theater and
-// Music; forty classes in seven rooms. Nine of the classes are the shared ones
-// whose home is this file (phil101, phil102, hist101, hist102, hist103,
-// art101, thea101, mus101, rel101): other peaks' degrees name them by id.
 //
 // Beyond the catalogue's own fields, each class carries `outline` (the titles
 // of its four lessons, in teaching order) and each room `exhibits` (things on
@@ -19,9 +14,9 @@ export const CAMPUS = 'commons';
 
 export const HALLS = {
   atheneum: {
-    name: 'the Atheneum', short: 'the Atheneum', subject: 'History, Philosophy & Religious Studies',
+    name: 'the Atheneum', short: 'the Atheneum', subject: 'History & Philosophy',
     also: 'the Hall of the Humanities',
-    tab: 'History, Philosophy & Religious Studies',
+    tab: 'History & Philosophy',
     look: 'A small round-fronted hall of tan sandstone on the high knob, two stories under a copper dome, with tall windows and a stair curling up inside.',
   },
   theater: {
@@ -57,8 +52,8 @@ export const ROOMS = {
     name: 'the Seminar Room', hall: 'atheneum', floor: 0,
     stations: ['the demonstration table', 'the round table'],
     teacher: { name: 'Professor Soraya Vandekamp', short: 'Professor Vandekamp', woman: true, subject: 'Philosophy',
-      about: 'Teaches philosophy and the first class on world religions. Started in physics, then kept asking “but why does that work?” until she was a philosopher.',
-      hello: 'I teach philosophy and the first class on world religions. I started in physics and kept asking why, until I landed here. Questions welcome.' },
+      about: 'Teaches philosophy. Started in physics, then kept asking “but why does that work?” until she was a philosopher.',
+      hello: 'I teach philosophy. I started in physics and kept asking why, until I landed here. Questions welcome.' },
     exhibits: [
       { name: 'the trolley model', text: 'Philippa Foot posed it in 1967: a runaway trolley will kill five people unless you divert it to a track where it kills one. Most say divert, yet most say do not push a man off a bridge to stop it. That gap is where ethics begins.' },
       { name: 'the ship puzzle', text: 'If you replace every plank of a ship one by one, is it still the same ship? Plutarch told the puzzle, and philosophers still use it to ask what keeps a person or a thing the same over time.' },
@@ -85,24 +80,6 @@ export const ROOMS = {
       { name: 'Pilar', title: 'the archive intern', woman: true, at: 1,
         lines: ['I wear cotton gloves for some papers, but not all. Oils on skin hurt paper; clean dry hands are actually fine for most documents.',
           'My job is sorting a donated attic. A shoebox of receipts can tell you more about daily life than a king’s speech.'] },
-    ],
-  },
-  kolhatkar: {
-    name: 'the Room of Many Doors', hall: 'atheneum', floor: 1, lab: 'artifacts',
-    labNote: 'A circular room with a shelf of sacred texts, a case of prayer beads and lamps from many traditions, and a great calendar wheel; replicas only, each labeled; a curator’s assistant tends them.',
-    stations: ['the demonstration table', 'the sacred shelf', 'the prayer case'],
-    teacher: { name: 'Professor Anand Kolhatkar', short: 'Professor Kolhatkar', woman: false, subject: 'Religious Studies',
-      about: 'Teaches religion as a scholar studies it, with no side taken: texts, history, practice and how people actually live their faith. Has visited temples, mosques, synagogues and churches on four continents.',
-      hello: 'I study religion as a historian would: carefully, fairly, curious about every tradition. You need not believe anything to take this class.' },
-    exhibits: [
-      { name: 'the sacred shelf', text: 'Each text shown here is treated as its tradition treats it: a Torah scroll is read with a pointer and not touched, a Qur’an is kept raised, and the Guru Granth Sahib is given a seat of honor. These are study replicas.' },
-      { name: 'the prayer case', text: 'Prayer beads appear in many traditions: the rosary in Catholic practice, the mala in Hindu and Buddhist practice, the misbaha in Islam. Counting repetitions lets the mind rest and the hands stay busy.' },
-      { name: 'the calendar wheel', text: 'Religious calendars follow different clocks. The Islamic calendar is lunar and about 11 days shorter than the solar year, so Ramadan moves through the seasons. The Jewish calendar adds a leap month in some years to keep pace with them.' },
-    ],
-    people: [
-      { name: 'Imani', title: 'the curator’s assistant', woman: true, at: 1,
-        lines: ['Every object here comes with a rule about respect. We ask first, handle gently, and never set a text on the floor.',
-          'People think comparing religions means ranking them. Scholars do the opposite: we try to understand each one on its own terms.'] },
     ],
   },
   // ——— the Great Theater ———
@@ -172,10 +149,10 @@ export const CLASSES = [
   // ——— History ———
   {
     id: 'hist101', code: 'HIST 101', title: 'World History I', level: 'basic', room: 'ejiofor', needs: [],
-    blurb: 'The story of people from the first farms and cities to about 1500: how states, empires, trade and the great religions took shape in every part of the world.',
+    blurb: 'The story of people from the first farms and cities to about 1500: how states, empires, trade and writing took shape in every part of the world.',
     learn: ['Explain why farming led to cities and states', 'Compare great empires of Asia, Africa, Europe and the Americas', 'Trace how trade carried goods, ideas and disease', 'Read a map and a timeline together'],
     world: 'Understanding how the world got here helps you read news, travel and argue about the present with more care.',
-    outline: ['The first farmers, cities and states', 'Empires: Persia, India, China and Rome', 'Trade, faith and the great world religions', 'The world around 1500: connections and collisions'],
+    outline: ['The first farmers, cities and states', 'Empires: Persia, India, China and Rome', 'Trade routes and the spread of ideas', 'The world around 1500: connections and collisions'],
   },
   {
     id: 'hist102', code: 'HIST 102', title: 'World History II', level: 'basic', room: 'ejiofor', needs: [],
@@ -268,49 +245,6 @@ export const CLASSES = [
     learn: ['Explain social contract theory', 'Compare competing ideas of justice', 'Weigh liberty against equality', 'Write a short argued essay on a current policy question'],
     world: 'Debates about taxes, rights and protest all rest on these ideas, whether people notice or not.',
     outline: ['Why have a state? Hobbes and Locke', 'Justice: Rawls, Nozick and their critics', 'Liberty, equality and democracy', 'Protest, power and global justice'],
-  },
-  // ——— Religious Studies ———
-  {
-    id: 'rel101', code: 'REL 101', title: 'World Religions', level: 'basic', room: 'vandekamp', needs: [],
-    blurb: 'An even-handed tour of the world’s major religions: what people believe, how they worship and how scholars study faith without taking sides.',
-    learn: ['Describe core beliefs and practices of six traditions', 'Explain how scholars study religion fairly', 'Read a short sacred text in context', 'Talk about religious difference with respect'],
-    world: 'Your coworkers, neighbors and patients may follow any of these traditions, and knowing them helps you work with them kindly.',
-    outline: ['How scholars study religion', 'Judaism, Christianity and Islam', 'Hinduism and Buddhism', 'Indigenous traditions and new religious movements'],
-  },
-  {
-    id: 'rel201', code: 'REL 201', title: 'The Bible: Scriptures & Their World', level: 'intermediate', room: 'kolhatkar', needs: ['rel101'],
-    blurb: 'The Hebrew Bible and the New Testament read as history and literature: who wrote them, when, and how different communities have read them since.',
-    learn: ['Outline the major books and genres', 'Explain how the books were written and collected', 'Compare readings by different traditions', 'Read a passage in its historical setting'],
-    world: 'Phrases, stories and laws from these books appear throughout art, law, literature and politics.',
-    outline: ['The Hebrew Bible: stories, law and prophets', 'How the Bible was written and collected', 'The Gospels and the early Christian movement', 'Reading scripture: history, literature and tradition'],
-  },
-  {
-    id: 'rel202', code: 'REL 202', title: 'Islam: History & Practice', level: 'intermediate', room: 'kolhatkar', needs: ['rel101'],
-    blurb: 'Islam from Muhammad’s time to now: the Qur’an, the five pillars, law and theology, Sufism, and the many ways Muslims live across the world.',
-    learn: ['Describe the five pillars', 'Explain the Qur’an’s role and how it is studied', 'Outline the main branches and schools', 'Describe Muslim life in at least three regions'],
-    world: 'About a quarter of humanity is Muslim, so understanding Islam matters in business, health care and civic life.',
-    outline: ['Muhammad and the early community', 'The Qur’an and the hadith', 'Law, theology and Sufism', 'Islam today: diversity across the world'],
-  },
-  {
-    id: 'rel203', code: 'REL 203', title: 'Religions of Asia', level: 'intermediate', room: 'kolhatkar', needs: ['rel101'],
-    blurb: 'Hindu, Buddhist, Confucian, Daoist, Shinto, Sikh and Jain traditions: their stories, practices and how they have lived together and changed.',
-    learn: ['Explain key ideas such as dharma, karma and nirvana', 'Describe how Buddhism spread across Asia', 'Compare Confucian and Daoist outlooks', 'Describe Asian religions in America'],
-    world: 'Yoga, meditation and festivals like Diwali and Vesak come from these traditions, and are part of life in many U.S. towns.',
-    outline: ['Hindu traditions: gods, texts, yoga and devotion', 'The Buddha and the spread of Buddhism', 'Confucianism, Daoism and Shinto in East Asia', 'Sikhism, Jainism and Asian religions in America'],
-  },
-  {
-    id: 'rel301', code: 'REL 301', title: 'Religion in America', level: 'advanced', room: 'kolhatkar', needs: ['rel101'],
-    blurb: 'How religion has shaped, and been shaped by, American life: from Native traditions and colonial faiths to revivals, immigration and today’s politics.',
-    learn: ['Explain the First Amendment’s two religion clauses', 'Describe major revivals and waves of immigration', 'Discuss the role of Black churches', 'Read data on religion in the U.S. today'],
-    world: 'Religion is part of elections, schools, courts and workplaces, so reading it fairly is a civic skill.',
-    outline: ['Native traditions and colonial religion', 'Revivals, immigration and religious freedom', 'Black churches and new American communities', 'Religion, politics and the nonreligious today'],
-  },
-  {
-    id: 'rel302', code: 'REL 302', title: 'Theory & Method in Religious Studies', level: 'advanced', room: 'kolhatkar', needs: ['rel201', 'rel203'],
-    blurb: 'The tools scholars use to study religion: classic theories, ritual and myth, interviews and fieldwork, and how to write about faith fairly.',
-    learn: ['Compare classic theories of religion', 'Analyze a ritual or a myth', 'Plan an ethical interview or observation', 'Write about religion without taking sides'],
-    world: 'The same skills of listening, observing and reporting fairly serve anthropologists, journalists and chaplains.',
-    outline: ['Defining religion: Durkheim, Weber and James', 'Ritual, myth and symbol', 'Fieldwork: interviews and ethical observation', 'Writing about religion fairly'],
   },
   // ——— Visual Arts ———
   {
@@ -470,12 +404,6 @@ export const MAJORS = [
     degree: ['phil101', 'phil201', 'phil102', 'phil202', 'psy101', 'pols101', 'phil301', 'phil302'],
     minor: ['phil101', 'phil102', 'phil201', 'phil202', 'phil302'],
     careers: ['Lawyer', 'Ethics consultant', 'Policy analyst', 'Writer', 'Professor'] },
-  { id: 'religion', name: 'Religious Studies', hallId: 'atheneum', open: true,
-    about: 'The world’s traditions studied fairly: beliefs, texts, practices and how people live them.',
-    likes: ['why', 'people', 'words', 'teach'],
-    degree: ['rel101', 'hist101', 'phil101', 'rel201', 'rel202', 'rel203', 'rel301', 'rel302'],
-    minor: ['rel101', 'rel201', 'rel202', 'rel203', 'rel301'],
-    careers: ['Chaplain', 'Nonprofit worker', 'Teacher', 'Journalist', 'Community organizer'] },
   { id: 'art', name: 'Visual Arts', hallId: 'theater', open: true,
     about: 'Drawing, painting, clay and digital art: learn to see, make things, and build a portfolio.',
     likes: ['create', 'design', 'hands', 'people'],

@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173 --strictPort",
-    "build": "vite build",
+    "build": "vite build && node highstrand/build.mjs",
+    "deploy": "bash scripts/deploy.sh",
+    "build:base": "vite build",
+    "check:highstrand": "node highstrand/checks/housing.mjs && node highstrand/checks/library.mjs && node highstrand/checks/road.mjs && node highstrand/checks/joinery.mjs && node highstrand/checks/terrain.mjs && node highstrand/checks/livestock.mjs && node highstrand/checks/folk.mjs && node highstrand/checks/journal.mjs && node highstrand/checks/position.mjs && node highstrand/checks/hood.mjs && node highstrand/checks/desktop.mjs",
     "preview": "vite preview",
     "smoke": "vite build && node scripts/smoke.mjs",
     "guide": "node scripts/guide.mjs",
@@ -20,6 +23,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
+    "onnxruntime-web": "1.24.3",
+    "phonemizer": "1.2.1",
     "three": "^0.169.0"
   },
   "devDependencies": {

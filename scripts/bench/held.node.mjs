@@ -24,7 +24,7 @@
 //   · the Character tab, opened and shut in each title's outfit (the dragic's and the
 //     meric's among them), leaves no GL buffer, vertex array or program of its own
 //     behind, and no listener of its dead renderer on the materials the whole game
-//     shares (ui/character.js buildStage);
+//     shares, even after previewing every art (ui/characterStage.js);
 //   · the militia, who go wherever he leads, never stand inside a solid thing of the
 //     bandits' camp (foes.js: an ally is held out of every collider in the world);
 //   · a band is not made all in the one step he crosses its line: its bodies are made
@@ -610,6 +610,47 @@ function standBy(e, toward) {
   want(dressed === all, `the Character tab's figure wore his title's outfit ${dressed} times of ${all}`);
   for (const b of left) want(b.buffers === 0 && b.vaos === 0 && b.programs === 0 && b.contextsLost === 1, `a Character tab shut left ${b.buffers} GL buffers, ${b.vaos} vertex arrays and ${b.programs} programs (context given up: ${b.contextsLost})`);
   console.log(`the Character tab: opened and shut ${all} times, ${opens} in each of the ${P.PATH_ORDER.length} titles' outfits — nothing left on the game's shared materials (up to ${most} on his figure), and every drawing surface given back empty`);
+}
+
+// A fresh character can see even the arts he cannot cast. Advance the tab's
+// own animation loop on the book GL and close it with another clip pending.
+{
+  const { createCharacterStage } = await import('../../src/ui/characterStage.js');
+  fresh({ rank: 'Peasant', levels: lv({}, 1) });
+  const saved = JSON.stringify(st);
+  const tab = bookGL();
+  Object.assign(tab.canvas, { clientWidth: 456, clientHeight: 312 });
+  const progress = { value: 0 };
+  const panel = { dataset: {}, querySelector: (s) => s === 'progress' ? progress : null };
+  const { requestAnimationFrame, cancelAnimationFrame } = globalThis;
+  const now = performance.now;
+  let time = 0;
+  let next;
+  globalThis.requestAnimationFrame = (f) => { next = f; return 1; };
+  globalThis.cancelAnimationFrame = () => { next = null; };
+  performance.now = () => time;
+  try {
+    const stage = createCharacterStage(tab.canvas);
+    for (const art of P.ARTS) {
+      await stage.play(art, panel);
+      want(panel.dataset.playback === 'playing', `${art.name} did not start`);
+      for (let i = 0; i < 40 && next; i++) {
+        time += 125;
+        next();
+      }
+      want(panel.dataset.playback === 'ended' && progress.value === 1 && stage.info().triangles > 400, `${art.name} did not finish drawing`);
+      want(JSON.stringify(st) === saved, `previewing ${art.name} changed the save`);
+    }
+    const pending = stage.play(P.ARTS[0], panel);
+    stage.dispose();
+    await pending;
+    const b = tab.books;
+    want(!next && !b.buffers && !b.vaos && !b.programs && b.contextsLost === 1, `a preview outlived its tab: ${JSON.stringify(b)}`);
+    console.log(`the Character tab: watched all ${P.ARTS.length} arts, closed during the next one`);
+  } finally {
+    Object.assign(globalThis, { requestAnimationFrame, cancelAnimationFrame });
+    performance.now = now;
+  }
 }
 
 // ---------- the Coronation's guard, drawn up and dismissed ----------

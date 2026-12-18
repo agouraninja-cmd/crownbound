@@ -472,7 +472,7 @@ const DEPT = {
   CS: 'Computer Science', SE: 'Software Engineering', ENG: 'English', GRAD: 'The Graduate College',
   MATH: 'Mathematics', PHYS: 'Physics', CHEM: 'Chemistry', BIO: 'Biology', ENVS: 'Environmental Science',
   PSY: 'Psychology', CJ: 'Criminal Justice', POLS: 'Political Science', SOC: 'Sociology', COMM: 'Communication',
-  JOUR: 'Journalism', HIST: 'History', PHIL: 'Philosophy', REL: 'Religious Studies', ART: 'Visual Arts',
+  JOUR: 'Journalism', HIST: 'History', PHIL: 'Philosophy', ART: 'Visual Arts',
   THEA: 'Theater', MUS: 'Music', SPAN: 'Spanish', FREN: 'French', ITAL: 'Italian', PORT: 'Portuguese',
   GERM: 'German', JPN: 'Japanese', CHIN: 'Chinese', KOR: 'Korean', HIND: 'Hindi', ARAB: 'Arabic', RUSS: 'Russian',
   LAW: 'Law', PARA: 'Paralegal Studies', BUS: 'Business', ACCT: 'Accounting', ECON: 'Economics', FIN: 'Finance',

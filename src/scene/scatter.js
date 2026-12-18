@@ -300,6 +300,7 @@ export function buildScatter() {
     else addPine(near, shapeRng, t, y);
   }
 
+  const stoneStart = near.vertexCount;
   for (const r of rocks) {
     addRock(near, shapeRng, r);
     // a couple of small stones keeping each boulder company
@@ -331,7 +332,9 @@ export function buildScatter() {
   // would draw a tree in its stead, and every tree after it would move. Never
   // let the places into the legacyWalkGap test: it is asked before the draw.) The
   // masters' own woods stand there instead (masterwoods.js).
+  const stoneCount = near.vertexCount - stoneStart;
   const THROWAWAY = { add() {} };
+  const backdrop = [];
   const wood = []; // every backdrop tree kept, { x, z, s, near } — for the masters' woods to keep their trunks apart from
   const woodRng = makeRng(31337);
   const forest = [];
@@ -353,9 +356,13 @@ export function buildScatter() {
       const into = Math.min(masterGap(x, z), underGap(x, z)) < opts.clear(t.s) ? THROWAWAY : batch;
       const gone = cityClears(x, z); // (drawn all the same, into nothing: the next tree is the same tree)
       const sink = gone ? NOWHERE : into;
-      if (sink === batch) wood.push({ x, z, s: t.s, near: batch === near });
-      if (sink === batch) forest.push({ x, z, s: t.s, far: batch === far });
-      if (woodRng() < opts.oaks) addOak(sink, woodRng, t, y, opts.oak);
+      const oak = woodRng() < opts.oaks;
+      if (sink === batch) {
+        wood.push({ x, z, s: t.s, near: batch === near });
+        forest.push({ x, z, s: t.s, far: batch === far });
+        backdrop.push({ ...t, y, kind: oak ? 'oak' : 'pine' });
+      }
+      if (oak) addOak(sink, woodRng, t, y, opts.oak);
       else addPine(sink, woodRng, t, y, opts.pine);
       n++;
     }
@@ -372,5 +379,5 @@ export function buildScatter() {
   const farMesh = far.build(material, { cast: false, receive: false });
   farMesh.name = 'forest';
 
-  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood, forest };
+  return { meshes: [nearMesh, farMesh], colliders, trees, rocks, wood, forest, backdrop, stoneStart, stoneCount };
 }

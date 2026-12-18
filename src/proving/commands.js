@@ -35,6 +35,8 @@ import {
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { hmLabel, nightToAsk } from '../state/sleep.js';
+import { REAL_HERO } from '../player/heroLook.js';
+import { WALK_MULT } from '../player/walking.js';
 import { heightWords } from '../player/playerMesh.js';
 import { looksWords } from '../ui/looks.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
@@ -156,6 +158,7 @@ function pacePercent(words) {
 function paceLine(pct) {
   const walk = CONFIG.player.walkSpeed * pct / 100;
   const sprint = walk * CONFIG.player.sprintMult;
+  if (REAL_HERO) return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk * WALK_MULT)}, a jog of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
   return `His pace is ${onePlace(pct)}% of normal — a walk of ${onePlace(walk)}, a sprint of ${onePlace(sprint)}.`;
 }
 
@@ -262,7 +265,6 @@ function places(world) {
     home: { x: door.x + 1.3, z: door.z }, // the doorstep
     bed: world.wakeSpot, // indoors, beside the cot
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
-    tome: { x: -2.2, z: -4.3 },
     exchequer: { x: 4.4, z: 3.3 },
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
@@ -632,7 +634,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, tome, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia (the Foregate’s street, outside ${CONFIG.realm.city}’s South Gate), dealer (the horse dealer), signpost (before the South Gate); ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}. Inside ${CONFIG.realm.city}’s walls use the city’s own words: martia go gate, north or a place (smithy, bar, square, racecourse…; martia list names them all), strip go gate, clock, north or a stall, smith go (the forge), dine at 1 to 4 (a free chair), club bar or club in (the club below), contest go (before the stage) and race go (in the saddle at the start line).`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, exchequer, dummy, granary, field, plough, neighbor, farmer, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to ${CONFIG.realm.city}), martia (the Foregate’s street, outside ${CONFIG.realm.city}’s South Gate), dealer (the horse dealer), signpost (before the South Gate); ${MASTER_ORDER.join(', ')} (before each master, on his floor), “${MASTER_ORDER[0]} bench” and the like (each master’s workbench), yard (Sir Warin’s); wolves, boar, bandits (the road by each) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}. Inside ${CONFIG.realm.city}’s walls use the city’s own words: martia go gate, north or a place (smithy, bar, square, racecourse…; martia list names them all), strip go gate, clock, north or a stall, smith go (the forge), dine at 1 to 4 (a free chair), club bar or club in (the club below), contest go (before the stage) and race go (in the saddle at the start line).`,
     run(words, game) {
       if (game.place?.() === 'campus') fail(`“tp” goes about Brackenley, the east road and ${CONFIG.realm.city}. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.`);
       const all = { ...places(game.world), ...(game.ascent?.places() ?? {}) }; // (and the Ascension's: each master and his bench, the yard, the work)

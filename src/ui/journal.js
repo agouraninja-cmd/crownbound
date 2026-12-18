@@ -10,7 +10,7 @@
 // (written, changed or taken away), then the last seven nights as they were
 // answered. The rules are sleep.js (read) and state.js (written). It pays
 // nothing and takes nothing, and none of it goes into the history.
-import { getState, sleepPlan, setSleepPlan, clearSleepPlan, sleepAsks, answerSleep, passSleep } from '../state/state.js';
+import { getState, sleepPlan, setSleepPlan, clearSleepPlan, sleepAsks, answerSleep, passSleep, logSleep } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { todayStr } from '../state/dates.js';
 import { hmLabel, planHours, hoursWords, lastNights, nightOfEntry, hoursSlept, shiftDate, parseHm } from '../state/sleep.js';
@@ -47,12 +47,14 @@ let body = null;
 let answer = { bedOk: null, wakeOk: null, bedAt: '', wakeAt: '' }; // last night's answers so far
 let editing = false; // the plan being rewritten
 let draft = null; // { bed, wake } in the plan's boxes
+let logDraft = null; // { night, bed, wake } in the "Log a night" boxes
 
 export function resetSleep() {
   body = null;
   answer = { bedOk: null, wakeOk: null, bedAt: '', wakeAt: '' };
   editing = false;
   draft = null;
+  logDraft = null;
 }
 
 // ---------- the question about a night ----------
@@ -129,6 +131,37 @@ function planCard(plan) {
     </div>`;
 }
 
+// ---------- a night written down by hand ----------
+
+// any of the last seven nights (last night first), with or without a plan; one already written is replaced
+function logCard(plan) {
+  const today = todayStr();
+  const written = new Set(getState().sleep.log.map(nightOfEntry));
+  const nights = [1, 2, 3, 4, 5, 6, 7].map((back) => shiftDate(today, -back));
+  const d = logDraft ?? { night: nights[0], bed: plan?.bed ?? CONFIG.sleep.bed, wake: plan?.wake ?? CONFIG.sleep.wake };
+  logDraft = d;
+  const name = (n) => {
+    const words = n === nights[0] ? 'Last night' : `The night of ${shortDate(n)}`;
+    return written.has(n) ? `${words} (written — replace it)` : words;
+  };
+  return `<div class="sheet-section" data-sleep-log>
+      <h2>Log a night <span class="sub">when you went to bed and got up</span></h2>
+      <div class="row jr-times">
+        <label>Night <select data-sleep-log-night>${nights
+          .map((n) => `<option value="${n}"${n === d.night ? ' selected' : ''}>${esc(name(n))}</option>`)
+          .join('')}</select></label>
+      </div>
+      <div class="row jr-times">
+        <label>Went to bed <input type="time" data-sleep-log-bed value="${esc(d.bed)}" /></label>
+        <label>Got up <input type="time" data-sleep-log-wake value="${esc(d.wake)}" /></label>
+      </div>
+      <p class="muted">${plan ? `Judged against your plan (in bed by ${hmLabel(plan.bed)}, up by ${hmLabel(plan.wake)}).` : 'No plan needed — it is simply written down.'} It earns no XP.</p>
+      <div class="row right">
+        <button class="primary" data-sleep-log-save>Log it</button>
+      </div>
+    </div>`;
+}
+
 // ---------- the nights ----------
 
 const TAGS = {
@@ -139,6 +172,7 @@ const TAGS = {
   dawn: ['well rested', 'tag-gold'],
   late: ['up too late', 'tag-grim'],
   unwitnessed: ['morning not logged', ''],
+  logged: ['logged', ''], // written down by hand, with no plan to judge it by
 };
 
 function nightRow(n) {
@@ -186,6 +220,7 @@ export function renderSleep(el) {
   body.innerHTML = `
     ${q ? questionCard(q) : ''}
     ${planCard(plan)}
+    ${logCard(plan)}
     ${nightsCard()}`;
   bind(q);
 }
@@ -197,7 +232,7 @@ function redraw() {
 function bind(q) {
   const $ = (sel) => body.querySelector(sel);
   // typing in a box moves no one (Esc still shuts the journal)
-  for (const inp of body.querySelectorAll('input')) {
+  for (const inp of body.querySelectorAll('input, select')) {
     inp.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') e.stopPropagation();
     });
@@ -240,6 +275,26 @@ function bind(q) {
       redraw();
     });
   }
+  // a night written down by hand
+  $('[data-sleep-log-night]')?.addEventListener('change', (e) => (logDraft = { ...logDraft, night: e.target.value }));
+  $('[data-sleep-log-bed]')?.addEventListener('input', (e) => (logDraft = { ...logDraft, bed: e.target.value }));
+  $('[data-sleep-log-wake]')?.addEventListener('input', (e) => (logDraft = { ...logDraft, wake: e.target.value }));
+  $('[data-sleep-log-save]')?.addEventListener('click', () => {
+    const d = logDraft;
+    const entry = d && logSleep(d.night, d.bed, d.wake);
+    if (!entry) {
+      toast('Give the time you went to bed and the time you got up.', 'grim');
+      return;
+    }
+    const h = hoursSlept(entry);
+    logDraft = null;
+    sfx.page();
+    toast(
+      `Written in your journal: ${h ? `${span(h)} of sleep` : 'your night'}${entry.verdict === 'kept' ? ' — you kept your plan. Well done.' : '.'}`,
+      entry.verdict === 'kept' ? 'gold' : ''
+    );
+    redraw();
+  });
   // the plan
   $('[data-sleep-edit]')?.addEventListener('click', () => {
     editing = true;

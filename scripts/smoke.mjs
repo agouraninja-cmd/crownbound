@@ -503,6 +503,88 @@ try {
     }, old);
   }
 
+  if (scenario === 'neural') {
+    // Exercise the real model, including playback without any installed voices.
+    await page.evaluateOnNewDocument(() => {
+      Object.defineProperty(window, 'speechSynthesis', { value: null, configurable: true });
+      window.__clips = [];
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const b = this.buffer;
+        if (b?.duration > 0.25) {
+          let energy = 0;
+          for (const x of b.getChannelData(0)) energy += x * x;
+          const clip = { seconds: b.duration, rate: b.sampleRate, rms: Math.sqrt(energy / b.length), ended: false };
+          window.__clips.push(clip);
+          this.addEventListener('ended', () => { clip.ended = true; });
+        }
+        return start.apply(this, args);
+      };
+    });
+  }
+  if (scenario === 'speech') {
+    // the folk's voices (src/ui/speech.js): the browser's speaker stood in by one that says nothing and keeps a
+    // record — each line's words, its voice, pitch, rate and volume — and says each line in `window.__speakMs` (400)
+    // ms; its voices a natural British and Irish set, a child among them, and a desktop man
+    await page.evaluateOnNewDocument(() => {
+      const voice = (name, lang) => ({ name, lang, localService: false, default: false, voiceURI: name });
+      const voices = [
+        voice('Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Libby Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Emily Online (Natural) - English (Ireland)', 'en-IE'),
+        voice('Microsoft Ryan Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Thomas Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft Connor Online (Natural) - English (Ireland)', 'en-IE'),
+        voice('Microsoft Maisie Online (Natural) - English (United Kingdom)', 'en-GB'),
+        voice('Microsoft David - English (United States)', 'en-US'),
+        voice('Microsoft Hedda - German (Germany)', 'de-DE'),
+      ];
+      window.__said = [];
+      window.__cancels = 0;
+      window.__speakMs = 400;
+      let now = null;
+      const fake = {
+        speaking: false,
+        pending: false,
+        getVoices: () => voices,
+        addEventListener() {},
+        removeEventListener() {},
+        speak(u) {
+          window.__said.push({ text: u.text, voice: u.voice?.name ?? null, pitch: u.pitch, rate: u.rate, volume: u.volume, at: performance.now() });
+          now = u;
+          fake.speaking = true;
+          u.__timer = setTimeout(() => {
+            if (now !== u) return;
+            now = null;
+            fake.speaking = false;
+            u.onend?.({});
+          }, window.__speakMs);
+        },
+        cancel() {
+          window.__cancels++;
+          const u = now;
+          now = null;
+          fake.speaking = false;
+          if (u) {
+            clearTimeout(u.__timer);
+            u.onerror?.({ error: 'interrupted' });
+          }
+        },
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) {
+          this.text = text;
+          this.voice = null;
+          this.lang = '';
+          this.pitch = 1;
+          this.rate = 1;
+          this.volume = 1;
+        }
+      };
+    });
+  }
+
   if (scenario === 'voices') {
     // the neighbours' free talk (src/ai/voices.js): the AI switched on and the
     // game's server stubbed at the fetch layer, as the sage scenario does —
@@ -589,7 +671,7 @@ try {
     });
   }
 
-  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}`, {
+  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}${scenario === 'speech' ? '&voices=1' : scenario === 'neural' ? '&voices=neural' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
   });
@@ -716,6 +798,26 @@ try {
     const set0 = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]);
     if (set0.hour !== 7 || set0.where !== 'the gym' || set0.plan !== 'at 7 AM, at the gym' || set0.virtues?.join() !== 'ath' || set0.completed)
       errors.push(`calendar: the deed kept ${JSON.stringify(set0)}`);
+    // renamed: a click on the open deed's title opens a box; Enter keeps the new words (its time, place and
+    // virtue kept); an empty name is refused; Cancel keeps the old
+    await page.click('[data-deed="0"]');
+    await page.click('[data-deed-rename]');
+    await page.evaluate(() => { const i = document.querySelector('[data-deed-rename-input]'); i.value = ''; });
+    await page.click('[data-deed-rename-save]');
+    const emptyKept = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0].text);
+    if (emptyKept !== 'Bench press session') errors.push(`rename: an empty name was kept ("${emptyKept}")`);
+    await page.evaluate(() => { const i = document.querySelector('[data-deed-rename-input]'); i.value = ''; });
+    await page.type('[data-deed-rename-input]', 'Bench and squats');
+    await page.keyboard.press('Enter');
+    const renamed = await page.evaluate(() => ({ q: window.__game.getState().quests.daily.deeds[0], box: !!document.querySelector('[data-deed-rename-input]'), title: document.querySelector('[data-deed-rename]')?.textContent, open: !!window.__game.openPanelId() }));
+    if (renamed.q.text !== 'Bench and squats' || renamed.q.hour !== 7 || renamed.q.where !== 'the gym' || renamed.q.virtues?.join() !== 'ath' || renamed.box || renamed.title !== 'Bench and squats' || !renamed.open)
+      errors.push(`rename: ${JSON.stringify(renamed)}`);
+    await page.click('[data-deed-rename]');
+    await page.type('[data-deed-rename-input]', ' extra');
+    await page.click('[data-deed-rename-cancel]');
+    const cancelled = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0].text);
+    if (cancelled !== 'Bench and squats') errors.push(`rename: Cancel changed the name ("${cancelled}")`);
+    await page.click('[data-cal-close]');
     await completeDeed(0);
     const s = await page.evaluate(() => {
       const st = window.__game.getState();
@@ -2550,7 +2652,7 @@ try {
         board: !body.querySelector('[data-board]') && !/Quest Board/.test(text),
         // How to Play sends him to the Journal tab, and no key of its own is named for it
         anywhere: /You keep a journal: press Esc and open the Journal tab/.test(rules) && !/\bJ\b/.test(text) && !/with nothing near/.test(text),
-        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
+        noSage: !body.querySelector('[data-sage-line], [data-sage-cost], [data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
         folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
@@ -2581,7 +2683,7 @@ try {
     want(st.keysPage, 'the keys row for 1 to 6 does not send him to the Character page');
     want(!st.workshop, 'How to Play names the workshop (it is shown only to Master Gervase’s squire)');
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.board && st.anywhere && st.noSage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
@@ -2678,7 +2780,7 @@ try {
     want(fromJ.which === 'journal' && fromJ.page === 'deeds' && fromJ.shown && fromJ.settingsHidden && !fromJ.enabled, `the Journal tab opened ${JSON.stringify(fromJ)}`);
     want(fromJ.title === 'Journal' && fromJ.top === 'settings:Settings,character:Character,journal:Journal*' && fromJ.resume, `the journal's row of tabs ${JSON.stringify(fromJ)}`);
     want(fromJ.still && fromJ.full, `the journal is not drawn in the settings' place (still ${fromJ.still}, full ${fromJ.full})`);
-    want(fromJ.tabs === 'deeds:Deeds*,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
+    want(fromJ.tabs === 'deeds:Deeds*,diary:Daily Journal,sleep:Sleep,vow:The Vow', `the journal's tabs stand ${fromJ.tabs}`);
     want(fromJ.weekly && fromJ.monthly && fromJ.calendar, 'the journal\'s Deeds page is not the full board');
     want(/Esc to return to the game/.test(fromJ.hint), `the journal's hint "${fromJ.hint}"`);
     want(Math.hypot(fromJ.x - stood.x, fromJ.z - stood.z) < 0.05, 'opening the journal moved him');
@@ -3484,13 +3586,9 @@ try {
     await page.click('[data-deed="2"]'); // taken down: the day holds five
     await page.click('[data-deed-detail="2"] [data-strike]');
 
-    // 1d) what he cost, in the Tome: the limit and the last judgment's true cost
-    await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 200));
-    await page.evaluate(() => window.__game.openPanel('settings'));
-    const costLine = await page.evaluate(() => document.querySelector('[data-sage-cost]')?.textContent.replace(/\s+/g, ' ') ?? '');
-    console.log('the Tome:', costLine);
-    if (!costLine.includes('under 0.005¢') || !costLine.includes('0.0022¢') || !costLine.includes('200 + 4 tokens')) errors.push(`sage: the cost line "${costLine}"`);
+    // 1d) the last judgment's true cost is tracked independently of Settings
+    const cost = await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_sage_cost')));
+    if (cost?.cents.toFixed(4) !== '0.0022' || cost.inTok !== 200 || cost.outTok !== 4) errors.push(`sage: unexpected cost ${JSON.stringify(cost)}`);
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
 
@@ -3566,11 +3664,10 @@ try {
     await page.evaluate(() => window.__game.openPanel('settings'));
     const tome = await page.evaluate(() => ({
       input: !!document.querySelector('[data-sage-key], input[type="password"]'),
-      line: document.querySelector('[data-sage-line]')?.textContent.replace(/\s+/g, ' ') ?? '',
       stored: localStorage.getItem('crownbound_sage_key'),
     }));
     console.log('the settings, keyless:', JSON.stringify(tome));
-    if (tome.input || !tome.line.includes('Nothing to set up') || tome.stored !== null) errors.push(`sage: the settings still ask for a key (${JSON.stringify(tome)})`);
+    if (tome.input || tome.stored !== null) errors.push(`sage: the settings still ask for a key (${JSON.stringify(tome)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -8012,15 +8109,10 @@ try {
     want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2 && !(await page.evaluate(() => window.__game.folk.talking())), 'her late answer was kept, or opened the box again');
     want((await purse()) === before, 'talking paid or cost something');
 
-    // 7) the day's replies counted on the device, and told in the Tome
+    // 7) the day's replies counted on the device
     const spent = await page.evaluate(() => window.__game.voices.spentToday());
     console.log('spent today:', JSON.stringify(spent));
     want(spent.replies === 3 && spent.cents > 0, `the day's replies ${JSON.stringify(spent)}`);
-    await page.evaluate(() => window.__game.openPanel('settings'));
-    const tomeLine = await page.evaluate(() => document.querySelector('[data-voices-line]')?.textContent ?? '');
-    want(/Talk about something else/.test(tomeLine) && /3 so far today/.test(tomeLine), `the Tome's line "${tomeLine.replace(/\s+/g, ' ')}"`);
-    await page.keyboard.press('Escape');
-    await wait(500);
 
     // 8) Agnes and Roger talk too, each as themself
     await page.evaluate(() => window.__game.clerkwife.pin('out', { atOnce: true }));
@@ -8072,10 +8164,238 @@ try {
     want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
+  } else if (scenario === 'neural') {
+    const cast = await page.evaluate(() => {
+      const { voiceOf } = window.__game.speech;
+      return ['Mabel', 'A neighbor', 'Roger', 'The farmer', 'Sir Warin', 'Isabel', 'Beatrice',
+        'Hob', 'stage:hob', 'Counselor Maren', 'Maren'].map(n => voiceOf(n)?.name);
+    });
+    console.log('neural voices:', cast);
+    if (cast[0] !== cast[1] || cast[2] !== cast[3] || cast[9] !== cast[10] ||
+        new Set(cast).size !== 8 || cast.some(v => !v?.startsWith('VCTK'))) errors.push('neural: alias or cast collision');
+    await page.keyboard.press('Shift');
+    await page.evaluate(() => {
+      window.__game.speech.runTalk(async t => {
+        await t.say('A neighbor', 'Good morning, neighbor. The flax is coming up well.');
+        await t.say('Professor Wren', 'How dare you! I miss my little sister.');
+        window.__readBoth = true;
+      });
+    });
+    await page.waitForFunction(() => window.__readBoth || window.__game.folk.talkShown()?.how === 'failed', { timeout: 75000 });
+    const result = await page.evaluate(() => ({ ok: !!window.__readBoth, clips: window.__clips, shown: window.__game.folk.talkShown() }));
+    console.log('neural playback:', result);
+    if (!result.ok || result.clips.length < 3 || result.clips.some(c => !(c.rms > 0.01 && c.rms < 0.2)) ||
+        !result.clips.some(c => c.rate === 22050)) errors.push('neural: no audible local synthesis');
+    const [angry, sad] = result.clips.filter(c => c.rate === 22050).slice(-2);
+    if (!(angry?.rms > sad?.rms * 1.3)) errors.push('neural: the angry phrase should be more forceful than the sad one');
+    await page.evaluate(() => {
+      window.__clips.length = 0;
+      window.__game.speech.runTalk(async t => {
+        await t.say('Roger', 'This must stop the instant you skip. This part must never play.');
+        window.__skipped = true;
+      });
+    });
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.voiced);
+    await new Promise(r => setTimeout(r, 400)); // allow the talk box’s 300 ms key guard to expire
+    await page.keyboard.press('e');
+    await page.waitForFunction(() => window.__skipped, { timeout: 5000 });
+    const before = await page.evaluate(() => window.__clips.length);
+    await new Promise(r => setTimeout(r, 2500));
+    const after = await page.evaluate(() => window.__clips);
+    if (after.length !== before || after.some(c => !c.ended)) errors.push('neural: skipped line started late or kept playing');
+  } else if (scenario === 'speech') {
+    // Every line said in the speech box is spoken aloud in its speaker's own voice, the box its subtitles (the
+    // browser's speaker stood in: the stub above). A line is shown whole at once and moves the talk on by itself
+    // once said; E cuts it short; a reply waits for him and cuts the voice; the narrator is not spoken; a sheet of
+    // his (talk-held) holds the talk; a hail taken up by the talk is not said twice; each speaker keeps a voice of
+    // their sex and age; the real folk speak; the Voices setting turns it off (the box as it was) and on again.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`speech: ${what}`);
+    };
+    const said = () => page.evaluate(() => window.__said);
+    const shown = () => page.evaluate(() => window.__game.folk.talkShown());
+    const clear = () => page.evaluate(() => { window.__said = []; window.__cancels = 0; });
+    const run = (lines) =>
+      page.evaluate((lines) => {
+        window.__talkDone = null;
+        window.__game.speech
+          .runTalk(async (t) => {
+            const out = [];
+            for (const l of lines) out.push(await t.say(l.who, l.text, l.opts ?? {}));
+            return out;
+          })
+          .then((ok) => (window.__talkDone = { ok }));
+      }, lines);
+    const done = (ms = 15000) => page.waitForFunction(() => !!window.__talkDone, { timeout: ms, polling: 50 }).then(() => true, () => false);
+    const onLine = (has, ms = 8000) => page.waitForFunction((w) => window.__game.folk.talkShown()?.text?.includes(w), { timeout: ms, polling: 30 }, has).then(() => true, () => false);
+
+    want(await page.evaluate(() => window.__game.speech.usable()), 'voices are not usable with &voices=1');
+
+    // 1) three plain lines, three speakers: each spoken whole at once, in a voice of their own, and the talk runs
+    //    to its end by itself
+    await clear();
+    await run([
+      { who: 'Mabel', text: 'Good morning, neighbor. The flax is coming up well — see?' },
+      { who: 'Roger', text: 'Ground’s fit today. Mind the furrows.' },
+      { who: 'The potter', text: 'Clay digs gray and fires red. Every time.' },
+    ]);
+    want(await onLine('Good morning'), 'the first line never came');
+    const first = await shown();
+    want(first?.voiced && first.written, `the first line is not spoken and shown whole ${JSON.stringify(first)}`);
+    want(await done(), 'the talk did not run to its end by itself');
+    let s = await said();
+    console.log('spoken:', JSON.stringify(s.map((x) => [x.voice, +x.pitch.toFixed(2), +x.rate.toFixed(2), x.text])));
+    want(s.length === 3, `${s.length} lines spoken, not 3`);
+    want(s[0]?.text === 'Good morning, neighbor. The flax is coming up well, see?', `the words were not tidied for the voice: ${s[0]?.text}`);
+    const woman = /Sonia|Libby|Emily/;
+    const man = /Ryan|Thomas|Connor/;
+    want(woman.test(s[0]?.voice ?? ''), `Mabel's voice is not a woman's: ${s[0]?.voice}`);
+    want(man.test(s[1]?.voice ?? '') && man.test(s[2]?.voice ?? ''), `the men's voices: ${s[1]?.voice}, ${s[2]?.voice}`);
+    want(s[1]?.pitch < 0.95 && s[1]?.rate < 0.98, `Roger is not an old man's voice (${s[1]?.pitch}, ${s[1]?.rate})`);
+    want(s.every((x) => Math.abs(x.volume - 0.9) < 1e-6), 'the volume is not the setting’s');
+    want(s[1].at - s[0].at >= 400 + 500, `the second line came before the first was said and a beat had passed (${Math.round(s[1].at - s[0].at)} ms)`);
+    // the same speaker, the same voice, on every line and every load
+    const again = await page.evaluate(() => ['Mabel', 'Roger', 'Sir Warin', 'Dame Idonea', 'Isabel', 'Counselor Maren', 'Professor Marsh', 'The miller'].map((w) => window.__game.speech.voiceOf(w)?.name ?? null));
+    console.log('voices:', JSON.stringify(again));
+    want(again[0] === s[0].voice && again[1] === s[1].voice, 'a speaker’s voice changed between asks');
+    want(man.test(again[2]) && woman.test(again[3]) && woman.test(again[4]) && woman.test(again[5]) && woman.test(again[6]) && man.test(again[7]), `the cast's voices ${JSON.stringify(again)}`);
+
+    // 2) E cuts a line short and moves on; a reply waits once said, and choosing one is the answer
+    await clear();
+    await page.evaluate(() => (window.__speakMs = 3000));
+    await run([
+      { who: 'Mabel', text: 'This one is long, and you will not wait for me to finish it.' },
+      { who: 'Mabel', text: 'Well?', opts: { replies: ['Yes.', 'No.'] } },
+    ]);
+    await onLine('This one is long');
+    await wait(450);
+    await page.evaluate(() => (window.__speakMs = 300)); // (the next line said quickly)
+    await page.keyboard.press('Enter');
+    want(await onLine('Well?', 3000), 'E did not move a spoken line on');
+    want((await page.evaluate(() => window.__cancels)) >= 1, 'the voice was not cut short');
+    await wait(1800);
+    const asked = await shown();
+    want(asked?.text === 'Well?' && asked.spoken && asked.replies?.length === 2, `a line with replies did not wait for him ${JSON.stringify(asked)}`);
+    await page.keyboard.press('Digit2');
+    want(await done(4000), 'the reply did not end the talk');
+    want(JSON.stringify(await page.evaluate(() => window.__talkDone)) === '{"ok":true}', 'the talk did not end well');
+
+    // 3) the narrator is not spoken and waits for him; a sheet of his holds a spoken line
+    await clear();
+    await run([
+      { who: '', text: 'He looks at the sky.', opts: { narrate: true } },
+      { who: 'Mabel', text: 'Rain by evening.' },
+      { who: 'Mabel', text: 'Mark my words.' },
+    ]);
+    await onLine('He looks at the sky');
+    // The narrator is written out one frame at a time. Wait for the last frame
+    // before timing the key guard, even when software rendering is slow.
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.written);
+    await wait(1600);
+    want((await shown())?.text === 'He looks at the sky.' && (await said()).length === 0, 'the narrator was spoken, or did not wait');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => {
+      if (window.__game.folk.talkShown()?.text !== 'Rain by evening.') return false;
+      document.body.classList.add('talk-held');
+      return true;
+    }, { polling: 30, timeout: 8000 });
+    await wait(2000);
+    want((await shown())?.text === 'Rain by evening.', 'a spoken line moved on under a sheet of his');
+    await page.evaluate(() => document.body.classList.remove('talk-held'));
+    want(await onLine('Mark my words', 3000), 'the held line did not move on once the sheet was gone');
+    want(await done(), 'the talk did not end');
+
+    // 4) a hail taken up by the talk is said once, not twice
+    await clear();
+    await page.evaluate(() => window.__game.speech.callOut('Mabel', 'Are you my new neighbor?', { seconds: 0 }));
+    await wait(150);
+    await run([{ who: 'Mabel', text: 'Are you my new neighbor?', opts: { replies: ['I am.'] } }]);
+    await onLine('new neighbor');
+    await wait(900);
+    s = await said();
+    want(s.length === 1, `the hail was said ${s.length} times`);
+    await page.keyboard.press('Enter');
+    await done(4000);
+
+    // 5) the real folk: Mabel's visit, spoken in her voice
+    await page.evaluate(() => {
+      const st = JSON.parse(localStorage.getItem('crownbound_save'));
+      const d = new Date();
+      const ymd = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      st.name = 'Wat';
+      st.folk = { flaxwife: { met: ymd, noticed: ymd } };
+      localStorage.setItem('crownbound_save', JSON.stringify(st));
+    });
+    await page.reload({ waitUntil: WAIT });
+    await page.waitForFunction(() => !!window.__game, { timeout: 30000 });
+    await wait(2500);
+    await clear();
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await wait(1000);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    want(await page.waitForFunction(() => window.__game.folk.talkShown()?.text?.includes('Wat'), { timeout: 20000 }).then(() => true, () => false), 'Mabel’s greeting never came');
+    await wait(900);
+    s = await said();
+    const greet = await shown();
+    console.log('mabel said:', JSON.stringify(s.map((x) => [x.voice, x.text])));
+    want(s.length >= 1 && woman.test(s.at(-1).voice) && greet?.voiced && s.at(-1).text.includes('Wat'), `Mabel’s greeting was not spoken in her voice ${JSON.stringify(s)}`);
+    await page.keyboard.press(`Digit${greet?.replies?.length ?? 4}`); // goodbye
+    await page.waitForFunction(() => !window.__game.folk.visiting(), { timeout: 15000 }).catch(() => {});
+    await wait(1200);
+
+    // 6) the Voices setting: in the settings, and off → the box as it was (written out, nothing spoken)
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 8000 }).catch(() => {});
+    want(!!(await page.$('[data-voices-section]')), 'the settings have no Voices section');
+    const kinds = await page.$eval('[data-voice-kinds]', (el) => el.textContent).catch(() => '');
+    console.log('voices line:', kinds);
+    want(/3 women’s voices and 3 men’s voices/.test(kinds), `the settings do not say what the browser has: ${kinds}`);
+    await page.click('[data-voices="off"]');
+    want((await page.evaluate(() => localStorage.getItem('crownbound_voices'))) === 'off', 'Subtitles only was not kept');
+    want(!(await page.$('[data-voice-volume]')), 'the volume still shows with the voices off');
+    await page.screenshot({ path: 'scripts/smoke-speech-settings.png' });
+    await wait(350);
+    await page.keyboard.press('Escape');
+    await wait(500);
+    await clear();
+    await run([{ who: 'Mabel', text: 'Now you read me, the old way.' }]);
+    await onLine('the old way');
+    await page.waitForFunction(() => window.__game.folk.talkShown()?.written);
+    const quiet = await shown();
+    want(!quiet?.voiced && (await said()).length === 0, `a line was spoken with the voices off ${JSON.stringify(quiet)}`);
+    await wait(1500);
+    want((await shown())?.text === 'Now you read me, the old way.', 'with the voices off a line moved on by itself');
+    await page.keyboard.press('Enter');
+    await done(4000);
+    await page.evaluate(() => localStorage.setItem('crownbound_voices', 'on'));
+    await clear();
+    await run([{ who: 'Mabel', text: 'And now you hear me again.' }]);
+    await done();
+    want((await said()).length === 1, 'turned back on, the voice did not speak');
+    // …and the settings with them on: the volume, the sample and "Move on by itself"
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    await page.waitForSelector('[data-voice-volume]', { timeout: 8000 }).catch(() => {});
+    want(!!(await page.$('[data-voice-volume]')) && !!(await page.$('[data-voice-sample]')) && !!(await page.$('[data-voice-auto="on"].chosen')), 'the settings with the voices on lack the volume, the sample or the choice to move on');
+    await page.$eval('[data-voices-section]', (el) => el.scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: 'scripts/smoke-speech-on.png' });
+    await clear();
+    await page.click('[data-voice-sample]');
+    await page.waitForFunction(() => window.__said.length >= 4, { timeout: 15000 }).catch(() => {});
+    s = await said();
+    console.log('the sample:', JSON.stringify(s.map((x) => x.voice)));
+    want(s.length === 4 && woman.test(s[0].voice) && man.test(s[1].voice) && man.test(s[2].voice) && woman.test(s[3].voice), `Hear the village did not give four voices in turn ${JSON.stringify(s.map((x) => x.voice))}`);
+    await clear();
+    await page.click('[data-voice-emotions]');
+    await page.waitForFunction(() => window.__said.length >= 4, { timeout: 15000 });
+    s = await said();
+    want(s.length === 4 && new Set(s.map(x => x.voice)).size === 1 && new Set(s.map(x => x.pitch)).size === 4 &&
+      s[1].rate > s[3].rate && s[2].pitch > s[3].pitch, 'Mabel should keep her voice but change delivery across four moods');
+    await page.evaluate(() => window.__game.closePanel());
   } else if (scenario === 'journal') {
     // The journal (2026-12-12): the Quest Board's post and the settings' button are
     // gone; the journal is the Esc panel's third tab, Journal (J and E open nothing of
-    // it, since the same evening); three pages — Deeds (the board as it was), Sleep, The Vow — and the ledger on the wall
+    // it, since the same evening); four pages — Deeds (the board as it was), Daily Journal, Sleep, The Vow — and the ledger on the wall
     // and the candle open its Sleep and Vow pages. On the Sleep page a plan is written
     // (in bed by, up by); once a night's planned waking has passed, the next time the
     // game is open the journal opens itself there and asks whether it was kept — in
@@ -8117,7 +8437,7 @@ try {
       enabled: window.__game.player.isEnabled(),
     }));
     console.log('the journal:', JSON.stringify(first));
-    want(first.title === 'Journal' && first.tabs === 'deeds*,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
+    want(first.title === 'Journal' && first.tabs === 'deeds*,diary,sleep,vow', `the journal opened as ${JSON.stringify(first)}`);
     want(first.calendar && first.weekly && !first.enabled, 'the Deeds page is not the board (or the keys were left his)');
     await setDeed('Journal run', { hour: 7, where: 'the park' });
     want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]?.text)) === 'Journal run', 'a deed set in the journal was not kept');
@@ -8273,6 +8593,33 @@ try {
     await page.click('#journal-body [data-sleep-clear]');
     await wait(300);
     want(!(await page.evaluate(() => window.__game.getState().sleep.plan)) && (await page.evaluate(() => !!document.querySelector('#journal-body [data-sleep-set]'))), 'the plan was not taken away');
+
+    // 8) a night logged by hand, with no plan (2026-12-16, the owner: "make sure I can log my sleep in the sleep
+    // tab"): last night 11:45 PM to 7:30 AM; then the night before it, judged against a plan written since, and
+    // last night written again (replaced, not doubled); the log kept in the order of its nights; nothing paid
+    const statsBefore = await page.evaluate(() => JSON.stringify(window.__game.getState().stats));
+    want(await until(() => !!document.querySelector('#journal-body [data-sleep-log-save]'), null, 8000), 'no "Log a night" on the Sleep page');
+    const logNight = async (back, bed, wake) => {
+      await page.evaluate((b) => {
+        const sel = document.querySelector('#journal-body [data-sleep-log-night]');
+        sel.selectedIndex = b - 1;
+        sel.dispatchEvent(new Event('change'));
+      }, back);
+      await fill('#journal-body [data-sleep-log-bed]', bed);
+      await fill('#journal-body [data-sleep-log-wake]', wake);
+      await page.click('#journal-body [data-sleep-log-save]');
+      await wait(300);
+    };
+    await logNight(1, '23:45', '07:30');
+    const hand = await page.evaluate(() => ({ log: window.__game.getState().sleep.log, row: document.querySelector('#journal-body [data-sleep-nights]')?.textContent ?? '' }));
+    want(hand.log.length === 1 && hand.log[0].verdict === 'logged' && !hand.log[0].plan && /7h 45m/.test(hand.row) && /logged/.test(hand.row), `the night logged with no plan ${JSON.stringify(hand)}`);
+    await page.click('#journal-body [data-sleep-set]');
+    await wait(300);
+    await logNight(2, '22:15', '06:15');
+    await logNight(1, '00:30', '06:00');
+    const twice = await page.evaluate(() => ({ log: window.__game.getState().sleep.log.map((n) => [n.night, n.verdict]), kept: document.querySelector('#journal-body [data-sleep-kept]')?.textContent ?? '' }));
+    want(twice.log.length === 2 && twice.log[0][1] === 'kept' && twice.log[1][1] === 'partly' && twice.log[0][0] < twice.log[1][0] && /1 of 2/.test(twice.kept), `two nights logged against the plan ${JSON.stringify(twice)}`);
+    want((await page.evaluate(() => JSON.stringify(window.__game.getState().stats))) === statsBefore, 'logging a night paid something');
     await page.keyboard.press('Escape');
     await wait(300);
     // nothing of the sleep tool in the history, ever
@@ -8349,6 +8696,28 @@ try {
     want(v && v.text === 'the old habit' && v.limit === 0 && v.begun === ymd(-3) && v.cost === 8 && [-3, -2, -1].every((n) => v.days[ymd(n)] === 0), `the vow sworn ${JSON.stringify(v)}`);
     want((await text('[data-vow-total]')).startsWith('3 days kept in all'), `the count reads "${await text('[data-vow-total]')}"`);
     want((await text('[data-vow-words]')).includes('the old habit'), 'the panel does not say its words');
+
+    // 2b) a click on its words renames it: an empty name refused, the days kept unchanged
+    await click('[data-vow-words]');
+    want(!!(await page.$('[data-vow-rename-input]')), 'a click on the vow offers no rename');
+    await page.$eval('[data-vow-rename-input]', (el) => { el.value = ''; el.dispatchEvent(new Event('input')); });
+    await click('[data-vow-rename-save]');
+    want((await vow()).text === 'the old habit', 'an empty name renamed the vow');
+    await page.$eval('[data-vow-rename-input]', (el) => { el.value = 'late-night scrolling'; el.dispatchEvent(new Event('input')); });
+    await click('[data-vow-rename-save]');
+    v = await vow();
+    want(v.text === 'late-night scrolling' && v.begun === ymd(-3) && [-3, -2, -1].every((n) => v.days[ymd(n)] === 0), `the vow renamed ${JSON.stringify(v)}`);
+    want((await text('[data-vow-words]')).includes('late-night scrolling') && !(await page.$('[data-vow-rename-input]')), 'the new name is not shown');
+    await click('[data-vow-words]');
+    await click('[data-vow-rename-cancel]');
+    want((await vow()).text === 'late-night scrolling', 'Cancel changed the name');
+    await page.evaluate(() => window.__game.editVow?.({ text: 'the old habit' }));
+    if ((await vow()).text !== 'the old habit') {
+      await click('[data-vow-words]');
+      await page.$eval('[data-vow-rename-input]', (el) => { el.value = 'the old habit'; el.dispatchEvent(new Event('input')); });
+      await click('[data-vow-rename-save]');
+    }
+    want((await vow()).text === 'the old habit', 'the vow could not be renamed back');
 
     // 3) the last seven days: three before it began, three kept, today in hand
     const seals = await page.evaluate(() => [...document.querySelectorAll('[data-vow-day]')].map((b) => ({ d: b.dataset.vowDay, off: b.disabled, cls: b.className })));
@@ -9046,6 +9415,26 @@ try {
     want(Math.hypot(p1.x - p0.x, p1.z - p0.z) < 0.05, 'he walked under the lock');
     want(p1.panel === null, 'the map opened under the lock');
     await page.screenshot({ path: 'scripts/smoke-lock.png' });
+
+    // Journal access doesn't grant movement, expose the other tabs, or dismiss the deed.
+    await page.click('[data-lock="journal"]');
+    sh = await sheet();
+    want(!sh.shown && sh.panel === 'journal' && !sh.enabled && sh.lock === 'Run two miles', 'journal did not keep the lock');
+    await page.click('[data-deed="0"]');
+    want(await page.evaluate(() => {
+      const detail = document.querySelector('[data-deed-detail]');
+      const otherTabs = document.querySelectorAll('#journal-top [data-tab]:not([data-tab="journal"]), #menu-bar [data-tab]:not([data-tab="journal"])');
+      return detail?.querySelector('[data-move-start]').disabled && detail.querySelector('[data-strike]').disabled
+        && otherTabs.length && [...otherTabs].every(tab => tab.disabled && !tab.getClientRects().length);
+    }), 'the active deed could be moved or removed, or other game tabs were available');
+    await page.click('[data-journal-page="sleep"]');
+    await page.keyboard.press('Escape');
+    sh = await sheet();
+    want(sh.shown && !sh.panel && !sh.enabled, 'Escape did not return to the deed');
+    await page.click('[data-lock="journal"]');
+    await page.click('#journal-top [data-resume], #menu-bar [data-resume]');
+    sh = await sheet();
+    want(sh.shown && !sh.panel && !sh.enabled, 'Back to task resumed play');
 
     // 3) its time over, not done: the sheet lifts, with a word
     await page.evaluate((at) => {

@@ -37,7 +37,7 @@ export const HALLS = {
   alembic: { name: 'The Alembic', short: 'Natural Sciences', sub: 'Chemistry · Biology · Earth Science' },
   agora: { name: 'The Agora', short: 'Social Sciences', sub: 'Psychology · Justice · Politics · Society' },
   herald: { name: 'The Herald House', short: 'Communication', sub: 'Speaking · Journalism · Media' },
-  atheneum: { name: 'The Atheneum', short: 'Humanities', sub: 'History · Philosophy · Religion' },
+  atheneum: { name: 'The Atheneum', short: 'Humanities', sub: 'History · Philosophy' },
   theater: { name: 'The Great Theater', short: 'The Arts', sub: 'Art · Music · Theater' },
   // (the Hall of Computer Science is on its own peak now: the kit signs it there)
   cs: { name: 'Hall of Computer Science', short: 'Computer Science', sub: 'Computer Science · Software Engineering' },

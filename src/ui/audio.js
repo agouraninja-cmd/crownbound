@@ -2,7 +2,7 @@
 let ctx = null;
 let master = null;
 
-function ensureCtx() {
+export function ensureCtx() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain();

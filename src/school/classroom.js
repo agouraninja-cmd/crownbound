@@ -10,7 +10,9 @@ import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSt
 import { runTest } from './exam.js';
 import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.js';
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
-import { speak, hush, canSpeak } from './voice.js';
+import { hush } from './voice.js';
+import { speakLine, stopSpeaking, voicesSummary } from '../ui/speech.js';
+import { voicesOn, setVoicesOn } from '../state/prefs.js';
 import { SCHOOL, classRoaming } from './session.js';
 import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
 import {
@@ -77,7 +79,7 @@ setRoomNames((id) => {
 
 let live = null; // the class in session: { room, lesson, step, ... }
 let speakingRoom = null;
-const prefs = { readAloud: false, board: true };
+const prefs = { board: true }; // (her lines are read aloud by the speech box itself since 2026-12-15: the game's own Voices setting)
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem('crownbound_classroom') ?? '{}'));
 } catch {
@@ -159,7 +161,7 @@ function showBar(title, sub) {
       <button class="sc-btn" data-act="ask" title="Ask your professor anything — Q, or hold V and speak">Ask <kbd>Q</kbd><kbd>V</kbd></button>
       <button class="sc-btn" data-act="notes" title="Your notebook">Notebook <kbd>N</kbd></button>
       <button class="sc-btn${prefs.board ? ' on' : ''}" data-act="board" title="The board, written out">Board <kbd>B</kbd></button>
-      ${canSpeak() ? `<button class="sc-btn${prefs.readAloud ? ' on' : ''}" data-act="voice" title="The professor reads her lines aloud">Read aloud</button>` : ''}
+      ${voicesSummary().can ? `<button class="sc-btn${voicesOn() ? ' on' : ''}" data-act="voice" title="Every line spoken aloud, the box as its subtitles (the Voices setting)">Voices</button>` : ''}
       <button class="sc-btn quiet" data-act="leave" title="Leave the lesson — your place is kept">Leave <kbd>Esc</kbd></button>
     </div>`;
   if (!bar.isConnected) document.body.appendChild(bar);
@@ -217,10 +219,12 @@ function tool(act) {
     card?.classList.toggle('hidden', !prefs.board);
     bar?.querySelector('[data-act="board"]')?.classList.toggle('on', prefs.board);
   } else if (act === 'voice') {
-    prefs.readAloud = !prefs.readAloud;
-    keepPrefs();
-    if (!prefs.readAloud) hush();
-    bar?.querySelector('[data-act="voice"]')?.classList.toggle('on', prefs.readAloud);
+    setVoicesOn(!voicesOn());
+    if (!voicesOn()) {
+      stopSpeaking();
+      hush();
+    }
+    bar?.querySelector('[data-act="voice"]')?.classList.toggle('on', voicesOn());
   } else if (act === 'leave') {
     leaveTalk();
   }
@@ -247,7 +251,7 @@ async function answer(question, code = null) {
   if (r.text) {
     live.asked.push({ q: question, a: r.text });
     keepQuestion({ lesson: live.lesson?.id ?? null, q: question, a: r.text });
-    if (prefs.readAloud) speak(r.text, { woman: T.woman });
+    speakLine(T.short, r.text, { tag: 'teacher' }); // (her answer, read aloud in her own voice)
     return r;
   }
   return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
@@ -487,7 +491,6 @@ async function explain(say, lesson, x, T) {
     const fb = await say('Let me read what you wrote…', { until: reading, hint: 'She is reading…' });
     if (fb?.text) {
       keepQuestion({ lesson: lesson.id, q: `Explain: ${x.ask}\n\nMy answer: ${answerText}`, a: fb.text });
-      if (prefs.readAloud) speak(fb.text, { woman: T.woman });
       await say(fb.text);
       return;
     }
@@ -538,7 +541,7 @@ async function readDraft(T, lesson, x, text) {
   if (r.why === 'away') return { text: null, said: 'I can’t read drafts just now. Until I can, the checks and the model answer will guide you.' };
   if (!r.text) return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
   keepQuestion({ lesson: lesson.id, q: `Please read my draft of “${x.title}”.`, a: r.text });
-  if (prefs.readAloud) speak(r.text, { woman: T.woman });
+  speakLine(T.short, r.text, { tag: 'teacher' });
   return r;
 }
 
@@ -632,7 +635,7 @@ async function finalTest(say, c) {
   card?.classList.add('hidden');
   showBar(`Final test`, `${c.code} · ${T.short}`);
   setProgress(0);
-  // during the test the bar keeps only Leave (Ask, Notebook, Board and Read aloud do nothing then: school.css), and
+  // during the test the bar keeps only Leave (Ask, Notebook, Board and Voices do nothing then: school.css), and
   // the wall board is wiped to the test's name — the last lesson's homework is not left up over it
   bar?.classList.add('testing');
   live.classroom?.board?.write?.({ title: `${c.code} · Final test`, lines: ['No notes. No questions.', 'Take your time.'] }, { atOnce: true });
@@ -650,6 +653,7 @@ async function finalTest(say, c) {
           SCHOOL.test = !!on;
           if (on) {
             closeAsk();
+            stopSpeaking('teacher');
             hush();
           }
         },
@@ -822,10 +826,10 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
       onVoice: (who, speaking) => {
         speakingRoom = speaking && who === T.short ? room : null;
         mirror();
-        // (her lines are English, so read in an English voice — the room's language's voice reads English badly, or
-        // not at all; and never over a phrase on the screen: speaking cuts off what was being said, and the phrase is the lesson)
-        if (speaking && prefs.readAloud && who === T.short && live?.said && !phraseShown()) speak(live.said, { woman: T.woman });
       },
+      // (her lines are English, read in an English voice — the speech box's own — and never over a phrase of the
+      // room's language on the screen: speaking cuts off what was being said, and the phrase is the lesson)
+      voice: () => !phraseShown(),
       // free to move: the speech box leaves him his movement keys (and E, when the game has something at hand)
       // (and Space, while he sits at a desk: there it is no leap, and the spec's "E / Enter / Space" moves the lesson on)
       roam: { on: () => classRoaming(), takesE: () => live?.takesE?.() ?? true, takesSpace: () => !!live?.seated?.() },
@@ -833,6 +837,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
   );
   } finally {
   // over, or left: the screens come down; a lesson left partway keeps its place (keepPlace, each step)
+  stopSpeaking('teacher');
   hush();
   hideScreens();
   clearTimeout(live?.turnBack);

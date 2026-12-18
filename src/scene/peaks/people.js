@@ -487,7 +487,7 @@ export function createPerson({ parent, x = 0, y = 0, z = 0, facing = 0, id, woma
   const who = lookFor(id, { woman, role, colors });
   const seed = personSeed(id);
   const isWoman = who.woman;
-  const L = { ...who.look, ...look };
+  const L = { ...who.look, ...look, seed, age: who.age, unarmed: UNARMED.has(role) };
   const rig = isWoman ? buildWoman(L) : buildMan(L);
   unburden(rig, isWoman);
   if (!isWoman && UNARMED.has(role)) disarm(rig);

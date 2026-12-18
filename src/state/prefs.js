@@ -54,3 +54,33 @@ export function setLighting(id) {
   if (!LIGHTINGS.includes(id)) return;
   localStorage.setItem(LIGHTING_STORAGE, id);
 }
+
+// The voices (2026-12-15, the owner: "make all of the NPCs actually speak instead of you having to read. but with
+// subtitles"): whether the folk's lines are spoken aloud (src/ui/speech.js), how loud, and whether a line that has
+// been said moves the talk on by itself. Read live: a change in the settings takes hold at the next line.
+const VOICES_STORAGE = 'crownbound_voices';
+const VOLUME_STORAGE = 'crownbound_voice_volume';
+const AUTO_STORAGE = 'crownbound_voice_auto';
+
+export function voicesOn() {
+  return localStorage.getItem(VOICES_STORAGE) !== 'off';
+}
+export function setVoicesOn(on) {
+  localStorage.setItem(VOICES_STORAGE, on ? 'on' : 'off');
+}
+
+// 0…1 (the browser's own scale for a spoken line)
+export function voiceVolume() {
+  const v = Number(localStorage.getItem(VOLUME_STORAGE));
+  return localStorage.getItem(VOLUME_STORAGE) !== null && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : CONFIG.speech.volume;
+}
+export function setVoiceVolume(v) {
+  localStorage.setItem(VOLUME_STORAGE, String(Math.min(1, Math.max(0, Number(v) || 0))));
+}
+
+export function voicesMoveOn() {
+  return localStorage.getItem(AUTO_STORAGE) !== 'off';
+}
+export function setVoicesMoveOn(on) {
+  localStorage.setItem(AUTO_STORAGE, on ? 'on' : 'off');
+}

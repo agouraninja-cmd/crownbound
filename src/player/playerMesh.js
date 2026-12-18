@@ -414,6 +414,7 @@ export function buildPlayerMesh() {
   const weapon = new THREE.Group();
   const weaponTiers = WEAPON_LOOKS.map((_, t) => {
     const w = weaponModel(t);
+    if (REAL_HERO && t === 0) w.group.scale.set(.64, 1, .64); // thinner handle for the smaller fist
     w.group.visible = t === 0;
     weapon.add(w.group);
     return w;

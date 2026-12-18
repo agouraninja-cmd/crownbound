@@ -1,5 +1,7 @@
+import { archiveCalendar, backupText, vetJournal } from '../journal/journalHistory.js';
+import { REAL_HERO } from '../player/heroLook.js';
 import { CONFIG, rankForTotalLevels, masterWho, masterOfPath, pathOfMaster } from './config.js';
-import { PROVING, SAVE_KEY } from '../proving/proving.js';
+import { PROVING, SAVE_KEY, release, storage } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { passMarkFor } from '../school/progress.js';
 import { majorById, minorOf, pathById, planOf } from '../school/catalogue.js';
@@ -8,10 +10,11 @@ import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
 } from './vow.js';
-import { parseHm, hmOf, sleepQuestion, nightEntry } from './sleep.js';
+import { parseHm, hmOf, sleepQuestion, nightEntry, loggedEntry, nightOfEntry } from './sleep.js';
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, V5_KEYS, V5_TITLE, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 import { armorShareWith, vetGear, bindGear, owedWon, grantWon, wonNotice, canBuy, canSharpen, canMend, addGearRow, keepOldBlade, oldBlade, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
+import { retireCourses } from './retireCourses.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -45,18 +48,14 @@ let sealed = false;
 // SAVE_KEY is the true save's slot — or the test world's own (proving.js)
 export function save() {
   if (sealed) return;
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  storage().setItem(SAVE_KEY, JSON.stringify(state));
 }
 
 // ---------- backup (the Scribe) ----------
 
-// The save as text. The vow (state.vow) is left out unless asked for: a copy
-// downloaded and kept or passed around should not carry it unless he chooses
-// (the Tome's Scribe asks). The dev mirror — a file on his own disk — keeps it.
-export function exportSave({ vow = false } = {}) {
-  if (vow || !state.vow) return JSON.stringify(state, null, 2);
-  const { vow: _left, ...rest } = state;
-  return JSON.stringify(rest, null, 2);
+// Personal entries and the vow travel in a downloaded copy only by request.
+export function exportSave(options) {
+  return backupText(state, options);
 }
 
 function parseSave(text) {
@@ -81,9 +80,10 @@ export function importSave(text) {
   if (!parsed) return false;
   // a copy made without the vow (the Scribe's default) leaves the vow he has where it is
   if (!parsed.vow && state?.vow) parsed.vow = state.vow;
-  const current = localStorage.getItem(SAVE_KEY);
-  if (current) localStorage.setItem(SAVE_KEY + '_prev', current);
-  localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+  if (!parsed.journalEntries && state?.journalEntries) parsed.journalEntries = state.journalEntries;
+  const current = storage().getItem(SAVE_KEY);
+  if (current && !release?.account.accountInfo) storage().setItem(SAVE_KEY + '_prev', current);
+  storage().setItem(SAVE_KEY, JSON.stringify(parsed));
   sealed = true;
   return true;
 }
@@ -131,6 +131,8 @@ function defaultState(now = new Date()) {
 
 // future save versions translate old shapes here
 function migrate(s) {
+  vetJournal(s);
+  retireCourses(s);
   if (s.saveVersion === 1) {
     s.quests.monthly = { text: '', completed: false, monthStart: monthStartStr() };
     s.saveVersion = 2;
@@ -396,6 +398,22 @@ export function answerSleep(night, answers) {
   return entry;
 }
 
+// a night he writes down himself (the Sleep page's "Log a night"): bed and up, 'HH:MM' each. Replaces what was
+// written of that night before; the log kept in the order of its nights. Pays nothing.
+export function logSleep(night, bedHm, wakeHm) {
+  const entry = loggedEntry(night, state.sleep.plan, bedHm, wakeHm);
+  if (!entry) return null;
+  const log = state.sleep.log.filter((n) => nightOfEntry(n) !== night);
+  const at = log.findIndex((n) => (nightOfEntry(n) ?? '') > night);
+  if (at < 0) log.push(entry);
+  else log.splice(at, 0, entry);
+  state.sleep.log = log;
+  if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
+  save();
+  emit('sleep');
+  return entry;
+}
+
 // "I don't remember": the night is not asked about again, and nothing is written
 export function passSleep(night) {
   if (!state.sleep.asked || state.sleep.asked < night) state.sleep.asked = night;
@@ -475,10 +493,10 @@ function rollover() {
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
+export const KEYS_LINE = 'WASD walk · ' + (REAL_HERO ? 'R toggle jog · H toggle hood · ' : '') + 'Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
 
 export function loadState() {
-  const raw = localStorage.getItem(SAVE_KEY);
+  const raw = storage().getItem(SAVE_KEY);
   let messages = [];
   if (!raw) {
     state = defaultState();
@@ -490,7 +508,8 @@ export function loadState() {
     try {
       state = migrate(JSON.parse(raw));
       messages = rollover();
-    } catch {
+    } catch (error) {
+      if (release?.account.accountInfo) throw error;
       // a corrupt save should never brick the game
       state = defaultState();
       messages.push({ text: 'Your save could not be read, so a fresh one begins.', style: 'grim' });
@@ -899,6 +918,20 @@ export function scheduleDeed(date, which, { at = null, hour = null, mins = null,
   return true;
 }
 
+// an undone deed renamed: only its words change (its time, place and virtues kept);
+// the lock's line written for the old words is let go. Blank words are refused.
+export function renameDeed(date, which, text) {
+  const q = deedAt(date, which);
+  const t = String(text ?? '').trim().slice(0, 120);
+  if (!q || !t) return false;
+  if (t === q.text) return true;
+  q.text = t;
+  delete q.quote;
+  save();
+  emit('quests');
+  return true;
+}
+
 // the virtues an undone deed trains — its colour on the calendar (the Sage's
 // verdict when it is set, or the player's own choice); an empty list unnames it
 export function nameDeedVirtues(date, which, virtues) {
@@ -1061,6 +1094,7 @@ export const MISS_REASONS = {
 // was set ahead for the new day. A day set ahead that went by unopened was
 // never done either: its deeds wait too. Returns how many were newly left waiting.
 function turnDailyList(today) {
+  archiveCalendar(state, today, deedTime);
   const old = state.quests.daily;
   const waiting = state.quests.unfinished ?? [];
   let left = 0;
@@ -2633,6 +2667,7 @@ export function recordRatKill() {
 //            'hollin' until 2026-12-07: migrate() renames an older save's);
 //            absent: at home in Brackenley. A load begins him where he was.
 //            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
+//   lastPosition { x, y, z, facing } in the current scene, cleared on travel
 //   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought in Martia's Foregate
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
@@ -2647,7 +2682,8 @@ export function whereAmI() {
 
 // peak: at the university, which of its ten summits (CAMPUSES' key) — kept only
 // for a peak other than the Commons, so an older save (no `peak`) is the Commons
-export function setWhereAmI(at, peak = null) {
+export function setWhereAmI(at, peak = null, position) {
+  state.lastPosition = position;
   if (at === 'village') delete state.travel;
   else state.travel = at === 'campus' && peak && peak !== 'commons' ? { at, peak } : { at };
   save();
@@ -3626,7 +3662,7 @@ export function commitMartia(reason = 'martia') {
 // the test world begun again: its save is thrown away (the caller reloads)
 export function wipeSave() {
   if (!PROVING) return;
-  localStorage.removeItem(SAVE_KEY);
+  storage().removeItem(SAVE_KEY);
   sealed = true;
 }
 
@@ -3634,5 +3670,5 @@ export function wipeSave() {
 // save is only read. Returns false if there is none to copy.
 export function copyTrueSave() {
   if (!PROVING) return false;
-  return importSave(localStorage.getItem(CONFIG.saveKey) ?? '');
+  return importSave((release?.account.accountInfo ? release.account.mainSave : storage().getItem(CONFIG.saveKey)) ?? '');
 }

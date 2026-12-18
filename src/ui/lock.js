@@ -7,6 +7,7 @@
 //
 // main.js decides WHEN (state.js lockingDeed, by the wall clock) and does what
 // the buttons ask; this file only draws the sheet and hands the clicks back.
+import { setJournalLock } from './deedJournal.js';
 import { CONFIG } from '../state/config.js';
 import { STAT_NAMES } from '../state/state.js';
 import { spanLabel, timeLabel } from '../state/plans.js';
@@ -81,6 +82,7 @@ function draw() {
       ${picks}
       <div class="lock-actions">
         <button class="primary" data-lock="done" ${canDone ? '' : 'disabled'}>Mark it done</button>
+        <button data-lock="journal">Open Journal</button>
         ${abed ? '' : '<button data-lock="school" title="The game may be played at Highstrand University — study there instead">Go to Highstrand University</button>'}
         ${notice}
       </div>
@@ -96,6 +98,7 @@ export function showLock({ deed, at, mins, abed = false }, words) {
   if (words) line = words;
   else if (!same) line = { text: '', ai: false };
   draw();
+  setJournalLock(deed);
   sheet.classList.remove('hidden');
   document.body.classList.add('deed-locked');
 }
@@ -123,6 +126,7 @@ export function redrawLock() {
 export function hideLock() {
   shown = null;
   picked = [];
+  setJournalLock(null);
   sheet?.classList.add('hidden');
   document.body.classList.remove('deed-locked');
 }

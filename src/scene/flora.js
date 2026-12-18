@@ -21,7 +21,6 @@ function keepClear(scatter) {
     // where the Quest Board stood until 2026-12-12 (the journal took its place):
     // kept bare for the same reason as the Charter's post, just below
     { x: 4, z: -2, r: 1.2 },
-    { x: L.tome.x, z: L.tome.z, r: 0.85 },
     // where the Village Charter's post stood until 2026-12-02: kept bare, because
     // the meadow is drawn from one stream of chance and a tuft no longer refused
     // here would move every tuft and flower after it
@@ -102,7 +101,7 @@ const STRAW = col(0xb5a763);
 // rather than instanced: every tuft is written out as its own triangles —
 // a few megabytes, and much the cheaper to draw.)
 const SECTOR = 36;
-function plantTufts(geo, material, spots) {
+function plantTufts(geo, material, spots, species) {
   const squares = new Map();
   for (const s of spots) {
     const key = Math.floor(s.x / SECTOR) + ',' + Math.floor(s.z / SECTOR);
@@ -110,6 +109,7 @@ function plantTufts(geo, material, spots) {
     squares.get(key).push(s);
   }
   const group = new THREE.Group();
+  group.userData[species] = spots;
   for (const list of squares.values()) group.add(plantSquare(geo, material, list));
   return group;
 }
@@ -279,7 +279,7 @@ export function buildFlora(scatter) {
     });
   }
   const wild = (list) => list.filter((s) => !ploughed(s.x, s.z) && !rutted(s.x, s.z) && !built(s.x, s.z) && !trodden(s.x, s.z));
-  group.add(plantTufts(tuftGeometry(rng, { blades: 5, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, wild(tufts)));
+  group.add(plantTufts(tuftGeometry(rng, { blades: 5, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, wild(tufts), 'sward'));
 
   // tall meadow grass, gone to seed: drifts of it out beyond the village
   const meadow = [];
@@ -293,7 +293,7 @@ export function buildFlora(scatter) {
     if (dirtAmount(x, z) > 0.04 || blocked(x, z, 0.25)) continue;
     meadow.push({ x, z, ry: rng() * Math.PI * 2, size: 0.85 + rng() * 0.5, tall: 0.8 + rng() * 0.5, dry: 0.25 + rng() * 0.3, tone: 0.95 + rng() * 0.15 });
   }
-  group.add(plantTufts(tuftGeometry(rng, { blades: 5, height: 0.78, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, wild(meadow)));
+  group.add(plantTufts(tuftGeometry(rng, { blades: 5, height: 0.78, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, wild(meadow), 'meadow'));
 
   // wildflowers: patches of one kind, the way they seed
   const blooms = makeBatch({ sway: true });

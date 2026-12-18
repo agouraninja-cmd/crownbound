@@ -287,7 +287,7 @@ const BRASS = 0xb8913c;
 const OAK_DARK = 0x5a4632;
 const SCORCHED = 0x4a3423;
 function buildGervase(seed) {
-  const rig = buildMan(GERVASE_LOOK);
+  const rig = buildMan({ ...GERVASE_LOOK, overcoat: true });
   for (const k of THATCHERS) rig[k].removeFromParent();
   const { chest, body, arms } = rig;
   // a sleeveless over-cote of scorched leather, to the knee and split at the sides, over the cote

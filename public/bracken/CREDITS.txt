@@ -1,0 +1,14 @@
+Brackenley and the Brackenwood
+
+The tree, bracken and meadow meshes and foliage atlases are original Blender
+assets. Rebuild them with scripts/bracken/build.py.
+
+Surface scans from Poly Haven (CC0 1.0, https://polyhaven.com/license).
+Diffuse and OpenGL normal maps, JPEG compressed for the game.
+https://polyhaven.com/a/jolcham_oak_bark_01
+https://polyhaven.com/a/thatch_roof_angled
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/clay_plaster
+https://polyhaven.com/a/forest_floor
+
+Shared wood, stone and mud maps are credited in ../highstrand/CREDITS.txt.
