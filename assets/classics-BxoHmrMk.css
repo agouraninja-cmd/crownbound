@@ -1,4 +1,5 @@
 .classic-sheet {
+  position: relative;
   height: min(810px, calc(100dvh - 42px));
   background: linear-gradient(105deg, #f7eed4, #eee0bc);
   box-shadow:
@@ -486,7 +487,7 @@
   color: #533323;
 }
 .folio-flow p {
-  text-align: justify;
+  text-align: left;
   text-indent: 1.32em;
   margin: 0;
   hyphens: auto;
@@ -559,9 +560,6 @@
   .classic-sheet.reading .classic-page {
     border-inline-width: 4px;
   }
-  .folio-flow p {
-    text-align: left;
-  }
 }
 @media (max-height: 540px) {
   .classic-sheet.reading {
@@ -579,8 +577,7 @@
     display: none;
   }
   .classic-sheet.reading .classic-tools {
-    display: flex;
-    margin: 2px 76px 6px 0;
+    margin: 2px 66px 6px 0;
   }
   .classic-sheet.reading .sc-foot {
     margin-top: 6px;
@@ -596,3 +593,10 @@
     margin-bottom: 0.4em;
   }
 }
+@media (max-height: 540px) and (max-width: 620px) {
+  .classic-sheet.reading .classic-tools { margin-right: 0; }
+  .classic-sheet.reading .classic-tools select { width: calc(100% - 66px); }
+}
+.classic-sheet .classic-entry { min-width: 0; overflow-wrap: anywhere; }
+.classic-sheet .classic-info { min-width: 0; }
+.classic-sheet .classic-list { overscroll-behavior: contain; scrollbar-color: #927448 #e4d3aa; }
