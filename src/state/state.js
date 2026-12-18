@@ -473,7 +473,7 @@ function rollover() {
 }
 
 // the keys, in one line: a newcomer's first toast
-export const KEYS_LINE = 'WASD walk · ' + (REAL_HERO ? 'R toggle jog · ' : '') + 'Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
+export const KEYS_LINE = 'WASD walk · ' + (REAL_HERO ? 'R toggle jog · H toggle hood · ' : '') + 'Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
 
 export function loadState() {
   const raw = localStorage.getItem(SAVE_KEY);

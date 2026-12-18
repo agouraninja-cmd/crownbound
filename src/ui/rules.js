@@ -210,7 +210,7 @@ export function keysHtml() {
   const ST = CONFIG.stamina;
   return [
     ['W A S D', 'walk'],
-    ...(REAL_HERO ? [['R', 'switch between walking and jogging']] : []),
+    ...(REAL_HERO ? [['R', 'switch between walking and jogging'], ['H', 'take off or put on your hood']] : []),
     ['Shift', 'sprint'],
     ['Space', 'jump — costs no stamina'],
     ['C (held)', 'crouch'],

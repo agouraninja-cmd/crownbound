@@ -29,17 +29,6 @@ export function groundDrain(stamina, pace, sprinting) {
   return stamina.walkDrain * (pace === WALK_MULT ? WALK_MULT : 1);
 }
 
-export function bindJogToggle(player, panelOpen, toast) {
-  player.jogging = false;
-  window.addEventListener('keydown', (e) => {
-    if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
-    if (!player.isEnabled() || panelOpen() || player.mode !== 'normal' || player.haul || player.route) return;
-    if (e.target?.isContentEditable || e.target?.matches?.('input, textarea, select')) return;
-    player.jogging = !player.jogging;
-    toast(player.jogging ? 'Jogging · R to walk' : 'Walking · R to jog', '');
-  });
-}
-
 // A walker rolls from heel to toe, with both feet supporting him briefly.
 // Blend the cadence into the existing run without restarting the stride.
 export function strideDuration(speed, run, runRate) {

@@ -5,7 +5,8 @@ import { saves, mainSave, accountInfo } from "./account.js";
 import { resumePoint, trackPosition } from "./position.js";
 import { createLivestock } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
-import { alignWalkFoot, applyWalk, WALK_MULT, bindJogToggle, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { alignWalkFoot, applyWalk, WALK_MULT, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
+import { bindHeroControls, fitHood } from "./heroControls.js";
 import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
 import { setJournalLock, updateJournalHint, showJournalOverLock, isLockedDeed, protectLockedDeed } from "./deedJournal.js";
 import { bindGameMenu, selectGameTab, renderCrownboundSettings, renderCharacterMenu } from "./settings.js";
@@ -25674,6 +25675,7 @@ async function aD(e) {
       Mte(g, y.name, t.joints));
     if (y.name === "body") complexion(g);
     tailor(g, y.name);
+    if (y.hoodStart != null) fitHood(g, y.hoodStart);
     const k = s[y.material],
       E = new NL(g, k);
     E.name = "real-" + y.name;
@@ -33862,7 +33864,7 @@ function FD() {
   return t;
 }
 const j_ =
-  "WASD walk · " + (d0 ? "R toggle jog · " : "") + "Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
+  "WASD walk · " + (d0 ? "R toggle jog · H toggle hood · " : "") + "Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal";
 function qD() {
   const e = saves.getItem(qm);
   let t = [];
@@ -44875,7 +44877,7 @@ function N0e() {
   const e = G.stamina;
   return [
     ["W A S D", "walk"],
-    ...(d0 ? [["R", "switch between walking and jogging"]] : []),
+    ...(d0 ? [["R", "switch between walking and jogging"], ["H", "take off or put on your hood"]] : []),
     ["Shift", "sprint"],
     ["Space", "jump — costs no stamina"],
     ["C (held)", "crouch"],
@@ -71986,7 +71988,7 @@ const Gc = new VL(),
     village: Rh("village"),
   }),
   U = loe(Gc, Kt.playerSpawn);
-if (d0) bindJogToggle(U, $n, vt);
+if (d0) bindHeroControls(U, $n, vt);
 U.bound = uR;
 U.hearth = Kt.campfire;
 const ul = nD(an),

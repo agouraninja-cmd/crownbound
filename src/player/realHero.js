@@ -10,6 +10,7 @@
 // else captures its meshes — armor.js keeps the body meshes it finds visible);
 // wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
 import * as THREE from 'three';
+import { fitHood } from './heroControls.js';
 import { buildPlayerMesh } from './playerMesh.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || './';
@@ -210,6 +211,7 @@ export async function wearRealBody(m) {
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(f32(p.skinWeight), 4));
     geo.setIndex(new THREE.BufferAttribute(p.big ? u32(p.index) : u16(p.index), 1));
     if (p.color) geo.setAttribute('color', new THREE.BufferAttribute(f32(p.color), 3));
+    if (p.hoodStart != null) fitHood(geo, p.hoodStart);
     const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
     mesh.name = 'real-' + p.name;

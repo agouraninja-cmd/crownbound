@@ -607,6 +607,8 @@ def winter_hood():
         skinWeight=np.stack((1-head,head,np.zeros_like(head),np.zeros_like(head)),axis=1)))
 
 
+# Keep the hood last so the renderer can omit it with one indexed draw range.
+hood_start = cloth["index"].size
 winter_hood()
 
 # Export the actual rest meshes. Keep the source split normals on the face
@@ -629,6 +631,8 @@ for name, data in parts.items():
         out += bytes(-len(out)%4)
         part[key] = dict(offset=len(out),length=array.size)
         out += array.astype('<u2' if key in ('skinIndex','index') else '<f4').tobytes()
+    if name == 'clothes':
+        part['hoodStart'] = hood_start
     header['parts'].append(part)
 
 

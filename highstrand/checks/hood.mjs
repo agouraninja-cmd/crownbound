@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { BufferGeometry, Mesh, Uint16BufferAttribute } from 'three';
+import { bindHeroControls, fitHood } from '../../dist/assets/heroControls.js';
+
+const header = JSON.parse(await readFile('dist/hero/hero-peasant.json'));
+const cloth = header.parts.find(p => p.name === 'clothes');
+const { hoodStart, index, position } = cloth;
+const bin = await readFile('dist/hero/hero-peasant.bin');
+const indices = new Uint16Array(bin.buffer, bin.byteOffset + index.offset, index.length);
+const vertices = new Float32Array(bin.buffer, bin.byteOffset + position.offset, position.length);
+assert.ok(hoodStart > 0 && hoodStart < indices.length && hoodStart % 3 === 0);
+// The removable section must reach the crown and exclude the torso and legs.
+const height = i => vertices[i * 3 + 1];
+assert.ok(indices.subarray(0, hoodStart).every(i => height(i) < 1.45));
+assert.ok(indices.subarray(hoodStart).every(i => height(i) > 1.2));
+assert.ok(indices.subarray(hoodStart).some(i => height(i) > 1.6));
+
+globalThis.window = new EventTarget();
+const group = new Mesh();
+group.name = 'real-clothes';
+const geometry = group.geometry;
+geometry.setIndex(new Uint16BufferAttribute(indices, 1));
+fitHood(geometry, hoodStart);
+let paused = false;
+const player = { mode: 'normal', isEnabled: () => true, mesh: { real: { group } } };
+bindHeroControls(player, () => paused, () => {});
+const press = (code, options) => window.dispatchEvent(Object.assign(new Event('keydown'), { code }, options));
+assert.equal(geometry.drawRange.count, index.length);
+press('KeyH');
+assert.equal(geometry.drawRange.count, hoodStart);
+press('KeyH', { repeat: true });
+press('KeyH', { ctrlKey: true });
+paused = true;
+press('KeyH');
+assert.equal(geometry.drawRange.count, hoodStart);
+const portrait = new BufferGeometry().setIndex(geometry.index);
+fitHood(portrait, hoodStart);
+assert.equal(portrait.drawRange.count, hoodStart);
+paused = false;
+press('KeyH');
+assert.equal(geometry.drawRange.count, index.length);
+press('KeyR');
+assert.equal(player.jogging, true);
+console.log('PASS hood geometry, shortcut, character portrait and jogging');

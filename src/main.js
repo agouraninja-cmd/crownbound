@@ -10,7 +10,7 @@ import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
 import { REAL_HERO } from './player/heroLook.js';
-import { bindJogToggle } from './player/walking.js';
+import { bindHeroControls } from './player/heroControls.js';
 import { createPlayer } from './player/player.js';
 import { WEAPON_LOOKS } from './player/playerMesh.js';
 import { KNOCK_RAPS } from './player/playerAnim.js';
@@ -126,7 +126,7 @@ const world = buildWorld(scene, skyClock, worldClock, {
   village: folkParam('village'),
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
-if (REAL_HERO) bindJogToggle(player, isPanelOpen, toast);
+if (REAL_HERO) bindHeroControls(player, isPanelOpen, toast);
 player.bound = REALM_BOUND; // the village's clearing, the east road and Hollin Cross: one walkable land (realm.js)
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
 

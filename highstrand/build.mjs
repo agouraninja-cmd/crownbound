@@ -19,7 +19,7 @@ for (const original of ['computer-BeEWj8hX.css', 'school-C4an8M_2.css', 'writer-
 }
 await cp('highstrand/assets', out, { recursive: true });
 await cp('src/state/position.js', out + 'position.js');
-for (const file of ['walking.js', 'walkClip.js']) await cp('src/player/' + file, out + file);
+for (const file of ['walking.js', 'walkClip.js', 'heroControls.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
 // The release and the Vite game share one Blender library and the same shaders.
 for (const name of ['bracken.js', 'livestock.js', 'wardrobe.js']) {
