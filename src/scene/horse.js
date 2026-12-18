@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { finishHorse, horseFace, horseMaterial, horseMuscles } from './livestock.js';
 import { mesh, bake, tone, hull, makeRng, smoothstep } from './meshUtils.js';
 import { skinFigure } from '../folk/skin.js';
 import { metalLook, metalColor } from '../player/playerMesh.js'; // a material's look (GEAR · LOOKS); nothing of the save
@@ -147,9 +148,8 @@ const STEP_MIN = 0.9; // creeping, he still steps this often a second (strides),
 const SETTLE = 1.4; // and coming to a stand, he steps his hooves square at this pace
 
 // One material for every horse: colour rides on the vertices, and every horse is a skin.
-const HIDE = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const HIDE = horseMaterial();
 
-const EYE = 0x17100c;
 const HOOF = 0x3a302a;
 const HOOF_PALE = 0x9a8a6a;
 const WHITE = 0xe9e3d3;
@@ -206,7 +206,7 @@ const HEAD = [
 
 // the points of one cross-section, from its top T to its bottom B ([y, z] each), halfW to either side: from / to are
 // how far round it runs (0 the top … π the bottom), grow scales it out from its middle (a saddle cloth over it)
-function section(T, B, halfW, { top = 1, bot = 1, n = 5, from = 0, to = Math.PI, grow = 1 } = {}) {
+function section(T, B, halfW, { top = 1, bot = 1, n = 8, from = 0, to = Math.PI, grow = 1 } = {}) {
   const pts = [];
   const my = (T[0] + B[0]) / 2;
   const mz = (T[1] + B[1]) / 2;
@@ -502,6 +502,7 @@ function dressSkin(bare, drawing, bones) {
   join('color', (out, at, size) => {
     if (size === 4) for (let i = 0; i < n1; i++) out[at + i * 4 + 3] = 1;
   });
+  join('horseFinish');
   join('skinIndex', (out, at) => {
     for (let i = 0; i < n1; i++) out[at + i * 4] = bones[drawing.bone[i]];
   });
@@ -638,8 +639,6 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   const legLow = dark ? lerpHex(coat, mane, 0.78) : tone(coat, 0.9);
   const legMid = dark ? lerpHex(coat, mane, 0.35) : tone(coat, 0.95);
   const muzzle = lerpHex(coat, lum(coat) > 150 ? 0x6a625a : 0x2c2622, 0.55);
-  const belly = tone(coat, 0.93);
-  const shade = tone(coat, 0.9);
   // white socks, more often behind, and a mark on his face, by his seed
   const socks = [0, 1, 2, 3].map((i) => rng() < (i < 2 ? 0.16 : 0.3));
   const stocking = socks.map((s) => s && rng() < 0.35);
@@ -650,26 +649,7 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   const body = bone(rig, [0, 1.12, 0]);
   const rings = TORSO.map(([z, yt, yb, hw, top, bot]) => section([yt, z], [yb, z], hw, { top, bot }));
   loft(body, rings, (i) => (i === 0 ? tone(coat, 1.04) : i >= 3 && i <= 6 ? coat : i % 2 ? tone(coat, 0.97) : coat));
-  // the belly's line, a shade under the flank
-  for (const z of [0.2, -0.2]) {
-    const t = torsoAt(z);
-    solid(body, [...section(t.T, t.B, t.halfW, { top: t.top, bot: t.bot, from: 2.3, to: Math.PI, n: 3, grow: 1.01 }), ...(() => {
-      const u = torsoAt(z + 0.24);
-      return section(u.T, u.B, u.halfW, { top: u.top, bot: u.bot, from: 2.3, to: Math.PI, n: 3, grow: 1.01 });
-    })()], belly, false);
-  }
-  // the shoulders: the blade sloping down to the point of the shoulder, the arm back to the elbow
-  for (const s of [-1, 1]) {
-    solid(body, [
-      [s * 0.1, 1.52, 0.56], [s * 0.2, 1.42, 0.44], [s * 0.225, 1.22, 0.46], [s * 0.2, 1.14, 0.84], [s * 0.205, 1.0, 0.78],
-      [s * 0.2, 0.84, 0.56], [s * 0.18, 0.86, 0.74], [s * 0.22, 1.02, 0.52], [s * 0.13, 1.2, 0.9], [s * 0.06, 1.0, 0.7], [s * 0.06, 1.4, 0.5],
-    ], tone(coat, 1.03));
-    // the quarters: the round of the hip down the back of the thigh to the gaskin, and forward to the stifle
-    solid(body, [
-      [s * 0.245, 1.4, -0.56], [s * 0.235, 1.33, -0.8], [s * 0.175, 1.19, -0.98], [s * 0.15, 0.96, -0.96], [s * 0.165, 0.85, -0.84],
-      [s * 0.21, 0.88, -0.54], [s * 0.255, 1.14, -0.48], [s * 0.26, 1.2, -0.7], [s * 0.06, 1.0, -0.86], [s * 0.07, 0.95, -0.6], [s * 0.06, 1.34, -0.72],
-    ], tone(coat, 1.02));
-  }
+  horseMuscles(body, put, coat);
 
   // ----- the legs (from the rig, not the body) -----
   const legs = [];
@@ -726,8 +706,6 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     return [[(T0[0] + T1[0]) / 2, (T0[1] + T1[1]) / 2], [(B0[0] + B1[0]) / 2, (B0[1] + B1[1]) / 2], (h0 + h1) / 2 - 0.004];
   })(), { top: 1.5, bot: 1.2 });
   loft(crest, [back, nr[3], nr[4], nr[5]], (i) => [tone(coat, 0.99), tone(coat, 0.99), coat][i]);
-  // the jugular groove, a shade darker along the lower neck
-  for (const s of [-1, 1]) solid(neck, [[s * 0.1, 1.2, 0.86], [s * 0.106, 1.24, 0.82], [s * 0.084, 1.45, 0.99], [s * 0.08, 1.48, 0.96]], shade, false);
   // the mane: a ridge along the crest, and locks falling to his right (−x) side, ragged at their ends
   const crestPts = NECK.map(([T]) => T);
   const crestAt = (k) => {
@@ -736,17 +714,17 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     const u = f - i;
     return [crestPts[i][0] + (crestPts[i + 1][0] - crestPts[i][0]) * u, crestPts[i][1] + (crestPts[i + 1][1] - crestPts[i][1]) * u];
   };
-  const LOCKS = 9;
+  const LOCKS = 17;
   for (let i = 0; i < LOCKS; i++) {
     const k0 = 0.12 + (i / LOCKS) * 0.86;
     const k1 = 0.12 + ((i + 1) / LOCKS) * 0.86 + 0.02;
     const [y0, z0] = crestAt(k0);
     const [y1, z1] = crestAt(k1);
     const fall = 0.17 + rng() * 0.08 - k0 * 0.04; // longest toward the withers
-    const lift = 0.035;
+    const lift = 0.022 + rng() * 0.017;
     const pts = [
       [0.02, y0 + lift, z0], [0.02, y1 + lift, z1], [-0.035, y0 + lift * 0.6, z0], [-0.035, y1 + lift * 0.6, z1],
-      [-0.1, y0 - fall * 0.55, z0 + 0.02], [-0.1, y1 - fall * 0.55, z1 + 0.02], [-0.085, y0 - fall, z0 + 0.05 + rng() * 0.03],
+      [-0.118, y0 - fall * 0.55, z0 + 0.02], [-0.118, y1 - fall * 0.55, z1 + 0.02], [-0.158 + 0.046 * k0, y0 - fall, z0 + rng() * 0.024],
       [-0.03, y0 - 0.02, z0 + 0.01], [-0.03, y1 - 0.02, z1 + 0.01],
     ];
     solid(k0 < 0.6 ? neck : crest, pts, tone(mane, 0.85 + rng() * 0.3));
@@ -760,40 +738,9 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   // the head reaches back into the neck: hidden there while he holds it up, it fills the throat as the head
   // opens out on the neck to graze
   solid(head, [...section(...NECK[4].slice(0, 2), NECK[4][2] - 0.008, { top: 1.5, bot: 1.2 }), ...hr[0]], coat);
-  // the round of the jowl, each side
+  const animateFace = horseFace(head, bone, put, coat, muzzle, face, drawEye);
   for (const s of [-1, 1]) {
-    const pts = [];
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * TAU;
-      for (const dx of [0.07, 0.112]) pts.push([s * dx, 1.565 + Math.sin(a) * 0.08 * (dx > 0.1 ? 0.8 : 1), 1.11 + Math.cos(a) * 0.075 * (dx > 0.1 ? 0.8 : 1)]);
-    }
-    solid(head, pts, tone(coat, 0.97));
-    // the eye, set high and to the side, under a bony brow
-    if (drawEye) drawEye(head, s, bone, put);
-    else strap(head, [s * 0.103, 1.722, 1.13], [s * 0.097, 1.716, 1.166], 0.032, 0.014, EYE, [s, 0.15, 0.3]);
-    strap(head, [s * 0.1, 1.748, 1.122], [s * 0.093, 1.744, 1.17], 0.016, 0.016, tone(coat, 0.86), [s, 0.6, 0.3]);
-    // a nostril, opening forward and out
-    strap(head, [s * 0.036, 1.375, 1.404], [s * 0.046, 1.345, 1.398], 0.024, 0.01, EYE, [s * 0.45, 0.2, 1]);
-    // the line of the mouth
     strap(head, [s * 0.046, 1.314, 1.39], [s * 0.054, 1.33, 1.32], 0.01, 0.008, tone(muzzle, 0.6), [s, -0.2, 0]);
-  }
-  // a mark on his face: a star on the forehead, a blaze down it, or a thin strip
-  if (face !== 'none') {
-    const F = HEAD.map(([f]) => f);
-    const fy = (k) => {
-      const f = k * (F.length - 1);
-      const i = Math.min(F.length - 2, Math.floor(f));
-      const u = f - i;
-      return [0, F[i][0] + (F[i + 1][0] - F[i][0]) * u + 0.004, F[i][1] + (F[i + 1][1] - F[i][1]) * u + 0.004];
-    };
-    if (face === 'star') {
-      strap(head, fy(0.28), fy(0.4), 0.05, 0.008, WHITE, [0, 0.62, 0.78], false, 0);
-      strap(head, fy(0.31), fy(0.37), 0.075, 0.008, WHITE, [0, 0.62, 0.78], false, 0);
-    } else {
-      const w = face === 'blaze' ? 0.075 : 0.04;
-      const steps = face === 'blaze' ? [0.26, 0.42, 0.6, 0.78, 0.9] : [0.3, 0.45, 0.6, 0.72];
-      for (let i = 0; i < steps.length - 1; i++) strap(head, fy(steps[i]), fy(steps[i + 1]), w * (1 - i * 0.1), 0.008, WHITE, [0, 0.62, 0.78], false, 0.01);
-    }
   }
   // the forelock, falling between the eyes
   solid(head, [[0.035, 1.915, 1.035], [-0.035, 1.915, 1.035], [0.045, 1.84, 1.118], [-0.04, 1.83, 1.122], [0.005, 1.8, 1.14], [0.02, 1.885, 1.065], [-0.02, 1.87, 1.09]], tone(mane, 0.95));
@@ -866,15 +813,15 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
       strap(body, [s * 0.3, 1.0, 0.22], [s * 0.3, 1.1, 0.265], 0.018, 0.018, IRON, [s, 0, 0], true);
       strap(body, [s * 0.3, 1.0, 0.32], [s * 0.3, 1.1, 0.275], 0.018, 0.018, IRON, [s, 0, 0], true);
       // the breast strap, from the saddle's front round the point of the shoulder to the breast
-      run(body, [[s * 0.2, 1.42, 0.5], [s * 0.2, 1.2, 0.78], [s * 0.1, 1.11, 0.92], [0, 1.09, 0.95]], 0.04, 0.012, LEATHER_DARK, (a, b) => [s * 0.7, 0, 0.7]);
+      run(body, [[s * 0.198, 1.388, 0.5], [s * 0.23, 1.28, 0.685], [s * 0.221, 1.2, 0.78], [s * 0.18, 1.145, 0.885], [s * 0.115, 1.11, 0.928], [0, 1.09, 0.95]], 0.04, 0.012, LEATHER_DARK, (a, b) => [s * 0.7, 0, 0.7]);
     }
     // the crupper, from the cantle along the croup to under the tail
     run(body, [-0.06, -0.3, -0.5, -0.66, -0.8, -0.9].map((z) => [0, torsoAt(z).T[0] + 0.012, z]), 0.035, 0.012, LEATHER_DARK, [0, 1, 0]);
     // the bridle: crownpiece behind the ears, browband, cheekpieces down to the bit, a noseband round the nose
     for (const s of [-1, 1]) {
-      run(head, [[s * 0.104, 1.6, 1.12], [s * 0.1, 1.82, 1.05], [s * 0.04, 1.915, 1.02], [0, 1.92, 1.02]], 0.026, 0.01, LEATHER_DARK, [s, 0.4, -0.2]);
-      run(head, [[s * 0.104, 1.6, 1.12], [s * 0.08, 1.45, 1.27], [s * 0.072, 1.345, 1.355]], 0.024, 0.01, LEATHER_DARK, [s, 0, 0.2]);
-      run(head, [[s * 0.112, 1.8, 1.1], [s * 0.06, 1.835, 1.13], [0, 1.845, 1.14]], 0.022, 0.01, cloth, [0, 0.6, 0.8]);
+      run(head, [[s * 0.119, 1.6, 1.12], [s * 0.112, 1.82, 1.05], [s * 0.04, 1.915, 1.02], [0, 1.92, 1.02]], 0.026, 0.01, LEATHER_DARK, [s, 0.4, -0.2]);
+      run(head, [[s * 0.119, 1.6, 1.12], [s * 0.08, 1.45, 1.27], [s * 0.072, 1.345, 1.355]], 0.024, 0.01, LEATHER_DARK, [s, 0, 0.2]);
+      run(head, [[s * 0.105, 1.8, 1.063], [s * 0.06, 1.815, 1.101], [0, 1.83, 1.113]], 0.022, 0.01, cloth, [0, 0.6, 0.8]);
       // the bit's ring at the corner of his mouth
       solid(head, [...ringH(0, 0, 0, 0.02, 0.02, 6).map(([x, , z]) => [s * 0.072, 1.335 + x, 1.36 + z]), ...ringH(0, 0, 0, 0.02, 0.02, 6).map(([x, , z]) => [s * 0.082, 1.335 + x, 1.36 + z])], IRON, false);
     }
@@ -884,10 +831,13 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     };
     solid(head, [...nose(0.55), ...nose(0.75)], LEATHER_DARK);
     // the reins: from the bit back along his neck to lie over it before the pommel
-    for (const s of [-1, 1]) {
-      strap(head, [s * 0.08, 1.335, 1.36], [s * 0.112, 1.44, 1.14], 0.026, 0.01, LEATHER, [s, 0, 0], true);
-      strap(crest, [s * 0.112, 1.44, 1.14], [s * 0.125, 1.4, 0.92], 0.026, 0.01, LEATHER, [s, 0, 0], true);
-      run(neck, [[s * 0.125, 1.4, 0.92], [s * 0.16, 1.38, 0.74], [s * 0.15, 1.5, 0.52], [s * 0.04, 1.6, 0.46]], 0.026, 0.01, LEATHER, [s, 0.3, 0], true);
+    for (const side of [-1, 1]) {
+      run(neck, [
+        [side * .08, 1.335, 1.36], [side * .104, 1.315, 1.24], [side * .128, 1.305, 1.13],
+        [side * .145, 1.31, 1.03], [side * .169, 1.335, .92], [side * .184, 1.379, .815],
+        [side * .185, 1.445, .71], [side * .168, 1.52, .6], [side * .119, 1.587, .495],
+        [side * .038, 1.6, .46],
+      ], .021, .009, LEATHER, [side, .3, 0], true);
     }
   } else if (halter) {
     // a rope halter: round the nose, up each cheek and over the poll, a throat-rope, and the lead hanging from the chin
@@ -897,7 +847,7 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     };
     solid(head, [...nose(0.6), ...nose(0.75)], ROPE);
     for (const s of [-1, 1]) {
-      run(head, [[s * 0.085, 1.5, 1.24], [s * 0.104, 1.62, 1.12], [s * 0.1, 1.82, 1.05], [s * 0.04, 1.915, 1.02], [0, 1.92, 1.02]], 0.026, 0.02, ROPE, [s, 0.3, 0]);
+      run(head, [[s * 0.085, 1.5, 1.24], [s * 0.104, 1.62, 1.12], [s * 0.112, 1.82, 1.05], [s * 0.04, 1.915, 1.02], [0, 1.92, 1.02]], 0.026, 0.02, ROPE, [s, 0.3, 0]);
       strap(head, [s * 0.09, 1.62, 1.12], [0, 1.6, 1.07], 0.024, 0.02, ROPE, [s * 0.3, -1, 0], true);
     }
     if (halter !== 'tied') run(head, [[0, 1.37, 1.27], [0.01, 1.22, 1.29], [0.02, 1.08, 1.27], [0.02, 0.98, 1.24]], 0.03, 0.03, ROPE, [1, 0, 0], true);
@@ -909,6 +859,8 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     if (o.isMesh && o.material.vertexColors) o.material = HIDE;
   });
   const skin = skinFigure(rig, HIDE);
+  finishHorse(skin, [LEATHER, LEATHER_DARK, tone(LEATHER, .92), tone(LEATHER, .8), IRON, ROPE,
+    cloth, tone(cloth, .7), HOOF, HOOF_PALE], [dock, tail, tailEnd], head);
   skin.boundingSphere.set(new THREE.Vector3(0, 1.0, 0.1), 1.9);
   group.updateMatrixWorld(true);
 
@@ -1035,6 +987,7 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     // breathing: the barrel swells and settles (deeper and quicker while he is blown from a gallop)
     const b = Math.sin((bt * TAU) / breath);
     const heave = 1 + 2 * gait.blow;
+    animateFace(t, b, gait.blow);
     body.scale.set(1 + 0.012 * b * heave, 1 + 0.005 * b * heave, 1);
     // the weight on three legs: the rested side's hip lets down a little
     const [rl, rr] = now.rest;

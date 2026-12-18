@@ -64,6 +64,12 @@ The production build first runs Vite to produce the lessons, speech worker, WebA
 
 Brackenley, the east road and Martia run from the Vite entry built from `src/main.js`. The production shell in `highstrand/src/start.js` loads this entry or the mountain according to the selected save. Travel across the mountain pass saves the destination and reloads the page to release the previous scene. Both sides share the account module, game menu, save slots and asset versions. Test the packaged game with `npm run preview`. The standalone development build has its own older campus.
 
+### Lighting and motion
+
+Both sides of the pass use the sky, daylight, clouds and colour grading in `src/scene`. The Rich setting also uses `src/scene/landscape.js` for contact shadows. The mountain build bundles these modules against its own Three.js instance. Keep the export mapping in `highstrand/shared-three.js` in sync with any new Three.js types used here.
+
+The Field Hand uses `src/player/heroMotion.js` for facial animation, grip and cloth movement on both sides of the pass. Highstrand’s lake, cascades and Great Lawn jets use `highstrand/src/water.js`. Check the entrance, fountain and lake with `?test=campus`. Use `&hour=13` for daylight and `&hour=22` for night.
+
 ### Editing the walk and outfit
 
 From the repository root, run the following with Blender 4.3 to regenerate the Field Hand mesh, the shared walk clip and an editable scene. The source meshes in `scripts/realhero/source` are build inputs only. The game samples the walk by distance and adjusts the feet to the terrain.

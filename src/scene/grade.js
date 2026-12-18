@@ -27,9 +27,9 @@ import { classicLighting } from '../state/prefs.js';
 
 // ---------- the grade ----------
 // (tune here; each is a share, 0 = off)
-const VIBRANCE = 0.16; // more colour in the muted, little in the vivid (the grass is vivid already)
-const CONTRAST = 0.24; // the S-curve's strength in the middle tones
-const SPLIT = 1.0; //    the cool shade / warm light, at the strength written below
+const VIBRANCE = 0.04; // more colour in the muted, little in the vivid (the grass is vivid already)
+const CONTRAST = 0.105; // the S-curve's strength in the middle tones
+const SPLIT = 0.56; //    the cool shade / warm light, at the strength written below
 
 const GRADE = /* glsl */ `
 vec3 gradeDisplay( vec3 c ) {
@@ -80,7 +80,13 @@ vec3 NeutralToneMapping( vec3 color ) {
     /* glsl */ `if ( fogFactor > 0.0 ) {
 		vec3 fogTint = fogColor;
 		float fogToSun = max( dot( normalize( vFogWay + vec3( 0.0, 1e-5, 0.0 ) ), fogSunWay ), 0.0 );
-		fogTint = mix( fogTint, fogSunGlow.rgb, fogToSun * fogToSun * fogToSun * fogSunGlow.a );
+		// Fog and sky must use the same colour space. The rich lighting
+		// target is linear. The direct path has already encoded its output.
+		vec3 glow = fogSunGlow.rgb;
+		#ifdef TONE_MAPPING
+			glow = sRGBTransferOETF( vec4( glow, 1.0 ) ).rgb;
+		#endif
+		fogTint = mix( fogTint, glow, fogToSun * fogToSun * fogToSun * fogSunGlow.a );
 		#ifdef TONE_MAPPING
 			fogTint = gradeDisplay( fogTint );
 		#endif
@@ -93,23 +99,21 @@ vec3 NeutralToneMapping( vec3 color ) {
 // is handed on by reference when three copies a material's uniforms, so
 // writing these two arrays reaches every one of them.
 const SUN_WAY = new Float32Array(3);
-const SUN_GLOW = new Float32Array(4); // the glow's colour (in the screen's colours, as the fog's is) and its strength
+const SUN_GLOW = new Float32Array(4); // the linear colour of the glow and its strength
 for (const lib of Object.values(THREE.ShaderLib)) {
   if (classicLighting() || !lib.uniforms?.fogColor) continue;
   lib.uniforms.fogSunWay = { value: SUN_WAY };
   lib.uniforms.fogSunGlow = { value: SUN_GLOW };
 }
 
-const glowSRGB = new THREE.Color();
 // way: unit vector toward the sun (world axes); colour: the glow (a THREE.Color in the working
 // space, as the sky's look keeps it); strength: 0 none … 1 the haze turned wholly to the glow toward the sun
 export function setFogSun(way, colour, strength) {
   SUN_WAY[0] = way.x;
   SUN_WAY[1] = way.y;
   SUN_WAY[2] = way.z;
-  colour.getRGB(glowSRGB, THREE.SRGBColorSpace);
-  SUN_GLOW[0] = glowSRGB.r;
-  SUN_GLOW[1] = glowSRGB.g;
-  SUN_GLOW[2] = glowSRGB.b;
+  SUN_GLOW[0] = colour.r;
+  SUN_GLOW[1] = colour.g;
+  SUN_GLOW[2] = colour.b;
   SUN_GLOW[3] = strength;
 }

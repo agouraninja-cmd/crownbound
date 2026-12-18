@@ -1,14 +1,7 @@
 import {
-  WebGLRenderTarget,
-  DepthTexture,
-  OrthographicCamera,
-  a8 as Scene,
-  r as Shader,
-  d as Mesh,
-  O as Plane,
-  q as Vector2,
-  V as Vector3,
-} from "./three-CJIW60EQ.js";
+  WebGLRenderTarget, DepthTexture, OrthographicCamera, HalfFloatType,
+  Scene, ShaderMaterial as Shader, Mesh, PlaneGeometry as Plane, Vector2, Vector3,
+} from 'three';
 
 // Bent shade where two surfaces meet. Work in view-space metres so a stair
 // corner and the ground under a tree darken at a consistent distance.
@@ -69,7 +62,7 @@ function build(renderer) {
   const screen = new Scene(),
     camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const target = new WebGLRenderTarget(1, 1, {
-    type: 1016,
+    type: HalfFloatType,
     depthTexture: new DepthTexture(1, 1),
     samples: 0,
   });

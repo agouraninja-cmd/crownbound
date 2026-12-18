@@ -929,6 +929,7 @@ export function buildForegate({ scene }) {
   const trng = makeRng(2024);
   const trees = [];
   holly(near, trng, { x: HOLLY.x, z: HOLLY.z, s: 1.0, ry: 0.4 }, ground(HOLLY.x, HOLLY.z) - 0.05);
+  const hollyCount = near.vertexCount; // retain the berry-laden holly when the woodland loads
   mapCircle(HOLLY.x, HOLLY.z, 0.55);
   keepClear.push({ x: HOLLY.x, z: HOLLY.z, r: 1.4 });
   const NEAR_TREES = [
@@ -948,7 +949,7 @@ export function buildForegate({ scene }) {
     keepClear.push({ x: t.x, z: t.z, r: 0.6 * t.s }); // (kept, gone or not: the grass's stream asks it)
     if (gone) continue;
     mapCircle(t.x, t.z, 0.45 * t.s);
-    trees.push({ x: t.x, z: t.z, s: t.s, of: 'yard', solid: true });
+    trees.push({ ...tt, y, of: 'yard', solid: true });
   }
   // a ring of wood beyond the bound, and the far forest up the hills — none in the town, none on the road
   const clearOfTown = (x, z) => !(z > 16 && Math.abs(x) < 26 && z < 60);
@@ -971,7 +972,7 @@ export function buildForegate({ scene }) {
     planted++; // (counted, gone or not: the loop ends where it always did)
     if (gone) continue;
     if (walkGapMap(x, z) < 1) mapCircle(x, z, 0.45 * t.s); // within his reach now: solid, as every tree he can walk to is
-    trees.push({ x, z, s: t.s, of: 'ring', solid: walkGapMap(x, z) < 1 });
+    trees.push({ ...t, y, kind: k < 0.45 ? 'oak' : k < 0.85 ? 'pine' : 'birch', of: 'ring', solid: walkGapMap(x, z) < 1 });
   }
   planted = 0;
   for (let tries = 0; tries < 3000 && planted < 140; tries++) {
@@ -985,10 +986,11 @@ export function buildForegate({ scene }) {
     const t = { x, z, s: 1.4 + trng() * 1.4, ry: trng() * 6.28 };
     const y = surface(x, z) - 0.3;
     const gone = clearedForCity(x, z);
-    if (trng() < 0.35) oak(gone ? NOWHERE : far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
+    const isOak = trng() < 0.35;
+    if (isOak) oak(gone ? NOWHERE : far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
     else pine(gone ? NOWHERE : far, trng, t, y, { boughs: 3, spokes: 5, seg: 4 });
     planted++;
-    if (!gone) trees.push({ x, z, s: t.s, of: 'far', solid: false });
+    if (!gone) trees.push({ ...t, y, kind: isOak ? 'oak' : 'pine', of: 'far', solid: false });
   }
   const leafMat = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.08);
   const nearTrees = near.build(leafMat);
@@ -1031,7 +1033,8 @@ export function buildForegate({ scene }) {
   }
   // (the tufts the city clears, or a moved house now stands on, are drawn, and counted toward the 1450, and then left
   // out: so the stream is as it was)
-  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z)), ground);
+  const sward = tufts.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z));
+  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, sward, ground);
   grass.name = 'foregate-grass';
   const meadow = [];
   for (let tries = 0; tries < 20000 && meadow.length < 130; tries++) {
@@ -1043,7 +1046,8 @@ export function buildForegate({ scene }) {
     if (grng() > smoothstep(fbm2(x * 0.08 + 100.5, z * 0.08 - 60.2, 2), 0.45, 0.7)) continue;
     meadow.push({ x, z, ry: grng() * 6.28, size: 0.85 + grng() * 0.5, tall: 0.8 + grng() * 0.5, dry: 0.25 + grng() * 0.3, tone: 0.95 + grng() * 0.15 });
   }
-  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z)), ground);
+  const longGrass = meadow.filter((t) => !clearedForCity(t.x, t.z) && !onMovedHouse(t.x, t.z));
+  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, longGrass, ground);
   tall.name = 'foregate-meadow';
   const blooms = makeBatch({ sway: true });
   for (let n = 0; n < 22; n++) {
@@ -1254,5 +1258,15 @@ export function buildForegate({ scene }) {
   }
 
   root.updateMatrixWorld(true);
-  return { root, spawn, colliders, spots, dealer, horses, sight, marks, setSold, update, trees };
+  // The yard is built on its own rotated map. Give Brackenwood world-space
+  // placements, leaving the original meshes in place until its assets arrive.
+  const place = t => ({ ...t, ...toWorld(t.x, t.z), ry: turnFacing(t.ry) });
+  const planting = {
+    trees: trees.map(place), sward: sward.map(place), meadow: longGrass.map(place),
+    replace() {
+      nearTrees.geometry.setDrawRange(0, hollyCount);
+      farTrees.visible = grass.visible = tall.visible = false;
+    },
+  };
+  return { root, built, planting, spawn, colliders, spots, dealer, horses, sight, marks, setSold, update, trees };
 }

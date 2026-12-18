@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { LAYOUT } from './layout.js';
-import { buildTerrain, terrainHeight, landHeight, surfaceHeight } from './terrain.js';
+import { buildTerrain, terrainHeight, landHeight, surfaceHeight, roadSurface } from './terrain.js';
 import { createSky } from './sky.js';
 import { daylight } from './daylight.js';
 import { buildScatter } from './scatter.js';
@@ -461,7 +461,7 @@ export function buildWorld(scene, skyClock, worldClock = () => new Date(), folk 
   if (!classicLighting()) shadeGround(terrain, [...statics, ...roadside.colliders, ...foregate.colliders, ...masterwoods.colliders, ...crowns]);
 
   dressBrackenley({ scene, terrain, scatter, flora, roadside, masterwoods, surfaceHeight, withWind,
-    hovel, buildings: [village.group, village.live, ...standing] });
+    roadSurface, hovel, field, foregate, buildings: [village.group, village.live, ...standing, foregate.built] });
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({

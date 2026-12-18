@@ -3,7 +3,7 @@ import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap,
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 import { grassTint } from './grass.js';
 import { hMap, foregateColour, roadX, cityGapMap, GATES, NORTH_ROAD } from './martiaLand.js';
-import { MARTIA, toMap, roadGap, legacyRoadGap, northGap, VILLAGE_R, ROAD_HALF, masterGap, underGap, MASTERS_REACH } from './realm.js';
+import { MARTIA, toMap, ROAD, nearestOnRoad, roadGap, legacyRoadGap, northGap, VILLAGE_R, ROAD_HALF, masterGap, underGap, MASTERS_REACH } from './realm.js';
 
 export { grassTint }; // (it lives in grass.js now; flora.js and others still ask for it here)
 
@@ -268,6 +268,22 @@ export function dirtAmount(x, z) {
     amt = Math.max(amt, 1 - smoothstep(dd, p.r * 0.6, p.r * 1.4));
   }
   return amt;
+}
+
+// Sampled once at each distinct ground vertex. A signed offset interpolates
+// through zero even where a triangle spans both of a cart's wheels. Carry
+// the tangent to tilt the rut walls, and ease out at the city's stone apron.
+export function roadSurface(x, z) {
+  if (z < ROAD.points[0][1]) {
+    const dx = .225 * Math.cos(.045 * z);
+    return [(x - pathX(z)) / Math.hypot(1, dx), Math.atan(dx), 1];
+  }
+  const m = toMap(x, z);
+  const fade = smoothstep(cityGapMap(m.x, m.z), 0, 3);
+  const nearest = nearestOnRoad(x, z);
+  const { dx, dz } = ROAD.at(nearest.along);
+  const side = (x - nearest.x) * dz - (z - nearest.z) * dx;
+  return [side < 0 ? -nearest.d : nearest.d, Math.atan2(dx, dz), fade];
 }
 
 // the east road's dirt out in the country: as wide and as frayed as the village path

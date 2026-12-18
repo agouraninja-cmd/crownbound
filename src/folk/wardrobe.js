@@ -83,6 +83,46 @@ function wardrobe(look, sex, seed, portrait) {
   return parts;
 }
 
+// Roughness, metalness and fuzz at a grazing angle, stored in three bytes per
+// vertex. The wardrobe duplicates vertices at dye seams, including the tiny
+// boundaries between lashes, corneas and pupils.
+const wool = [226, 0, 40], hair = [128, 0, 25];
+export const hideFinish = [145, 0, 4], metalFinish = [85, 158, 0];
+const eye = [48, 0, 0], flesh = [148, 0, 3];
+const finishes = {
+  skin: flesh, hand: flesh, eye, white: eye, dark: eye, hair, brow: hair, beard: hair,
+  belt: hideFinish, shoe: hideFinish, linen: [207, 0, 25], bronze: metalFinish, trim: metalFinish,
+};
+
+export function surfaceShader(shader) {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute vec3 finish;\nvarying vec3 vFinish;')
+    .replace('#include <color_vertex>', '#include <color_vertex>\nvFinish = finish;');
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vFinish;')
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vFinish.r;')
+    .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFinish.g;')
+    // Relief from the wool, leather grain and combed locks in the sampled
+    // atlas. It naturally recedes with the texture's mip levels.
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    float grain = dot(sampledDiffuseColor.rgb, vec3(0.27, 0.59, 0.14));
+    vec2 relief = vec2(dFdx(grain), dFdy(grain));
+    normal = normalize(normal - vec3(relief, 0.0) * vFinish.b * 1.9);`)
+    .replace('#include <opaque_fragment>', `
+    float edge = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+    outgoingLight += totalDiffuse * vFinish.b * (edge * edge * 3.0);
+    #include <opaque_fragment>`);
+}
+
+function characterMaterial() {
+  const material = new THREE.MeshStandardMaterial({
+    map: library.map, vertexColors: true, side: THREE.DoubleSide,
+  });
+  material.onBeforeCompile = surfaceShader;
+  material.customProgramCacheKey = () => 'folk-fabric';
+  return material;
+}
+
 // Pack the selected outfit into one draw. Joint indices/weights and colours
 // stay byte-sized in GPU memory, including on the much busier campus.
 function assemble(look, sex, portrait = '') {
@@ -104,10 +144,15 @@ function assemble(look, sex, portrait = '') {
   const normal = buffer('normal', Int16Array, 3, true);
   const uv = buffer('uv', Uint16Array, 2, true);
   const color = buffer('color', Uint8Array, 3, true);
+  const surface = buffer('finish', Uint8Array, 3, true);
+  const fabrics = library.slots.map(name => finishes[name] ?? wool);
+  const coat = library.slots.indexOf('cloth'), apron = library.slots.indexOf('apron');
+  const boot = library.slots.indexOf('shoe'), hose = library.slots.indexOf('hose');
   const bones = buffer('skinIndex', Uint8Array, 4);
   const weight = buffer('skinWeight', Uint8Array, 4, true);
   const index = new Uint16Array(size);
   let start = 0, next = 0;
+  const covered = parts.some(p => ['coif', 'veil', 'kerchief', 'hood', 'net', 'cap'].includes(p));
   const width = .945 + .11 * ((seed >>> 10) % 101) / 100;
   const girth = look.slim ? .90 : .96 + .09 * ((seed >>> 18) % 101) / 100;
   for (const part of parts) {
@@ -123,6 +168,14 @@ function assemble(look, sex, portrait = '') {
       if (head) {
         // A shared neckline in the Blender library. Children have a shorter
         // jaw and a larger cranium relative to their shoulders.
+        if (part === 'hair' && covered) {
+          // Flatten the swept locks under linen so they do not poke through
+          // the crown or temples. Leave the short curls below the coif free.
+          const tuck = Math.max(0, Math.min(1, (y - 1.29) * 20));
+          x *= 1 - .10 * tuck;
+          z *= 1 - .10 * tuck;
+          y -= .006 * tuck;
+        }
         const scale = look.child ? 1.23 : 1;
         x *= scale * width;
         y = (y - 1.16) * scale + (sex === 'F' ? 1.07 : 1.16);
@@ -142,7 +195,25 @@ function assemble(look, sex, portrait = '') {
       uv[j*2] = v.getUint16(at+18, true);
       uv[j*2+1] = v.getUint16(at+20, true);
       const dye = palette[slot];
-      const light = v.getUint8(at+26)*1.5;
+      const finish = fabrics[slot];
+      surface[3*j] = finish[0];
+      surface[3*j+1] = finish[1];
+      surface[3*j+2] = finish[2];
+      // Ground-in earth at the hem and boot sole. Dye fades across exposed
+      // shoulders but keeps its depth where cloth gathers below the belt.
+      let light = v.getUint8(at+26)*1.5;
+      if (part.endsWith('coat') && library.slots[slot] === 'hand') {
+        // Neck under the jaw, with some bounced light along the collar.
+        light *= .88 - .31 * Math.min(1, Math.max(0, (y - (sex === 'F' ? 1.02 : 1.12)) / .08));
+      } else if (slot === coat || slot === apron || slot === hose || slot === boot) {
+        const fleck = Math.sin(x*83 + z*57 + (seed & 31)) * Math.sin(z*129 - y*65);
+        const ground = slot === boot || slot === hose ? 0 : sex === 'F' ? .05 : .4;
+        const dirt = Math.max(0, Math.min(1, 1 - (y - ground)*7 + .23*fleck));
+        const waist = sex === 'F' ? .63 : .71;
+        const gather = Math.max(0, 1 - 16*Math.abs(y - waist));
+        const sun = Math.max(0, Math.min(1, (y - waist - .17)*4));
+        light *= 1 + .055*fleck + .12*sun - .24*gather - .32*dirt;
+      }
       color[3*j] = Math.min(255, Math.round(dye.r * light));
       color[3*j+1] = Math.min(255, Math.round(dye.g * light));
       color[3*j+2] = Math.min(255, Math.round(dye.b * light));
@@ -163,9 +234,7 @@ function assemble(look, sex, portrait = '') {
 }
 
 function bind(root, cloth, geometry, joints) {
-  const material = new THREE.MeshStandardMaterial({
-    map: library.map, roughness: .78, vertexColors: true, side: THREE.DoubleSide,
-  });
+  const material = characterMaterial();
   // The existing animator fades the character in a doorway.
   material.color = cloth.color;
   const skin = new THREE.SkinnedMesh(geometry, material);
@@ -237,7 +306,7 @@ export function restingFace(parent, look, baby = false) {
   geo.rotateX(-Math.PI/2);
   geo.rotateY(Math.PI);
   if (baby) geo.scale(.44,.44,.44);
-  const mat = new THREE.MeshStandardMaterial({ map: library.map, roughness: .82, vertexColors: true, side: THREE.DoubleSide });
+  const mat = characterMaterial();
   if (baby) mat.color = parent.userData.cloth.color;
   const face = new THREE.Mesh(geo, mat);
   face.name = 'Blender sleeping face';

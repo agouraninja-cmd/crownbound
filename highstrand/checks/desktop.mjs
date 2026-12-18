@@ -13,7 +13,7 @@ const html = await readFile('dist/index.html', 'utf8');
 const { imports } = JSON.parse(html.match(/<script type="importmap">(.+?)<\/script>/)[1]);
 const scans = JSON.parse(html.match(/id="scene-assets">(.+?)<\/script>/)[1]);
 if (source) assert.ok(html.includes('id="game-build">' + source.slice(0, 7) + '</span>'));
-for (const name of [...await readdir('highstrand/src'), ...await readdir('highstrand/assets'), 'bracken.js', 'wardrobe.js', 'character.js', 'shared-three.js']) {
+for (const name of [...await readdir('highstrand/src'), ...await readdir('highstrand/assets'), 'bracken.js', 'wardrobe.js', 'character.js', 'shared-three.js', 'lighting.js', 'heroMotion.js', 'livestock.js']) {
   if (!name.endsWith('.js')) continue;
   const key = './assets/' + name;
   assert.equal(imports[key], key + '?v=' + files['assets/' + name].slice(0, 16));

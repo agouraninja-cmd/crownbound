@@ -34,8 +34,26 @@ if (workers.length !== 1) throw Error('Expected one voice worker');
 const voices = await readFile('highstrand/assets/character-voices.js', 'utf8');
 await writeFile(out + 'character-voices.js', voices.replace('voice.worker-COZapWq4.js', workers[0]));
 await cp('src/state/position.js', out + 'position.js');
-for (const file of ['walking.js', 'walkClip.js', 'heroControls.js']) await cp('src/player/' + file, out + file);
+for (const file of ['walking.js', 'walkClip.js', 'heroControls.js', 'heroMotion.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
+// Keep one day/night cycle and renderer across the pass. Link against the
+// mountain's Three instance so lights, fog uniforms and the grade stay shared.
+await build({
+  stdin: {
+    contents: `export { createSky } from './sky.js';
+      export { renderLandscape } from './landscape.js';
+      export { daylight, clockHour, compass, skyAt } from './daylight.js';`,
+    resolveDir: resolve('src/scene'),
+  },
+  bundle: true, format: 'esm', target: 'es2022', minify: true,
+  outfile: out + 'lighting.js',
+  plugins: [{
+    name: 'campus-lighting',
+    setup(plugin) {
+      plugin.onResolve({ filter: /^three$/ }, () => ({ path: './shared-three.js', external: true }));
+    },
+  }],
+});
 // The release and the Vite game share one Blender library and the same shaders.
 for (const name of ['bracken.js', 'livestock.js', 'wardrobe.js']) {
   const source = await readFile((name === 'wardrobe.js' ? 'src/folk/' : 'src/scene/') + name, 'utf8');
@@ -115,7 +133,7 @@ for (const name of await readdir('highstrand/src')) {
     minifyWhitespace: true, sourcefile: name, target: 'es2022' });
   await writeFile(out + name, code);
 }
-for (const file of [...await readdir('highstrand/src'), 'character.js','shared-three.js','bracken.js','livestock.js','wardrobe.js']) {
+for (const file of [...await readdir('highstrand/src'), 'character.js','lighting.js','heroMotion.js','shared-three.js','bracken.js','livestock.js','wardrobe.js']) {
   if (!file.endsWith('.js')) continue;
   const code = await readFile(out + file, 'utf8');
   for (const [, ref] of code.matchAll(/(?:from\s*|import\s*\(?\s*)["']\.\/([^"']+\.js)["']/g))

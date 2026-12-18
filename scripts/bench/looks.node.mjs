@@ -139,7 +139,8 @@ const PINNED_FINGERPRINTS = {
   dressedAll: 'cee0b1c6',
   outfits: ['6c83ed6b',  '568f1a07',  '18fcc1e1',  '629182d3',  'f93eee5e',  '4e2cb661',  '904f0f54',  '5fa7f35b',  'f1f24374',  '9709d100',  '01092eb8',  '0e463daa',  '09836d36',  '174a06ce',  '461135dd',  '7ba070b6',  '7349a6a5',  '3c0d4a48'],
   weapons: ['2a1c7f36',  '13ec2547',  '97ae7d17',  'c4a418b9',  '39161075'],
-  horses: ['08cb33eb',  '27e4cb2e',  'f17821ad',  '9e7c67db'],
+  // Rounded muscles, moving eyes and nostrils, and joint-blended reins.
+  horses: ['43f95835',  'ad2e76b1',  '1ec837f1',  'd0d6f7cf'],
 };
 // ---------- the checks ----------
 let failures = 0;

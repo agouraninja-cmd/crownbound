@@ -1,8 +1,10 @@
 import * as THREE from 'three';
-import { mesh, bake, tone, makeRng, tintVerts } from './meshUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mesh, bake, tone, makeRng, roughen } from './meshUtils.js';
 import { campfireTier } from '../state/config.js';
 import { softDotTexture, glowSprite } from './sprites.js';
 import { createPuffs } from './particles.js';
+import { windTime } from './wind.js';
 
 // flameScale, light intensity, light distance, ember spawn rate /s
 const TIER_PARAMS = {
@@ -17,57 +19,165 @@ const GUTTER = 0.45;
 
 const MAX_PARTICLES = 60;
 
-const FLAME_ROOT = new THREE.Color(0xe2481a);
-const FLAME_MID = new THREE.Color(0xff8c1f);
-const FLAME_TIP = new THREE.Color(0xffd45e);
-const HEART_TIP = new THREE.Color(0xfff0a8);
+// Buoyant tongues bend as the rising hot gas entrains cooler air. Their
+// base stays on the fuel even as the top whips and fades into the smoke.
+const flameMat = new THREE.MeshBasicMaterial({
+  vertexColors: true, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+flameMat.onBeforeCompile = shader => {
+  shader.uniforms.fireClock = windTime;
+  shader.vertexShader = 'uniform float fireClock;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    #include <begin_vertex>
+    float h = uv.y;
+    float wave = h * 8. - fireClock * 8.5 + dot(modelMatrix[3].xz,vec2(7.,5.));
+    transformed.xz *= .88 + .17*sin(wave*1.55);
+    transformed.xz += position.y * vec2(.128*sin(wave),.098*cos(wave*1.3));
+  `);
+};
+export function fireTongue(radius, height, heart = false) {
+  // r169 omits half the triangles in every row when the top radius is zero.
+  const geo = new THREE.CylinderGeometry(.01*radius, radius, height, 9, 10, true);
+  geo.translate(0, height / 2, 0);
+  const p = geo.attributes.position;
+  const color = new THREE.BufferAttribute(new Float32Array(p.count*4),4);
+  for (let i=0; i<p.count; i++) {
+    const h = geo.attributes.uv.getY(i);
+    const heat = (1-h)*(heart ? 1 : .62);
+    color.setXYZW(i,1,.11+.82*heat,.012+.31*heat*heat,
+      (.23+.74*heat)*(1-h*h)*Math.min(1,.3+h*8));
+  }
+  geo.setAttribute('color',color);
+  return new THREE.Mesh(geo,flameMat);
+}
 
-// One tongue of flame: a slim cone standing on its base, red at the root and
-// yellow at the tip. `heart` is the hotter, paler tongue at the fire's centre.
-function tongue(radius, height, heart) {
-  const geo = new THREE.ConeGeometry(radius, height, 5);
-  geo.translate(0, height / 2, 0); // scale from the root, not the middle
-  tintVerts(geo, (x, y, z, out) => {
-    const k = y / height;
-    if (heart) out.copy(FLAME_MID).lerp(HEART_TIP, Math.min(1, k * 1.3));
-    else out.copy(FLAME_ROOT).lerp(FLAME_MID, Math.min(1, k * 2)).lerp(FLAME_TIP, Math.max(0, k * 2 - 1));
-  });
-  return geo;
+// The split faces and rings at a cut end need the log's own coordinates.
+// Keep them through the merge so the five billets and the whole coal bed
+// share a draw call. The fourth channel distinguishes bark, ends and coals.
+function buildFuel() {
+  const pieces = [], rng = makeRng(812);
+  const up = new THREE.Vector3(0, 1, 0);
+  function billet(start, end, radius) {
+    const a = new THREE.Vector3(...start), b = new THREE.Vector3(...end);
+    const geo = new THREE.CylinderGeometry(radius * .88, radius, a.distanceTo(b), 14, 6).toNonIndexed();
+    const { position: pos, normal } = geo.attributes;
+    const grain = new THREE.BufferAttribute(new Float32Array(pos.count * 4), 4);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const cut = Math.abs(normal.getY(i)) > .99;
+      const split = Math.max(-.012, x);
+      const warp = .003 * Math.sin(y * 17 + x * 41 + z * 23);
+      pos.setXYZ(i, split + warp, y + .006 * Math.sin(z * 116), z + warp);
+      grain.setXYZW(i, split, y, z, cut ? 1 : 0);
+    }
+    geo.setAttribute('fuel', grain);
+    // Rest each rounded side on the ash or on the split faces below it.
+    const along = b.clone().sub(a).normalize();
+    const across = up.clone().cross(along).normalize();
+    const down = across.clone().cross(along);
+    geo.rotateY((rng() - .5) * .58);
+    geo.applyMatrix4(new THREE.Matrix4().makeBasis(down, along, across));
+    geo.translate(...a.lerp(b, .5).toArray());
+    pieces.push(geo);
+  }
+  billet([-.425, .109, -.184], [.404, .117, -.103], .078);
+  billet([-.385, .111, .194], [.406, .119, .117], .081);
+  billet([-.223, .192, -.394], [-.069, .198, .406], .073);
+  billet([.127, .205, -.42], [.194, .201, .367], .077);
+  billet([-.321, .269, .188], [.315, .282, -.216], .067);
+  for (let i = 0; i < 64; i++) {
+    const angle = i * 2.4, r = .049 * Math.sqrt(i);
+    const size = .032 + rng() * .034;
+    const coal = roughen(new THREE.IcosahedronGeometry(size), size * .19, i);
+    coal.scale(1.16, .74, .97);
+    coal.translate(r * Math.cos(angle), .065 + .024 * rng(), r * Math.sin(angle));
+    const pos = coal.attributes.position;
+    const heat = 2 + rng();
+    const grain = new THREE.BufferAttribute(new Float32Array(pos.count * 4), 4);
+    for (let j = 0; j < pos.count; j++) grain.setXYZW(j, pos.getX(j), pos.getY(j), pos.getZ(j), heat);
+    coal.setAttribute('fuel', grain);
+    pieces.push(coal);
+  }
+  const geometry = mergeGeometries(pieces);
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ roughness: .94, emissive: 0xff7622 });
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'attribute vec4 fuel; varying vec4 vFuel; varying float vRadius;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', `
+        #include <begin_vertex>
+        vFuel = fuel;
+        vRadius = length(position.xz);`);
+    shader.fragmentShader = 'varying vec4 vFuel; varying float vRadius;\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        vec3 p = vFuel.xyz;
+        float grain = sin(p.x * 91. + p.z * 63. + sin(33. * p.y));
+        float coarse = sin(p.z * 174. + grain) * cos(93. * p.x + p.y * 24.);
+        float growth = length(p.xz) * 780. + grain;
+        float fibre = p.z * 611. + p.x * 376. + p.y * 8. + grain;
+        float stripe = vFuel.w > .5 ? growth : fibre;
+        float detail = 1. - smoothstep(1., 4., fwidth(stripe));
+        vec3 wood = vFuel.w > .5 ? vec3(.37,.205,.096) : vec3(.145,.071,.034);
+        wood *= 1. + .21 * grain + .19 * coarse + .27 * sin(stripe) * detail;
+        float charred = 1. - smoothstep(.18,.43,vRadius + .052 * coarse);
+        // Short cross cracks connect deeper splits along the grain. Filter
+        // both as they recede so the coal bed doesn't sparkle at a distance.
+        vec2 cracks = vec2(p.x * 24. + p.z * 32. + grain * .09, p.y * 12. + coarse * .13);
+        vec2 width = fwidth(cracks);
+        vec2 seam = abs(fract(cracks) - .5);
+        vec2 edge = 1. - smoothstep(vec2(.01), .048 + width * .4, seam);
+        edge *= 1. - smoothstep(vec2(.08), vec2(.4), width);
+        float fissure = max(edge.x, edge.y * .69) * smoothstep(-.34, .47, grain + coarse);
+        vec3 ash = vec3(.026,.023,.02) * (1. + .51 * grain + .42 * coarse);
+        float fire = charred * charred * fissure;
+        diffuseColor.rgb = mix(wood, ash, charred);
+        if (vFuel.w > 1.5) {
+          // The hottest seams lie between and underneath the black crusts.
+          float crust = smoothstep(.04,.105,p.y + .024 * coarse);
+          diffuseColor.rgb = ash * (.65 + 2.4 * crust);
+          fire = (1. - crust + fissure * .7) * (.12 + .97 * fract(vFuel.w));
+        }
+        totalEmissiveRadiance *= fire * vec3(1., .39 + .61 * fire, .3);
+      `);
+  };
+  const fuel = new THREE.Mesh(geometry, material);
+  fuel.castShadow = fuel.receiveShadow = true;
+  return fuel;
 }
 
 export function createCampfire() {
   const group = new THREE.Group();
   const rng = makeRng(606);
 
-  // stone ring, a bed of ash, charred logs
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2 + rng() * 0.25;
-    const s = 0.14 + rng() * 0.09;
-    const rock = mesh(new THREE.IcosahedronGeometry(s, 0), tone(i % 2 ? 0x7c7a72 : 0x8d8a82, 0.9 + rng() * 0.2), {
-      x: Math.cos(a) * 0.64, y: s * 0.45, z: Math.sin(a) * 0.64, ry: rng() * 6, rx: rng() * 2,
-    });
-    rock.scale.y = 0.75;
-    group.add(rock);
+  // The long axis follows the rim. The stone nearest the coals carries
+  // most of the soot while the outer face keeps its mineral colour.
+  const surround = new THREE.Group();
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + rng() * .074;
+    const s = .14 + rng() * .049;
+    const stone = roughen(new THREE.IcosahedronGeometry(s, 1), s * .135, i);
+    stone.scale(.82, .63 + rng() * .19, 1.085);
+    surround.add(mesh(stone, tone(i % 2 ? 0x7c7a72 : 0x8d8a82, .89 + rng() * .21), {
+      x: Math.cos(a) * .62, y: s * .45, z: Math.sin(a) * .62, ry: -a, rx: (rng() - .5) * .42,
+    }));
   }
-  group.add(mesh(new THREE.CylinderGeometry(0.5, 0.56, 0.06, 9), 0x3a332c, { y: 0.02, shadow: false }));
-  const log = (ry, lift = 0.16, tilt = Math.PI / 2.3) =>
-    mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.95, 6), tone(0x4a3527, 0.85 + rng() * 0.3), { y: lift, rz: tilt, ry });
-  group.add(log(0.3), log(1.7), log(2.9), log(4.3, 0.3, 0.95), log(5.6, 0.3, 0.95));
-
-  // the coals at its heart: they glow even when no flame stands
-  const coals = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.24, 0.3, 0.07, 7),
-    new THREE.MeshBasicMaterial({ color: 0xd96a2a, fog: false })
-  );
-  coals.position.y = 0.07;
-  group.add(coals);
+  surround.add(mesh(new THREE.CylinderGeometry(.54, .58, .052, 21), 0x45413c, { y: .014, shadow: false }));
+  bake(surround);
+  for (const part of surround.children) {
+    const { position, color } = part.geometry.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const r = Math.hypot(position.getX(i), position.getZ(i));
+      const soot = .28 + .72 * THREE.MathUtils.smoothstep(r, .46, .64);
+      color.setXYZ(i, color.getX(i) * soot, color.getY(i) * soot, color.getZ(i) * soot);
+    }
+  }
+  const fuel = buildFuel();
+  group.add(surround, fuel);
 
   // the flame: a hot pale heart with a ring of redder tongues about it, each
   // dancing to its own time (unlit — they ARE the light source visually)
-  const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
   const tongues = [];
   const addTongue = (radius, height, x, z, heart = false) => {
-    const m = new THREE.Mesh(tongue(radius, height, heart), flameMat);
+    const m = fireTongue(radius, height, heart);
     m.position.set(x, 0.1, z);
     group.add(m);
     tongues.push({ mesh: m, phase: rng() * 6.28, speed: 7 + rng() * 6 });
@@ -169,7 +279,7 @@ export function createCampfire() {
     const haloSize = 1.4 + params.flame * 2.2 * gutter;
     halo.scale.set(haloSize * (0.94 + glow * 0.06), haloSize * (0.94 + glow * 0.06), 1);
     halo.material.opacity = 0.22 + 0.2 * Math.min(1, glow);
-    coals.material.color.setRGB(0.72 + 0.14 * glow, 0.36 + 0.07 * glow, 0.14);
+    fuel.material.emissiveIntensity = .27 + glow * (.64 + .67 * params.flame);
 
     spawnAcc += dt * params.rate * gutter;
     while (spawnAcc >= 1) {
@@ -228,7 +338,6 @@ export function createCampfire() {
     smoke.update(dt);
   }
 
-  bake(group);
   setStreak(0);
   return { group, setStreak, update, getGutter: () => gutterTarget };
 }

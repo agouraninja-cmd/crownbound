@@ -6,6 +6,8 @@ import { loadWardrobe } from './folk/wardrobe.js';
 import { buildWorld } from './scene/world.js';
 import { createInsides } from './scene/insides.js';
 import { createRoomLight } from './scene/interior.js';
+import { renderLandscape } from './scene/landscape.js';
+import { classicLighting } from './state/prefs.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
@@ -4185,7 +4187,11 @@ function tick() {
 
   // The full-screen Character sheet has its own 3D view. Keep the clock
   // running, but don't draw the entire world behind its portrait and clips.
-  if (openPanelId() !== 'settings' || settingsTab() !== 'character') renderer.render(away?.scene ?? martia.room?.scene ?? scene, camera);
+  if (openPanelId() !== 'settings' || settingsTab() !== 'character') {
+    const place = away?.scene ?? martia.room?.scene ?? scene;
+    if (classicLighting()) renderer.render(place, camera);
+    else renderLandscape(renderer, place, camera, player.pos);
+  }
   requestAnimationFrame(tick);
 }
 

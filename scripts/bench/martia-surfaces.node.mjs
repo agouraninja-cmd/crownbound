@@ -7,6 +7,28 @@ import * as THREE from 'three';
 import { PLAN } from '../../src/scene/martia/plan.js';
 import { toWorld } from '../../src/scene/realm.js';
 import { gardenPlants } from '../../src/scene/martia/garden.js';
+import { bakeRoomLight } from '../../src/scene/martia/roomLight.js';
+
+// A candle lights its table most, a lantern lights the upper walls and the
+// room stays dark beyond both. Rotated benches and seats shade the floor.
+const map = bakeRoomLight(
+  { x0: -4, x1: 4, z0: -8, z1: 0 },
+  [{ x: -2, y: .89, z: -6, size: .7 }, { x: 2, y: 2.35, z: -2, size: 1.25 }],
+  [{ mx: 0, mz: -4, hx: 1, hz: .2, f: Math.PI / 2 }],
+  [{ mx: 2, mz: -5 }],
+);
+function sample(x, z) {
+  const { width, data } = map.image;
+  const offset = (Math.floor((z + 8) * 8) * width + Math.floor((x + 4) * 8)) * 4;
+  return data.slice(offset, offset + 4);
+}
+const candle = sample(-2, -6), lantern = sample(2, -2);
+assert(candle[1] > candle[0] && candle[0] > candle[2]);
+assert(lantern[2] > lantern[1] && lantern[1] > lantern[0]);
+assert(sample(0, -3.2)[3] > sample(.8, -4)[3]);
+assert(sample(2, -5)[3] > 0);
+assert(sample(-3.7, -.3).every(v => v === 0));
+map.dispose();
 
 const paths = new Set();
 document.baseURI = 'http://localhost/';
@@ -32,6 +54,7 @@ assert(paths.size >= 14);
 let heights;
 for (const night of [0, 1]) {
   city.setNight(night);
+  const roomMaps = new Set();
   for (const material of surfaces) {
     const style = material.userData.martiaSurface;
     const shader = { ...THREE.ShaderLib[material.isMeshBasicMaterial ? 'basic' : 'lambert'], uniforms: {} };
@@ -43,6 +66,13 @@ for (const night of [0, 1]) {
       assert(uniforms.uLampMap.value.isTexture);
       assert.equal('MARTIA_LAMPLIGHT' in (material.defines ?? {}), !!night);
     }
+    if (material.userData.floor) {
+      assert.equal(style, 'inside');
+      assert.equal(uniforms.uFlagstones.value, material.userData.floor === 'flags');
+      assert(fragmentShader.includes('texture2D(uRoomLight'));
+      assert(uniforms.uRoomLight.value.isDataTexture);
+      roomMaps.add(uniforms.uRoomLight.value);
+    }
     if (uniforms.uTownHeights) {
       heights ??= uniforms.uTownHeights.value;
       assert.equal(heights, uniforms.uTownHeights.value);
@@ -52,6 +82,7 @@ for (const night of [0, 1]) {
       assert(scan.isTexture && scan.wrapS === THREE.RepeatWrapping && scan.wrapT === THREE.RepeatWrapping, name);
     }
   }
+  assert(roomMaps.size >= 7, 'Separate light maps for the four restaurants, bar, vault and smithy');
 }
 assert(heights.generateMipmaps && heights.image.data.includes(0) && heights.image.data.some(h => h > 150));
 

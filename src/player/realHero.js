@@ -1,4 +1,4 @@
-// The realistic hero (a test, chosen in the settings or by ?hero=real): a body
+// The Field Hand (chosen in the settings or by ?hero=real): a body
 // made from MakeHuman's CC0 human (scripts/realhero/build.mjs) — skin, eyes,
 // brows, lashes, hair and clothes — worn on the player's OWN rig. It is one
 // skinned mesh a material whose bones are the rig's joints (the Groups
@@ -6,10 +6,10 @@
 // figure built in code; only the rig's measures differ (realHeroRig.js, laid
 // over RIG at load), because a real man's legs are half his height.
 //
-// hideClassic(m) hides the figure built in code (at once, before anything
-// else captures its meshes — armor.js keeps the body meshes it finds visible);
-// wearRealBody(m) loads public/hero/ and puts the body on (a moment later).
+// Keep the old figure visible while downloading. Remember its exact meshes
+// so later equipment attached to the joints stays put when the body changes.
 import * as THREE from 'three';
+import { heroMotion, fitHeroPart } from './heroMotion.js';
 import { fitHood } from './heroControls.js';
 import { buildPlayerMesh } from './playerMesh.js';
 
@@ -27,9 +27,12 @@ function jointsOf(m) {
   };
 }
 
-export function hideClassic(m) {
-  const j = jointsOf(m);
-  for (const g of [m.roller, ...Object.values(j)]) for (const c of g.children) if (c.isMesh) c.visible = false;
+function bodyMeshes(m) {
+  return [m.roller, ...Object.values(jointsOf(m))].flatMap(group => group.children.filter(c => c.isMesh));
+}
+
+export function hideClassic(m, meshes = bodyMeshes(m)) {
+  for (const mesh of meshes) mesh.visible = false;
   m.hairdo.visible = false;
 }
 
@@ -38,18 +41,19 @@ function load() {
   if (loaded) return loaded;
   const tex = new THREE.TextureLoader();
   const t = (f, srgb = true) =>
-    new Promise((res) =>
+    new Promise((res, reject) =>
       tex.load(url(f), (x) => {
         if (srgb) x.colorSpace = THREE.SRGBColorSpace;
         x.anisotropy = 4;
         res(x);
-      }, undefined, () => res(null))
+      }, undefined, () => reject(new Error("Missing hero texture " + f)))
     );
   loaded = Promise.all([
-    fetch(url('hero-peasant.json')).then((r) => r.json()),
-    fetch(url('hero-peasant.bin')).then((r) => r.arrayBuffer()),
+    fetch(tex.manager.resolveURL(url('hero-peasant.json'))).then((r) => r.json()),
+    fetch(tex.manager.resolveURL(url('hero-peasant.bin'))).then((r) => r.arrayBuffer()),
     Promise.all([t('skin.jpg'), t('eye.png'), t('brow.png'), t('lash.png'), t('hair.png'), t('hairn.jpg', false)]),
-  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }));
+  ]).then(([header, bin, [skin, eye, brow, lash, hair, hairn]]) => ({ header, bin, textures: { skin, eye, brow, lash, hair, hairn, ...woolTextures(), ...leatherTextures() } }))
+    .catch(error => { loaded = null; throw error; });
   return loaded;
 }
 
@@ -57,15 +61,15 @@ function materials(tx) {
   const std = (o) => new THREE.MeshStandardMaterial({ metalness: 0, ...o });
   return {
     // skin: a soft sheen at the edges, as light scatters in it, and a warmth in the shade
-    skin: new THREE.MeshPhysicalMaterial({ map: tx.skin, vertexColors: true, roughness: 0.55, metalness: 0, sheen: 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xffc4a0), emissive: new THREE.Color(0x2a0c04), emissiveIntensity: 0.12 }),
-    eye: std({ map: tx.eye, roughness: 0.12, alphaTest: 0.5 }), // the cornea's shell is clear (its texture's corner)
+    skin: new THREE.MeshPhysicalMaterial({ map: tx.skin, vertexColors: true, roughness: 0.63, metalness: 0, sheen: 0.17, sheenRoughness: 0.62, sheenColor: new THREE.Color(0xffc4a0), emissive: new THREE.Color(0x2a0c04), emissiveIntensity: 0.065 }),
+    eye: new THREE.MeshPhysicalMaterial({ map: tx.eye, roughness: 0.23, alphaTest: 0.5, clearcoat: .92, clearcoatRoughness: .088, ior: 1.376 }), // the cornea's shell is clear (its texture's corner)
     brow: std({ map: tx.brow, transparent: true, alphaTest: 0.35, depthWrite: false, roughness: 0.9 }),
     lash: std({ map: tx.lash, transparent: true, alphaTest: 0.3, depthWrite: false, side: THREE.DoubleSide, roughness: 0.9 }),
     // (alpha to coverage: the cards' edges soft under the renderer's multisampling, not cut out)
-    hair: std({ map: tx.hair, normalMap: tx.hairn, alphaTest: 0.35, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.55 }),
+    hair: new THREE.MeshPhysicalMaterial({ map: tx.hair, normalMap: tx.hairn, normalScale: new THREE.Vector2(.7, .7), alphaTest: .28, alphaToCoverage: true, side: THREE.DoubleSide, roughness: .71, sheen: .24, sheenColor: new THREE.Color(0xa27657), sheenRoughness: .51 }),
     // the clothes: wool and leather in the old figure's colours, their folds, hems and wear (in the vertices), a woven
     // surface laid over them (its weave in the light and the dark, and in the normals), and wool's soft sheen
-    cloth: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map: tx.wool, normalMap: tx.woolN, normalScale: new THREE.Vector2(0.22, 0.22), sheen: 0.7, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8c7f70), side: THREE.DoubleSide }),
+    cloth: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, map: tx.wool, normalMap: tx.woolN, normalScale: new THREE.Vector2(0.31, 0.31), sheen: 0.32, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xc2b6ae), side: THREE.DoubleSide }),
     // the leather (boots, belt, pouch): no weave — a fine pebbled grain, smoother, catching a soft highlight
     leather: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.68, metalness: 0, map: tx.grain, normalMap: tx.grainN, normalScale: new THREE.Vector2(0.18, 0.18), clearcoat: 0.06, clearcoatRoughness: 0.6, side: THREE.DoubleSide }),
   };
@@ -180,6 +184,7 @@ function leatherTextures() {
 const DEPTH = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
 
 export async function wearRealBody(m) {
+  const original = bodyMeshes(m);
   const { header, bin, textures } = await load();
   const mats = materials(textures);
   const J = jointsOf(m);
@@ -192,7 +197,6 @@ export async function wearRealBody(m) {
 
   const group = new THREE.Group();
   group.name = 'real-hero';
-  m.group.add(group);
   m.group.updateMatrixWorld(true);
   const bindMatrix = m.group.matrixWorld.clone();
   const inverses = restRel.map((r) => new THREE.Matrix4().multiplyMatrices(bindMatrix, r).invert());
@@ -211,6 +215,7 @@ export async function wearRealBody(m) {
     geo.setAttribute('skinWeight', new THREE.BufferAttribute(f32(p.skinWeight), 4));
     geo.setIndex(new THREE.BufferAttribute(p.big ? u32(p.index) : u16(p.index), 1));
     if (p.color) geo.setAttribute('color', new THREE.BufferAttribute(f32(p.color), 3));
+    fitHeroPart(geo, p.name, header.joints);
     if (p.hoodStart != null) fitHood(geo, p.hoodStart);
     const mat = mats[p.material];
     const mesh = new THREE.SkinnedMesh(geo, mat);
@@ -225,6 +230,9 @@ export async function wearRealBody(m) {
     mesh.bind(skeleton, bindMatrix);
     meshes.push(mesh);
   }
-  m.real = { group, meshes, skeleton };
+  m.real = { group, meshes, skeleton, ...heroMotion(meshes, m) };
+  hideClassic(m, original);
+  m.group.add(group);
+  if (m.look) m.real.setLook(m.look);
   return m.real;
 }

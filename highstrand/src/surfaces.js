@@ -1,5 +1,13 @@
 import { a as BufferAttribute, a4 as Standard } from "./three-CJIW60EQ.js";
 
+// The static batcher preserves the course number for each piece. Keep
+// woven surfaces out of the timber/stone classifier, regardless of dye.
+const weave = { edging: 12, rug: 13, hanging: 14 };
+export function textile(mesh, finish = "edging") {
+  mesh.userData.course = weave[finish];
+  return mesh;
+}
+
 // The same walking surface is used on the terrain and on the built terraces.
 export const pavement = `
     vec2 grid=p*.308;
@@ -62,9 +70,24 @@ function classify(geo) {
   }
   const ranges = geo.userData.courses || [];
   for (let i = 0; i < ranges.length; i += 3) {
-    for (let v = ranges[i] * 2; v < ranges[i + 1] * 2; v += 2) {
-      info[v] = ranges[i + 2];
-      info[v + 1] = 0;
+    const start = ranges[i], end = ranges[i + 1], kind = ranges[i + 2];
+    // A single corner index fits in the spare grain byte. Reconstruct UVs
+    // before interpolation so the border fits each rug or wall hanging.
+    const woven = kind === weave.rug || kind === weave.hanging;
+    const across = kind === weave.rug ? 0 : 2, along = kind === weave.rug ? 2 : 1;
+    let midU = 0, midV = 0;
+    if (woven) {
+      for (let v = start; v < end; v++) {
+        midU += a[3 * v + across];
+        midV += a[3 * v + along];
+      }
+      midU /= end - start;
+      midV /= end - start;
+    }
+    for (let v = start; v < end; v++) {
+      info[2 * v] = kind;
+      info[2 * v + 1] = woven ?
+        Number(a[3 * v + across] > midU) + 2 * Number(a[3 * v + along] > midV) : 0;
     }
   }
   geo.setAttribute("craft", new BufferAttribute(info, 2));
@@ -108,19 +131,31 @@ const body =
     float cutWidth=.208;
     float plank=floor(s/cutWidth);
     float part=panel?sawHash(plank):vCraft.y/255.;
-    float angle=(part-.5)*.033;
-    vec2 plane=vec2(s+angle*t,t);
-    float seam=0., bevel=0.;
-    if(panel){
+    float seam=0., bevel=0., peg=0.;
+    if(panel && side>.2){
       float gap=fract(s/cutWidth);
       float dist=min(gap,1.-gap)*cutWidth;
       float blur=clamp(fwidth(s)*.67,.0015,.039);
       float resolvable=.004/max(.004,blur);
       seam=(1.-smoothstep(.002-blur,.005+blur,dist))*resolvable;
       bevel=(1.-smoothstep(.001,.009+blur,dist))*sign(gap-.5)*resolvable;
+      // Floorboards end on joists. Stagger consecutive rows by whole
+      // spans, with a pair of recessed fasteners on each side of the join.
+      if(top && abs(dir.y)<.1){
+        float run=t+.8*mod(plank*3.,5.);
+        float endDist=abs(mod(run+2.,4.)-2.);
+        float width=clamp(fwidth(t)*.67,.0015,.05);
+        seam=max(seam,(1.-smoothstep(.002-width,.006+width,endDist))*.005/max(width,.005));
+        float hole=length(vec2(dist-.048,endDist-.058));
+        float footprint=max(blur,width);
+        peg=(1.-smoothstep(.007-footprint,.011+footprint,hole))*(1.-smoothstep(.008,.029,footprint));
+        part=sawHash(plank+37.*floor((run+2.)/4.));
+      }
     }
+    float angle=(part-.5)*.033;
+    vec2 plane=vec2(s+angle*t,t);
     vec2 uv=plane*vec2(1.12,.51)+vec2(part*4.2,part*2.11);
-    vec2 du=dFdx(plane)*vec2(1.12,.51),dv=dFdy(plane)*vec2(1.12,.51);
+    vec2 du=dFdx(vec2(s,t))*vec2(1.12,.51),dv=dFdy(vec2(s,t))*vec2(1.12,.51);
     vec3 raw=textureGrad(u_grain,uv,du,dv).rgb;
     vec3 woodNormal=textureGrad(u_grainNormal,uv,du,dv).xyz;
     vec2 slope=woodNormal.z>.1?(woodNormal.xy*2.-1.)/max(.62,woodNormal.z*2.-1.):vec2(0.);
@@ -135,7 +170,7 @@ const body =
       texel=mix(vec3(1.),texel,.95);
     }
     scanSlope=across*(slope.x*1.13+bevel*.85)+dir*slope.y;
-    mineralShade=(1.-.72*seam)*clamp(1.+slope.y*.19-slope.x*.21+bevel*.24,.72,1.23);
+    mineralShade=(1.-.72*seam-.74*peg)*clamp(1.+slope.y*.19-slope.x*.21+bevel*.24,.72,1.23);
     if(side<.2) {
       // Saw cuts expose the growth rings on the ends of beams.
       float rings=length(p-vec2(part,.26)*.3)+.028*raw.g;
@@ -145,10 +180,43 @@ const body =
     strength=.98;
     diffuseColor.rgb*=vec3(1.13,1.17,1.19);
     finishRough=clamp(.56+(1.-raw.r*3.)*.24+seam*.35,.43,.83);
+  }else if(kind>11.5){
+    // Uneven yarn colour over the whole piece, with a fine warp and
+    // weft visible only when close enough to resolve individual threads.
+    vec2 yarn=p*vec2(123.,103.);
+    vec2 fade=1.-smoothstep(vec2(.18),vec2(.51),fwidth(yarn));
+    vec2 strand=sin(yarn*6.283)*fade;
+    float dye=texture2D(u_quarry,p*.47).g;
+    float nap=.93+.054*(strand.x+strand.y)+.07*strand.x*strand.y;
+    texel=vec3(nap*clamp(.58+.8*dye,.78,1.19));
+    finishRough=.96;
+    if(kind>12.5){
+      // A stepped lozenge repeat, with a pair of contrasting bound edges.
+      vec2 cells=kind<13.5?vec2(7.,8.):vec2(3.,7.);
+      vec2 coord=vBeam.xy*cells;
+      vec2 inset=.5*cells-abs(coord);
+      float edge=min(inset.x,inset.y);
+      vec2 delta=abs(fract(coord+.5*cells)-.5);
+      float diamond=delta.x+delta.y;
+      float blur=clamp(max(fwidth(coord.x),fwidth(coord.y)),.004,.14);
+      float motif=1.-smoothstep(.022,.022+blur,abs(diamond-.25));
+      motif+=1.-smoothstep(.085,.085+blur,diamond);
+      motif+=.42*(1.-smoothstep(.013,.013+blur,abs(diamond-.32)));
+      float braid=1.-smoothstep(.015,.015+blur,abs(abs(edge-.093)-.054));
+      float border=1.-smoothstep(.156,.156+blur,edge);
+      float thread=mix(motif*.47,braid*.81,border);
+      vec3 ochre=vec3(.75,.52,.23)*(.7+.3*dye);
+      diffuseColor.rgb=mix(diffuseColor.rgb*(1.-border*.38),ochre,thread*detail);
+    }
   }else if(kind>10.5){
-    finishRough=.29;
-    diffuseColor.rgb*=1.15;
-    texel=vec3(1.);
+    // Polished tops catch light over a duller, tarnished cast surface.
+    vec2 uv=p*3.1;
+    float bloom=texture2D(u_quarry,uv).g;
+    float polish=clamp(.22+.7*bloom+.29*max(0.,vStoneAxis.y),0.,1.);
+    finishRough=mix(.58,.22,polish);
+    texel=mix(vec3(.63,.83,.88),vec3(1.2,1.15,1.04),polish);
+    vec2 pits=slopeOf(u_quarryNormal,uv)*.26*(1.-polish);
+    scanSlope=top?vec3(pits.x,0.,pits.y):xSide?vec3(0.,pits.yx):vec3(pits,0.);
   }else if(block){
     // Close joints show the dark mineral bedding behind the physical stones.
     vec2 uv=p*.2505;
@@ -226,6 +294,7 @@ export function dressArchitecture(mesh, maps, helpers, normalCode) {
           float grainAxis=mod(craft.x-1.,3.);
           vBeam=mat3(modelMatrix)*(grainAxis<.5?vec3(1,0,0):grainAxis<1.5?vec3(0,1,0):vec3(0,0,1));
           if(craft.x>8.5&&craft.x<10.5)vBeam=mat3(modelMatrix)*vec3(1.,craft.x<9.5?.5:-.5,0.);
+          if(craft.x>12.5)vBeam.xy=vec2(mod(craft.y,2.),floor(craft.y*.5))-.5;
           #include <project_vertex>`,
         );
       shader.fragmentShader =
@@ -236,7 +305,7 @@ export function dressArchitecture(mesh, maps, helpers, normalCode) {
           .replace("#include <color_fragment>", "#include <color_fragment>\n" + body)
           .replace(
             "#include <metalnessmap_fragment>",
-            "#include <metalnessmap_fragment>\n if(kind>10.5)metalnessFactor=.37;",
+            "#include <metalnessmap_fragment>\n if(kind>10.5&&kind<11.5)metalnessFactor=.37;",
           )
           .replace(
             "#include <roughnessmap_fragment>",

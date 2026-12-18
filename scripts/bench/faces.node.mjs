@@ -348,6 +348,10 @@ console.log('the wall:');
   const rng = makeRng(0x3a11);
   const targets = Array.from({ length: 30 }, () => [12 + rng() * 46, 0.2 + rng() * 5, -24 - 0.9 + rng() * 1.6]);
   closure('a wall run', trisOf(out.head, out.tail), targets, rng, 30);
+  // The breastwork above the walk is visible from the street even when
+  // distant detail is culled. Check the supporting stone under the merlons.
+  const parapet = Array.from({ length: 16 }, (_, i) => [12.5 + 3 * i, WALL.height - 1, run.z1 - .25]);
+  closure('the parapet', trisOf(out.head), parapet, rng, 30);
   // a west run, the outside to −x
   const o2 = outOf();
   writeWallRun(o2, { x0: -141.2, x1: -138.8, z0: -200, z1: -150 }, WALL);

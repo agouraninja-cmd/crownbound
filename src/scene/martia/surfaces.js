@@ -12,7 +12,7 @@ export function dressSurface(material, kind = 'building') {
   material.userData.martiaSurface = kind;
   material.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer);
-    applySurface(shader, kind);
+    applySurface(shader, kind, material.userData.floor);
   };
   material.customProgramCacheKey = () => key + '|martia-' + kind;
   material.needsUpdate = true;
@@ -237,10 +237,25 @@ const building = `
   }
 `;
 const inside = `
-  bool timber = base.r > base.g * 1.55 && base.g > base.b * 1.31 && base.r < .55;
-  if (timber) {
+  bool timber = base.r > base.g * 1.55 && base.g > base.b * 1.38 && base.r < .55 && base.r < base.g * 3.1;
+  bool steel = base.b > base.g * 1.04 && base.b < base.g * 1.34 && base.g > base.r && base.r > .065;
+  if (uFlagstones && n.y > .99 && abs(vTownPos.y - .05) < .003) {
+    // The builder varies the pigment of adjacent flags. Using that pigment
+    // to choose between plaster and brick produced a checkerboard floor.
+    ${paving}
+    diffuseColor.rgb = mix(base, vec3(.32, .28, .22), .46);
+    relief = .81;
+  } else if (steel) {
+    // Burnished blades and armor pick up the light overhead, with a narrow
+    // highlight along the rim. Keep the masonry scan off them altogether.
+    vec3 ray = reflect(-eye, n);
+    float rim = pow(1. - clamp(dot(eye, n), 0., 1.), 3.);
+    shade = .63 + .47 * smoothstep(-.25, .28, ray.y) + .62 * rim;
+    shade += .54 * (1. - smoothstep(0., .18, abs(ray.y - .24)));
+    finish = .63;
+  } else if (timber) {
     ${oak}
-  } else if (base.g > .064 && base.r > .75 * base.g && base.r < 1.55 * base.g && base.b < base.g * 1.46) {
+  } else if (base.g > .064 && base.r > .75 * base.g && base.r < 2.3 * base.g && base.b < base.g * 1.46) {
     ${stone}
     // Sanded plaster over the interior stone keeps the face smooth.
     if (base.r > .46) {
@@ -256,7 +271,7 @@ const tile = ['Slate', 'SlateN'];
 const setts = ['Cobble', 'CobbleN', 'Joint'];
 const styles = {
   building: { paint: building, maps: [...masonry, ...lumber, ...tile], city: true },
-  inside: { paint: inside, maps: [...masonry, ...lumber] },
+  inside: { paint: inside, maps: [...masonry, ...lumber, ...setts] },
   street: { paint: street, maps: [...setts, 'Grass', 'GrassN', 'Dirt', 'DirtN'], city: true },
   glass: { paint: glass, maps: [], city: true },
   oak: { paint: oak, maps: lumber },
@@ -265,7 +280,7 @@ const styles = {
   paving: { paint: paving, maps: setts },
 };
 
-function applySurface(shader, kind) {
+function applySurface(shader, kind, floor) {
   const { paint, maps, city } = styles[kind];
   shader.uniforms.uTownFrame = uniforms.uTownFrame;
   if (city) {
@@ -284,6 +299,10 @@ function applySurface(shader, kind) {
   `);
   const plan = city ? horizon : '';
   shader.fragmentShader = projection + plan + samplers + shader.fragmentShader;
+  if (kind === 'inside') {
+    shader.uniforms.uFlagstones = { value: floor === 'flags' };
+    shader.fragmentShader = 'uniform bool uFlagstones;\n' + shader.fragmentShader;
+  }
   if (kind === 'glass') {
     shader.uniforms.uTownSky = uniforms.uTownSky;
     shader.fragmentShader = 'uniform vec3 uTownSky;\n' + shader.fragmentShader

@@ -1286,7 +1286,7 @@ export function buildArmor(rig) {
       if (p.g.visible && p.hides) covered.add(p.joint);
     }
     for (const [joint, meshes] of bodies) {
-      for (const m of meshes) m.visible = !covered.has(joint);
+      for (const m of meshes) m.visible = !rig.real && !covered.has(joint);
     }
     crownOn.visible = !!crowned;
     worn = { path, tier: rank, crowned: !!crowned, pieces: pieces.filter((p) => p.g.visible).length, metal: worn.metal };

@@ -93,3 +93,41 @@ for (const axis of ["x", "z"])
     for (let i = 0; i < norm.count; i++) assert.equal(axis === "x" ? norm.getZ(i) : norm.getX(i), side);
   }
 console.log("Front, back, and side panes face outside.");
+
+const masonry = await readFile("highstrand/src/masonry.js", "utf8");
+const { archOpening, archStones } = await import(
+  "data:text/javascript;base64," + Buffer.from(masonry.replace("./three-CJIW60EQ.js", three)).toString("base64")
+);
+for (const radius of [.35, .675, 1.3, 1.55]) {
+  const opening = archOpening(radius, .6);
+  const { position, normal } = opening.attributes;
+  for (let v = 0; v < position.count; v++) {
+    const x = position.getX(v), y = position.getY(v);
+    assert(Math.hypot(x, y) > radius - 1e-6);
+    if (Math.abs(normal.getZ(v)) > .99)
+      assert(position.getZ(v) * normal.getZ(v) > 0, "arch face turned inward");
+    else
+      assert(x * normal.getX(v) + y * normal.getY(v) < -.99 * radius, "soffit points away from opening");
+  }
+  const trim = archStones(radius, 1.5);
+  assert(trim.attributes.position.array.every(Number.isFinite));
+  trim.computeBoundingBox();
+  assert(Math.abs(trim.boundingBox.min.y + 1.495) < .001);
+}
+for (const axis of ["x", "z"]) {
+  const g = new Group(), j = hallJoinery(g, 2026, new Color()), colliders = [];
+  const openings = [
+    { a0: -1, a1: 1, b0: 0, b1: 3.4, arch: true },
+    { a0: 2, a1: 3.3, b0: 1, b1: 3.2, arch: true, pane: true },
+  ];
+  j.stoneWindows({ axis, at: 4, outside: -1, openings }, colliders);
+  j.finish();
+  assert.equal(colliders.length, 1);
+  assert.equal(axis === "x" ? colliders[0].minX : colliders[0].minZ, 2);
+  const pane = g.getObjectByName("Leaded glass").geometry.attributes.position;
+  for (let v = 0; v < pane.count; v++) {
+    assert.equal(axis === "x" ? pane.getZ(v) : pane.getX(v), 4);
+    assert((axis === "x" ? pane.getX(v) : pane.getZ(v)) >= 2, "glass across doorway");
+  }
+}
+console.log("Curved openings, jambs and glazing clear the doorways.");

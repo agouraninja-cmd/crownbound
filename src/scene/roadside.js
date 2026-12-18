@@ -273,12 +273,16 @@ export function buildRoadside({ scene }) {
   }
   for (let k = 0; k < CHUNKS; k++) {
     if (shortSpots[k].length) {
-      const m = plantTufts(tuft, bladeMat, shortSpots[k].filter((t) => !cityClears(t.x, t.z)), H);
+      const spots = shortSpots[k].filter((t) => !cityClears(t.x, t.z));
+      const m = plantTufts(tuft, bladeMat, spots, H);
+      m.userData.sward = spots;
       m.name = `roadside-grass-${k}`;
       group.add(m);
     }
     if (tallSpots[k].length) {
-      const m = plantTufts(tall, bladeMat, tallSpots[k].filter((t) => !cityClears(t.x, t.z)), H);
+      const spots = tallSpots[k].filter((t) => !cityClears(t.x, t.z));
+      const m = plantTufts(tall, bladeMat, spots, H);
+      m.userData.meadow = spots;
       m.name = `roadside-meadow-${k}`;
       group.add(m);
     }
@@ -362,5 +366,5 @@ export function buildRoadside({ scene }) {
 
   // the trees drawn (the old road's, less any the city cleared, and the approach's), for the shade under their
   // crowns (world.js, occlusion.js); the boulders kept in `trees` for spacing have no size and shade nothing
-  return { group, colliders, trees: [...trees.filter((t) => !t.gone), ...approachTrees] };
+  return { group, built, colliders, trees: [...trees.filter((t) => !t.gone), ...approachTrees] };
 }

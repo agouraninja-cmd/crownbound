@@ -32,7 +32,12 @@ function inspect(group) {
   assert.equal(skins.length, 1, group.name);
   const [skin] = skins;
   assert(skin.material.map && skin.isSkinnedMesh);
-  const { position, skinIndex, skinWeight, uv } = skin.geometry.attributes;
+  const { position, skinIndex, skinWeight, uv, finish } = skin.geometry.attributes;
+  assert.equal(finish.count, position.count);
+  assert(finish.normalized && finish.array.includes(48) && finish.array.includes(226));
+  const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+  skin.material.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader, /roughnessFactor = vFinish/);
   assert.equal(position.count, uv.count);
   assert(position.count > 6000);
   assert(skin.geometry.index.array.every(i => i < position.count));

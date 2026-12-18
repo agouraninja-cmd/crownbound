@@ -4,6 +4,7 @@ import { RIG, WRIST } from './playerMesh.js';
 import { ART_POSES, sampleArt } from './artPoses.js';
 import { alignWalkFoot, applyWalk, strideDuration, contactReach, plantBoot } from './walking.js';
 import { REAL_HERO } from './heroLook.js';
+import { gait, travelPose } from './heroMotion.js';
 
 // The peasant's body in motion. player.js decides what he is doing and where
 // he is; this file decides how that looks, and is the only thing that turns
@@ -38,29 +39,8 @@ const smooth = (x, a, b) => {
 const ease = (now, target, rate, dt) => now + (target - now) * (1 - Math.exp(-rate * dt));
 const TOE_REACH = RIG.ball + 0.05; // ankle → the tip of the shoe, where a stair's tread is felt for besides the heel
 
-// The realistic hero's gait (heroLook.js — a test). The figure built in code has short legs for his speeds and
-// scurries — quick steps, knees always folded, little bounce — which reads as a toy's run on a man of real
-// proportions. A real man's legs are half his height, so his own gait is a person's: about 2.9 steps a second at
-// a jog (4.2) and 3.6 at a sprint, a long stride with a flight between the steps, the pelvis
-// sinking onto each planted leg and floating between, the heel kicked up behind and the knee driven forward,
-// a small lean, and the arms carried bent near square, swinging from the shoulder. Every number of it is
-// here; the classic figure's are untouched below (the `body` smoke scenario holds them).
-const REAL_GAIT = REAL_HERO ? {
-  rate: (speed) => 1.75 + 0.27 * speed, // steps a second (both feet: a stride is two)
-  runFrom: 1.9, runAt: 3.3, // a walk becomes a run (flight between the steps) between these speeds
-  duty: [0.60, 0.36], sprintDuty: 0.08, minDuty: 0.16, // the share of a stride each foot is down: walking, jogging; a sprint's less
-  lead: [0.365, 0.3], // how much of a planted foot's travel lands ahead of the hip
-  sink: [0.009, 0.042], sprintSink: 0.016, // the pelvis carried lower when running (the knee flexes under each step)
-  bob: [0.022, -0.03], // the pelvis over a planted foot: up vaulting over it walking, down sinking into it running
-  lift: [0.055, 0.3], sprintLift: 0.14, // the swinging heel's height: a jogger's comes up behind, a sprinter's near the seat
-  toeOff: [0.48, 0.9], heelStrike: [0.24, 0.06], // a walker lands on his heel, a runner on the middle of his foot
-  width: [0.1, 0.045], // a runner's feet fall nearly in one line
-  lean: 0.05, sprintLean: 0.08, chest: 0.03, // the body's small forward lean, from the ankles; the chest's own
-  hipYaw: [0.07, 0.11], chestYaw: 1.35, // the hips turn with the stride, the shoulders against them
-  arm: [0.27, 0.5], sprintArm: 0.2, // the arms' swing from the shoulder (rad, each way)
-  bend: [0.18, 1.35], sprintBend: 0.2, // ...bent at the elbow near square when running
-  landingPace: 0.3, // the swinging foot drawn back toward the ground's pace as it lands: a little (no long reach ahead)
-} : null;
+// The realistic rig and contact timing match on either side of the pass.
+const REAL_GAIT = REAL_HERO ? gait : null;
 // how much of the ground's pace the swinging foot has taken up as it lands (the figure built in code: 0.8)
 const LANDING_PACE = REAL_GAIT ? REAL_GAIT.landingPace : 0.8;
 
@@ -617,6 +597,7 @@ export function createPlayerAnimator(m) {
   function update(dt, pl) {
     if (!(dt > 0)) return; // a zero-length step moves nothing
     clock += dt;
+    m.real?.update(dt, pl);
 
     // ---- what the body is doing, in its own frame (z ahead, x to side 1) ----
     const sin = Math.sin(pl.facing);
@@ -780,7 +761,7 @@ export function createPlayerAnimator(m) {
 
     // arms swing against the legs, a touch early (the springs delay them),
     // and fold at the elbow as the pace rises
-    const pump = Math.cos(TAU * (phase + 0.07)); // +1 as foot 0 reaches forward
+    const pump = Math.cos(TAU * (phase + (R ? .042 : .07))); // +1 as foot 0 reaches forward
     const reachArm = R ? g * (lerp(R.arm[0], R.arm[1], run) + R.sprintArm * sprint) : g * lerp(0.4, 0.85, run);
     const bend = (R ? lerp(R.bend[0], R.bend[1], run) + R.sprintBend * sprint : lerp(0.2, 1.3, run)) + 0.45 * crouch;
     pose.swing0 = reachArm * pump - 0.1 * run - 0.2 * crouch + breath * 0.02 * idle;
@@ -796,6 +777,7 @@ export function createPlayerAnimator(m) {
     const stickLine = lerp(-1.0, -1.5, run);
     pose.grip = clamp(stickLine - (pose.swing1 + pose.elbow1) + RIG.hold, WRIST.back, WRIST.snap);
     pose.twist = 0;
+    if (R) travelPose(pose, pl, g, run, sprint, pump, reachArm, bend, breath, clock);
 
     const walkWeight = walk * smooth(dirF, .55, .94) * (1 - crouch) * (1 - wWade) * (1 - load);
     pose.headRoll = pose.armYaw0 = pose.armYaw1 = 0;

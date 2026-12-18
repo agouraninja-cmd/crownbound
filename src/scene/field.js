@@ -949,7 +949,7 @@ export function buildField() {
   plough.rest(); // laid by, by the gate
 
   return {
-    group,
+    group, yard,
     rows: FIELD.rows,
     at: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the strip's middle
     colliders,

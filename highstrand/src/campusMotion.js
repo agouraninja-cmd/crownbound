@@ -157,30 +157,3 @@ export function campusMotion(rig, body, real, arm, leg) {
     }
   };
 }
-
-// Shape the diffuse response in bind space. Avoid mutating the cached mesh used by the portrait.
-export function complexion(geometry) {
-  const p = geometry.attributes.position,
-    colors = geometry.attributes.color?.clone();
-  if (!colors) return;
-  for (let i = 0; i < p.count; i++) {
-    const x = Math.abs(p.getX(i)),
-      y = p.getY(i),
-      z = p.getZ(i);
-    if (y < 1.298 || z < -0.03) continue;
-    const zone = (cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
-    const warm = zone(0.044, 1.456, 0.024, 0.018) + 0.38 * zone(0, 1.46, 0.016, 0.01);
-    const shade =
-      1 -
-      0.115 * zone(0.029, 1.498, 0.026, 0.011) -
-      0.19 * zone(0, 1.35, 0.083, 0.042) -
-      0.12 * zone(0.062, 1.531, 0.041, 0.047);
-    colors.setXYZ(
-      i,
-      colors.getX(i) * shade * (1 + 0.068 * warm),
-      colors.getY(i) * shade * (1 - 0.052 * warm),
-      colors.getZ(i) * shade * (1 - 0.049 * warm),
-    );
-  }
-  geometry.setAttribute("color", colors);
-}

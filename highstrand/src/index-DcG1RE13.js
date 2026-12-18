@@ -3,11 +3,11 @@ import { renderDailyJournal, calendarViews } from "./dailyJournal.js";
 import { loadWardrobe, dress, fitAccessories, restingFace, tradesman } from "./wardrobe.js";
 import { saves, mainSave, accountInfo } from "./account.js";
 import { resumePoint, trackPosition } from "./position.js";
-import { createLivestock } from "./livestock.js";
+import { createLivestock, finishHorse, horseFace, horseMaterial, horseMuscles } from "./livestock.js";
 import { dressBrackenley } from "./bracken.js";
 import { alignWalkFoot, applyWalk, WALK_MULT, groundPace, groundDrain, stepAcceleration, strideDuration, contactReach, plantBoot } from "./walking.js";
 import { bindHeroControls, fitHood } from "./heroControls.js";
-import { gait as highstrandGait, travelPose, tailor, drape } from "./tailor.js";
+import { gait as highstrandGait, travelPose, fitHeroPart, heroMotion } from "./heroMotion.js";
 import { setJournalLock, updateJournalHint, showJournalOverLock, isLockedDeed, protectLockedDeed } from "./deedJournal.js";
 import { bindGameMenu, selectGameTab, renderCrownboundSettings, renderCharacterMenu } from "./settings.js";
 const __vite__mapDeps = (
@@ -50,13 +50,7 @@ import {
   f as LL,
   g as RL,
   A as Ii,
-  h as YF,
-  i as WF,
-  j as FF,
-  H as OL,
-  D as R8,
   k as Ho,
-  l as qF,
   m as $u,
   n as pg,
   I as fs,
@@ -4072,66 +4066,7 @@ function Gl(e, t, o = 1) {
   );
   return (n.scale.set(t, t, 1), n);
 }
-const Aa = { veil: new uo(1, 1, 1), sunAlt: 45, night: 0 },
-  Bi = Math.PI / 180,
-  n5 = 29.530588,
-  pX = Date.UTC(2e3, 0, 6, 18, 14),
-  gR = 864e5,
-  ZT = Math.sin(hu),
-  BT = Math.cos(hu);
-function _4(e, t, o, n = new it()) {
-  return n.set(-ZT * e + BT * t, o, BT * e + ZT * t).normalize();
-}
-function xR(e) {
-  return e.getHours() + e.getMinutes() / 60 + e.getSeconds() / 3600;
-}
-function wX(e, t) {
-  const o = -Math.tan(e * Bi) * Math.tan(t * Bi);
-  return Math.acos(Math.max(-1, Math.min(1, o))) / Bi;
-}
-function yX(e, t, o, n) {
-  const s = o - t;
-  if (e >= t && e < o) return -n + ((e - t) / s) * 2 * n;
-  const a = (((e - o) % 24) + 24) % 24;
-  return n + (a / (24 - s)) * (360 - 2 * n);
-}
-function gX(e) {
-  return (e - new Date(e.getFullYear(), 0, 1)) / gR;
-}
-function GT(e, t, o, n) {
-  const s = Math.sin(e * Bi),
-    a = Math.cos(e * Bi),
-    r = Math.sin(t * Bi),
-    c = Math.cos(t * Bi),
-    i = Math.sin(o * Bi),
-    l = Math.cos(o * Bi),
-    d = s * r + a * c * l;
-  return (_4(-c * i, a * r - s * c * l, d, n), Math.asin(Math.max(-1, Math.min(1, d))) / Bi);
-}
-function cb(e, t, o = 6, n = 18) {
-  const s = xR(e),
-    a = gX(e),
-    r = -23.44 * Math.cos(((a + 10) / 365) * Math.PI * 2),
-    c = yX(s, o, n, wX(t, r)),
-    i = new it(),
-    l = GT(t, r, c, i),
-    u = (((((e - pX) / gR) % n5) + n5) % n5) / n5,
-    m = new it(),
-    f = GT(t, r * Math.cos(u * Math.PI * 2), c - u * 360, m);
-  return {
-    hour: s,
-    sun: i,
-    sunAlt: l,
-    moon: m,
-    moonAlt: f,
-    phase: u,
-    moonLit: (1 - Math.cos(u * Math.PI * 2)) / 2,
-    turn: ((s / 24 + a / 365) % 1) * Math.PI * 2,
-  };
-}
-function xX(e) {
-  return _4(0, Math.cos(e * Bi), Math.sin(e * Bi));
-}
+import { daylight as Aa, clockHour as xR, compass as _4, skyAt as cb, createSky as HX, renderLandscape } from "./lighting.js";
 const bR = "crownbound_mouse_feel";
 function db(e) {
   return G.mouse.feels.find((t) => t.id === e);
@@ -4183,523 +4118,6 @@ function TR() {
 }
 function $X(e) {
   localStorage.setItem(_R, e ? "on" : "off");
-}
-const TX = 0.055,
-  EX = 0.11,
-  IX = 1,
-  AX = `
-vec3 gradeDisplay( vec3 c ) {
-	c = clamp( c, 0.0, 1.0 );
-	float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-	float hi = max( c.r, max( c.g, c.b ) );
-	float lo = min( c.r, min( c.g, c.b ) );
-	c = clamp( mix( vec3( l ), c, 1.0 + ${TX.toFixed(3)} * ( 1.0 - ( hi - lo ) ) ), 0.0, 1.0 );
-	// the S-curve, faded out below 0.08 and above 0.9: blacks and whites stay put
-	vec3 s = clamp( 0.5 + ( c - 0.5 ) * ${(1 + EX).toFixed(3)}, 0.0, 1.0 );
-	vec3 w = smoothstep( 0.08, 0.32, c ) * ( 1.0 - smoothstep( 0.82, 0.98, c ) );
-	c = mix( c, s, w );
-	l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-	float shade = smoothstep( 0.04, 0.2, l ) * ( 1.0 - smoothstep( 0.2, 0.5, l ) );
-	float light = smoothstep( 0.5, 0.8, l ) * ( 1.0 - smoothstep( 0.9, 1.0, l ) );
-	c += ${IX.toFixed(3)} * ( shade * vec3( -0.006, 0.0, 0.014 ) + light * vec3( 0.014, 0.006, -0.01 ) );
-	return clamp( c, 0.0, 1.0 );
-}
-`,
-  UT = "vec3 NeutralToneMapping( vec3 color ) {",
-  oc = YF;
-if (!wp() && !oc.tonemapping_pars_fragment.includes("gradeDisplay")) {
-  if (!oc.tonemapping_pars_fragment.includes(UT))
-    throw new Error("grade.js: three no longer writes NeutralToneMapping as expected");
-  ((oc.tonemapping_pars_fragment =
-    oc.tonemapping_pars_fragment.replace(UT, `${AX}vec3 paintedNeutral( vec3 color ) {`) +
-    `
-vec3 NeutralToneMapping( vec3 color ) {
-	vec3 c = max( paintedNeutral( color ), 0.0 );
-	return pow( gradeDisplay( pow( c, vec3( 1.0 / 2.2 ) ) ), vec3( 2.2 ) );
-}
-`),
-    (oc.fog_pars_vertex += `
-#ifdef USE_FOG
-	varying vec3 vFogWay;
-#endif`),
-    (oc.fog_vertex += `
-#ifdef USE_FOG
-	vFogWay = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz;
-#endif`),
-    (oc.fog_pars_fragment += `
-#ifdef USE_FOG
-	varying vec3 vFogWay;
-	uniform vec3 fogSunWay;
-	uniform vec4 fogSunGlow;
-#endif`));
-  const e = "gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );";
-  if (!oc.fog_fragment.includes(e)) throw new Error("grade.js: three no longer mixes its fog as expected");
-  oc.fog_fragment = oc.fog_fragment.replace(
-    e,
-    `vec3 fogTint = fogColor;
-	float fogToSun = max( dot( normalize( vFogWay + vec3( 0.0, 1e-5, 0.0 ) ), fogSunWay ), 0.0 );
-	fogTint = mix( fogTint, fogSunGlow.rgb, fogToSun * fogToSun * fogToSun * fogSunGlow.a );
-	#ifdef TONE_MAPPING
-		fogTint = gradeDisplay( fogTint );
-	#endif
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogTint, fogFactor );`,
-  );
-}
-const d3 = new Float32Array(3),
-  Mw = new Float32Array(4);
-var AL;
-for (const e of Object.values(WF))
-  wp() ||
-    !((AL = e.uniforms) != null && AL.fogColor) ||
-    ((e.uniforms.fogSunWay = { value: d3 }), (e.uniforms.fogSunGlow = { value: Mw }));
-const s5 = new uo();
-function SX(e, t, o) {
-  ((d3[0] = e.x),
-    (d3[1] = e.y),
-    (d3[2] = e.z),
-    t.getRGB(s5, Vp),
-    (Mw[0] = s5.r),
-    (Mw[1] = s5.g),
-    (Mw[2] = s5.b),
-    (Mw[3] = o));
-}
-const Am = [
-    {
-      alt: -14,
-      zenith: 132106,
-      mid: 461848,
-      horizon: 1054758,
-      below: 395279,
-      glow: 1054758,
-      wash: 0,
-      haze: 791580,
-      hemiSky: 8688806,
-      hemiGround: 1053208,
-      hemi: 0.08,
-      key: 7636118,
-      keyPower: 0.74,
-      cloudLit: 2765896,
-      cloudTop: 1054244,
-      cloudShade: 461330,
-      veil: 3422790,
-    },
-    {
-      alt: -8,
-      zenith: 792116,
-      mid: 1582143,
-      horizon: 3422806,
-      below: 1447976,
-      glow: 6966366,
-      wash: 0.28,
-      haze: 1975862,
-      hemiSky: 7240336,
-      hemiGround: 2368044,
-      hemi: 0.32,
-      key: 11846360,
-      keyPower: 0,
-      cloudLit: 4344424,
-      cloudTop: 2502216,
-      cloudShade: 1185832,
-      veil: 4607068,
-    },
-    {
-      alt: -4,
-      zenith: 2373742,
-      mid: 5921938,
-      horizon: 12877688,
-      below: 6048860,
-      glow: 15757372,
-      wash: 0.65,
-      haze: 8089482,
-      hemiSky: 8423612,
-      hemiGround: 5523034,
-      hemi: 0.86,
-      key: 16748370,
-      keyPower: 0,
-      cloudLit: 12614272,
-      cloudTop: 8022678,
-      cloudShade: 3949168,
-      veil: 9210024,
-    },
-    {
-      alt: 0,
-      zenith: 3890070,
-      mid: 10326710,
-      horizon: 16033132,
-      below: 11108446,
-      glow: 16741430,
-      wash: 0.9,
-      haze: 13149331,
-      hemiSky: 12168400,
-      hemiGround: 9070160,
-      hemi: 0.98,
-      key: 16748370,
-      keyPower: 1.5,
-      cloudLit: 16751720,
-      cloudTop: 14258848,
-      cloudShade: 7696542,
-      veil: 14727336,
-    },
-    {
-      alt: 6,
-      zenith: 4749492,
-      mid: 10466511,
-      horizon: 16241306,
-      below: 14201992,
-      glow: 16754253,
-      wash: 0.8,
-      haze: 14075052,
-      hemiSky: 13947878,
-      hemiGround: 10846808,
-      hemi: 1.24,
-      key: 16760440,
-      keyPower: 3,
-      cloudLit: 16766106,
-      cloudTop: 15781304,
-      cloudShade: 11577028,
-      veil: 16771280,
-    },
-    {
-      alt: 20,
-      zenith: 5145538,
-      mid: 9682140,
-      horizon: 15851709,
-      below: 14468252,
-      glow: 16764810,
-      wash: 0.6,
-      haze: 12899036,
-      hemiSky: 13624310,
-      hemiGround: 11111520,
-      hemi: 1.4,
-      key: 16769194,
-      keyPower: 3.35,
-      cloudLit: 16774108,
-      cloudTop: 15984342,
-      cloudShade: 13486300,
-      veil: 16777215,
-    },
-  ],
-  PX = { 0: { hemi: 1.1, keyPower: 1.5 }, 6: { hemi: 1.35, keyPower: 2.7 }, 20: { hemi: 1.55, keyPower: 3 } };
-if (wp()) for (const e of Am) Object.assign(e, PX[e.alt] ?? {});
-const Gz = [
-    "zenith",
-    "mid",
-    "horizon",
-    "below",
-    "glow",
-    "haze",
-    "hemiSky",
-    "hemiGround",
-    "key",
-    "cloudLit",
-    "cloudTop",
-    "cloudShade",
-    "veil",
-  ],
-  LX = ["wash", "hemi", "keyPower"];
-for (const e of Am) for (const t of Gz) e[t] = new uo(e[t]);
-function KT(e, t) {
-  let o = 0;
-  for (; o < Am.length - 2 && e > Am[o + 1].alt;) o++;
-  const n = Am[o],
-    s = Am[o + 1],
-    a = Math.min(1, Math.max(0, (e - n.alt) / (s.alt - n.alt)));
-  for (const r of Gz) t[r].lerpColors(n[r], s[r], a);
-  for (const r of LX) t[r] = n[r] + (s[r] - n[r]) * a;
-  return t;
-}
-const Xm = 400,
-  ER = { blending: Ii, transparent: !1, depthTest: !1, depthWrite: !1, fog: !1 };
-function IR(e) {
-  return ((e.renderOrder = -9), (e.frustumCulled = !1), e);
-}
-function a5(e, t) {
-  const o = IR(new LL(new RL({ map: e, ...ER })));
-  return (o.scale.set(t, t, 1), o);
-}
-function RX() {
-  const e = new Ho(Xm, 48, 28),
-    t = e.attributes.position,
-    o = new Float32Array(t.count * 3),
-    n = new it();
-  for (let i = 0; i < t.count; i++) (n.fromBufferAttribute(t, i).normalize(), o.set([n.x, n.y, n.z], i * 3));
-  const s = new Float32Array(t.count * 3);
-  e.setAttribute("color", new mn(s, 3));
-  const a = new pn(e, new Yn({ vertexColors: !0, side: qF, fog: !1, depthWrite: !1, depthTest: !1 }));
-  ((a.renderOrder = -10), (a.frustumCulled = !1));
-  const r = new uo();
-  function c(i, l) {
-    for (let d = 0; d < t.count; d++) {
-      const u = o[d * 3],
-        m = o[d * 3 + 1],
-        f = o[d * 3 + 2];
-      m >= 0
-        ? r
-            .copy(i.horizon)
-            .lerp(i.mid, co(m, 0, 0.3))
-            .lerp(i.zenith, co(m, 0.22, 0.95))
-        : r.copy(i.horizon).lerp(i.below, Math.min(1, -m * 4));
-      const h = Math.max(0, u * l.x + m * l.y + f * l.z);
-      (r.lerp(i.glow, h * h * h * i.wash * (1 - Math.max(0, m) * 0.45)),
-        (s[d * 3] = r.r),
-        (s[d * 3 + 1] = r.g),
-        (s[d * 3 + 2] = r.b));
-    }
-    e.attributes.color.needsUpdate = !0;
-  }
-  return { mesh: a, paint: c };
-}
-function OX() {
-  const e = Jo(1250),
-    t = 700,
-    o = new Float32Array(t * 3),
-    n = new Float32Array(t * 3),
-    s = new uo();
-  for (let c = 0; c < t; c++) {
-    const i = e() * 2 - 1,
-      l = e() * Math.PI * 2,
-      d = Math.sqrt(1 - i * i);
-    o.set([Math.cos(l) * d * Xm * 0.9, i * Xm * 0.9, Math.sin(l) * d * Xm * 0.9], c * 3);
-    const u = 0.22 + 0.78 * Math.pow(e(), 3);
-    (s.setRGB(1, 0.9 + e() * 0.1, 0.78 + e() * 0.22).multiplyScalar(u), n.set([s.r, s.g, s.b], c * 3));
-  }
-  const a = new gn();
-  (a.setAttribute("position", new mn(o, 3)), a.setAttribute("color", new mn(n, 3)));
-  const r = IR(new $u(a, new pg({ size: 2, sizeAttenuation: !1, vertexColors: !0, ...ER })));
-  return ((r.name = "stars"), (r.visible = !1), r);
-}
-const QT = "#eef0f6",
-  JT = "#080a10";
-function e9(e) {
-  const o = document.createElement("canvas");
-  o.width = o.height = 128;
-  const n = o.getContext("2d");
-  ((n.fillStyle = "#000"), n.fillRect(0, 0, 128, 128));
-  const s = 128 / 2 - 6;
-  (n.translate(128 / 2, 128 / 2),
-    n.beginPath(),
-    n.arc(0, 0, s, 0, Math.PI * 2),
-    n.clip(),
-    (n.fillStyle = JT),
-    n.fillRect(-s, -s, s * 2, s * 2));
-  const a = e < 0.5;
-  ((n.fillStyle = QT), n.beginPath(), n.arc(0, 0, s, -Math.PI / 2, Math.PI / 2, !a), n.fill());
-  const r = Math.cos(e * Math.PI * 2);
-  ((n.fillStyle = r > 0 ? JT : QT),
-    n.beginPath(),
-    n.ellipse(0, 0, s * Math.abs(r), s, 0, 0, Math.PI * 2),
-    n.fill(),
-    (n.globalCompositeOperation = "multiply"),
-    (n.fillStyle = "#c3c8d6"));
-  for (const [i, l, d] of [
-    [-0.3, -0.32, 0.26],
-    [0.2, -0.12, 0.2],
-    [-0.12, 0.28, 0.3],
-    [0.42, 0.34, 0.14],
-    [0.36, -0.5, 0.12],
-  ])
-    (n.beginPath(), n.arc(i * s, l * s, d * s, 0, Math.PI * 2), n.fill());
-  const c = new w4(o);
-  return ((c.colorSpace = Vp), c);
-}
-function DX() {
-  const e = Jo(4242),
-    t = oa();
-  for (let l = 0; l < 17; l++) {
-    const d = e() * Math.PI * 2,
-      u = 180 + e() * 150,
-      m = 58 + e() * 62,
-      f = Math.cos(d) * u,
-      h = Math.sin(d) * u,
-      w = e() * Math.PI,
-      x = 26 + e() * 36,
-      v = 4 + Math.floor(e() * 4);
-    for (let M = 0; M < v; M++) {
-      const y = M / (v - 1) - 0.5,
-        g = (9 + e() * 7) * (1 - Math.abs(y) * 0.95),
-        k = Cn(new fs(g, 1));
-      Fc(k, g * 0.13, l * 16 + M);
-      const E = k.attributes.position;
-      for (let S = 0; S < E.count; S++) E.getY(S) < -g * 0.3 && E.setY(S, -g * 0.3);
-      t.add(k, {
-        x: f + Math.cos(w) * y * x + (e() - 0.5) * 4,
-        y: m + g * 0.35 + (e() - 0.5) * 3,
-        z: h + Math.sin(w) * y * x + (e() - 0.5) * 4,
-        ry: e() * Math.PI * 2,
-        s: 1,
-        sy: 0.62,
-      });
-    }
-  }
-  const o = t.build(new Yn({ vertexColors: !0, fog: !1 }), { cast: !1, receive: !1 });
-  o.name = "clouds";
-  const n = o.geometry.attributes.normal.array,
-    s = new Float32Array(n.length);
-  o.geometry.setAttribute("color", new mn(s, 3));
-  const a = new uo(),
-    r = new it(),
-    c = new it(0, 1, 0);
-  function i(l, d) {
-    r.copy(d).applyAxisAngle(c, -o.rotation.y);
-    for (let u = 0; u < n.length; u += 9) {
-      const m = n[u + 1],
-        f = n[u] * r.x + m * r.y + n[u + 2] * r.z;
-      a.copy(l.cloudShade)
-        .lerp(l.cloudTop, co(m, -0.5, 0.6))
-        .lerp(l.cloudLit, co(f, 0.1, 0.9));
-      for (let h = 0; h < 9; h += 3) ((s[u + h] = a.r), (s[u + h + 1] = a.g), (s[u + h + 2] = a.b));
-    }
-    o.geometry.attributes.color.needsUpdate = !0;
-  }
-  return { mesh: o, relight: i };
-}
-const jX = 53,
-  t9 = 18,
-  CX = _4(-0.25, -0.5, 0.83),
-  NX = 0.9;
-function o9(e, t, o) {
-  const n = Math.sin((t * Math.PI) / 180);
-  if ((o.copy(e), o.y >= n)) return o;
-  const s = Math.hypot(o.x, o.z) || 1,
-    a = Math.cos((t * Math.PI) / 180) / s;
-  return o.set(o.x * a, n, o.z * a);
-}
-function HX(e, t = () => new Date(), { turn: o = 0, cloudLayer: n = null } = {}) {
-  const s = new os().setFromAxisAngle(new it(0, 1, 0), o),
-    a = new Ne(),
-    r = RX(),
-    c = OX();
-  a.add(r.mesh, c);
-  const i = a5(jc(), 300),
-    l = a5(
-      yR([
-        [0, "rgba(255,250,232,1)"],
-        [0.42, "rgba(255,244,214,1)"],
-        [0.5, "rgba(255,226,170,0.55)"],
-        [0.75, "rgba(255,205,130,0.12)"],
-        [1, "rgba(255,200,120,0)"],
-      ]),
-      64,
-    );
-  a.add(i, l);
-  const d = a5(jc(), 170);
-  d.material.color.set(9414368);
-  let u = cb(t(), G.sky.latitude, G.sky.sunrise, G.sky.sunset).phase;
-  const m = a5(e9(u), 30);
-  a.add(d, m);
-  const f = n ? n() : DX();
-  (e.add(a), (n ? a : e).add(f.mesh), (e.fog = new FF(12899036, 45, 560)));
-  const h = new OL(13624310, 11111520, 1.55);
-  e.add(h);
-  const w = new R8(16769194, 3);
-  ((w.castShadow = !0), w.shadow.mapSize.set(2048, 2048));
-  const x = 40;
-  ((w.shadow.camera.left = -x),
-    (w.shadow.camera.right = x),
-    (w.shadow.camera.top = x),
-    (w.shadow.camera.bottom = -x),
-    (w.shadow.camera.near = 1),
-    (w.shadow.camera.far = 150),
-    (w.shadow.bias = -5e-4),
-    (w.shadow.normalBias = 0.035),
-    e.add(w),
-    e.add(w.target));
-  const v = (x * 2) / w.shadow.mapSize.x,
-    M = new it(),
-    y = new it(),
-    g = new it(),
-    k = new it(),
-    E = new it(),
-    S = new it(0, 1, 0);
-  function N(D) {
-    (M.copy(D), y.copy(D).negate(), g.crossVectors(y, S).normalize(), k.crossVectors(g, y).normalize());
-  }
-  function R(D) {
-    const P = Math.round(D.dot(g) / v) * v,
-      Q = Math.round(D.dot(k) / v) * v;
-    (E.copy(g).multiplyScalar(P).addScaledVector(k, Q).addScaledVector(y, D.dot(y)),
-      w.target.position.copy(E),
-      w.position.copy(E).addScaledVector(M, jX));
-  }
-  const L = xX(G.sky.latitude).applyQuaternion(s),
-    O = CX.clone().applyQuaternion(s),
-    F = KT(0, Object.fromEntries(Gz.map((D) => [D, new uo()]))),
-    C = new it(),
-    I = { way: new it(0, 1, 0), strength: 0 },
-    b = {};
-  let _ = null,
-    j = 0;
-  const T = { update: Y, setClock: oe, refresh: te, state: b, onLook: null };
-  function te() {
-    var ie;
-    j = 0;
-    const D = cb(_ ?? t(), G.sky.latitude, G.sky.sunrise, G.sky.sunset);
-    (o && (D.sun.applyQuaternion(s), D.moon.applyQuaternion(s)), KT(D.sunAlt, F));
-    const P = 1 - co(D.sunAlt, -14, -4),
-      Q = D.moonLit * co(D.moonAlt, 0, 15);
-    r.paint(F, D.sun);
-    const A = co(D.sunAlt, -3, 0),
-      B = 1 - co(D.sunAlt, 0, 20);
-    ((l.visible = i.visible = A > 0),
-      l.position.copy(D.sun).multiplyScalar(Xm * 0.94),
-      i.position.copy(l.position),
-      l.material.color.setRGB(1, 1, 1).lerp(F.key, B * 0.6),
-      (l.material.opacity = A),
-      i.material.color.copy(F.glow),
-      (i.material.opacity = 0.5 * A),
-      i.scale.setScalar(300 + 140 * B));
-    const V = co(D.moonAlt, -4, 0) * co(D.moonLit, 0.02, 0.08);
-    ((m.visible = d.visible = V > 0),
-      Math.abs(D.phase - u) > 0.01 && (m.material.map.dispose(), (m.material.map = e9(D.phase)), (u = D.phase)),
-      m.position.copy(D.moon).multiplyScalar(Xm * 0.92),
-      d.position.copy(m.position),
-      (m.material.opacity = V * (0.22 + 0.78 * P)),
-      (m.material.rotation = D.phase < 0.5 ? -0.45 : 0.45),
-      (d.material.opacity = 0.3 * V * P * D.moonLit));
-    const W = co(-D.sunAlt, 3, 11);
-    ((c.visible = W > 0), (c.material.opacity = W), c.quaternion.setFromAxisAngle(L, -D.turn));
-    const Z = D.sunAlt < -6;
-    (Z
-      ? o9(D.moon, t9, C)
-          .lerp(O, 1 - co(D.moonAlt, 0, 15))
-          .normalize()
-      : o9(D.sun, t9, C),
-      N(C),
-      w.color.copy(F.key),
-      (w.intensity = F.keyPower * (Z ? 0.6 + 0.4 * Q : 1)),
-      h.color.copy(F.hemiSky),
-      h.groundColor.copy(F.hemiGround),
-      (h.intensity = F.hemi * (1 + 0.12 * P * Q) * (n ? 1 + 0.23 * A : 1)),
-      e.fog.color.copy(F.haze),
-      I.way.copy(D.sun),
-      (I.strength = F.wash * NX),
-      f.relight(F, Z ? C : D.sun),
-      Aa.veil.copy(F.veil),
-      (Aa.sunAlt = D.sunAlt),
-      (Aa.night = P),
-      Object.assign(b, D, {
-        night: P,
-        moonlit: Z,
-        moonShine: Q,
-        starShow: W,
-        keyPower: w.intensity,
-        hemiPower: h.intensity,
-        beamUp: C.y,
-      }),
-      (ie = T.onLook) == null || ie.call(T, F, b));
-  }
-  function oe(D) {
-    ((_ = D), te());
-  }
-  function Y(D, P, Q) {
-    ((j += D),
-      j >= G.sky.refresh && te(),
-      (f.mesh.rotation.y += D * 0.0035),
-      a.position.copy(Q.position),
-      R(P),
-      SX(I.way, F.glow, I.strength));
-  }
-  return (te(), T);
 }
 const AR = { value: 0 },
   YX = `
@@ -20813,8 +20231,7 @@ const ia = (e) => Math.round(e * $h * 1e3) / 1e3,
   C6 = 0.35,
   gee = 0.9,
   xee = 1.4,
-  UE = new xa({ vertexColors: !0, flatShading: !0 }),
-  KE = 1511436,
+  UE = horseMaterial(),
   QE = 3813418,
   JE = 10127978,
   od = 15328211,
@@ -20856,7 +20273,7 @@ const ia = (e) => Math.round(e * $h * 1e3) / 1e3,
     [[1.47, 1.37], [1.3, 1.32], 0.077, 0.9, 0.9],
     [[1.41, 1.415], [1.3, 1.385], 0.063, 1, 0.8],
   ];
-function Or(e, t, o, { top: n = 1, bot: s = 1, n: a = 5, from: r = 0, to: c = Math.PI, grow: i = 1 } = {}) {
+function Or(e, t, o, { top: n = 1, bot: s = 1, n: a = 8, from: r = 0, to: c = Math.PI, grow: i = 1 } = {}) {
   const l = [],
     d = (e[0] + t[0]) / 2,
     u = (e[1] + t[1]) / 2;
@@ -21002,8 +20419,6 @@ function g_({
     R = N ? N6(e, t, 0.78) : z(e, 0.9),
     L = N ? N6(e, t, 0.35) : z(e, 0.95),
     O = N6(e, H6(e) > 150 ? 6971994 : 2893346, 0.55),
-    F = z(e, 0.93),
-    C = z(e, 0.9),
     I = [0, 1, 2, 3].map((se) => i() < (se < 2 ? 0.16 : 0.3)),
     b = I.map((se) => se && i() < 0.35),
     _ = ["none", "none", "star", "star", "blaze", "strip"][Math.floor(i() * 6)],
@@ -21011,56 +20426,7 @@ function g_({
     T = u(d, [0, 1.12, 0]),
     te = Iw.map(([se, xe, Me, De, rt, J]) => Or([xe, se], [Me, se], De, { top: rt, bot: J }));
   v(T, te, (se) => (se === 0 ? z(e, 1.04) : se >= 3 && se <= 6 ? e : se % 2 ? z(e, 0.97) : e));
-  for (const se of [0.2, -0.2]) {
-    const xe = lh(se);
-    f(
-      T,
-      [
-        ...Or(xe.T, xe.B, xe.halfW, { top: xe.top, bot: xe.bot, from: 2.3, to: Math.PI, n: 3, grow: 1.01 }),
-        ...(() => {
-          const Me = lh(se + 0.24);
-          return Or(Me.T, Me.B, Me.halfW, { top: Me.top, bot: Me.bot, from: 2.3, to: Math.PI, n: 3, grow: 1.01 });
-        })(),
-      ],
-      F,
-      !1,
-    );
-  }
-  for (const se of [-1, 1])
-    (f(
-      T,
-      [
-        [se * 0.1, 1.52, 0.56],
-        [se * 0.2, 1.42, 0.44],
-        [se * 0.225, 1.22, 0.46],
-        [se * 0.2, 1.14, 0.84],
-        [se * 0.205, 1, 0.78],
-        [se * 0.2, 0.84, 0.56],
-        [se * 0.18, 0.86, 0.74],
-        [se * 0.22, 1.02, 0.52],
-        [se * 0.13, 1.2, 0.9],
-        [se * 0.06, 1, 0.7],
-        [se * 0.06, 1.4, 0.5],
-      ],
-      z(e, 1.03),
-    ),
-      f(
-        T,
-        [
-          [se * 0.245, 1.4, -0.56],
-          [se * 0.235, 1.33, -0.8],
-          [se * 0.175, 1.19, -0.98],
-          [se * 0.15, 0.96, -0.96],
-          [se * 0.165, 0.85, -0.84],
-          [se * 0.21, 0.88, -0.54],
-          [se * 0.255, 1.14, -0.48],
-          [se * 0.26, 1.2, -0.7],
-          [se * 0.06, 1, -0.86],
-          [se * 0.07, 0.95, -0.6],
-          [se * 0.06, 1.34, -0.72],
-        ],
-        z(e, 1.02),
-      ));
+  horseMuscles(T, m, e);
   const oe = [],
     Y = (se, xe, Me, De, rt, J, K) =>
       xe < 0.56 ? Oi(se, xe, Me, De * 1.14, rt * 1.1, J, K) : Oi(se, xe, Me, De, rt, J, K),
@@ -21123,18 +20489,6 @@ function g_({
     { top: 1.5, bot: 1.2 },
   );
   v(A, [V, B[3], B[4], B[5]], (se) => [z(e, 0.99), z(e, 0.99), e][se]);
-  for (const se of [-1, 1])
-    f(
-      Q,
-      [
-        [se * 0.1, 1.2, 0.86],
-        [se * 0.106, 1.24, 0.82],
-        [se * 0.084, 1.45, 0.99],
-        [se * 0.08, 1.48, 0.96],
-      ],
-      C,
-      !1,
-    );
   const W = $1.map(([se]) => se),
     Z = (se) => {
       const xe = se * (W.length - 1),
@@ -21142,22 +20496,22 @@ function g_({
         De = xe - Me;
       return [W[Me][0] + (W[Me + 1][0] - W[Me][0]) * De, W[Me][1] + (W[Me + 1][1] - W[Me][1]) * De];
     },
-    ie = 9;
+    ie = 17;
   for (let se = 0; se < ie; se++) {
     const xe = 0.12 + (se / ie) * 0.86,
       Me = 0.12 + ((se + 1) / ie) * 0.86 + 0.02,
       [De, rt] = Z(xe),
       [J, K] = Z(Me),
       $e = 0.17 + i() * 0.08 - xe * 0.04,
-      nt = 0.035,
+      nt = 0.022 + i() * 0.017,
       at = [
         [0.02, De + nt, rt],
         [0.02, J + nt, K],
         [-0.035, De + nt * 0.6, rt],
         [-0.035, J + nt * 0.6, K],
-        [-0.1, De - $e * 0.55, rt + 0.02],
-        [-0.1, J - $e * 0.55, K + 0.02],
-        [-0.085, De - $e, rt + 0.05 + i() * 0.03],
+        [-0.118, De - $e * 0.55, rt + 0.02],
+        [-0.118, J - $e * 0.55, K + 0.02],
+        [-0.158 + 0.046 * xe, De - $e, rt + i() * 0.024],
         [-0.03, De - 0.02, rt + 0.01],
         [-0.03, J - 0.02, K + 0.01],
       ];
@@ -21167,45 +20521,9 @@ function g_({
     Ie = Rr.map(([se, xe, Me, De, rt]) => Or(se, xe, Me, { top: De, bot: rt }));
   (v(pe, Ie, (se) => (se < 3 ? (se === 1 ? z(e, 1.03) : e) : O)),
     f(pe, [...Or(...$1[4].slice(0, 2), $1[4][2] - 0.008, { top: 1.5, bot: 1.2 }), ...Ie[0]], e));
-  for (const se of [-1, 1]) {
-    const xe = [];
-    for (let Me = 0; Me < 8; Me++) {
-      const De = (Me / 8) * cf;
-      for (const rt of [0.07, 0.112])
-        xe.push([
-          se * rt,
-          1.565 + Math.sin(De) * 0.08 * (rt > 0.1 ? 0.8 : 1),
-          1.11 + Math.cos(De) * 0.075 * (rt > 0.1 ? 0.8 : 1),
-        ]);
-    }
-    (f(pe, xe, z(e, 0.97)),
-      drawEye ? drawEye(pe, se, u, m) : E(pe, [se * 0.103, 1.722, 1.13], [se * 0.097, 1.716, 1.166], 0.032, 0.014, KE, [se, 0.15, 0.3]),
-      E(pe, [se * 0.1, 1.748, 1.122], [se * 0.093, 1.744, 1.17], 0.016, 0.016, z(e, 0.86), [se, 0.6, 0.3]),
-      E(pe, [se * 0.036, 1.375, 1.404], [se * 0.046, 1.345, 1.398], 0.024, 0.01, KE, [se * 0.45, 0.2, 1]),
-      E(pe, [se * 0.046, 1.314, 1.39], [se * 0.054, 1.33, 1.32], 0.01, 0.008, z(O, 0.6), [se, -0.2, 0]));
-  }
-  if (_ !== "none") {
-    const se = Rr.map(([Me]) => Me),
-      xe = (Me) => {
-        const De = Me * (se.length - 1),
-          rt = Math.min(se.length - 2, Math.floor(De)),
-          J = De - rt;
-        return [
-          0,
-          se[rt][0] + (se[rt + 1][0] - se[rt][0]) * J + 0.004,
-          se[rt][1] + (se[rt + 1][1] - se[rt][1]) * J + 0.004,
-        ];
-      };
-    if (_ === "star")
-      (E(pe, xe(0.28), xe(0.4), 0.05, 0.008, od, [0, 0.62, 0.78], !1, 0),
-        E(pe, xe(0.31), xe(0.37), 0.075, 0.008, od, [0, 0.62, 0.78], !1, 0));
-    else {
-      const Me = _ === "blaze" ? 0.075 : 0.04,
-        De = _ === "blaze" ? [0.26, 0.42, 0.6, 0.78, 0.9] : [0.3, 0.45, 0.6, 0.72];
-      for (let rt = 0; rt < De.length - 1; rt++)
-        E(pe, xe(De[rt]), xe(De[rt + 1]), Me * (1 - rt * 0.1), 0.008, od, [0, 0.62, 0.78], !1, 0.01);
-    }
-  }
+  const animateFace = horseFace(pe, u, m, e, O, _, drawEye);
+  for (const se of [-1, 1])
+    E(pe, [se * 0.046, 1.314, 1.39], [se * 0.054, 1.33, 1.32], 0.01, 0.008, z(O, 0.6), [se, -0.2, 0]);
   f(
     pe,
     [
@@ -21336,9 +20654,9 @@ function g_({
         S(
           T,
           [
-            [K * 0.2, 1.42, 0.5],
-            [K * 0.2, 1.2, 0.78],
-            [K * 0.1, 1.11, 0.92],
+            [K * 0.198, 1.388, 0.5], [K * 0.23, 1.28, 0.685],
+            [K * 0.221, 1.2, 0.78], [K * 0.18, 1.145, 0.885],
+            [K * 0.115, 1.11, 0.928],
             [0, 1.09, 0.95],
           ],
           0.04,
@@ -21358,8 +20676,8 @@ function g_({
       (S(
         pe,
         [
-          [K * 0.104, 1.6, 1.12],
-          [K * 0.1, 1.82, 1.05],
+          [K * 0.119, 1.6, 1.12],
+          [K * 0.112, 1.82, 1.05],
           [K * 0.04, 1.915, 1.02],
           [0, 1.92, 1.02],
         ],
@@ -21371,7 +20689,7 @@ function g_({
         S(
           pe,
           [
-            [K * 0.104, 1.6, 1.12],
+            [K * 0.119, 1.6, 1.12],
             [K * 0.08, 1.45, 1.27],
             [K * 0.072, 1.345, 1.355],
           ],
@@ -21383,9 +20701,9 @@ function g_({
         S(
           pe,
           [
-            [K * 0.112, 1.8, 1.1],
-            [K * 0.06, 1.835, 1.13],
-            [0, 1.845, 1.14],
+            [K * 0.105, 1.8, 1.063],
+            [K * 0.06, 1.815, 1.101],
+            [0, 1.83, 1.113],
           ],
           0.022,
           0.01,
@@ -21410,23 +20728,14 @@ function g_({
       return Or([$e[1], $e[2]], [nt[1], nt[2]], at, { top: 0.8, bot: 1.1, n: 7, grow: 1.07 });
     };
     f(pe, [...J(0.55), ...J(0.75)], ih);
-    for (const K of [-1, 1])
-      (E(pe, [K * 0.08, 1.335, 1.36], [K * 0.112, 1.44, 1.14], 0.026, 0.01, _1, [K, 0, 0], !0),
-        E(A, [K * 0.112, 1.44, 1.14], [K * 0.125, 1.4, 0.92], 0.026, 0.01, _1, [K, 0, 0], !0),
-        S(
-          Q,
-          [
-            [K * 0.125, 1.4, 0.92],
-            [K * 0.16, 1.38, 0.74],
-            [K * 0.15, 1.5, 0.52],
-            [K * 0.04, 1.6, 0.46],
-          ],
-          0.026,
-          0.01,
-          _1,
-          [K, 0.3, 0],
-          !0,
-        ));
+    for (const side of [-1, 1]) {
+      S(Q, [
+        [side * .08, 1.335, 1.36], [side * .104, 1.315, 1.24], [side * .128, 1.305, 1.13],
+        [side * .145, 1.31, 1.03], [side * .169, 1.335, .92], [side * .184, 1.379, .815],
+        [side * .185, 1.445, .71], [side * .168, 1.52, .6], [side * .119, 1.587, .495],
+        [side * .038, 1.6, .46],
+      ], .021, .009, _1, [side, .3, 0], !0);
+    }
   } else if (n) {
     const se = (xe) => {
       const [Me, De, rt] = [
@@ -21473,6 +20782,7 @@ function g_({
       se.isMesh && se.material.vertexColors && (se.material = UE);
     }));
   const Ot = Tu(d, UE);
+  finishHorse(Ot, [_1, ih, z(_1, .92), z(_1, .8), R5, O5, j, z(j, .7), QE, JE], [Ze, lt, qe], pe);
   (Ot.boundingSphere.set(new it(0, 1, 0.1), 1.9), l.updateMatrixWorld(!0));
   const Tt = Jo(r * 131 + 7),
     He = (se, xe) => se + Tt() * (xe - se),
@@ -21535,6 +20845,7 @@ function g_({
       rt = 1 - De,
       J = Math.sin((ft * cf) / Pt),
       K = 1 + 2 * pt.blow;
+    animateFace(dt, J, pt.blow);
     T.scale.set(1 + 0.012 * J * K, 1 + 0.005 * J * K, 1);
     const [$e, nt] = ae.rest;
     ((T.rotation.z = ($e - nt) * 0.028),
@@ -25261,149 +24572,6 @@ function xte(e) {
   }
   return { light: t, set: a, update: r, reset: c, room: () => n };
 }
-const { clamp: bte, smoothstep: N0 } = GF;
-function vte(e, t, o) {
-  var m;
-  const { uv: n, skinIndex: s } = e.attributes,
-    a = e.attributes.position.clone(),
-    r = e.attributes.normal.clone(),
-    c = new Map();
-  for (let f = 0; f < a.count; f++) {
-    if (t[s.getX(f)] !== "fore0" || n.getY(f) > 0.3) continue;
-    const h = Math.floor(n.getY(f) * 1e3);
-    (c.has(h) || c.set(h, []), c.get(h).push(f));
-  }
-  const i = o(),
-    l = o(),
-    d = o(),
-    u = o();
-  for (let f = 0; f < a.count; f++) {
-    if (t[s.getX(f)] !== "grip" || n.getY(f) > 0.3) continue;
-    const h = 1.12441 - n.getX(f),
-      w = 485e-6 + n.getY(f),
-      x = Math.floor(w * 1e3);
-    let v;
-    for (let O = x - 1; O <= x + 1 && v === void 0; O++)
-      v =
-        (m = c.get(O)) == null
-          ? void 0
-          : m.find((F) => Math.abs(n.getX(F) - h) < 1e-5 && Math.abs(n.getY(F) - w) < 1e-5);
-    if (v === void 0) continue;
-    const M = a.getX(f),
-      y = a.getY(f),
-      g = 1.12 * (1 - N0(M, 0.106, 0.135)) * N0(y, 0.73, 0.74) * N0(a.getZ(f), 0.04, 0.048),
-      k = Math.cos(g),
-      E = Math.sin(g);
-    a.setXY(f, 0.13 + k * (M - 0.13) - E * (y - 0.75), 0.75 + E * (M - 0.13) + k * (y - 0.75));
-    const S = r.getX(f),
-      N = r.getY(f);
-    r.setXY(f, k * S - E * N, E * S + k * N);
-    const R = 1 - N0(y, 0.776, 0.796),
-      L = (O, F, C, I) =>
-        I.setXYZ(O, R * (-C.getX(F) - C.getX(O)), R * (C.getY(F) - C.getY(O)), R * (C.getZ(F) - C.getZ(O)));
-    (L(f, v, a, i), L(v, f, a, l), L(f, v, r, d), L(v, f, r, u));
-  }
-  (e.setAttribute("position", a),
-    e.setAttribute("normal", r),
-    e.morphAttributes.position.push(i, l),
-    (e.morphAttributes.normal = [o(), d, u]));
-}
-function Mte(e, t, o) {
-  if (!["body", "lashes", "eyes"].includes(t)) return;
-  const n = e.attributes.position,
-    s = () => new mn(new Float32Array(n.count * 3), 3),
-    a = s();
-  if (
-    ((e.morphTargetsRelative = !0), (e.morphAttributes.position = [a]), t === "body" && vte(e, o, s), t === "eyes")
-  ) {
-    const r = s(),
-      c = s();
-    for (let i = 0; i < n.count; i++) {
-      const l = n.getX(i),
-        d = n.getY(i) - 1.488,
-        u = n.getZ(i) - 0.088;
-      (r.setXYZ(i, u, 0, Math.sign(l) * 0.0265 - l), c.setXYZ(i, 0, -u, d), a.setZ(i, -0.004));
-    }
-    e.morphAttributes.position.push(r, c);
-    return;
-  }
-  for (let r = 0; r < n.count; r++) {
-    const c = Math.abs(n.getX(r)),
-      i = n.getY(r),
-      l = n.getZ(r);
-    if (c < 0.01 || c > 0.047 || i < 1.475 || i > 1.498 || l < 0.088) continue;
-    const d = (c - 0.028) / 0.016,
-      u = 1.4845 + 0.002 * d * d,
-      m =
-        t === "lashes"
-          ? 1
-          : (1 - N0(Math.abs(d), 0.65, 1.12)) *
-            N0(i, 1.475, 1.482) *
-            (1 - N0(i, 1.491, 1.498)) *
-            N0(l, 0.088, 0.096);
-    a.setXYZ(r, 0, (u - i) * m, 0.0012 * m);
-  }
-}
-function zte(e, t) {
-  const o = Object.fromEntries(e.map((h) => [h.name.slice(5), h])),
-    n = [o.body, o.lashes, o.eyes],
-    s = o.eyes.morphTargetInfluences,
-    a = o.body.morphTargetInfluences;
-  let r = 0,
-    c = 2.9,
-    i = 1.3,
-    l = 0,
-    d = 0,
-    u = 0,
-    m = 0;
-  function f() {
-    var M;
-    const h = o.clothes.material;
-    if (!h.isMeshPhysicalMaterial) return;
-    const w = (M = o.hair) == null ? void 0 : M.material,
-      x = o.leather.material,
-      v = o.body.material;
-    (h.color.setScalar(1 - 0.44 * u),
-      (h.roughness = 0.92 - 0.32 * u),
-      x.color.setScalar(1 - 0.35 * u),
-      (x.roughness = 0.68 - 0.34 * u),
-      (v.roughness = 0.63 - 0.25 * u),
-      w &&
-        ((w.roughness = 0.71 - 0.37 * u),
-        w.color.setRGB(0.8 + 2.4 * m, 0.69 + 5 * m, 0.63 + 8 * m).multiplyScalar(1 - 0.33 * u)),
-      o.brows.material.color.setRGB(1 + m, 1 + 1.6 * m, 1 + 2.2 * m));
-  }
-  return {
-    setLook(h) {
-      ((m = N0(h.age, 38, 76)), f());
-    },
-    update(h, w = {}) {
-      drape(t, o.clothes, h, w);
-      ((r += h),
-        r > c + 0.22 && (c = r + 3.6 + 1.35 * Math.sin(r * 1.37)),
-        r > i &&
-          ((i = r + 1.8 + Math.sin(r * 1.8) * 0.84),
-          (l = Math.sin(r * 2.6) * 0.061),
-          (d = Math.cos(r * 2.3) * 0.032)));
-      const x = r - c,
-        v = Math.max(w.lie01 ?? 0, N0(x, 0, 0.075) * (1 - N0(x, 0.09, 0.215)));
-      for (const N of n) N.morphTargetInfluences[0] = v;
-      const M = 1 - Math.exp(-28 * h),
-        y = bte((w.turnRate ?? 0) * 0.058 + (w.attend ? 0 : l) + 0.011 * Math.sin(r * 13.8), -0.18, 0.18);
-      ((s[1] += ((1 - v) * y - s[1]) * M), (s[2] += ((1 - v) * (d + 0.09 * (w.desk01 ?? 0)) - s[2]) * M));
-      const g = w.ropeSwing || w.riding || w.haul || t.tools.hoe.visible,
-        k =
-          g ||
-          w.implement ||
-          t.tools.sickle.visible ||
-          (t.slot.visible && t.weapon.visible && t.weapon.parent === t.slot),
-        E = 0.24 + (w.mode === "normal" ? 0.45 * N0(w.vel.lengthSq(), 1, 25) : 0);
-      ((a[1] += ((k ? 0 : 1 - E) - a[1]) * M), (a[2] += ((g ? 1 : E) - a[2]) * M));
-      const S = w.swimming && !w.hoist ? 1 : 0;
-      (u || S) && ((u += (S - u) * (1 - Math.exp(-(S ? 1.9 : 0.08) * h))), u < 0.001 && (u = 0), f());
-    },
-  };
-}
 const _te = (typeof import.meta < "u" && "./") || "./",
   yI = (e) => `${_te}hero/${e}`;
 function _M(e) {
@@ -25672,9 +24840,7 @@ async function aD(e) {
       g.setAttribute("skinWeight", new mn(h(y.skinWeight), 4)),
       g.setIndex(new mn(y.big ? x(y.index) : w(y.index), 1)),
       y.color && g.setAttribute("color", new mn(h(y.color), 3)),
-      Mte(g, y.name, t.joints));
-    if (y.name === "body") complexion(g);
-    tailor(g, y.name);
+      fitHeroPart(g, y.name, t.joints));
     if (y.hoodStart != null) fitHood(g, y.hoodStart);
     const k = s[y.material],
       E = new NL(g, k);
@@ -25688,7 +24854,7 @@ async function aD(e) {
       E.bind(f, u),
       v.push(E));
   }
-  const M = zte(v, e);
+  const M = heroMotion(v, e);
   return (
     e.look && M.setLook(e.look),
     $te(e),
@@ -27930,7 +27096,7 @@ const G6 = [
   ev = new it(0.45, -0.6, -1).normalize(),
   noe = 0.4,
   Dr = () => ({ x: 0, y: 0, z: 0, pitch: 0 });
-import { campusMotion, complexion } from "./campusMotion.js";
+import { campusMotion } from "./campusMotion.js";
 function soe(e) {
   const t = {
       drop: 0,
@@ -75374,7 +74540,6 @@ function Spe(e) {
   ((hm = e > 1 / 45 ? hm + e : Math.max(0, hm - e * 2)),
     hm > 2 && s3 > 1 && ((s3 = Math.max(1, s3 - 0.25)), Qr.setPixelRatio(s3), (hm = 0)));
 }
-import { renderLandscape } from "./campusLight.js";
 function jF() {
   (L8++,
     (L8 === 12 || L8 === 90) &&
@@ -75394,8 +74559,11 @@ function jF() {
     zt || Si.frame(Jr),
     // Keep input and the simulation running without redrawing the mountain
     // behind an open library computer or book.
+    // The opaque travel screen covers the valley while the mountain
+    // loads. Keep stepping the clock, but skip drawing the hidden world.
+    !(destination === "campus" && Sa && !zt) &&
     !(to?.workbenchOpen() || to?.librarySheetOpen()) &&
-    !(Hp === "character" && Mie()) && (!wp() && (!zt || zt.id === "campus")
+    !(Hp === "character" && Mie()) && (!wp()
       ? renderLandscape(Qr, zt ? zt.scene : Gc, Jr, U.pos)
       : Qr.render(zt ? zt.scene : Gc, Jr)),
     requestAnimationFrame(jF));

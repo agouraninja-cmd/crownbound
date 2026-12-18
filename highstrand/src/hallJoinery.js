@@ -24,7 +24,7 @@ const bronze = 0x735134,
 const timberMaterial = new Lambert({ vertexColors: true, flatShading: true });
 const panesBySky = new WeakMap();
 
-function windowMaterial(daylight) {
+export function windowMaterial(daylight) {
   if (panesBySky.has(daylight)) return panesBySky.get(daylight);
   const mat = new Phong({
     color: 0x7d9b99,
@@ -37,25 +37,47 @@ function windowMaterial(daylight) {
   });
   mat.forceSinglePass = true;
   mat.userData.own = true;
-  mat.customProgramCacheKey = () => "highstrand-hall-glass-v1";
+  mat.customProgramCacheKey = () => "highstrand-hall-glass-v2";
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.daylight = { value: daylight };
+    const vary = "varying vec2 vGlass;\n";
+    shader.vertexShader = vary + shader.vertexShader.replace(
+      "#include <project_vertex>",
+      `vGlass=vec2(abs(normal.x)>.7 ? position.z : position.x,position.y);
+       #include <project_vertex>`,
+    );
     shader.fragmentShader =
+      vary +
       "uniform vec3 daylight;\n" +
       shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-      // Fresnel glass in the existing day/night lighting. A low horizon
-      // darkens the bottom panes and keeps classroom views legible.
+      // Lead strips join hand-blown diamonds. Filter the strips at the
+      // screen footprint so a far facade never turns into a moire pattern.
+      vec2 q = vGlass*vec2(4.8,3.2);
+      vec2 grid = vec2(q.x+q.y,q.x-q.y);
+      vec2 width = max(vec2(.001), fwidth(grid));
+      vec2 edge = .5-abs(fract(grid)-.5);
+      vec2 strips = 1.-smoothstep(.029-width*.5,.029+width*.5,edge);
+      strips *= min(vec2(1.),.065/width);
+      float closeView = 1.-smoothstep(.22,.78,max(width.x,width.y));
+      float came = max(strips.x,strips.y)*closeView;
+      // Local imperfections bend the reflection, never the view through it.
+      vec2 cell=floor(grid);
+      float seed=fract(sin(dot(cell,vec2(5.14,23.7)))*689.33);
       vec3 eye = normalize(vViewPosition);
       vec3 ray = inverseTransformDirection(reflect(-eye,normal), viewMatrix);
+      ray.y+=closeView*((seed-.5)*.092+.014*sin(19.*q.y+sin(q.x*7.)));
       float fresnel = pow(1. - clamp(dot(normal, eye), 0., 1.), 4.);
       float horizon = smoothstep(-.09,.27,ray.y);
       vec3 reflected = mix(vec3(.056,.089,.067), vec3(.64,.78,.81), horizon);
       reflected = mix(reflected, vec3(.16,.36,.64), smoothstep(.13,.73,ray.y));
+      reflected *= 1.+closeView*(seed-.5)*vec3(.39,.18,-.12);
       float exterior = gl_FrontFacing ? 1. : .26;
       outgoingLight = mix(outgoingLight, daylight*reflected, exterior*(.58 + .35*fresnel));
-      diffuseColor.a = mix(.13,.25+.52*fresnel,exterior);
+      vec3 lead=daylight*mix(vec3(.019,.025,.031),vec3(.092,.088,.079),fresnel);
+      outgoingLight = mix(outgoingLight,lead,came);
+      diffuseColor.a = mix(mix(.13,.25+.52*fresnel,exterior),.98,came);
       #include <opaque_fragment>`,
       );
   };
@@ -322,7 +344,7 @@ export function hallJoinery(parent, seed, daylight) {
     }
   }
 
-  function wall(axis, plane, outward, lo, hi, base, top, openings) {
+  function frame(axis, plane, outward) {
     const front = axis === "x",
       across = front ? X : Z;
     const point = (u, y, p) => (front ? [u, y, plane + p * outward] : [plane + p * outward, y, u]);
@@ -332,6 +354,10 @@ export function hallJoinery(parent, seed, daylight) {
       if ((front ? 1 : -1) === outward) glass.push(...a, ...b, ...c);
       else glass.push(...c, ...b, ...a);
     };
+    return {point, member, project, across};
+  }
+  function wall(axis, plane, outward, lo, hi, base, top, openings) {
+    const {member, across} = frame(axis, plane, outward);
     const boardHeight = top - base - 0.34;
     const center = (lo + hi) / 2;
     const ledge = top - 0.238;
@@ -358,6 +384,10 @@ export function hallJoinery(parent, seed, daylight) {
       member(u, ledge - 0.165, 0.069, width + 0.038, 0.184, 0.091, walnut, Y);
       member(u, ledge - 0.078, 0.08, width + 0.082, 0.053, 0.123, oak, across);
     }
+    windows(axis, plane, outward, openings);
+  }
+  function windows(axis, plane, outward, openings) {
+    const {point, member, project, across} = frame(axis, plane, outward);
     for (const w of openings) {
       if (!w.pane) continue;
       const u = (w.a0 + w.a1) / 2,
@@ -397,7 +427,7 @@ export function hallJoinery(parent, seed, daylight) {
           const r = radius - 0.084,
             R = radius + 0.057;
           const loop = (i) => [arc(i, r, -0.174), arc(i, R, -0.174), arc(i, R, 0.037), arc(i, r, 0.037)];
-          if ((front ? 1 : -1) === outward) ribbon(loop(a), loop(j));
+          if ((axis === "x" ? 1 : -1) === outward) ribbon(loop(a), loop(j));
           else ribbon(loop(j), loop(a));
           project(glassPoint(u, spring), arc(j, radius, -0.15), arc(a, radius, -0.15));
         }
@@ -441,5 +471,20 @@ export function hallJoinery(parent, seed, daylight) {
     }
     vertices.length = colors.length = craft.length = glass.length = 0;
   }
-  return { wall, pillar, stair, galleryRail, finish };
+  // Set the frame into the stone reveal, with its pane at the wall's
+  // centre. The thin collider only covers the glass, never a doorway.
+  function stoneWindows({axis, at, outside, openings}, colliders) {
+    if (!outside) return;
+    windows(axis, at + .15 * outside, outside, openings);
+    for (const w of openings) {
+      if (!w.pane) continue;
+      const x = axis === "x";
+      colliders.push({
+        minX: x ? w.a0 : at - .035, maxX: x ? w.a1 : at + .035,
+        minZ: x ? at - .035 : w.a0, maxZ: x ? at + .035 : w.a1,
+        y0: w.b0, y1: w.b1,
+      });
+    }
+  }
+  return { wall, stoneWindows, pillar, stair, galleryRail, finish };
 }

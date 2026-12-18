@@ -1,5 +1,6 @@
+import { createWater, fountain } from "./water.js";
 import { timberHouse, residence as createFacultyResidence } from "./treehouse.js";
-import { hallJoinery } from "./hallJoinery.js";
+import { hallJoinery, windowMaterial } from "./hallJoinery.js";
 const __vite__mapDeps = (
   i,
   m = __vite__mapDeps,
@@ -55,15 +56,10 @@ import {
   A as W2,
   E as i5,
   aj as yx,
-  ak as J6,
   a5 as p2,
   al as zx,
   am as gf,
   r as lh,
-  an as R6,
-  ao as t8,
-  ap as o8,
-  l as a8,
   af as Jr,
   W as wx,
   aa as px,
@@ -164,9 +160,9 @@ import {
 } from "./catalogue-DxaSIrMR.js";
 import { A as N8, C as B8, d as G8 } from "./boardmodel-CgTGsn14.js";
 import { buildMountainRoad, roadClamp, roadPoint, roadStation } from "./mountainRoad.js";
-import { archStones, towerCourses } from "./masonry.js";
+import { archOpening, archStones, towerCourses } from "./masonry.js";
 import { buildCourses,markCourse } from "./quarry.js";
-import { dressArchitecture,pavement } from "./surfaces.js";
+import { dressArchitecture, pavement, textile } from "./surfaces.js";
 const To = 14468254,
   V0 = 15457469,
   uo = 13019006,
@@ -174,7 +170,6 @@ const To = 14468254,
   x1 = 15062451,
   M2 = 13481614,
   Jc = 12872259,
-  j8 = 11031866,
   H1 = 7516320,
   jc = 6001540,
   hi = 3878953,
@@ -204,8 +199,10 @@ function k2(
     rng: f = Math.random,
     dress: d = V0,
     ring: x = !0,
+    outside = 0,
   },
 ) {
+  const timber = l === 11761487 || l === 12089679;
   const u = [],
     h = (m, b, w, M, k = l, g = 0) => {
       if (b - m < 0.001 || M - w < 0.001) return;
@@ -217,7 +214,6 @@ function k2(
           o === "x"
             ? p(Bo(D, A, Z), k, { x: T, y: (w + M) / 2, z: a })
             : p(Bo(Z, A, D), k, { x: a, y: (w + M) / 2, z: T });
-      const timber = l===11761487 || l===12089679;
       q.userData.course=timber?5:7;
       if(!timber) markCourse(t,o,a,m,b,w,M,Z,k);
       (t.add(q),
@@ -246,25 +242,19 @@ function k2(
           const A = k / 2,
             T = w.b1 - A;
           h(w.a0, w.a1, w.b1, D, at(f, l, 0.03));
-          const Z = 7;
-          for (let q = 0; q < Z; q++) {
-            const J = w.a0 + (k * q) / Z,
-              _ = w.a0 + (k * (q + 1)) / Z,
-              $ = (J + _) / 2 - (w.a0 + A),
-              C = T + Math.sqrt(Math.max(0, A * A - $ * $));
-            w.b1 - C > 0.02 &&
-              t.add(
-                o === "x"
-                  ? p(Bo(_ - J, w.b1 - C, c * 0.98), l, { x: (J + _) / 2, y: (C + w.b1) / 2, z: a })
-                  : p(Bo(c * 0.98, w.b1 - C, _ - J), l, { x: a, y: (C + w.b1) / 2, z: (J + _) / 2 }),
-              );
-          }
+          const reveal = p(archOpening(A, c), l, o === "x"
+            ? { x: w.a0 + A, y: T, z: a }
+            : { x: a, y: T, z: w.a0 + A, ry: Math.PI / 2 });
+          reveal.userData.course = timber ? 5 : 8;
+          t.add(reveal);
           if (x && w.ring !== !1 && A > .24) {
             for (const side of [-1, 1]) {
               const center = w.a0 + A, face = a + side * c / 2;
-              t.add(p(archStones(A), d, o === "x"
-                ? { x:center, y:T, z:face, ry:side<0 ? Math.PI : 0 }
-                : { x:face, y:T, z:center, ry:side*Math.PI/2 }));
+              const trim = p(archStones(A, outside ? T - w.b0 : 0), d, o === "x"
+                ? { x: center, y: T, z: face, ry: side < 0 ? Math.PI : 0 }
+                : { x: face, y: T, z: center, ry: side * Math.PI / 2 });
+              trim.userData.course = 8;
+              t.add(trim);
             }
           }
         } else h(w.a0, w.a1, w.b1, D, at(f, l, 0.03));
@@ -526,21 +516,9 @@ function ha(t, { x: o, y: a, z: e, chain: n = 0.6 }) {
     t.add(p(new h0(0.13, 0.13, 0.3, 6), 16766090, { x: o, y: a + 0, z: e, shadow: !1 })),
     t.add(p(new h0(0.15, 0.11, 0.06, 6), G0, { x: o, y: a - 0.17, z: e })));
 }
-function Jn(t, { x: o, y: a, z: e, r: n = 0.35, bloom: s = 14706586, rng: r = Math.random }) {
-  (t.add(p(new h0(n, n * 0.72, n * 1.2, 8), at(r, Jc, 0.05), { x: o, y: a + n * 0.6, z: e })),
-    t.add(p(new h0(n * 1.06, n * 1.06, 0.08, 8), j8, { x: o, y: a + n * 1.2, z: e })));
-  for (let c = 0; c < 6; c++) {
-    const i = r() * Math.PI * 2,
-      l = r() * n * 0.6;
-    t.add(
-      p(new Qo(n * (0.35 + r() * 0.2), 0), c < 4 ? at(r, 5212732, 0.1) : s, {
-        x: o + Math.sin(i) * l,
-        y: a + n * 1.35 + r() * n * 0.5,
-        z: e + Math.cos(i) * l,
-      }),
-    );
-  }
-  t.add(p(new Qo(n * 0.3, 0), s, { x: o, y: a + n * 1.9, z: e }));
+import { plantPot } from "./planters.js";
+function Jn(t, { x, y, z, r = .35, bloom = 14706586, rng = Math.random }) {
+  plantPot(t, { x, y, z, r, bloom, rng }, p, B);
 }
 const Sn = 1024,
   c3 = "#f1ede2",
@@ -5500,83 +5478,6 @@ const fy = Object.freeze(
     { value: "Module" },
   ),
 );
-function dy() {
-  const t = po(739),
-    o = new yx(
-      Uint8Array.from({ length: 256 * 256 }, () => t() * 256),
-      256,
-      256,
-      J6,
-    );
-  ((o.wrapS = o.wrapT = p2),
-    (o.generateMipmaps = !0),
-    (o.minFilter = zx),
-    (o.magFilter = gf),
-    (o.needsUpdate = !0));
-  const a = {
-      field: { value: o },
-      bright: { value: new Xo() },
-      shade: { value: new Xo() },
-      beam: { value: new Jt() },
-    },
-    e = new lh({
-      side: a8,
-      depthWrite: !1,
-      depthTest: !1,
-      blending: o8,
-      blendSrc: t8,
-      blendDst: R6,
-      uniforms: a,
-      vertexShader: `
-      varying vec3 dir, worldRay;
-      void main() {
-        dir = position;
-        worldRay = mat3(modelMatrix) * position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-      }
-    `,
-      fragmentShader: `
-      varying vec3 dir, worldRay;
-      uniform vec3 bright, shade, beam;
-      uniform sampler2D field;
-      float cloud(vec2 p) {
-        mat2 octave = mat2(1.7,1.22,-1.22,1.7);
-        float n = 0., a = .46;
-        for (int i=0; i<6; i++) {
-          n += a * texture2D(field,p).r;
-          p = octave*p + .271;
-          a *= .56;
-        }
-        return n;
-      }
-      void main() {
-        vec3 ray = normalize(dir);
-        if (ray.y < .025) discard;
-        vec2 p = ray.xz / (ray.y+.07) * .012 + vec2(.37,.61);
-        float n = cloud(p);
-        float coverage = smoothstep(.49,.745,n) * smoothstep(.025,.22,ray.y);
-        float light = max(0.,dot(normalize(worldRay),beam));
-        float rim = 1. - smoothstep(.5,.76,n);
-        vec3 tint = mix(shade,bright,.39+.35*rim+.26*pow(light,5.));
-        gl_FragColor = vec4(tint,.88*coverage);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-    }),
-    n = new qt(new Yt(365, 32, 14, 0, 2 * Math.PI, 0, Math.PI / 2), e);
-  return (
-    (n.name = "clouds"),
-    (n.renderOrder = -8),
-    (n.frustumCulled = !1),
-    {
-      mesh: n,
-      relight(s, r) {
-        (a.shade.value.copy(s.cloudShade), a.bright.value.copy(s.cloudLit), a.beam.value.copy(r).normalize());
-      },
-    }
-  );
-}
 import { lightVegetation, drawHeartLeaf, palmTrunk, palmFrond, vineGeometry, broadBlade, smoothBlades } from "./botany.js";
 const xr = 672,
   w1 = { plain: 0, palm: 1, fern: 2, banana: 3, ear: 4, bamboo: 5, twig: 6, crown: 7, bloom: 8 };
@@ -5838,6 +5739,7 @@ function zy({ floors: t, rng: o = po(2026) }) {
   var J;
   const a = aa,
     e = new P(),
+    glazing = hallJoinery(e, 2026, Gc.veil),
     n = [],
     s = [],
     r = [],
@@ -5849,6 +5751,7 @@ function zy({ floors: t, rng: o = po(2026) }) {
     x = a.z1 - a.t,
     u = (_, $ = !0) => {
       const C = k2(e, { rng: o, ..._ });
+      glazing.stoneWindows(_, n);
       if ((s.push(...C), $))
         for (const U of C)
           n.push({ minX: U.minX, maxX: U.maxX, minZ: U.minZ, maxZ: U.maxZ, y0: U.minY, y1: U.maxY });
@@ -5937,10 +5840,11 @@ function zy({ floors: t, rng: o = po(2026) }) {
       e.add(p(co(0.26, 0.28, C - $), ut, { x: _, y: a.ceil1 - 0.14, z: ($ + C) / 2 }));
   const y = { b0: a.floor0 + 1, b1: a.floor0 + 3.15 },
     m = { b0: a.floor1 + 1, b1: a.floor1 + 3.25 },
-    b = (_, $, C) => ({ a0: _ - $ / 2, a1: _ + $ / 2, b0: C.b0, b1: C.b1, arch: !0 }),
+    b = (_, $, C) => ({ a0: _ - $ / 2, a1: _ + $ / 2, b0: C.b0, b1: C.b1, arch: !0, pane: true }),
     w = [27.5, 31.6, 35.7, 39.8];
   u({
     axis: "x",
+    outside: -1,
     at: a.z0 + a.t / 2,
     from: a.x0,
     to: a.x1,
@@ -5952,6 +5856,7 @@ function zy({ floors: t, rng: o = po(2026) }) {
   const M = { a0: aa.bridge.x0, a1: aa.bridge.x1, b0: a.floor1, b1: a.floor1 + 2.8, arch: !0 };
   u({
     axis: "x",
+    outside: 1,
     at: a.z1 - a.t / 2,
     from: a.x0,
     to: a.x1,
@@ -5963,6 +5868,7 @@ function zy({ floors: t, rng: o = po(2026) }) {
   const k = { a0: a.door.z0, a1: a.door.z1, b0: a.floor0, b1: a.door.top, arch: !0 };
   (u({
     axis: "z",
+    outside: -1,
     at: a.x0 + a.t / 2,
     from: a.z0,
     to: a.z1,
@@ -5979,21 +5885,23 @@ function zy({ floors: t, rng: o = po(2026) }) {
       b(-9, 1.35, m),
       b(7, 1.35, m),
       b(11.2, 1.35, m),
-      { a0: -4.6, a1: -3.4, b0: a.floor1 + 0.6, b1: a.floor1 + 3.3, arch: !0 },
-      { a0: 1.4, a1: 2.6, b0: a.floor1 + 0.6, b1: a.floor1 + 3.3, arch: !0 },
-      { a0: a.door.z0, a1: a.door.z1, b0: a.floor1 + 0.4, b1: a.floor1 + 3.4, arch: !0 },
+      { a0: -4.6, a1: -3.4, b0: a.floor1 + 0.6, b1: a.floor1 + 3.3, arch: !0, pane: true },
+      { a0: 1.4, a1: 2.6, b0: a.floor1 + 0.6, b1: a.floor1 + 3.3, arch: !0, pane: true },
+      { a0: a.door.z0, a1: a.door.z1, b0: a.floor1 + 0.4, b1: a.floor1 + 3.4, arch: !0, pane: true },
     ],
   }),
     u({
       axis: "z",
+      outside: 1,
       at: a.x1 - a.t / 2,
       from: a.z0,
       to: a.z1,
       y0: 0,
       y1: a.roof,
       t: a.t,
-      openings: [{ a0: -1.8, a1: -0.2, b0: a.floor1 + 0.7, b1: a.floor1 + 3.3, arch: !0 }],
+      openings: [{ a0: -1.8, a1: -0.2, b0: a.floor1 + 0.7, b1: a.floor1 + 3.3, arch: !0, pane: true }],
     }));
+  glazing.finish();
   for (const _ of w)
     (s2(e, { axis: "x", at: a.z0 + a.t / 2, a0: _ - 0.68, a1: _ + 0.68, b0: y.b0, side: -1 }),
       s2(e, { axis: "x", at: a.z0 + a.t / 2, a0: _ - 0.68, a1: _ + 0.68, b0: m.b0, side: -1 }),
@@ -7858,16 +7766,16 @@ function _h(t, o, a, e = {}) {
         });
       }
     }
-    (U.add(p(Mt(4.6, 0.02, 5.2), n.cloth.accent, { x: zt(4.2), y: B0 + 0.012, z: St(5), shadow: !1 })),
-      U.add(p(Mt(4.2, 0.025, 4.8), n.cloth.primary, { x: zt(4.2), y: B0 + 0.018, z: St(5), shadow: !1 })));
+    U.add(
+      textile(p(Mt(4.6, 0.02, 5.2), n.cloth.accent, { x: zt(4.2), y: B0 + 0.012, z: St(5), shadow: !1 })),
+      textile(p(Mt(4.2, 0.025, 4.8), n.cloth.primary, { x: zt(4.2), y: B0 + 0.018, z: St(5), shadow: !1 }), "rug"),
+    );
     for (const vt of [3.2, 5.6]) ha(U, { x: zt(vt), y: B0 + 2.95, z: St(5), chain: 0.45 });
-    if (
-      (U.add(
-        p(Mt(0.04, 1.9, 0.8), n.cloth.primary, { x: zt(lo / 2 + 0.05), y: B0 + 2.2, z: St(1.5), shadow: !1 }),
-      ),
-      U.add(p(Mt(0.05, 0.5, 0.5), n.cloth.accent, { x: zt(lo / 2 + 0.06), y: B0 + 2.4, z: St(1.5), shadow: !1 })),
-      e.timber)
-    ) {
+    U.add(
+      textile(p(Mt(0.04, 1.9, 0.8), n.cloth.primary, { x: zt(lo / 2 + 0.05), y: B0 + 2.2, z: St(1.5), shadow: !1 }), "hanging"),
+      textile(p(Mt(0.05, 0.5, 0.5), n.cloth.accent, { x: zt(lo / 2 + 0.06), y: B0 + 2.4, z: St(1.5), shadow: !1 })),
+    );
+    if (e.timber) {
       const vt = zt(mt / 2);
       for (let Pt = 0; Pt < 20; Pt++)
         U.add(
@@ -20917,7 +20825,8 @@ const _0 = (t, o, a) => new K0(t, o, a),
     new Gs().compose(new Jt(t, o, a), new cc().setFromEuler(new i5(e, n, s)), new Jt(1, 1, 1));
 function _p({ floors: t } = {}) {
   const o = po(4417),
-    a = new P();
+    a = new P(),
+    glazing = hallJoinery(a, 4417, Gc.veil);
   a.name = "scriptorium";
   const e = new P();
   e.name = "scriptorium-furnishing";
@@ -20937,12 +20846,13 @@ function _p({ floors: t } = {}) {
     },
     z = (I, O = !0) => {
       const v = k2(a, { rng: o, y0: Ze, t: qa, ...I });
+      glazing.stoneWindows(I, s);
       if ((r.push(...v), O))
         for (const E of v)
           s.push({ minX: E.minX, maxX: E.maxX, minZ: E.minZ, maxZ: E.maxZ, y0: E.minY, y1: E.maxY });
       return v;
     },
-    y = (I, O, v, E, X = !0) => ({ a0: I - O / 2, a1: I + O / 2, b0: v, b1: E, arch: X }),
+    y = (I, O, v, E, X = !0) => ({ a0: I - O / 2, a1: I + O / 2, b0: v, b1: E, arch: X, pane: true }),
     m = { b0: x + 1, b1: x + 3.2 },
     b = { b0: u + 0.9, b1: u + 3.3 };
   (t.slab({ minX: g0.x0, maxX: g0.x1, minZ: g0.z0, maxZ: g0.z1, y: x }),
@@ -21038,6 +20948,7 @@ function _p({ floors: t } = {}) {
   const M = [-12.6, -6.3, 4.3, 10.6];
   (z({
     axis: "z",
+    outside: 1,
     at: g0.x1 - qa / 2,
     from: g0.z0,
     to: g0.z1,
@@ -21050,6 +20961,7 @@ function _p({ floors: t } = {}) {
   }),
     z({
       axis: "x",
+      outside: -1,
       at: g0.z0 + qa / 2,
       from: g0.x0,
       to: g0.x1,
@@ -21058,6 +20970,7 @@ function _p({ floors: t } = {}) {
     }),
     z({
       axis: "x",
+      outside: 1,
       at: g0.z1 - qa / 2,
       from: jo.x1,
       to: g0.x1,
@@ -21066,6 +20979,7 @@ function _p({ floors: t } = {}) {
     }),
     z({
       axis: "z",
+      outside: -1,
       at: g0.x0 + qa / 2,
       from: g0.z0,
       to: jo.z0,
@@ -21077,6 +20991,7 @@ function _p({ floors: t } = {}) {
         y(-1, 1.4, u + 0.8, u + 3.2),
       ],
     }));
+  glazing.finish();
   for (const I of $2)
     for (const O of [m, b])
       (s2(a, { axis: "x", at: g0.z0 + qa / 2, a0: I - 0.65, a1: I + 0.65, b0: O.b0, side: -1 }),
@@ -28441,29 +28356,6 @@ function Dl(t, { base: o = 0.38, threads: a = 150 } = {}) {
   const i = new qe(r);
   return ((i.wrapS = i.wrapT = p2), (i.colorSpace = Wn), i);
 }
-function q4(t) {
-  const o = po(t),
-    a = document.createElement("canvas");
-  a.width = a.height = 128;
-  const e = a.getContext("2d");
-  ((e.fillStyle = "#808080"), e.fillRect(0, 0, 128, 128));
-  for (let s = 0; s < 90; s++) {
-    const r = o() * 128,
-      c = o() * 128,
-      i = 6 + o() * 22,
-      l = o() < 0.5;
-    for (const f of [-128, 0, 128])
-      for (const d of [-128, 0, 128]) {
-        const x = e.createRadialGradient(r + f, c + d, 0, r + f, c + d, i);
-        (x.addColorStop(0, l ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.22)"),
-          x.addColorStop(1, "rgba(128,128,128,0)"),
-          (e.fillStyle = x),
-          e.fillRect(r + f - i, c + d - i, i * 2, i * 2));
-      }
-  }
-  const n = new qe(a);
-  return ((n.wrapS = n.wrapT = p2), n);
-}
 const P7 = `
 attribute float alpha;
 varying vec2 vUv;
@@ -28478,10 +28370,15 @@ uniform vec3 uVeil;
 varying vec2 vUv;
 varying float vAlpha;
 void main() {
-  float d = length(vUv * 2.0 - 1.0);
-  float a = smoothstep(0.66, 0.84, d) * (1.0 - smoothstep(0.88, 1.0, d)) * vAlpha;
-  if (a < 0.01) discard;
-  gl_FragColor = vec4(vec3(0.93, 0.98, 1.0) * uVeil, a);
+  vec2 p = vUv*2.-1.;
+  float d = length(p) + .016*sin(11.*p.x + 8.*p.y) + .008*sin(22.*p.y);
+  float width = .026 + min(.038, fwidth(d));
+  float crest = 1. - smoothstep(.004,width,abs(d-.855));
+  float wake = 1. - smoothstep(.002,width,abs(d-.69));
+  float trough = 1. - smoothstep(.004,width,abs(d-.79));
+  float a = (.85*crest+.44*wake+.33*trough)*vAlpha;
+  if (a < .01) discard;
+  gl_FragColor = vec4(mix(vec3(.78,.91,.97),vec3(.04,.10,.11),trough)*uVeil,a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -28540,18 +28437,19 @@ function Tl(t, { cols: o, rows: a, map: e, opacity: n = 1, repeat: s = [1, 1], o
   const c = new Float32Array((o + 1) * (a + 1) * 3),
     i = new Float32Array((o + 1) * (a + 1) * 2),
     l = [];
-  let f = 0,
-    d = null;
-  const x = [];
+  // Map streaks by flight time, so gaps grow longer as the spray gains
+  // speed. Allow a little initial velocity where the water leaves the lip.
+  const lip = t(0)[2];
+  const flight = drop => (Math.sqrt(1.44 + 19.62*Math.max(0,drop)) - 1.2) / 9.81;
+  const duration = Math.max(.1,flight(lip - t(1)[2]));
   for (let b = 0; b <= a; b++) {
-    const w = t(b / a);
-    (d && (f += Math.hypot(w[2] - d[2], w[3] - d[3])), x.push(f), (d = w));
-  }
-  for (let b = 0; b <= a; b++)
+    const phase = flight(lip - t(b/a)[2]) / duration;
     for (let w = 0; w <= o; w++) {
       const M = b * (o + 1) + w;
-      ((i[M * 2] = (w / o) * s[0]), (i[M * 2 + 1] = 1 - (x[b] / f) * s[1]));
+      i[M * 2] = w / o * s[0];
+      i[M * 2 + 1] = 1 - phase * s[1];
     }
+  }
   for (let b = 0; b < a; b++)
     for (let w = 0; w < o; w++) {
       const M = b * (o + 1) + w;
@@ -28581,10 +28479,25 @@ function Tl(t, { cols: o, rows: a, map: e, opacity: n = 1, repeat: s = [1, 1], o
       vertexColors: !0,
       side: sn,
       depthWrite: !1,
-      emissive: 1455676,
+      emissive: 0x071114,
     }),
     y = new qt(h, z);
   y.renderOrder = r;
+  z.forceSinglePass = true;
+  // Break up the smooth curtains with banks of aerated water, advected
+  // with each layer. Reuse the generated, seamless streaks as the noise.
+  z.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>", `
+      vec2 flow = vMapUv;
+      float billow = texture2D(map,flow*vec2(.18,.64)).a;
+      flow.x += .018*(billow-.54) + .004*sin(14.*flow.y + flow.x*15.);
+      vec4 sheet = texture2D(map,flow);
+      float lace = texture2D(map,flow*vec2(1.61,3.26)).r;
+      sheet.rgb *= .63+.29*billow+.33*lace;
+      sheet.a *= .35+.65*smoothstep(.17,.84,billow+.23*lace);
+      diffuseColor *= sheet;
+    `);
+  };
   const m = (b) => {
     for (let w = 0; w <= a; w++) {
       const M = w / a,
@@ -28599,7 +28512,7 @@ function Tl(t, { cols: o, rows: a, map: e, opacity: n = 1, repeat: s = [1, 1], o
     }
     ((h.attributes.position.needsUpdate = !0), h.computeVertexNormals(), h.computeBoundingSphere());
   };
-  return (m(0), { mesh: y, set: m, map: e });
+  return (m(0), { mesh: y, set: m, map: e, speed: s[1] / duration });
 }
 function D7(t) {
   const o = new P(),
@@ -28709,121 +28622,26 @@ function T7() {
     (s.magFilter = gf),
     (s.generateMipmaps = !0),
     (s.needsUpdate = !0));
-  const r = { value: 0 },
-    c = new b2({
-      color: 2390137,
-      specular: 9549758,
-      shininess: 145,
-      transparent: !0,
-      opacity: 0.78,
-      depthWrite: !1,
-      side: sn,
-    });
-  return (
-    c.addEventListener("dispose", () => s.dispose()),
-    (c.customProgramCacheKey = () => "lake-current"),
-    (c.onBeforeCompile = (i) => {
-      (Object.assign(i.uniforms, { lakeField: { value: s }, lakeClock: r, lakeTint: { value: Gc.veil } }),
-        (i.vertexShader =
-          `varying vec3 vLake;
-` +
-          i.vertexShader.replace(
-            "#include <project_vertex>",
-            `
-      vLake = (modelMatrix * vec4(transformed, 1.)).xyz;
-      #include <project_vertex>`,
-          )),
-        (i.fragmentShader =
-          `
-      varying vec3 vLake;
-      uniform sampler2D lakeField;
-      uniform float lakeClock;
-      uniform vec3 lakeTint;
-    ` +
-          i.fragmentShader
-            .replace(
-              "#include <normal_fragment_maps>",
-              `
-      vec2 p = vLake.xz;
-      vec4 a = texture2D(lakeField, p*vec2(.084,.13) - vec2(.013,.035)*lakeClock);
-      vec4 b = texture2D(lakeField, p.yx*vec2(.19,.144) + vec2(.056,-.03)*lakeClock);
-      float depth = texture2D(lakeField, (p+vec2(48.,45.))/vec2(40.,24.)).b;
-      float shore = smoothstep(.0,.42,depth);
-      vec2 slopes = (a.rg - .5) * .39 + (b.gr - .5) * .19;
-      vec3 up = normalize(vec3(slopes.x,1.,slopes.y));
-      normal = mat3(viewMatrix) * up * faceDirection;
-      diffuseColor.rgb *= mix(vec3(1.65,1.5,1.12),vec3(.45,.77,.85),depth);
-      diffuseColor.a = mix(.22,.82,shore);
-    `,
-            )
-            .replace(
-              "#include <opaque_fragment>",
-              `
-      // Reflect the bright waterfall against the darker slopes. Restrict
-      // the reflection to views looking north from above the surface.
-      vec3 view = normalize(cameraPosition - vLake);
-      vec3 ray = reflect(-view,up);
-      float grazing = pow(1. - clamp(dot(view,up),0.,1.), 4.);
-      float travel = (p.y + 41.7) / max(.001,-ray.z);
-      vec3 hit = vLake + ray*travel;
-      float mirror = (1. - smoothstep(2.3,4.8,abs(hit.x+19.5))) * (1. - smoothstep(10.,15.,hit.y));
-      mirror *= step(ray.z,-.001)*step(.0,travel)*step(-.4,hit.y);
-      vec3 sky = mix(vec3(.036,.094,.073),vec3(.39,.62,.8),smoothstep(.12,.53,ray.y));
-      sky = mix(sky,vec3(.55,.79,.84)*(.65+.66*a.a),mirror);
-      float impact = length(vec2(max(0.,abs(p.x+19.5)-2.8),p.y+41.7));
-      float foam = 1. - smoothstep(.25,1.75,impact + (a.a+b.a-1.)*.98);
-      float sheen = (.062 + .58*grazing) * step(.0,view.y);
-      outgoingLight = mix(outgoingLight,lakeTint*sky,sheen);
-      outgoingLight = mix(outgoingLight,lakeTint*vec3(.73,.91,.92),foam*(.52+.42*b.a));
-      diffuseColor.a = max(diffuseColor.a,sheen*.9);
-      #include <opaque_fragment>`,
-            )));
-    }),
-    { mat: c, clock: r }
-  );
+  return createWater(s, Gc.veil, jt, ka);
 }
-function X7() {
+function X7(r) {
   const t = new P();
   t.name = "water";
+  fountain(t, r);
   const o = po(77),
-    a = q4(5);
-  a.repeat.set(0.12, 0.12);
-  const e = new b2({
-      color: 3050902,
-      specular: 4026228,
-      shininess: 180,
-      transparent: !0,
-      opacity: 0.8,
-      bumpMap: a,
-      bumpScale: 0.35,
-      depthWrite: !1,
-      side: sn,
-    }),
     n = new Jl(Yc.map(([p0, j0]) => new Z1(p0, -j0))),
     s = new s3(n);
   s.rotateX(-Math.PI / 2);
-  const r = T7(),
-    c = new qt(s, r.mat);
+  const c = new qt(s, r.near);
   ((c.receiveShadow = !0), (c.position.y = on), (c.renderOrder = 1), t.add(c));
   const i = D7(t),
     l = Be.pool,
     f = new Ha(l.x1 - l.x0 + 0.2, l.z1 - l.z0 + 0.05);
   f.rotateX(-Math.PI / 2);
-  const d = new qt(f, e);
-  (d.position.set((l.x0 + l.x1) / 2 - 0.1, on, (l.z0 + l.z1) / 2 - 0.02), t.add(d));
-  const x = q4(9);
-  x.repeat.set(0.5, 0.25);
-  const u = new b2({
-    color: 3839648,
-    specular: 4882308,
-    shininess: 160,
-    transparent: !0,
-    opacity: 0.82,
-    bumpMap: x,
-    bumpScale: 0.5,
-    depthWrite: !1,
-    side: sn,
-  });
+  const d = new qt(f, r.near);
+  d.receiveShadow = true;
+  d.position.set((l.x0 + l.x1) / 2 - 0.1, on, (l.z0 + l.z1) / 2 - 0.02);
+  t.add(d);
   {
     const p0 = ka.pts,
       j0 = [];
@@ -28859,7 +28677,8 @@ function X7() {
       Y.setAttribute("uv", new _o(O, 2)),
       Y.setIndex(X),
       Y.computeVertexNormals());
-    const j = new qt(Y, u);
+    const j = new qt(Y, r.near);
+    j.receiveShadow = true;
     ((j.renderOrder = 1), t.add(j));
   }
   {
@@ -28868,7 +28687,8 @@ function X7() {
     I.holes.push(new n8().absarc(O.x, 54.07, O.r + 0.5, 0, Math.PI * 2, !0));
     const v = new s3(I, 12);
     v.rotateX(-Math.PI / 2);
-    const E = new qt(v, u);
+    const E = new qt(v, r.near);
+    E.receiveShadow = true;
     ((E.position.y = jt.lip), t.add(E));
   }
   const h = jt.lip - on,
@@ -29004,13 +28824,10 @@ function X7() {
       U += p0,
         r.clock.value = U,
         i(p0, j0),
-        b.offset.y += p0 * 1.35,
-        w.offset.y += p0 * 2.1,
-        D.offset.y += p0 * 1.6,
-        T.offset.y += p0 * 1.1,
-        a.offset.x += p0 * 0.012,
-        a.offset.y += p0 * 0.007,
-        x.offset.y -= p0 * 0.35,
+        b.offset.y += p0 * M.speed,
+        w.offset.y += p0 * g.speed,
+        D.offset.y += p0 * A.speed,
+        T.offset.y += p0 * Z.speed,
         M.set(U),
         g.set(U * 1.15),
         n0 += p0 * 26;
@@ -29124,9 +28941,8 @@ const Fn = tn.plain,
   Xl = tn.hollin,
   Z7 = tn.brackenwood,
   V4 = tn.seaX,
-  Y7 = 4891573,
   $l = [3099178, 3559982, 2769446, 3955250];
-function Q4(t, o, a, e, n, s = 3) {
+function Q4(t, o, a, n, s = 3) {
   const r = [];
   for (let l = 0; l < o.length - 1; l++) {
     const [f, d] = o[l],
@@ -29148,17 +28964,14 @@ function Q4(t, o, a, e, n, s = 3) {
       c.push(f - z, m, d - y, x + z, b, u + y, x - z, b, u - y));
   }
   const i = new va();
-  (i.setAttribute("position", new _o(c, 3)),
-    Do(i, (l, f, d, x, u) => {
-      (u.setHex(e), u.multiplyScalar(0.92 + wo(l * 0.05, d * 0.05) * 0.16));
-    }),
-    t.add(i));
+  i.setAttribute("position", new _o(c, 3));
+  t.add(i);
 }
-function C7() {
+function C7(water) {
   const t = po(1251),
     o = new P();
   o.name = "far-view";
-  const a = F1();
+  const a = F1(), valley = F1();
   for (const [r, c, i] of [
     [770, 328, 31],
     [640, 212, 78],
@@ -29201,29 +29014,17 @@ function C7() {
     }
     for (let d = 0; d < 44; d++) {
       const [x, u] = i[d],
-        [h, z] = i[(d + 1) % 44],
-        y = (g) => [Sa.x + (x - Sa.x) * g, Sa.z + (u - Sa.z) * g],
-        m = (g) => [Sa.x + (h - Sa.x) * g, Sa.z + (z - Sa.z) * g],
-        [b, w] = y(0.86),
-        [M, k] = m(0.86);
-      (c.push(Sa.x, Sa.y, Sa.z, M, Sa.y, k, b, Sa.y, w),
-        c.push(b, Sa.y, w, M, Sa.y, k, x, Sa.y, u),
-        c.push(x, Sa.y, u, M, Sa.y, k, h, Sa.y, z));
+        [h, z] = i[(d + 1) % 44];
+      c.push(Sa.x, Sa.y, Sa.z, h, Sa.y, z, x, Sa.y, u);
     }
     const l = new va();
     l.setAttribute("position", new _o(c, 3));
-    let f = 0;
-    (Do(l, (d, x, u, h, z) => {
-      const y = f++ % 3 !== 0;
-      z.setHex(y ? 7125186 : Y7);
-    }),
-      a.add(l));
+    valley.add(l);
   }
   Q4(
-    a,
+    valley,
     $7,
     (r) => 2.5 + r * 7,
-    5218222,
     (r, c) => Math.max(ei(r, c) + 0.5, Sa.y + 0.15),
     3,
   );
@@ -29321,7 +29122,8 @@ function C7() {
   }
   const e = a.build(new ia({ vertexColors: !0, flatShading: !0 }), { cast: !1, receive: !1 });
   ((e.name = "far-view-land"), o.add(e));
-  const n = new qt(new Ha(6e3, 8e3), new ia({ color: 6271938 }));
+  o.add(valley.build(water.far, { cast: false, receive: false }));
+  const n = new qt(new Ha(6e3, 8e3), water.far);
   ((n.rotation.x = -Math.PI / 2), n.position.set(V4 + 3e3, Fn + 0.8, 0), o.add(n));
   const s = new qt(new en(4e3, 24), new ia({ color: 9083480 }));
   return ((s.rotation.x = -Math.PI / 2), (s.position.y = Fn - 6), o.add(s), o);
@@ -29896,10 +29698,10 @@ function J7(t) {
 const As = 1.22,
   s1 = 0.88,
   J5 = Math.PI * 2,
-  Ad = new di({ vertexColors: !0, metalness: 0.26, roughness: 0.29 }),
+  Ad = new di({ vertexColors: !0, metalness: 0.34, roughness: 0.38 }),
   vr = new xa({ vertexColors: !0, toneMapped: !1 }),
   H6 = new b2({
-    color: 8707564,
+    color: 0x87b7b3,
     specular: 13892351,
     shininess: 92,
     transparent: !0,
@@ -29907,22 +29709,48 @@ const As = 1.22,
     side: sn,
     depthWrite: !1,
   });
+// The glass capsule keeps its luminous blue markers. Its curved glazing
+// picks up the sky at grazing angles and darkens with the rest of campus.
+H6.forceSinglePass = true;
 H6.onBeforeCompile = (t) => {
+  t.uniforms.skyVeil = { value: Gc.veil };
+  t.fragmentShader = "uniform vec3 skyVeil;\n" + t.fragmentShader;
   t.fragmentShader = t.fragmentShader.replace(
     "#include <opaque_fragment>",
     `
-    float rim = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);
-    diffuseColor.a += .55 * rim;
-    outgoingLight += vec3(.15, .6, .78) * rim;
+    vec3 eye = normalize(vViewPosition);
+    vec3 ray = inverseTransformDirection(reflect(-eye,normal), viewMatrix);
+    float rim = pow(1. - clamp(dot(normal,eye),0.,1.), 3.);
+    vec3 sky = mix(vec3(.074,.121,.09),vec3(.72,.87,.93),smoothstep(-.1,.2,ray.y));
+    sky = mix(sky,vec3(.16,.41,.59),smoothstep(.2,.84,ray.y));
+    diffuseColor.a += .56 * rim;
+    outgoingLight = mix(outgoingLight,sky*skyVeil,.32+.59*rim);
     #include <opaque_fragment>`,
   );
 };
+Ad.onBeforeCompile = (shader) => {
+  shader.uniforms.patina = J4.u_quarry;
+  const vary = "varying vec3 vCase;\n";
+  shader.vertexShader = vary + shader.vertexShader.replace(
+    "#include <project_vertex>", "vCase=position;\n#include <project_vertex>",
+  );
+  shader.fragmentShader = vary + "uniform sampler2D patina;\n" + shader.fragmentShader
+    .replace("#include <color_fragment>", `
+      #include <color_fragment>
+      vec2 uv=vCase.xz+vec2(.37,.81)*vCase.y;
+      float oxidation=texture2D(patina,uv*1.65).g;
+      float wear=smoothstep(.34,.63,oxidation);
+      diffuseColor.rgb*=mix(vec3(.56,.74,.73),vec3(1.3,1.21,1.14),wear);
+    `)
+    .replace("#include <roughnessmap_fragment>",
+      "#include <roughnessmap_fragment>\nroughnessFactor=mix(.59,.27,wear);");
+};
 function R7() {
   const t = new P(),
-    o = 10289151,
-    a = 2477791,
-    e = 12374234,
-    n = 2570055,
+    o = 0x89dbed,
+    a = 0x459da3,
+    e = 0xb78348,
+    n = 0x294443,
     s = new Map();
   function r(l, f, d, x, u, h, z, y = 0) {
     const m = f.uuid + l.uuid;
@@ -29946,6 +29774,13 @@ function R7() {
     [3.34, 0.79, 0.96, 0.055, a, vr],
   ])
     r(t, h ?? Ad, new h0(f, d, x, 64), u, 0, l, 0);
+  // Shallow copper dome, turned finial and beaded rims. Fit these into
+  // the static frame batch, leaving both sliding doors on their own pivots.
+  r(t, Ad, new Yt(1, 32, 8, 0, J5, 0, Math.PI / 2).scale(.83, .34, .83), 0x38756d, 0, 3.357, 0);
+  r(t, Ad, new h0(.075, .16, .13, 16), e, 0, 3.75, 0);
+  r(t, Ad, new Yt(.106, 12, 8), e, 0, 3.865, 0);
+  for (const [height, radius] of [[.056, 1.295], [3.22, 1.24], [3.35, .86]])
+    r(t, Ad, new Ut(radius, .026, 5, 48).rotateX(Math.PI / 2), 0xd3a763, 0, height, 0);
   for (const [l, f, d] of [
     [0.083, 0.96, 0.022],
     [0.083, 0.78, 0.008],
@@ -29955,7 +29790,7 @@ function R7() {
     r(t, vr, new Ut(f, d, 6, 64).rotateX(Math.PI / 2), o, 0, l, 0);
   for (let l = 0; l < 48; l++) {
     const f = (J5 * l) / 48;
-    (c(t, f, 1.344, 3.1, 0.044, l % 4 ? 0.05 : 0.115, 0.024, n),
+    (c(t, f, 1.304, 3.1, 0.044, l % 4 ? 0.05 : 0.115, 0.066, n),
       c(t, f, 0.87, 0.082, 0.018, 0.009, l % 4 ? 0.042 : 0.11, a, vr));
   }
   const i = (l, f, d, x) => {
@@ -29967,7 +29802,11 @@ function R7() {
     (c(t, l, As, 1.46, 0.105, 2.88, 0.14, n),
       c(t, l, As + 0.069, 1.46, 0.07, 2.86, 0.035, e),
       c(t, l, As + 0.09, 1.62, 0.018, 1.9, 0.012, a, vr));
-    for (const f of [0.24, 2.69]) c(t, l, As, f, 0.18, 0.36, 0.22, e);
+    for (const f of [0.24, 2.69]) {
+      c(t, l, As, f, 0.18, 0.36, 0.22, e);
+      for (const edge of [-1, 1]) c(t, l, As, f + edge * .16, .21, .036, .24, n);
+      r(t, Ad, new Yt(.038, 8, 5), 0xe3b873, 1.327 * Math.sin(l), f, 1.327 * Math.cos(l));
+    }
   }
   for (const l of [-1, 1]) {
     const f = new P();
@@ -31240,15 +31079,6 @@ function vb(t) {
   });
   return (Xd.set(t, c), c);
 }
-const Ib = new b2({
-  color: 6654101,
-  specular: 16643295,
-  shininess: 60,
-  transparent: !0,
-  opacity: 0.32,
-  side: sn,
-  depthWrite: !1,
-});
 function Sb(t) {
   const o = new Map();
   function a(n, s, r, c, i, l, f = 0) {
@@ -31270,7 +31100,7 @@ function Sb(t) {
   }
   function e() {
     for (const [n, s] of o) {
-      const r = new qt(z1(s), n === "glass" ? Ib : vb(n));
+      const r = new qt(z1(s), n === "glass" ? windowMaterial(Gc.veil) : vb(n));
       ((r.name = n), (r.castShadow = r.receiveShadow = n !== "glass"), t.add(r));
     }
   }
@@ -31304,7 +31134,7 @@ function Pb(t, o, a, e, n, s) {
       y0 = (S0, F0, J0, yt, dt = z) =>
         g(
           dt,
-          new K0(J0, yt, dt === "glass" ? 0.026 : 0.48),
+          dt === "glass" ? new Ha(J0, yt) : new K0(J0, yt, 0.48),
           y,
           Math.cos(X) * S0 + Math.sin(X) * E,
           F0,
@@ -32071,6 +31901,7 @@ function ti({ kicker: t = "Highstrand University", title: o, body: a, choices: e
       s.showModal());
   });
 }
+import { dressWatch } from "./watch.js";
 function Xb({ name: t, scales: o, x: a, y: e, z: n, facing: s }) {
   const r = new P();
   r.name = t;
@@ -32086,11 +31917,11 @@ function Xb({ name: t, scales: o, x: a, y: e, z: n, facing: s }) {
       return (T.position.set(g, D, A), T);
     },
     z = (g, D, A, T, Z, q, J, _, $ = 0, C = 0) => {
-      const U = p(new Qo(1, 1), D, { x: A, y: T, z: Z, rz: $, rx: C });
+      const U = p(new Yt(1, 14, 9), D, { x: A, y: T, z: Z, rz: $, rx: C });
       (U.scale.set(q, J, _), g.add(U));
     },
     y = (g, D, A, T, Z, q, J, _, $ = 0, C = 0, U = 1) => {
-      const n0 = p(new h0(q, J, _, 9), D, { x: A, y: T, z: Z, rz: $, rx: C });
+      const n0 = p(new h0(q, J, _, 18), D, { x: A, y: T, z: Z, rz: $, rx: C });
       ((n0.scale.z = U), g.add(n0));
     },
     m = h(0, 0.88, 0),
@@ -32110,7 +31941,7 @@ function Xb({ name: t, scales: o, x: a, y: e, z: n, facing: s }) {
       y(m, l, g * 0.325, 0.285, 0, 0.111, 0.077, 0.49, g * 0.14));
     for (let A = 0; A < 3; A++)
       y(m, A === 2 ? c : i, g * 0.335, 0.369 + A * 0.079, 0, 0.102, 0.136, 0.125, g * 0.18);
-    z(m, 7900319, g * 0.319, 0.538, 0, 0.19, 0.13, 0.2, g * 0.152);
+    z(m, 7900319, g * 0.319, 0.538, 0, 0.164, 0.126, 0.19, g * 0.152);
     for (let A = 0; A < 3; A++)
       z(m, c, g * (0.295 + A * 0.055), 0.529, 0.195 - A * A * 0.004, 0.016, 0.016, 0.016);
     (y(m, i, g * 0.352, -0.015, 0.065, 0.115, 0.08, 0.268, -g * 0.13, -0.405),
@@ -32123,8 +31954,8 @@ function Xb({ name: t, scales: o, x: a, y: e, z: n, facing: s }) {
     y(r, l, 0, 0.884, 0, 0.244, 0.254, 0.116, 0, 0, 0.78),
     z(r, c, 0, 0.883, 0.19, 0.081, 0.061, 0.034),
     y(m, o, 0, 0.648, 0, 0.144, 0.16, 0.312),
-    y(m, i, 0, 0.321, 0, 0.311, 0.204, 0.502, 0, 0, 0.752),
-    y(m, f, 0, 0.601, 0, 0.169, 0.333, 0.131, 0, 0, 0.787),
+    y(m, i, 0, 0.321, 0, 0.293, 0.204, 0.502, 0, 0, 0.752),
+    y(m, f, 0, 0.601, 0, 0.171, 0.299, 0.131, 0, 0, 0.787),
     y(m, c, 0, 0.657, 0, 0.174, 0.211, 0.04, 0, 0, 0.867));
   for (let g = 0; g < 3; g++)
     y(m, g === 1 ? l : 8820382, 0, 0.099 + g * 0.072, 0, 0.228 + g * 0.012, 0.248 + g * 0.012, 0.08, 0, 0, 0.75);
@@ -32179,11 +32010,27 @@ function Xb({ name: t, scales: o, x: a, y: e, z: n, facing: s }) {
   }
   for (let g = 0; g < 4; g++)
     y(b, g === 0 ? c : x, 0, 0.308 - g * 0.04, 0.025 - g * 0.068, 0, 0.067, 0.105 + 0.021 * g, 0, -0.63);
+  // A rolled edge and rivets on each greave, articulated toes and
+  // brass catches on the leather belt break up the broad metal plates.
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3; j++) {
+      z(r, i, side*.15, .119-j*.013, .115+.041*j, .115-j*.004, .071, .077);
+      z(r, c, side*.15, .246+.059*j, .099, .013, .013, .012);
+    }
+    y(r, i, side*.15, .577, 0, .125, .121, .04);
+    z(r, c, side*.124, .888, .171, .014, .016, .018);
+    for (let j = 0; j < 4; j++) {
+      z(b, x, side*(.072+j*.017), .149, .27-j*.036, .036, .026, .04);
+    }
+    z(k, 0xfafffd, side*.115, .014, .061, .007, .007, .005);
+  }
+  b.scale.setScalar(.86);
   for (const g of [r, m, b, w, k, M]) da(g);
   return (
     b.add(w, k),
     m.add(b),
     r.add(m, M),
+    dressWatch(r, o, d, x),
     r.position.set(a, e, n),
     (r.rotation.y = s),
     {
@@ -34071,10 +33918,11 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
   var mt, Tt, zt, St, Qt, ro, Ao, Ft, ua, Se, Ko;
   const s = po(1250),
     r = new d8(),
-    c = E8(r, t, { turn: D8 + Math.PI / 2, cloudLayer: dy });
+    c = E8(r, t, { turn: D8 + Math.PI / 2, highland: true });
   ((r.fog.near = 38), (r.fog.far = 510));
   const i = Qy();
-  (r.add(i.near, i.far), r.add(C7()));
+  const water = T7();
+  (r.add(i.near, i.far), r.add(C7(water)));
   const l = T8(lf),
     f = [],
     d = [],
@@ -34391,13 +34239,18 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
         }),
       );
     }
-    (h.add(p(new h0(3.6, 3.6, 0.05, 8), Nf, { y: 0.42, shadow: !1 })),
-      h.add(p(new h0(0.5, 0.7, 1.6, 8), V0, { y: 0.8 })),
-      h.add(p(new h0(1.5, 0.4, 0.4, 10), V0, { y: 1.75 })),
-      h.add(p(new h0(1.35, 1.35, 0.05, 10), Nf, { y: 1.93, shadow: !1 })),
-      h.add(p(new h0(0.22, 0.3, 1.1, 8), V0, { y: 2.4 })),
-      h.add(p(new h0(0.75, 0.25, 0.25, 8), V0, { y: 2.95 })),
-      h.add(p(new Yt(0.22, 8, 5), bo, { y: 3.3 })),
+    // Stone basins below the waterline and turned mouldings on the lips.
+    // The jets and the pools themselves live in the animated water group.
+    (h.add(p(new h0(3.72, 3.72, .10, 8), 0x75847a, { y: .05 })),
+      h.add(p(new h0(.71, .89, .29, 16), V0, { y: .455 })),
+      h.add(p(new h0(.45, .63, 1.02, 16), V0, { y: 1.03 })),
+      h.add(p(new h0(.6, .49, .11, 16), V0, { y: 1.51 })),
+      h.add(p(new h0(1.5, .49, .4, 30), V0, { y: 1.75 })),
+      h.add(p(new h0(1.51, 1.43, .08, 30), V0, { y: 1.93 })),
+      h.add(p(new h0(.24, .36, 1.02, 16), V0, { y: 2.41 })),
+      h.add(p(new h0(.75, .25, .25, 24), V0, { y: 2.95 })),
+      h.add(p(new h0(.75, .71, .065, 24), V0, { y: 3.055 })),
+      h.add(p(new Yt(.22, 18, 12), bo, { y: 3.3 })),
       f.push({ x: 0, z: 0, r: 3.6 + 0.35, y0: -1, y1: 3 }));
     for (const W0 of [0.5, 1.55, 2.6, 3.65, 4.7, 5.75]) {
       const R0 = Math.sin(W0) * 8.6,
@@ -34637,7 +34490,7 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
     }
     addTelescope(h, f, x, site, s);
   }
-  const A0 = X7();
+  const A0 = X7(water);
   r.add(A0.group);
   const U0 = k7({ hedges: q, views, rng: po(4242) });
   for (const V of U0.meshes) r.add(V);

@@ -1367,7 +1367,7 @@ export function writeWallRun(out, run, WALL) {
     H.quadC(P(u0, 0, t), P(u1, 0, t), P(u1, crenel, t), P(u0, crenel, t), PALETTE.rampartDark, PALETTE.rampartDark, st, st, k);
     bw(H, P, u0, u1, 0, walk, -t, st, k * 0.95);
     hy(H, P, u0, u1, -t, t - pt, walk, true, PALETTE.rampartDark, 1);
-    fw(H, P, u0, u1, walk, crenel, t - pt, st, k * 0.88); // the parapet's inner face
+    bw(H, P, u0, u1, walk, crenel, t - pt, st, k * 0.88); // the parapet's inner face
     hy(H, P, u0, u1, t - pt, t, crenel, true, PALETTE.rampartTrim, 1);
     // the batter at the outer foot
     H.quad(P(u0, 0, t + 0.28), P(u1, 0, t + 0.28), P(u1, 1.1, t), P(u0, 1.1, t), PALETTE.rampartDark, 0.95);

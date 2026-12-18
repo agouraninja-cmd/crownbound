@@ -600,5 +600,6 @@ export function applyLooks(m, looks) {
   m.head.scale.setScalar(look.head);
   dressHead(m.hairdo, look);
   m.look = look;
+  m.real?.setLook(look);
   return look;
 }

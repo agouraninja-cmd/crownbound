@@ -1,8 +1,9 @@
 import { tradesman } from '../folk/wardrobe.js';
 import { buildMan } from '../folk/man.js';
 import * as THREE from 'three';
-import { mesh, bake, makeRng, tone, raggedCone } from './meshUtils.js';
+import { mesh, bake, makeRng, tone, raggedCone, roughen } from './meshUtils.js';
 import { glowSprite } from './sprites.js';
+import { fireTongue } from './campfire.js';
 import { weaponModel } from '../player/playerMesh.js';
 import {
   WOOD_DARK, WOOD, WOOD_PALE, THATCH, THATCH_DARK, STONE, STONE_DARK, STRAW, PARCHMENT, PAGE, LEATHER, DAUB, IRON, INK, ROPE,
@@ -186,10 +187,23 @@ export function buildHovel() {
   for (const sy of [1.23, 1.47]) add(box(0.035, 0.05, 0.3), WOOD_DARK, { x: 1.762, y: sy, z: 1.172, shadow: false });
 
   // the water butt by the wall: staves, hoops, a lid left askew
-  add(cyl(0.32, 0.36, 0.78, 9), WOOD_PALE, { x: H.barrel.x, y: 0.39, z: H.barrel.z });
-  add(cyl(0.37, 0.37, 0.07, 9), IRON, { x: H.barrel.x, y: 0.2, z: H.barrel.z });
-  add(cyl(0.345, 0.345, 0.07, 9), IRON, { x: H.barrel.x, y: 0.6, z: H.barrel.z });
-  add(cyl(0.31, 0.31, 0.035, 9), WOOD_DARK, { x: H.barrel.x + 0.05, y: 0.8, z: H.barrel.z - 0.03, rz: 0.06 });
+  const butt = H.barrel;
+  const profile = [[.28, 0], [.318, 0], [.349, .19], [.361, .39], [.349, .59], [.318, .78],
+    [.288, .78], [.31, .59], [.32, .39], [.28, 0]].map(([r, y]) => new THREE.Vector2(r, y));
+  const arc = Math.PI / 9;
+  for (let i = 0; i < 18; ++i) {
+    const stave = new THREE.LatheGeometry(profile, 2, i*arc, arc-.005);
+    add(stave, tone(WOOD_PALE, .84 + .13*Math.sin(i*14)), { x: butt.x, z: butt.z });
+  }
+  for (const y of [.17, .61]) {
+    add(new THREE.CylinderGeometry(.355, .355, .05, 36, 1, true), IRON, { x: butt.x, y, z: butt.z });
+    for (let i = 0; i < 6; i++) {
+      add(new THREE.SphereGeometry(.013, 5, 4), 0x676969,
+        { x: butt.x+.354*Math.sin(i*arc*3), y, z: butt.z+.354*Math.cos(i*arc*3), shadow: false });
+    }
+  }
+  add(cyl(.316, .316, .006, 36), 0x354341, { x: butt.x, y: .69, z: butt.z });
+  add(cyl(.31, .31, .032, 36), WOOD_DARK, { x: butt.x + .055, y: .795, z: butt.z - .03, rz: .045 });
 
   // the woodpile under the south eave, sawn ends out, and the block it was split on
   for (let row = 0; row < 3; row++) {
@@ -277,6 +291,24 @@ export function buildHovel() {
   return { group: g, doorPivot, chestLid: inside.chestLid, rack: inside.rack, candle: inside.candle, upgrades, henBirds, hearth: inside.hearth, windowGlow: opening, windowLight: inside.windowLight };
 }
 
+// Soft corners and a little uneven stuffing. The two blankets share the same
+// fold lines so that the optional coverlet lies against the wool underneath.
+function bedding(w, h, d, drape = false) {
+  const geo = new THREE.BoxGeometry(w, h, d, 20, 3, 16);
+  const p = geo.attributes.position;
+  for (let i=0; i<p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const u = x*2/w, v = z*2/d;
+    const centre = (1-u**4)*(1-v**4);
+    const puff = .48 + .52*centre;
+    const fold = .009*Math.sin(30*x+z*4) + .005*Math.sin(20*z-9*x) + .004*Math.cos(41*x+28*z);
+    const drop = drape ? .103*u**8 + .02*Math.max(0,v)**6 : 0;
+    p.setXYZ(i, x*(1-.04*v**8), y*puff + fold - drop, z*(1-.034*u**8));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 // One-room medieval peasant interior: straw cot, open hearth with a pot over
 // it, trestle table, stool, chest, pot shelf, hanging herbs, firewood. Dirt
 // floor is the terrain. Returns { upgrades, hearth } — the interior shop
@@ -292,10 +324,13 @@ function furnish(g, rng) {
   for (const [lx, lz] of [[-0.38, -0.66], [0.38, -0.66], [-0.38, 0.66], [0.38, 0.66]]) {
     add(box(0.09, 0.26, 0.09), WOOD_DARK, { x: bx + lx, y: 0.13, z: bz + lz });
   }
-  add(box(0.8, 0.14, 1.4), STRAW, { x: bx, y: 0.39, z: bz });
-  add(box(0.82, 0.06, 0.85), WOOL, { x: bx, y: 0.47, z: bz + 0.25 });
-  add(box(0.82, 0.062, 0.1), tone(WOOL, 1.25), { x: bx, y: 0.471, z: bz - 0.13, shadow: false }); // the blanket's turned-back edge
-  add(box(0.55, 0.1, 0.3), 0xcbb98e, { x: bx, y: 0.49, z: bz - 0.5 }); // sack pillow
+  const linens = new THREE.Group();
+  linens.userData.textile = true;
+  linens.add(mesh(bedding(.81, .16, 1.43), 0xb19a70, { x: bx, y: .38, z: bz }));
+  linens.add(mesh(bedding(.893, .044, .86, true), WOOL, { x: bx, y: .465, z: bz + .25 }));
+  linens.add(mesh(bedding(.893, .043, .12, true), tone(WOOL, 1.25), { x: bx, y: .49, z: bz - .125 }));
+  linens.add(mesh(bedding(.58, .142, .308), 0xcbb98e, { x: bx, y: .495, z: bz - .47, ry: -.06 }));
+  g.add(linens);
   for (const [sx, sz] of [[0.42, -0.3], [-0.44, 0.1], [0.43, 0.5]]) {
     add(box(0.06, 0.03, 0.2), tone(STRAW, 1.1), { x: bx + sx, y: 0.35, z: bz + sz, ry: 0.4, shadow: false }); // straw working loose
   }
@@ -306,21 +341,24 @@ function furnish(g, rng) {
   add(cyl(0.34, 0.38, 0.06, 9), 0x4a423a, { x: hx, y: 0.03, z: hz, shadow: false });
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.4;
-    add(box(0.16, 0.14, 0.16), tone(STONE, 0.9 + (i % 3) * 0.08), { x: hx + Math.cos(a) * 0.42, y: 0.07, z: hz + Math.sin(a) * 0.42, ry: a });
+    const stone = roughen(new THREE.IcosahedronGeometry(.113, 1), .017, i);
+    stone.scale(.88, .72, 1.32);
+    add(stone, tone(STONE, .9+(i%3)*.08), { x: hx+Math.cos(a)*.42, y: .06, z: hz+Math.sin(a)*.42, ry: -a });
   }
   const embers = new THREE.Mesh(cyl(0.18, 0.22, 0.05, 7), new THREE.MeshBasicMaterial({ color: 0xd96a2a }));
   embers.position.set(hx, 0.06, hz);
   g.add(embers);
-  add(box(0.4, 0.09, 0.1), 0x2c241c, { x: hx, y: 0.1, z: hz, ry: 0.5 });
-  add(box(0.36, 0.09, 0.1), 0x2c241c, { x: hx, y: 0.1, z: hz, ry: -0.7 });
+  add(cyl(.04, .057, .45, 9), 0x2c241c, { x: hx, y: .1, z: hz, ry: .5, rz: 1.58 });
+  add(cyl(.045, .053, .38, 8), 0x2c241c, { x: hx, y: .15, z: hz, ry: -.7, rz: 1.35 });
   // a small fire licking at the logs (world.js makes it flicker)
   const flames = new THREE.Group();
   flames.position.set(hx, 0.1, hz);
-  const outer = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xff7d26 }));
-  outer.position.y = 0.16;
-  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.2, 5), new THREE.MeshBasicMaterial({ color: 0xffd66e }));
-  inner.position.y = 0.12;
-  flames.add(outer, inner);
+  flames.add(fireTongue(.115, .33, true));
+  for (const side of [-1,1]) {
+    const outer = fireTongue(.076, .245+.027*side);
+    outer.position.x = .067*side;
+    flames.add(outer);
+  }
   g.add(flames);
   const halo = glowSprite(0xff8a3a, 1.5, 0.4);
   halo.position.set(hx, 0.35, hz);
@@ -348,11 +386,15 @@ function furnish(g, rng) {
   for (const [lx, lz] of [[-0.34, -0.2], [0.34, -0.2], [-0.34, 0.2], [0.34, 0.2]]) {
     add(box(0.07, 0.6, 0.07), WOOD_DARK, { x: tx + lx, y: 0.3, z: tz + lz });
   }
-  add(cyl(0.1, 0.07, 0.08, 7), 0x8a6a3f, { x: tx - 0.15, y: 0.7, z: tz });
-  const loaf = mesh(new THREE.SphereGeometry(0.09, 6, 5), 0xa9763e, { x: tx + 0.16, y: 0.69, z: tz + 0.08 });
-  loaf.scale.set(1.25, 0.6, 0.9);
+  // Turned vessels with a hollow interior and a rounded lip.
+  const turned = profile => new THREE.LatheGeometry(profile.map(([r,y]) => new THREE.Vector2(r,y)), 20);
+  add(turned([[0,0],[.055,0],[.078,.012],[.094,.036],[.103,.076],[.097,.08],[.09,.077],
+    [.08,.043],[.059,.021],[0,.015]]), 0x8a6a3f, { x: tx-.15, y: .655, z: tz });
+  const loaf = mesh(new THREE.SphereGeometry(.09, 16, 10), 0xa9763e, { x: tx+.16, y: .69, z: tz+.08 });
+  loaf.scale.set(1.25, .6, .9);
   g.add(loaf);
-  add(cyl(0.035, 0.03, 0.09, 6), WOOD_PALE, { x: tx + 0.05, y: 0.7, z: tz - 0.14 });
+  add(turned([[0,0],[.032,0],[.041,.09],[.038,.094],[.033,.09],[.026,.015],[0,.015]]), WOOD_PALE,
+    { x: tx+.05, y: .655, z: tz-.14 });
 
   // stool
   add(cyl(0.16, 0.16, 0.06, 7), WOOD_PALE, { x: 0.45, y: 0.38, z: 1.05 });
@@ -363,14 +405,27 @@ function furnish(g, rng) {
   // lid — its own pivot Group, hinged along the back edge — swings up.
   const cx = (H.chest.x0 + H.chest.x1) / 2;
   const cz = (H.chest.z0 + H.chest.z1) / 2;
-  add(box(0.66, 0.34, 0.42), WOOD, { x: cx, y: 0.17, z: cz });
-  add(box(0.58, 0.01, 0.34), 0x2a2018, { x: cx, y: 0.345, z: cz, shadow: false }); // the dark inside
-  add(box(0.08, 0.36, 0.48), IRON, { x: cx - 0.2, y: 0.15, z: cz }); // iron bands
-  add(box(0.08, 0.36, 0.48), IRON, { x: cx + 0.2, y: 0.15, z: cz });
-  add(box(0.3, 0.05, 0.22), 0x7a6a50, { x: cx - 0.1, y: 0.36, z: cz, ry: 0.08, shadow: false }); // a folded spare tunic
-  add(box(0.28, 0.03, 0.2), tone(0x7a6a50, 1.15), { x: cx - 0.11, y: 0.395, z: cz + 0.01, ry: 0.05, shadow: false });
-  add(new THREE.SphereGeometry(0.06, 6, 5), LEATHER, { x: cx + 0.16, y: 0.38, z: cz - 0.05, shadow: false }); // a coin pouch
-  add(box(0.12, 0.025, 0.04), STONE_DARK, { x: cx + 0.15, y: 0.36, z: cz + 0.1, ry: -0.5, shadow: false }); // a whetstone
+  // Individual oak boards leave a hollow for the contents under the lid.
+  add(box(.64, .045, .4), WOOD_DARK, { x: cx, y: .022, z: cz });
+  for (const side of [-1,1]) {
+    for (let i=0; i<3; i++) {
+      const y = .06+i*.112;
+      add(box(.66, .11, .036), tone(WOOD, 1-i*.05), { x: cx, y, z: cz+side*.192 });
+      add(box(.036, .11, .348), tone(WOOD, .96+i*.04), { x: cx+side*.312, y, z: cz });
+    }
+    for (const dx of [-.2,.2]) {
+      add(box(.062, .34, .014), IRON, { x: cx+dx, y: .17, z: cz+side*.211 });
+      for (const y of [.058,.166,.29]) {
+        add(new THREE.SphereGeometry(.011, 6, 4), 0x68665f,
+          { x: cx+dx, y, z: cz+side*.219, shadow: false });
+      }
+    }
+  }
+  add(box(.58, .012, .34), 0x2a2018, { x: cx, y: .18, z: cz, shadow: false });
+  add(box(.3, .05, .22), 0x7a6a50, { x: cx-.1, y: .21, z: cz, ry: .08, shadow: false });
+  add(box(.28, .03, .2), tone(0x7a6a50, 1.15), { x: cx-.11, y: .25, z: cz+.01, ry: .05, shadow: false });
+  add(new THREE.SphereGeometry(.06, 9, 6), LEATHER, { x: cx+.16, y: .238, z: cz-.05, shadow: false });
+  add(box(.12, .025, .04), STONE_DARK, { x: cx+.15, y: .20, z: cz+.1, ry: -.5, shadow: false });
   const chestLid = new THREE.Group();
   chestLid.position.set(cx, 0.34, cz - H.chest.lidHinge);
   chestLid.add(mesh(box(0.7, 0.1, 0.46), WOOD_DARK, { y: 0.05, z: 0.23 }));
@@ -505,6 +560,7 @@ function furnish(g, rng) {
   // 'bolster': a goose-down bolster in striped ticking across the cot's head,
   // and a woad-blue coverlet over the blanket
   const bolster = new THREE.Group();
+  bolster.userData.textile = true;
   {
     const bx = H.bed.x;
     const bz = H.bed.z;
@@ -512,8 +568,8 @@ function furnish(g, rng) {
     for (const dx of [-0.24, -0.08, 0.08, 0.24]) {
       bolster.add(mesh(cyl(0.087, 0.087, 0.03, 8), 0x5b6f8c, { x: bx + dx, y: 0.55, z: bz - 0.55, rz: Math.PI / 2, shadow: false }));
     }
-    bolster.add(mesh(box(0.86, 0.035, 0.9), 0x4a6688, { x: bx, y: 0.505, z: bz + 0.25 }));
-    bolster.add(mesh(box(0.86, 0.038, 0.1), 0xd8cfb4, { x: bx, y: 0.507, z: bz - 0.17, shadow: false })); // its linen edge turned back
+    bolster.add(mesh(bedding(.92, .035, .94, true), 0x4a6688, { x: bx, y: .525, z: bz + .235 }));
+    bolster.add(mesh(bedding(.92, .033, .12, true), 0xd8cfb4, { x: bx, y: .548, z: bz - .17, shadow: false })); // its linen edge turned back
   }
   bolster.visible = false;
   g.add(bolster);

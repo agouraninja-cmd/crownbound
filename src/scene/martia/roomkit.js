@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { softDotTexture } from '../sprites.js';
 import { lantern as lanternProp, wallLamp as wallLampProp, barrel as barrelProp, rack as rackProp, shelf as shelfProp } from '../peaks/props.js';
 import { PALETTE } from './faces.js';
+import { lightRoom } from './roomLight.js';
 
 // THE ROOM KIT — src/scene/martia/roomkit.js. Owner: PEOPLE (rooms). LAZY: part of the Martia chunk only.
 // (It reuses five factories of src/scene/peaks/props.js, so that module becomes a chunk Martia and the
@@ -750,6 +751,7 @@ export function raiseRoom(kit, spec = {}) {
   // ----- the room's own material: the shell's inside and the furnishing; its emissive is the night's glow -----
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: ROOM_OFFSET.factor, polygonOffsetUnits: ROOM_OFFSET.units });
   mat.name = `room-${id}`;
+  mat.userData.floor = style.floor;
   tintGlow(mat, true);
   let glowK = 0;
   let haloMat = null;
@@ -1402,7 +1404,7 @@ export function raiseRoom(kit, spec = {}) {
           glowAt(0, 0.45, 0, 2.4);
         } else if (kind === 'forge') {
           // a brick bed of coals, a hood over it and its flue, the bellows beside
-          box(s, F, 0, 0.42, 0, w, 0.84, depth, 0x8a5a48);
+          box(s, F, 0, 0.42, 0, w, 0.84, depth, 0x8a5e53);
           box(s, F, 0, 0.86, 0, w - 0.3, 0.04, depth - 0.3, 0x3a1a12, '-y');
           for (let i = 0; i < 6; i++) box(s, F, (rng() - 0.5) * (w - 0.5), 0.9, (rng() - 0.5) * (depth - 0.45), 0.12, 0.06, 0.12, i % 2 ? style.ember : style.flame, '-y', FLAME_BOOST);
           round(s, F, 'y', [0, 0.88, 0], 0.16, 0, 0.32, 5, style.flame, { caps: false, k: FLAME_BOOST });
@@ -1756,6 +1758,7 @@ export function raiseRoom(kit, spec = {}) {
     const halos = [];
     drawInside(s);
     for (const draw of pieces) draw(s, halos);
+    if (halos.length) lightRoom(mat, room.rect, halos, solids, seats);
     furnTris = s.tris;
     const m = new THREE.Mesh(s.geometry(), mat);
     m.name = `room-${id}-inside`;

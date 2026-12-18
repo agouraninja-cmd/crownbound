@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { makeRng, makeBatch, soup, roughen, smoothstep } from './meshUtils.js';
+import { makeRng, smoothstep, fbm2 } from './noise.js';
+import { buildClouds } from './clouds.js';
 import { radialTexture, softDotTexture } from './sprites.js';
 import { skyAt, skyPole, compass, daylight } from './daylight.js';
 import { CONFIG } from '../state/config.js';
@@ -22,7 +23,7 @@ import { classicLighting } from '../state/prefs.js'; // (imported first by the s
 //   hemiSky/hemiGround, hemi  the fill light and its strength
 //   key, keyPower             the one shadow-casting light: the sun — or, by
 //                             night, the moon
-//   cloudLit/cloudTop/cloudShade  a cloud's facets: toward the light, upward, away
+//   cloudLit/cloudTop/cloudShade  a cloud bank: toward the light, upward, away
 //   veil         the tint for unlit things (smoke, butterflies): daylight.veil
 const LOOKS = [
   {
@@ -61,15 +62,15 @@ const LOOKS = [
   },
   {
     alt: 6, // the golden hour
-    zenith: 0x4878b4, mid: 0x9fb4cf, horizon: 0xf7d29a, below: 0xd8b488, glow: 0xffa64d, wash: 0.8,
-    haze: 0xd6c4ac, hemiSky: 0xd4d3e6, hemiGround: 0xa58258, hemi: 1.24, key: 0xffbe78, keyPower: 3.0,
+    zenith: 0x426799, mid: 0x98b6d1, horizon: 0xf1d6b6, below: 0xcbb299, glow: 0xffaa57, wash: 0.72,
+    haze: 0xd6c4ac, hemiSky: 0xd4d3e6, hemiGround: 0xa58258, hemi: 1.24, key: 0xffce93, keyPower: 2.92,
     cloudLit: 0xffd49a, cloudTop: 0xf0cdb8, cloudShade: 0xb0a6c4, veil: 0xffe8d0,
   },
   {
     alt: 20, // day, and everything above it
-    zenith: 0x4e83c2, mid: 0x93bcdc, horizon: 0xf1e0bd, below: 0xdcc49c, glow: 0xffcf8a, wash: 0.6,
-    haze: 0xc4d2dc, hemiSky: 0xcfe3f6, hemiGround: 0xa98c60, hemi: 1.4, key: 0xffe0aa, keyPower: 3.35,
-    cloudLit: 0xfff3dc, cloudTop: 0xf3e6d6, cloudShade: 0xcdc8dc, veil: 0xffffff,
+    zenith: 0x346699, mid: 0x78aed7, horizon: 0xd6e2eb, below: 0xc4cdcc, glow: 0xffe6c4, wash: 0.36,
+    haze: 0xb7ccdc, hemiSky: 0xc7dfff, hemiGround: 0xa79a84, hemi: 1.53, key: 0xfff1d9, keyPower: 3.15,
+    cloudLit: 0xfffbf2, cloudTop: 0xf1f5ff, cloudShade: 0x788aa0, veil: 0xffffff,
   },
 ];
 // The classic lighting (Settings): the sunset, golden and day rows' fill and sun as they were before The Lighting Pass
@@ -93,26 +94,9 @@ function lookFor(alt, out) {
 
 const SKY_RADIUS = 400;
 
-// The dome, and the sun, moon and stars after it, are painted where nothing
-// else stands: AFTER every solid thing, at the far plane, depth-tested. Each is
-// flagged transparent (three draws the transparent things after every opaque
-// one, by renderOrder: the dome first at −10, the heavens next at −9, then the
-// truly transparent things at 0 and over, as before) and its vertex shader sets
-// it at the far plane (FAR below: no depth is greater), so a pixel the land, a
-// house or a cloud has already taken refuses it. The land and the clouds still
-// cover them (the sun sinks behind the mountains for free), and the picture is
-// the one painting them first gave, byte for byte (but where the land meets
-// the far plane, 1000 off, and its last sliver lies at the far plane's own
-// depth: a handful of pixels there are the sky's); and the dome's colour is no
-// longer worked out, and graded (grade.js), under every pixel the land then
-// covers (RULINGS R43, WEIGHT: in SwiftShader, 30 frames each alternated in one
-// page with the sky put back first, by day the Martia Strip's north end is 38
-// ms the lighter, its South Gate 40, the Strip's south end 22; at night 18 to
-// 37; the pictures of every street byte-identical by day and at night). All
-// that is drawn before them must write depth, unblended (martia-look.node.mjs
-// checks the world's); nothing below renderOrder −10 may come before them in
-// the late list, and no Group may take a renderOrder below 0. The dome writes
-// as an opaque thing does (NoBlending); the heavens add their light to it.
+// The dome (-10) and celestial bodies (-9) are depth-tested at the far
+// plane after opaque geometry. Clouds (-8) can then veil the moon and stars
+// without covering the mountains, trees, glass or drifting smoke.
 function FAR(material) {
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
@@ -161,7 +145,7 @@ function buildDome() {
       const up = dirs[i * 3 + 1]; // -1..1
       const dz = dirs[i * 3 + 2];
       if (up >= 0) {
-        // painterly: a pale band at the horizon, deepening overhead
+        // a pale band at the horizon, deepening overhead
         c.copy(look.horizon).lerp(look.mid, smoothstep(up, 0.0, 0.3)).lerp(look.zenith, smoothstep(up, 0.22, 0.95));
       } else {
         c.copy(look.horizon).lerp(look.below, Math.min(1, -up * 4));
@@ -202,7 +186,7 @@ function buildStars() {
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   const stars = heavenly(
-    new THREE.Points(geo, FAR(new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, ...HEAVENLY })))
+    new THREE.Points(geo, FAR(new THREE.PointsMaterial({ size: 1.35, sizeAttenuation: false, vertexColors: true, ...HEAVENLY })))
   );
   stars.name = 'stars';
   stars.visible = false;
@@ -242,80 +226,23 @@ function moonTexture(phase) {
   ctx.beginPath();
   ctx.ellipse(0, 0, r * Math.abs(k), r, 0, 0, Math.PI * 2);
   ctx.fill();
-  // her seas: a few flat grey patches, which darken only what is bright
+  // Lunar highlands and maria, softened towards the limb. Reuse the
+  // same relief across phases and keep the dark side dark.
   ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = '#c3c8d6';
-  for (const [x, y, rad] of [[-0.3, -0.32, 0.26], [0.2, -0.12, 0.2], [-0.12, 0.28, 0.3], [0.42, 0.34, 0.14], [0.36, -0.5, 0.12]]) {
+  const seeds = makeRng(603);
+  for (let i = 0; i < 1900; i++) {
+    const x = seeds()*2-1, y = seeds()*2-1;
+    const limb = Math.sqrt(Math.max(0, 1 - x*x - y*y));
+    const basalt = fbm2(3.8*x + 1.6, 3.8*y - 4, 4);
+    const value = Math.floor(164 + 86*limb - 51*smoothstep(basalt,.54,.7));
+    ctx.fillStyle = 'rgba(' + value + ',' + value + ',' + (value+5) + ',.38)';
     ctx.beginPath();
-    ctx.arc(x * r, y * r, rad * r, 0, Math.PI * 2);
+    ctx.arc(x*r, y*r, 1 + seeds()*3, 0, Math.PI*2);
     ctx.fill();
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
-}
-
-// ---------- the clouds ----------
-// Low-poly cumulus drifting round the valley: clumps of squashed, roughened
-// blobs with flat bellies, in one mesh. Every facet is shaded by hand by how
-// it faces the light — relit as the day turns.
-function buildClouds() {
-  const rng = makeRng(4242);
-  const batch = makeBatch();
-  for (let made = 0; made < 17; made++) {
-    const ang = rng() * Math.PI * 2;
-    const rad = 180 + rng() * 150;
-    const y = 58 + rng() * 62;
-    const cx = Math.cos(ang) * rad;
-    const cz = Math.sin(ang) * rad;
-    const heading = rng() * Math.PI;
-    const span = 26 + rng() * 36;
-    const puffs = 4 + Math.floor(rng() * 4);
-    for (let k = 0; k < puffs; k++) {
-      const u = k / (puffs - 1) - 0.5; // -0.5..0.5 along the cloud
-      const r = (9 + rng() * 7) * (1 - Math.abs(u) * 0.95);
-      const g = soup(new THREE.IcosahedronGeometry(r, 1));
-      roughen(g, r * 0.13, made * 16 + k);
-      // a flat belly
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) < -r * 0.3) p.setY(i, -r * 0.3);
-      batch.add(g, {
-        x: cx + Math.cos(heading) * u * span + (rng() - 0.5) * 4,
-        y: y + r * 0.35 + (rng() - 0.5) * 3,
-        z: cz + Math.sin(heading) * u * span + (rng() - 0.5) * 4,
-        ry: rng() * Math.PI * 2,
-        s: 1,
-        sy: 0.62,
-      });
-    }
-  }
-  const mesh = batch.build(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), { cast: false, receive: false });
-  mesh.name = 'clouds';
-
-  // the built mesh carries true face normals: three vertices to a facet
-  const normals = mesh.geometry.attributes.normal.array;
-  const colors = new Float32Array(normals.length);
-  mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const c = new THREE.Color();
-  const local = new THREE.Vector3();
-  const UP = new THREE.Vector3(0, 1, 0);
-
-  // light: unit vector toward the light, in world axes
-  function relight(look, light) {
-    local.copy(light).applyAxisAngle(UP, -mesh.rotation.y); // the clouds have drifted round
-    for (let i = 0; i < normals.length; i += 9) {
-      const ny = normals[i + 1];
-      const facing = normals[i] * local.x + ny * local.y + normals[i + 2] * local.z;
-      c.copy(look.cloudShade).lerp(look.cloudTop, smoothstep(ny, -0.5, 0.6)).lerp(look.cloudLit, smoothstep(facing, 0.1, 0.9));
-      for (let k = 0; k < 9; k += 3) {
-        colors[i + k] = c.r;
-        colors[i + k + 1] = c.g;
-        colors[i + k + 2] = c.b;
-      }
-    }
-    mesh.geometry.attributes.color.needsUpdate = true;
-  }
-  return { mesh, relight };
 }
 
 // ---------- the light ----------
@@ -349,7 +276,7 @@ function raise(dir, minDeg, out) {
 // Brackenley's (daylight.js `compass`, layout.js NORTH). A place laid out with
 // north along −z (Highstrand: the crag and its falls to the north, facing the
 // southern sun) passes NORTH + π/2. Brackenley and Martia pass none.
-export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
+export function createSky(scene, clock = () => new Date(), { turn = 0, highland = false } = {}) {
   const turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
   const group = new THREE.Group(); // rides with the camera
   const dome = buildDome();
@@ -357,7 +284,7 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
   group.add(dome.mesh, stars);
 
   // the sun: a broad soft glow with a hot disc at its heart
-  const sunHalo = heavenlySprite(softDotTexture(), 300);
+  const sunHalo = heavenlySprite(softDotTexture(), 155);
   const sunDisc = heavenlySprite(
     radialTexture([
       [0, 'rgba(255,250,232,1)'],
@@ -366,23 +293,24 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
       [0.75, 'rgba(255,205,130,0.12)'],
       [1, 'rgba(255,200,120,0)'],
     ]),
-    64
+    19
   );
   group.add(sunHalo, sunDisc);
 
   // the moon, in the phase she truly wears tonight, and the pale ring about her
-  const moonHalo = heavenlySprite(softDotTexture(), 170);
+  const moonHalo = heavenlySprite(softDotTexture(), 96);
   moonHalo.material.color.set(0x8fa6e0);
   let moonDrawn = skyAt(clock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset).phase; // the phase her face was last drawn at
-  const moonDisc = heavenlySprite(moonTexture(moonDrawn), 30);
+  const moonDisc = heavenlySprite(moonTexture(moonDrawn), 13);
   group.add(moonHalo, moonDisc);
 
-  const clouds = buildClouds();
-  scene.add(group, clouds.mesh);
+  const clouds = buildClouds(classicLighting());
+  group.add(clouds.mesh);
+  scene.add(group);
 
   // Light: one shadow-casting key — the sun by day, the moon by night — with a
   // sky / earth fill, so shade reads cool against the lit side.
-  scene.fog = new THREE.Fog(0xc4d2dc, 45, 560);
+  scene.fog = new THREE.Fog(0xc4d2dc, 6, 336);
   const hemi = new THREE.HemisphereLight(0xcfe3f6, 0xa98c60, 1.55);
   scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffe0aa, 3.0);
@@ -460,7 +388,7 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
     sunDisc.material.opacity = sunShow;
     sunHalo.material.color.copy(look.glow);
     sunHalo.material.opacity = 0.5 * sunShow;
-    sunHalo.scale.setScalar(300 + 140 * low);
+    sunHalo.scale.setScalar(155 + 115 * low);
 
     // the moon: pale in a day sky, bright at night; unseen when new or down
     const moonShow = smoothstep(now.moonAlt, -4, 0) * smoothstep(now.moonLit, 0.02, 0.08);
@@ -497,7 +425,8 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
     key.intensity = look.keyPower * (moonlit ? 0.6 + 0.4 * moonShine : 1);
     hemi.color.copy(look.hemiSky);
     hemi.groundColor.copy(look.hemiGround);
-    hemi.intensity = look.hemi * (1 + 0.12 * night * moonShine);
+    // More open sky reaches the exposed high terraces than the valley.
+    hemi.intensity = look.hemi * (1 + 0.12 * night * moonShine) * (highland ? 1 + 0.17 * sunShow : 1);
     scene.fog.color.copy(look.haze);
     // the haze toward the sun takes its glow, as the dome does (the true sun: its afterglow stays where it sank)
     fogSun.way.copy(now.sun);
@@ -522,7 +451,7 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
   function update(dt, playerPos, camera) {
     sinceRefresh += dt;
     if (sinceRefresh >= CONFIG.sky.refresh) refresh();
-    clouds.mesh.rotation.y += dt * 0.0035;
+    clouds.update(dt);
     group.position.copy(camera.position);
     followShadow(playerPos);
     setFogSun(fogSun.way, look.glow, fogSun.strength); // this sky is the one drawn: the shaders' haze is its

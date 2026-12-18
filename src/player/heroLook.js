@@ -6,14 +6,17 @@
 const STORAGE = 'crownbound_hero';
 export const HERO_LOOKS = ['classic', 'real'];
 
+// Match the campus and keep the asset-free figure available to node simulations.
+const defaultLook = typeof Image === 'undefined' ? 'classic' : 'real';
+
 function read() {
   try {
     const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hero') : null;
     if (HERO_LOOKS.includes(q)) return q;
     const s = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE) : null;
-    return HERO_LOOKS.includes(s) ? s : 'classic';
+    return HERO_LOOKS.includes(s) ? s : defaultLook;
   } catch {
-    return 'classic';
+    return defaultLook;
   }
 }
 const chosen = read();
