@@ -75,3 +75,41 @@ for (const miller of [true, false]) {
 }
 assert(buildBabe().group.getObjectByName('Blender sleeping face'));
 console.log('PASS Blender wardrobe, ' + actors + ' actors and cradle');
+
+// Exercise the packaged watch with the same Three instance as the campus.
+const { createWatch } = await import('../../dist/assets/watch.js');
+const crowns = new Set();
+for (const [name, scales] of [['Sir Nyros', 0x318979], ['Dame Kesra', 0xb55d40], ['Sir Oren', 0x497ba1]]) {
+  const guard = createWatch({ name, scales, x: 0, y: -6, z: 45, facing: 0 });
+  const root = guard.group;
+  assert.equal(root.name, name);
+  const pieces = root.getObjectsByProperty('isMesh', true);
+  assert.equal(pieces.length, 6);
+  for (const piece of pieces) {
+    const { index, attributes } = piece.geometry;
+    const count = attributes.position.count;
+    for (const key of ['position', 'normal', 'color', 'finish', 'uv']) {
+      assert.equal(attributes[key].count, count);
+      assert(attributes[key].array.every(Number.isFinite), name + ' ' + key);
+    }
+    assert(index.array.every(i => i < count));
+    assert(piece.castShadow && piece.receiveShadow);
+  }
+  const head = root.getObjectByName('Head');
+  head.geometry.computeBoundingBox();
+  crowns.add(head.geometry.boundingBox.max.y);
+  const close = { x: 1, y: -6, z: 46 };
+  guard.update(0, .1, close, false);
+  const jaw = root.getObjectByName('Jaw');
+  const resting = jaw.rotation.x;
+  guard.update(2, .1, close, true);
+  assert(root.visible && head.rotation.y > 0 && jaw.rotation.x > resting);
+  assert(root.getObjectByName('Eyes').scale.y < .1);
+  guard.update(3, .1, { ...close, y: 40 }, false);
+  assert(!root.visible);
+  guard.update(4, .1, close, false);
+  assert(root.visible && root.getObjectByName('Eyes').scale.y === 1);
+  assert.equal(jaw.rotation.x, resting);
+}
+assert.equal(crowns.size, 3);
+console.log('PASS Dragonborn watch geometry, head tracking, speech, blinking and culling');
