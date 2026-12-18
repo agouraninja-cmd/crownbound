@@ -45,7 +45,11 @@ import { LABELS, KNIGHTS } from '../../../martia/data/club.js';
 //   rooms   'bar-room', 'club-vault' (both peace), 'club-ring' (a zone inside the vault: peace false)
 //
 // raiseBar(kit, plan) → { built, rooms: { bar, vault }, layout } is the same build with its insides handed back,
-// for the club's bench (the rooms' audit()); the city calls buildBar.
+// for the club's bench (the rooms' audit()).
+// raiseBarSteps / buildBarSteps are the same two as generators that yield (a word: what was just made) between the
+// pieces of the build, so the city can draw a frame between them (city.js SITE_TABLE `steps`, RULINGS R48: no
+// slice of the city's build over 8 ms). Every write is the same, in the same order: only the pauses differ. The
+// city calls buildBarSteps; the synchronous two run the generator to its end.
 
 const PI = Math.PI;
 const EAST = PI / 2; // a facing on the map: looking east (+x); forward is (sin f, cos f)
@@ -63,8 +67,21 @@ const faceTo = (fx, fz, tx, tz) => Math.atan2(tx - fx, tz - fz); // the map faci
 export function buildBar(kit, plan) {
   return raiseBar(kit, plan).built;
 }
-
+export function* buildBarSteps(kit, plan) {
+  return (yield* raiseBarSteps(kit, plan)).built;
+}
 export function raiseBar(kit, plan) {
+  return drain(raiseBarSteps(kit, plan));
+}
+// a generator run to its end at once: what it returns
+function drain(steps) {
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) return value;
+  }
+}
+
+export function* raiseBarSteps(kit, plan) {
   const site = plan.SITES.bar;
   const R = site.room; // the bar room's outer footprint
   const V = site.vault; // the club's
@@ -92,23 +109,34 @@ export function raiseBar(kit, plan) {
       { side: 'w', at: R.z1 - 2.8 },
     ],
   });
+  yield 'bar room';
   // solid things first (their stands are chosen clear of what stands already)
   const counter = bar.counter({ mx: R.x1 - 4.0, mz: midZ, len: 6, facingMap: WEST }); // its front faces the room
+  yield 'counter';
   bar.hearth({ side: 'w', at: midZ, kind: 'fire' });
+  yield 'hearth';
   bar.cask({ side: 'e', at: midZ - 2.6, n: 3, lying: true, tiers: 2 });
   bar.cask({ side: 'e', at: midZ + 2.6, n: 3, lying: true, tiers: 2 });
+  yield 'casks';
   bar.rack({ side: 'e', at: midZ, with: 'wine', w: 1.4 });
   const stairHeadDoor = bar.door({ side: 'n', at: doorX - 1.6 }); // the stair-head door: shut, drawn (E is the district's)
+  yield 'rack and door';
   // the tables: the lane from the street door to the stair-head door stays clear
   const T1 = bar.table({ mx: R.x0 + 4.8, mz: R.z1 - 3.2, seats: 4 });
+  yield 'table';
   const T2 = bar.table({ mx: R.x0 + 4.8, mz: R.z0 + 3.1, seats: 4 });
+  yield 'table';
   const T3 = bar.table({ mx: R.x0 + 8.6, mz: midZ, seats: 6, benches: true, facingMap: EAST }); // long, along z
+  yield 'table';
   const T4 = bar.table({ mx: R.x0 + 16.6, mz: R.z1 - 3.2, seats: 4 });
+  yield 'table';
   const T5 = bar.table({ mx: R.x0 + 16.6, mz: R.z0 + 3.2, seats: 4 });
+  yield 'table';
   bar.lantern({ mx: R.x0 + 8.6, mz: midZ, hung: true });
   bar.lantern({ mx: R.x0 + 16.6, mz: midZ, hung: true });
   bar.lantern({ side: 'n', at: R.x0 + 4.8 });
   bar.lantern({ side: 'e', at: midZ - 4.6 });
+  yield 'lanterns';
   // the patrons' two chairs: T1's east chair and T4's west chair (no 'sit' spot of his there)
   const patronSeats = [T1.seats[2], T4.seats[3]];
   // the night's drinkers (RULINGS R43, review 5-9): the long table's middle seat on each bench, face to face, and
@@ -117,27 +145,36 @@ export function raiseBar(kit, plan) {
 
   // ======================================================================================== THE CLUB'S VAULT
   const vault = raiseRoom(kit, { id: 'club-vault', x0: V.x0, x1: V.x1, z0: V.z0, z1: V.z1, vault: true, doors: [], storeysAbove: 1 });
+  yield 'vault';
   const stair = vault.stair({ side: 'w', at: vMidZ, steps: 10 }); // climbs west to a shut door: drawn, never walked
+  yield 'stair';
   const ring = { mx: V.x1 - 5.8, mz: vMidZ, r: RING_R };
   // against the walls, between the vault's rib feet and clear of the ring's chalk
   vault.cask({ side: 'n', at: ring.mx - 3.89, n: 3, lying: true, tiers: 2 });
   vault.cask({ side: 'n', at: ring.mx + 3.99, n: 2, lying: true });
   vault.cask({ side: 's', at: ring.mx - 3.89, n: 3, lying: true });
+  yield 'casks';
   vault.rack({ side: 'n', at: ring.mx - 6.51, with: 'wine', w: 1.8 });
   vault.rack({ side: 's', at: ring.mx - 6.51, with: 'wine', w: 1.8 });
+  yield 'racks';
   vault.rack({ side: 'e', at: vMidZ - 3.4, with: 'blades', w: 1.4 });
   vault.rack({ side: 'e', at: vMidZ + 3.4, with: 'plate', w: 1.4 });
+  yield 'racks';
   // the tables: two long with benches either side of the lane from the stair to the ring, two square by the stair
   const tx = V.x0 + 7.6;
   const V1 = vault.table({ mx: tx, mz: vMidZ - 2.9, seats: 6, benches: true });
+  yield 'table';
   const V2 = vault.table({ mx: tx, mz: vMidZ + 2.9, seats: 6, benches: true });
+  yield 'table';
   const V3 = vault.table({ mx: V.x0 + 2.8, mz: vMidZ + 3.3, seats: 4, things: false });
   const V4 = vault.table({ mx: V.x0 + 2.8, mz: vMidZ - 3.3, seats: 4, things: false });
+  yield 'tables';
   vault.lantern({ mx: tx, mz: vMidZ, hung: true });
   vault.lantern({ mx: ring.mx, mz: ring.mz, hung: true });
   vault.lantern({ side: 'n', at: tx - 0.54 });
   vault.lantern({ side: 's', at: tx - 0.54 });
   vault.lantern({ side: 'e', at: vMidZ });
+  yield 'lanterns';
   // the two knights who sit: V1's middle chairs, on its two benches (seats[1] south, seats[4] north)
   const knightSeats = [V1.seats[1], V1.seats[4]];
   // the dueling floor: chalk on the flags, folded into the vault's furnishing
@@ -145,6 +182,7 @@ export function raiseBar(kit, plan) {
   // the zone over it: the one ground of the club where the peace does not hold
   const ringRect = { x0: ring.mx - RING_R, x1: ring.mx + RING_R, z0: ring.mz - RING_R, z1: ring.mz + RING_R };
   kit.room({ id: 'club-ring', ...ringRect, peace: false });
+  yield 'ring';
 
   // ======================================================================================== THE YARD WALLS
   const site0 = { x0: site.x0, x1: site.x1, z0: site.z0 };
@@ -159,6 +197,7 @@ export function raiseBar(kit, plan) {
     kit.sightBox({ ...w, top: YARD_H });
     writeYardWall(front, w, { height: YARD_H, seed: 0xba7 + i });
   });
+  yield 'yard walls';
 
   // ======================================================================================== THE FRONT
   // two banners between the upper windows either side of the door (the room kit's spacing: n = ⌊(L − 1) / 3.3⌋)
@@ -169,13 +208,16 @@ export function raiseBar(kit, plan) {
   const [b1, b2] = mids.slice(0, 2).sort((a, b) => a - b);
   writeBanner(front, { mx: b1, mz: R.z1, y: 6.1, face: 's', w: 1.0, h: 2.2, device: 'chevron', field: PALETTE.fields[0], charge: PALETTE.charges[0] });
   writeBanner(front, { mx: b2, mz: R.z1, y: 6.1, face: 's', w: 1.0, h: 2.2, device: 'beast', field: PALETTE.fields[1], charge: PALETTE.charges[1] });
+  yield 'banners';
   // the sign board over the street door: a steel helm with a dent in it
   writeHelmBoard(front.tail, doorX, R.z1);
+  yield 'helm board';
   const frontMesh = new THREE.Mesh(joinSoups([front.head, front.tail]), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
   frontMesh.name = 'bar-front';
   frontMesh.castShadow = true;
   frontMesh.receiveShadow = true;
   kit.add(frontMesh);
+  yield 'front';
 
   // ======================================================================================== MARKS
   const street = bar.doors[0];

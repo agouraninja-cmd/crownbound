@@ -22,6 +22,22 @@
 // 2): `G.player.update(1/60, yaw, G.colliders)` and the glue's `G.martia.update(1/60)` — never a district's step.
 
 const SHOTS = process.env.CITY_SHOTS || 'scripts/bench';
+// THE LONGEST SLICE of the city's build (RULINGS R48): the build yields to the frame after each slice, and a slice
+// is a frame the player waits on (see the head of city.js for what a slice is). DESIGN §8 asks ≤ 8 ms; it ran to
+// 24–54 ms (a site's whole build was one step) until the sites were built a piece a step (city.js SITE_TABLE
+// `steps`) and the city's own long steps were cut finer: 6.4–8.7 ms on this box after that, its longest step most
+// often the smithy's forge room (one call into the room kit, 5–7 ms, on a slice of its own). The pin keeps headroom
+// over that for a busy machine and a garbage collection landing inside a step (6–8 ms seen during the build), and
+// still fails a site's whole build in one step.
+// (R48's check, 2026-12-17: a garbage collection, or the like, lands inside SOME step of the build in about one load
+// in seven on this box: 13–70 ms on a step that is otherwise under a millisecond — a lot, a dressing piece, the
+// lamplight — and nothing of the city's can split it. So ONE step over the pin is let pass, said aloud, when the
+// longest slice is that step's own; two are not (3f4714e had two or more every load: the smithy's and the
+// restaurants' whole builds). And each site built a piece a step must still have about as many pieces as it has
+// now (city.js stats().siteSteps: smithy 21, restaurants 64, bar 25, racecourse 81 at R48): half that is the floor,
+// so a site gone back to one step fails here every time, whatever a collection does.)
+const SLICE_PIN = 12;
+const SITE_PIECES = { smithy: 10, restaurants: 32, bar: 12, racecourse: 40 };
 
 // ---------------------------------------------------------------- helpers put IN THE PAGE (window.__cw)
 // (one function, handed whole to the page: it may use nothing from this file)
@@ -235,7 +251,7 @@ async function begin(t, { query = '', save = {} } = {}) {
   });
   const ready = await t.g(() => Promise.race([window.__game.martia.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 90000))]));
   if (!t.want(ready, 'the city was never built (__game.martia.ready did not settle in 90 s)')) return false;
-  const built = await t.g(() => ({ wallMs: Math.round(performance.now() - window.__cwLoadAt), frames: ((window.__cwLoading = false), window.__cwFrames), before: window.__cwBuiltBefore, stats: (({ buildMs, buildWallMs, longestSliceMs, sliced }) => ({ buildMs, buildWallMs, longestSliceMs, sliced }))(window.__game.martia.city.stats()) }));
+  const built = await t.g(() => ({ wallMs: Math.round(performance.now() - window.__cwLoadAt), frames: ((window.__cwLoading = false), window.__cwFrames), before: window.__cwBuiltBefore, stats: (({ buildMs, buildWallMs, longestSliceMs, sliced, longestStep, slowSteps, siteSteps }) => ({ buildMs, buildWallMs, longestSliceMs, sliced, longestStep, slowSteps, siteSteps }))(window.__game.martia.city.stats()) }));
   return { from, built };
 }
 
@@ -266,6 +282,13 @@ async function cityWalk(t) {
   console.log(`city-walk: the city built ${b.built.frames} frames (${b.built.wallMs} ms of this software renderer's wall time) after he stood at the Foregate (gap ${b.from.gap}): ${say(b.built.stats)}; at 60 frames a second a walker covers ${walked.toFixed(1)} in that time`);
   want(!b.built.before, 'the city stood before he came within 260 of it');
   want(b.built.stats.buildMs <= 1200, `the city's build took ${b.built.stats.buildMs} ms of work (DESIGN §8: ≤ 1.2 s)`);
+  const st = b.built.stats;
+  const over = (st.slowSteps ?? []).map((s) => ({ s, ms: parseFloat(s.slice(s.lastIndexOf(' ') + 1)) })).filter((x) => x.ms > SLICE_PIN);
+  const stray = over.length === 1 && st.longestSliceMs <= over[0].ms + 3.5; // (a slice is its long step and ≤ 3 ms more)
+  want(st.sliced && over.length <= 1 && (st.longestSliceMs <= SLICE_PIN || stray), `the city's longest slice was ${st.longestSliceMs} ms (≤ ${SLICE_PIN}, or one stray step alone over it: RULINGS R48; its longest step ${say(st.longestStep)}, every step over 6 ms: ${say(st.slowSteps)})`);
+  if (over.length === 1) console.log(`city-walk: one step over ${SLICE_PIN} ms let pass (${over[0].s}): a pause that is not the city's own work, as a collection is`);
+  const fewer = Object.entries(SITE_PIECES).filter(([id, n]) => !((st.siteSteps?.[id] ?? 0) >= n));
+  want(fewer.length === 0, `a site was built in fewer pieces than its floor (a site's whole build in one step again?): ${say(fewer)}; its pieces ${say(st.siteSteps)}`);
   want(260 - walked > 200 && walked < b.from.gap, `the city is built too slowly to stand before he reaches the gate: ${b.built.frames} frames from gap ${b.from.gap}`);
 
   // a foe of the Ascension's, out in the village, for the hide rule

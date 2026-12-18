@@ -27,11 +27,11 @@ import { clockHour, daylight } from '../daylight.js';
 import { MARTIA, toWorld } from '../realm.js';
 import { cityGapMap, roadX, NORTH_ROAD, CITY as CITY_RECT } from '../martiaLand.js';
 import { surfaceHeight, grassTint } from '../terrain.js';
-import { buildSmithy } from './sites/smithy.js';
-import { buildRestaurants } from './sites/restaurants.js';
-import { buildBar } from './sites/bar.js';
+import { buildSmithy, buildSmithySteps } from './sites/smithy.js';
+import { buildRestaurants, buildRestaurantsSteps } from './sites/restaurants.js';
+import { buildBar, buildBarSteps } from './sites/bar.js';
 import { buildSquare, gearStreetLayout } from './sites/square.js';
-import { buildRacecourse } from './sites/racecourse.js';
+import { buildRacecourse, buildRacecourseSteps } from './sites/racecourse.js';
 import { buildStrip, clockGables } from './sites/strip.js';
 import { foldShells } from './roomkit.js';
 import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight.js';
@@ -48,8 +48,13 @@ import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight
 //               own fabric is raised whatever the table.
 //       clock   OPTIONAL () => Date, the sky's (world.js → gate.js): the crowd's hour (RULINGS R8). Absent: noon.
 //   Built in SLICES: in a page (where there is requestAnimationFrame) the work yields to the frame after about
-//   SLICE_MS of it; in plain node it runs to the end at once. stats() tells the work's ms, the longest slice and
-//   the wall-clock ms.
+//   SLICE_MS of it; in plain node it runs to the end at once. A slice is the steps from one yield to the next: at
+//   most SLICE_MS of them and the one step that crosses it, so every STEP is kept short (RULINGS R48: a site's
+//   build is stepped at its own yields, SITE_TABLE `steps`, its first piece on a slice of its own; the city's long
+//   loops pause every few pieces). Where the pauses fall changes nothing that is built: every write, and every draw
+//   of chance, in the same order.
+//   stats() tells the work's ms, the longest slice, the longest step and every step over 6 ms, and the wall-clock
+//   ms.
 //   A build that THROWS part-way takes back what it had put in the scene (its two groups, the crowd) before the
 //   Promise rejects, so gate.js's retry (RETRY_AFTER) never stacks a second half-built city on the first.
 //
@@ -127,17 +132,23 @@ import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight
 // The six sites: the id a district reads it by (city.sites.<id>), the rects of the plan that are its ground
 // (plan.SITES keys — it is furnished within 40 of the nearest of them and stepped within 80), and its builder.
 // (RULINGS R24: the strip's ground runs on up North Avenue — STRIP stands the North Gate's guards there.)
+// `steps`, where a site has it, is the same builder as a generator that yields between the pieces of its build
+// (RULINGS R48: a site's build was one step of 8 to 32 ms, the city's longest slice): the city pauses at each
+// yield, so a frame may be drawn between them. It writes what `build` writes, in the same order. A table without
+// it (a bench's own) is built by `build`, in one step.
 export const SITE_TABLE = [
-  { id: 'smithy', ground: ['smithy'], build: buildSmithy },
-  { id: 'restaurants', ground: ['r1', 'r2', 'r3', 'r4'], build: buildRestaurants },
-  { id: 'bar', ground: ['bar'], build: buildBar },
+  { id: 'smithy', ground: ['smithy'], build: buildSmithy, steps: buildSmithySteps },
+  { id: 'restaurants', ground: ['r1', 'r2', 'r3', 'r4'], build: buildRestaurants, steps: buildRestaurantsSteps },
+  { id: 'bar', ground: ['bar'], build: buildBar, steps: buildBarSteps },
   { id: 'square', ground: ['artificersSquare'], build: buildSquare },
-  { id: 'racecourse', ground: ['racecourse'], build: buildRacecourse },
+  { id: 'racecourse', ground: ['racecourse'], build: buildRacecourse, steps: buildRacecourseSteps },
   { id: 'strip', ground: ['gateSquare', 'strip', 'clockSquare', 'northAvenue'], build: buildStrip },
 ];
 
 // ------------------------------------------------------------------------------------------------- the numbers
-const SLICE_MS = 3; // a slice ends once this much work is done (each step after it is small: a slice stays ≤ 8 ms)
+const SLICE_MS = 3; // a slice ends once this much work is done (each step after it is small: a slice stays near 8 ms)
+// … or once this much is, before a site's build: its first piece (a room, 4–7 ms in a page) begins a slice of its own
+const FRESH_MS = 0.5;
 const LOD_TICK = 0.25; // seconds between LOD passes
 const FULL_IN = 100; // a block's whole fabric is drawn once he is this near its rect…
 const FULL_OUT = 120; // …and kept until he is this far
@@ -441,14 +452,16 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   let stepAt = now();
   const slowSteps = []; // every step over 6 ms (what to cut finer)
   const longestStep = { ms: 0, what: '' }; // the longest single step between two pauses (what bounds a slice)
-  // end the slice once SLICE_MS of work is done (in a page): the frame is drawn, then the next slice begins
-  const pause = async (what = '') => {
+  const siteSteps = {}; // a site built a piece a step: how many pieces (R48 check: city-walk's pin reads it)
+  // end the slice once SLICE_MS of work is done (in a page): the frame is drawn, then the next slice begins. `fresh`:
+  // the next step is a big one, so the slice ends once FRESH_MS is done
+  const pause = async (what = '', fresh = false) => {
     const t = now();
     if (t - stepAt > longestStep.ms) Object.assign(longestStep, { ms: Math.round((t - stepAt) * 10) / 10, what });
     if (t - stepAt > 6) slowSteps.push(`${what} ${(t - stepAt).toFixed(1)}`);
     stepAt = t;
     const spent = t - sliceAt;
-    if (!yields || spent < SLICE_MS) return;
+    if (!yields || spent < (fresh ? FRESH_MS : SLICE_MS)) return;
     work += spent;
     longest = Math.max(longest, spent);
     await new Promise((r) => setTimeout(r, 0));
@@ -468,6 +481,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   const meshes = []; // every static mesh raised here (for the counts)
   const arcades = []; // the covered walks as written: { terrace, x0, x1, z0, z1 (the walk, its end walls beyond), bays, ends: [cut at the low end, at the high] }
   const tris = { head: 0, tail: 0, far: 0, panes: 0, paving: 0, dressing: 0, trees: 0, words: 0 };
+  await pause('roots');
 
   // ---------- what may not be stood on by the dressing ----------
   const keeps = Object.values(SITES).flatMap((s) => s.keep ?? []);
@@ -479,6 +493,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   });
   const bands = LANES.map((l) => bandOf(l));
   const gatesWay = [GATES.south, GATES.north].map((g) => ({ x0: g.x - 8, x1: g.x + 8, z0: g.z - 9, z1: g.z + 9 }));
+  await pause('lanes');
   const clearOfAll = (r) =>
     !bands.some((b) => overlaps(r, b, 0.1)) &&
     !keeps.some((k) => overlaps(r, k, 0.2)) &&
@@ -512,11 +527,13 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // per block (houses and the garden): its head and tail soups, what joins it from outside (wall pieces, lamps)
   const B = new Map();
   for (const b of BLOCKS) if (b.kind === 'houses' || b.kind === 'garden') B.set(b.id, { b, head: createSoup(), tail: createSoup(), wall: [], lamps: [], signs: [], mesh: null, headCount: 0, full: null, dressing: null, dressed: null });
+  await pause('soups');
   for (const run of WALL.runs) B.get(nearestHouses((run.x0 + run.x1) / 2, (run.z0 + run.z1) / 2).id).wall.push(['run', run]);
   for (const tower of WALL.towers) B.get(nearestHouses(tower.mx, tower.mz).id).wall.push(['tower', tower]);
   for (const g of [GATES.south, GATES.north]) B.get(nearestHouses(g.mx ?? g.x, g.mz ?? g.z).id).wall.push(['gate', g]);
   for (const l of LAMPS) B.get(nearestHouses(l.mx, l.mz).id).lamps.push(l);
   for (const s of SIGNS.map(placedSign)) B.get(nearestHouses(s.mx, s.mz).id).signs.push(s);
+  await pause('blocks'); // (R48: what went before the towers was a step of 4 to 7 ms with them)
 
   // ---------- the colliders and sight boxes that do not wait on geometry ----------
   // Gear Street's dressing (R38): the square site draws it (sites/square.js gearStreetLayout); what a man bumps
@@ -527,6 +544,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     city.rect((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, (r.x1 - r.x0) / 2, (r.z1 - r.z0) / 2);
     kinds.gearStreet++;
   }
+  await pause('gear street');
   for (const tower of WALL.towers) {
     city.circle(tower.mx, tower.mz, tower.r);
     kinds.tower++;
@@ -573,6 +591,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
         const r = writeLot(lotOut, lot, { arcade: !!t.arcade });
         panesOf.windows.push(...r.windows);
         for (const side of gablesOf.get(lot.id) ?? []) panesOf.windows.push(...writeSideWindows(lotOut, lot, side, { arcade: !!t.arcade }).windows);
+        await pause(`lot ${lot.id}`); // (R48: a terrace's lots together were a step of up to 4.5 ms)
       }
       writeTerraceEnds(lotOut, t, lots);
       // ONE collider and one sight box a terrace
@@ -730,6 +749,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       plaza,
     ];
     for (const [i, p] of paths.entries()) writePaving(own.paving, p, i === 4 ? 'square' : 'walk', b.seed + i);
+    await pause('garden paths'); // (R48: the garden's ground was one step of 3 ms)
     // the grass: cells of about 4, each a shade of its own, a little under the paths
     const greens = [0x5f8f3e, 0x689a44, 0x587f3a, 0x6f9c4a];
     const nx = Math.max(1, Math.round((g.x1 - g.x0) / 4));
@@ -747,6 +767,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
         for (const q of clearOf({ x0, x1, z0, z1 }, paths)) own.paving.quad([q.x0, y, q.z1], [q.x1, y, q.z1], [q.x1, y, q.z0], [q.x0, y, q.z0], hex, k);
       }
     }
+    await pause('garden grass');
     // the low wall round it, a gap of 4 at the door (on its south side)
     const t = 0.5;
     const h = 1.1;
@@ -852,6 +873,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
         at += p.g.attributes[name].count;
       }
       geo.setAttribute(name, new THREE.BufferAttribute(arr, size));
+      await pause(what); // (an attribute a step: the whole join was a step of up to 8 ms in a page, R48)
     }
     const slices = new Map();
     const box = new THREE.Box3();
@@ -908,7 +930,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   const paveKind = (s) => (s.kind === 'strip' ? 'strip' : s.kind === 'lane' ? 'walk' : 'street');
   for (const [i, s] of STREETS.entries()) {
     writePaving(dist(s.district).paving, s, paveKind(s), (s.x0 * 31 + s.z0 * 17) | 0);
-    if (i % 6 === 5) await pause('paving-write');
+    if (i % 3 === 2) await pause('paving-write'); // (every three streets: every six was a step of up to 4 ms, R48)
   }
   for (const q of SQUARES) {
     writePaving(dist(q.district).paving, q, 'square', (q.x0 * 31 + q.z0 * 17) | 0);
@@ -979,7 +1001,9 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   for (const [, dd] of D) {
     const P = dd.panes.positions;
     const lanterns = [];
+    let seen = 0;
     for (const rec of dd.windows) {
+      if (++seen % 250 === 0) await pause('lamplight-gather'); // (R48: a district's windows were a step of up to 6.6 ms)
       if (!(rec.lit > 0) || rec.to - rec.from < 3) continue;
       let cx = 0;
       let cy = 0;
@@ -1032,17 +1056,20 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   // the night as it stands now (sky.js keeps daylight.night; gate.js tells the city again once it is built): at a
   // night's load the city's programs are compiled with the lamp code from the first, not once without it and again
   lamplight.setNight(daylight.night);
-  await paintLamplight(lamplight, () => pause('lamplight'));
+  await pause('lamplight-made');
+  let painted = 0;
+  await paintLamplight(lamplight, () => pause(`lamplight ${++painted}`));
   lampLit(FABRIC);
   lampLit(PAVING);
-  await pause('lamplight');
+  await pause('lamplight lit');
 
   // ---------- the dressing: by the house fronts, a block's own group; the read boards; the garden's ----------
   const dressRng = city.rng(SEED_DRESS);
   const dressItems = []; // { block, kind, mx, mz, f, rect } — for the benches' checks (handle.stats().dressing)
-  let planned = 0; // (the planning is paused every dozen terraces: one step of it all was 12–13 ms, R34's 8 ms slice)
+  // (the planning is paused at every terrace: one step of it all was 12–13 ms, R34's 8 ms slice; every dozen ran to
+  // 6 ms in a page, and every six to 8, R48)
   for (const t of TERRACES) {
-    if (++planned % 12 === 0) await pause('dressing-plan');
+    await pause('dressing-plan');
     if (t.arcade || t.lots.length < 2) continue;
     const blk = B.get(t.block);
     if (!blk) continue;
@@ -1213,12 +1240,35 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   const insides = []; // every room's inside faces (R37 (a): not drawn while the whole city is far: the LOD pass)
   for (const row of table) {
     const kit = createKit({ root, live, siteId: row.id });
+    // (R48 check: a site built a piece a step is drawn by the frames between its pieces, which compiled its own
+    // shaders unlit, before lampCity, and again lamp-lit after: so it is not drawn until it is whole and lamp-lit)
+    kit.group.visible = false;
     try {
-      const built = row.build(kit, plan) ?? {};
+      let built;
+      if (row.steps) {
+        // the site's build, a piece a step (R48): the generator's yields are the city's pauses; its first piece on a
+        // slice of its own
+        await pause(`site ${row.id} (begins)`, true);
+        const steps = row.steps(kit, plan);
+        siteSteps[row.id] = 0;
+        for (;;) {
+          const { value, done } = steps.next();
+          if (done) {
+            built = value ?? {};
+            break;
+          }
+          siteSteps[row.id]++;
+          await pause(`site ${row.id} ${value ?? ''}`);
+        }
+      } else {
+        built = row.build(kit, plan) ?? {};
+      }
+      await pause(`site ${row.id}`);
       foldShells(kit.group); // R37 (b): the site's room shells and plain stone, one draw
       // (the lamplight, merge-1: what the site made now, and what its furnish() makes — the handle tells a site the
       // night right after its furnish, before a frame is drawn, so its new materials are compiled once, lamp-lit)
       lampCity(kit.group);
+      kit.group.visible = true;
       const ownNight = built.setNight;
       built.setNight = (k) => {
         lampCity(kit.group);
@@ -1396,6 +1446,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     sliced: yields,
     longestStep: { ...longestStep },
     slowSteps,
+    siteSteps,
   };
   const drawnMeshes = () => {
     if (!root.visible) return 0;

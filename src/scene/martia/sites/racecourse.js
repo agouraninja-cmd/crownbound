@@ -53,7 +53,11 @@ import { NUMBERS, LABELS } from '../../../martia/data/race.js';
 //   spots   (district 'race') steward (kind 'race': the one kind the glue offers a man in the saddle)
 //
 // raiseRacecourse(kit, plan) → { built, layout } is the same build with its numbers handed back, for the bench;
-// layoutOf(plan) → the layout alone (MAP numbers). The city calls buildRacecourse.
+// layoutOf(plan) → the layout alone (MAP numbers).
+// raiseRacecourseSteps / buildRacecourseSteps are the same two as generators that yield (a word: what was just made)
+// between the pieces of the build, so the city can draw a frame between them (city.js SITE_TABLE `steps`, RULINGS
+// R48: no slice of the city's build over 8 ms). Every write is the same, in the same order: only the pauses
+// differ. The city calls buildRacecourseSteps; the synchronous two run the generator to its end.
 
 const PI = Math.PI;
 const EAST = PI / 2; // a facing on the map: forward is (sin f, cos f)
@@ -244,8 +248,21 @@ const BOARD_FACE = 0xd8cfb4;
 export function buildRacecourse(kit, plan) {
   return raiseRacecourse(kit, plan).built;
 }
-
+export function* buildRacecourseSteps(kit, plan) {
+  return (yield* raiseRacecourseSteps(kit, plan)).built;
+}
 export function raiseRacecourse(kit, plan) {
+  return drain(raiseRacecourseSteps(kit, plan));
+}
+// a generator run to its end at once: what it returns
+function drain(steps) {
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) return value;
+  }
+}
+
+export function* raiseRacecourseSteps(kit, plan) {
   const L = layoutOf(plan);
   const { lot, inner, stand, walk, paddock, gate } = L;
   const shell = createSoup(); // walls, rails, the stand, the post, the board: shadow-casting
@@ -267,6 +284,7 @@ export function raiseRacecourse(kit, plan) {
   for (const w of walls) {
     writeYardWall(out, w, { height: LOT_WALL.h, seed: seed++ });
     kit.rect((w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2, (w.x1 - w.x0) / 2, (w.z1 - w.z0) / 2);
+    yield 'lot wall';
   }
   // the gate's two piers, and a cap on each
   for (const pz of [gate.z0 - 0.4, gate.z1 + 0.4]) {
@@ -290,6 +308,7 @@ export function raiseRacecourse(kit, plan) {
       const z = P.z + ((Q.z - P.z) * i) / n;
       box(shell, x - 0.07, x + 0.07, 0, RAIL.h + 0.08, z - 0.07, z + 0.07, WHITE, 'nsewu', 0.92);
     }
+    yield 'rail';
   }
 
   // ---------------------------------------------------------------------------------- the stand (faces only)
@@ -316,7 +335,9 @@ export function raiseRacecourse(kit, plan) {
       quadN(shell, [x0, 0, stand.z1], [x1, 0, stand.z1], [x1, y1, stand.z1], [x0, y1, stand.z1], PALETTE.timberDark, 0.9, [0, 0, 1]);
     }
   });
+  yield 'tiers';
   writeYardWall(out, { x0: lot.x0, x1: xb, z0: stand.z0, z1: stand.z1 }, { height: ROOF.back - 0.15, seed: seed++ });
+  yield 'stand wall';
   // the roof: a lean-to from the back wall over the front tier
   const rf = xf + ROOF.over; // its front edge
   const rz0 = stand.z0 - 0.3;
@@ -334,10 +355,12 @@ export function raiseRacecourse(kit, plan) {
   for (const pz of [stand.z0 + 0.4, stand.z0 + 10, stand.z1 - 10, stand.z1 - 0.4]) {
     warmRun(() => box(shell, xf - 0.32, xf - 0.12, SEAT_H, roofAt(xf - 0.22) - RT, pz - 0.1, pz + 0.1, PALETTE.timberDark, 'nsew'));
   }
+  yield 'roof';
   // the pennants on the fascia: chevrons and bars, never a cross
   [-16, -10, -4, 4, 10, 16].forEach((dz, i) => {
     writeBanner(out, { mx: rf, mz: L.lineZ + dz, y: ROOF.front - RT - 0.14, face: 'e', w: 1.0, h: 1.8, device: i % 2 ? 'bars' : 'chevron', field: PALETTE.fields[i % PALETTE.fields.length], charge: PALETTE.charges[i % 2], seed: seed++ });
   });
+  yield 'pennants';
   kit.rect((lot.x0 + stand.x1) / 2, (stand.z0 + stand.z1) / 2, (stand.x1 - lot.x0) / 2, (stand.z1 - stand.z0) / 2);
   // the eye kept out of the stand's timber and stone, not out of the air in it (LOOK 2026-12-15, the steward's walk
   // camera: one box over the whole stand to the roof's back pulled the camera tight to his back on the 2-wide walk):
@@ -381,6 +404,8 @@ export function raiseRacecourse(kit, plan) {
     for (const pz of [z0 + 0.35, z1 - 0.35]) box(shell, b.mx + BOARD.t, b.mx + BOARD.t + 0.18, 0, y1, pz - 0.09, pz + 0.09, PALETTE.timberDark, 'nsewu');
   }
 
+  yield 'post and board';
+
   // ---------------------------------------------------------------------------------- the ground
   {
     const B = 24; // segments a half-round of the flats
@@ -392,6 +417,7 @@ export function raiseRacecourse(kit, plan) {
       flat(ground, [inEdge[i], inEdge[j], outEdge[j], outEdge[i]], EARTH[i % EARTH.length], 1);
       flat(ground, [{ x: L.oval.x, z: L.oval.z }, inEdge[i], inEdge[j]], INFIELD[i % 2], 1);
     }
+    yield 'track';
     // outside the bends, to the lot wall: rays from each bend's middle to the wall
     const region = (cz, Z0, Z1, north) => {
       const X0 = inner.x0;
@@ -422,7 +448,9 @@ export function raiseRacecourse(kit, plan) {
       }
     };
     region(L.northZ, inner.z0, L.northZ, true);
+    yield 'turf';
     region(L.southZ, L.southZ, inner.z1, false);
+    yield 'turf';
     // the west strip: the paddock (raked earth), the walk before the stand (flags), and the turf south of it
     const rect = (r, hex, k = 1) => flat(ground, [{ x: r.x0, z: r.z0 }, { x: r.x1, z: r.z0 }, { x: r.x1, z: r.z1 }, { x: r.x0, z: r.z1 }], hex, k);
     rect(paddock, PALETTE.yard[0]);
@@ -441,6 +469,8 @@ export function raiseRacecourse(kit, plan) {
     }
     for (let i = 0; i < pond.length; i++) flat(overlay, [pc, pond[i], pond[(i + 1) % pond.length]], WATER, 1, MARK_Y);
   }
+
+  yield 'ground';
 
   // ---------------------------------------------------------------------------------- the paddock's trough (its collider now)
   const tr = L.trough;
@@ -464,8 +494,11 @@ export function raiseRacecourse(kit, plan) {
   kit.place('stand', stand);
   kit.spot({ id: 'steward', kind: 'race', district: 'race', mx: L.steward.mx, mz: L.steward.mz, radius: NUMBERS.stewardRadius, label: LABELS.steward });
 
+  yield 'marks';
+
   // ---------------------------------------------------------------------------------- the meshes
   const shellGeo = joinSoups([shell]);
+  yield 'shell';
   const warmMark = new Float32Array(shellGeo.attributes.position.count);
   for (const [from, to] of warm) warmMark.fill(1, from, to);
   shellGeo.setAttribute('warm', new THREE.BufferAttribute(warmMark, 1));
@@ -489,11 +522,13 @@ export function raiseRacecourse(kit, plan) {
   shellMesh.castShadow = true;
   shellMesh.receiveShadow = true;
   kit.add(shellMesh);
+  yield 'shell mesh';
   const flatMat = (units) => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: units });
   const groundMesh = new THREE.Mesh(joinSoups([ground]), flatMat(-2));
   groundMesh.name = 'racecourse-ground';
   groundMesh.receiveShadow = true;
   kit.add(groundMesh);
+  yield 'ground mesh';
   const overlayMesh = new THREE.Mesh(joinSoups([overlay]), flatMat(-4));
   overlayMesh.name = 'racecourse-marks';
   overlayMesh.receiveShadow = true;

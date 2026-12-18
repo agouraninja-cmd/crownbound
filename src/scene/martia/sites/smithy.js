@@ -46,7 +46,11 @@ import { DATA } from '../../../martia/data/smith.js';
 //   rooms   'smithy-forge' (peace), 'smithy-yard' (a zone: peace false)
 //
 // raiseSmithy(kit, plan) → { built, room, layout } is the same build with its insides handed back, for the
-// smithy's bench (the room's audit(), the layout's numbers); the city calls buildSmithy.
+// smithy's bench (the room's audit(), the layout's numbers).
+// raiseSmithySteps / buildSmithySteps are the same two as generators that yield (a word: what was just made)
+// between the pieces of the build, so the city can draw a frame between them (city.js SITE_TABLE `steps`, RULINGS
+// R48: no slice of the city's build over 8 ms). Every write is the same, in the same order: only the pauses
+// differ. The city calls buildSmithySteps; the synchronous two run the generator to its end.
 
 const PI = Math.PI;
 const EAST = PI / 2; // a facing on the map: forward is (sin f, cos f)
@@ -63,8 +67,21 @@ const ANVIL_S = 0.7; // the anvil's scale (the props' own is 0.82 high at its fa
 export function buildSmithy(kit, plan) {
   return raiseSmithy(kit, plan).built;
 }
-
+export function* buildSmithySteps(kit, plan) {
+  return (yield* raiseSmithySteps(kit, plan)).built;
+}
 export function raiseSmithy(kit, plan) {
+  return drain(raiseSmithySteps(kit, plan));
+}
+// a generator run to its end at once: what it returns
+function drain(steps) {
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) return value;
+  }
+}
+
+export function* raiseSmithySteps(kit, plan) {
   const site = plan.SITES.smithy;
   const { x0, x1, z0, z1 } = site;
   const fx1 = x0 + FORGE_D; // the forge's back wall (outer)
@@ -88,9 +105,11 @@ export function raiseSmithy(kit, plan) {
       { side: 's', at: x0 + 5.1 },
     ],
   });
+  yield 'forge';
   // solid things first (each stand point is chosen clear of what stands already)
   const hearthZ = z0 + 5;
   const hearth = forge.hearth({ side: 'e', at: hearthZ, kind: 'forge' }); // the bellows on its south side (+x of its frame)
+  yield 'hearth';
   // the hearth's own frame (as the room kit's: forward into the room, local x to the bellows' side)
   const hf = hearth.front.facingMap - PI;
   const hearthAt = (lx, lz) => ({ mx: hearth.fire.mx + lx * Math.cos(hf) + lz * Math.sin(hf), mz: hearth.fire.mz - lx * Math.sin(hf) + lz * Math.cos(hf) });
@@ -99,24 +118,35 @@ export function raiseSmithy(kit, plan) {
   const anvilAt = { mx: x0 + 6.1, mz: hearthZ };
   const theAnvil = anvil({ seed: 0x5a1, s: ANVIL_S });
   forge.put(theAnvil, { mx: anvilAt.mx, mz: anvilAt.mz, facingMap: EAST, solid: true });
+  yield 'anvil';
   forge.put(trough({ len: 1.4, w: 0.55, h: 0.55, seed: 0x5a2 }), { mx: x0 + 6.0, mz: z0 + 2.8, facingMap: SOUTH, solid: true });
+  yield 'trough';
   forge.rack({ side: 'n', at: x0 + 3.4, with: 'blades', w: 1.6 });
+  yield 'rack';
   forge.rack({ side: 'n', at: x0 + 5.4, with: 'plate', w: 1.4 });
+  yield 'rack';
   forge.rack({ side: 's', at: x0 + 3.2, with: 'tools', w: 1.4 });
+  yield 'rack';
   const bench = forge.against('s', x0 + 6.6, 0.38);
   forge.put(workbench({ seed: 0x5a3 }), { ...bench, solid: true });
+  yield 'workbench';
   forge.put(barrel({ r: 0.3, h: 0.8, seed: 0x5a4 }), { mx: fx1 - 1.0, mz: hearthZ + 2.6, solid: true }); // coal, by the bellows
+  yield 'barrel';
   // the grindstone: a trestle and a water trough under the stone (the stone itself turns: the district's)
   const stoneAt = { mx: x0 + 1.7, mz: z0 + 2.6, facingMap: SOUTH }; // the man at it stands to the south, facing north
   forge.put(grindstoneFrame(), { ...stoneAt, solid: { hx: 0.5, hz: 0.36 } });
+  yield 'grindstone';
   // the wooden horse-form, head to the street (the barding on it is the district's)
   const formAt = { mx: x0 + 4.2, mz: z1 - 6.4, facingMap: WEST };
   forge.put(horseForm(), { ...formAt, solid: { hx: 0.34, hz: 1.02 } });
+  yield 'horse form';
   forge.lantern({ mx: x0 + 5.0, mz: hearthZ + 0.8, y: 2.7, hung: true });
   forge.lantern({ mx: formAt.mx, mz: formAt.mz, y: 2.7, hung: true });
   forge.lantern({ side: 'n', at: x0 + 1.4 });
   forge.lantern({ side: 's', at: x0 + 8.0 });
+  yield 'lanterns';
   forge.sign({ side: 'w', at: doorZ, pictogram: 'anvil' });
+  yield 'sign';
 
   // ======================================================================================== THE YARD
   const yard = { x0: fx1, x1, z0, z1 };
@@ -136,6 +166,7 @@ export function raiseSmithy(kit, plan) {
   wallMesh.castShadow = true;
   wallMesh.receiveShadow = true;
   kit.add(wallMesh);
+  yield 'yard walls';
   // its rough flags, 0.05 above the land (the city leaves a site's ground unpaved)
   const inner = { x0: fx1, x1: x1 - WALL, z0: z0 + WALL, z1: z1 - WALL };
   const flags = createSoup();
@@ -147,6 +178,7 @@ export function raiseSmithy(kit, plan) {
   floor.name = 'smithy-yard-floor';
   floor.receiveShadow = true;
   kit.add(floor);
+  yield 'yard floor';
   // the zone: the one ground of the smithy where the peace does not hold
   kit.room({ id: 'smithy-yard', ...yard, peace: false });
   // the test post, in the middle of the yard (its body and its rocking are the district's)
@@ -166,6 +198,7 @@ export function raiseSmithy(kit, plan) {
     const sd = d.prop.userData.solid;
     if (Number.isFinite(sd?.r)) kit.circle(d.mx, d.mz, sd.r);
     else kit.rect(d.mx, d.mz, sd.hx, sd.hz, d.f);
+    yield 'yard dressing';
   }
 
   // ======================================================================================== MARKS

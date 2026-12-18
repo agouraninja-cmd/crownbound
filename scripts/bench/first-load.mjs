@@ -12,13 +12,22 @@
 // THE CITY'S PLAN is not in the first load (src/scene/martia/plan.js, ~10 KB gzipped: R43 moved it behind the lazy
 // import, with the city's chunk and the Map's and How to Play's lazy city parts): a first-load chunk that holds the
 // plan's own words fails here, and so does a build where no chunk holds them (the words would be stale).
-// Prints the totals; exits 1 if the budget is broken or the plan is in the first load.
+// THE CITY'S LAZY CHUNKS (DESIGN §8: the Martia chunk ≤ 220 KB gzip; RULINGS R48): the city's entry chunk and
+// every chunk it ALONE pulls — a chunk of its static imports that is not in the first load and that no lazy chunk
+// but the city's own imports (its entry, what that entry alone pulls, and Martia's other lazy parts: the Map's
+// mapCity and How to Play's rulesCity, which share the districts' data chunk). A chunk the rest of the game also
+// imports (main's peaks people, the university's catalogue) is not the city's and is not counted. Their gzip
+// (default level) is summed and held to CITY_BUDGET_GZ, read as 220,000 B (the stricter reading of 220 KB): it was
+// 209,674 at R48 (entry 172,501 + the districts' data 30,287 + the club's 6,886).
+// Prints the totals; exits 1 if a budget is broken, the plan is in the first load, or no city entry chunk is found.
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 
 const PRE_MARTIA_GZ = 1084694; // main 6bb20f8's first load (see the head)
 const BUDGET_GZ = 32768;
+const CITY_BUDGET_GZ = 220000; // DESIGN §8: the Martia chunk ≤ 220 KB gzip (see the head)
+const CITY_PARTS = /^(mapCity|rulesCity)-.*\.js$/; // Martia's other lazy parts (src/ui/mapCity.js, src/ui/rulesCity.js)
 
 const DIST = process.argv[2] || 'dist';
 const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -58,4 +67,34 @@ console.log(`${planOk ? 'all good' : 'FAIL'}: the city's plan is ${planFirst.len
 const growth = total[1] - PRE_MARTIA_GZ;
 const ok = growth <= BUDGET_GZ;
 console.log(`${ok ? 'all good' : 'FAIL'}: the first load is ${growth >= 0 ? '+' : ''}${growth} B gzip over main 6bb20f8 (budget ${BUDGET_GZ}, ${BUDGET_GZ - growth} B left)`);
-process.exit(ok && planOk ? 0 : 1);
+
+// the city's lazy chunks (see the head): the entry, then — again and again until nothing more joins — each chunk of
+// the entry's static closure outside the first load whose every static importer is already the city's or one of
+// Martia's other lazy parts
+const cityEntry = files.find((n) => /^entry-.*\.js$/.test(n));
+const importsOf = new Map(files.filter((f) => f.endsWith('.js')).map((f) => [f, staticOf(read(f).toString())]));
+const closure = new Set();
+for (const q = cityEntry ? [cityEntry] : []; q.length; ) {
+  const f = q.shift();
+  if (closure.has(f) || !importsOf.has(f) || first.has(f)) continue;
+  closure.add(f);
+  q.push(...importsOf.get(f));
+}
+const city = new Set(cityEntry ? [cityEntry] : []);
+for (let grew = true; grew; ) {
+  grew = false;
+  for (const f of closure) {
+    if (city.has(f)) continue;
+    const importers = [...importsOf].filter(([g, list]) => g !== f && list.includes(f)).map(([g]) => g);
+    if (importers.every((g) => city.has(g) || CITY_PARTS.test(g))) {
+      city.add(f);
+      grew = true;
+    }
+  }
+}
+const cityRows = [...city].map((f) => [f, gzipSync(read(f)).length]);
+const cityGz = cityRows.reduce((a, [, n]) => a + n, 0);
+const shared = [...closure].filter((f) => !city.has(f));
+const cityOk = !!cityEntry && cityGz <= CITY_BUDGET_GZ;
+console.log(`${cityOk ? 'all good' : 'FAIL'}: the city's lazy chunks are ${cityEntry ? `${cityGz} B gzip (${cityRows.map(([f, n]) => `${f} ${n}`).join(' + ')}; budget ${CITY_BUDGET_GZ}, ${CITY_BUDGET_GZ - cityGz} B left)` : 'NOT FOUND (no entry-*.js chunk)'}; pulled but the rest of the game's too, not counted: ${shared.join(', ') || 'none'}`);
+process.exit(ok && planOk && cityOk ? 0 : 1);

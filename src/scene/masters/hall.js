@@ -528,8 +528,12 @@ export function buildHall({ scene, colliders, insides, terrainHeight, landHeight
     block(inner, x - 0.27, x + 0.27, y + 0.48, y + 0.56, z - 0.2, z + 0.24, tone(MURREY, 1.15)); // its cushion
     block(inner, x - 0.29, x + 0.29, y + 0.5, y + 1.82, z - 0.25, z - 0.2, tone(OAK, 0.85)); // the back
     block(inner, x - 0.22, x + 0.22, y + 0.85, y + 1.7, z - 0.2, z - 0.185, MURREY); // a cloth of her colour on it
-    block(inner, x - 0.04, x + 0.04, y + 1.05, y + 1.5, z - 0.186, z - 0.18, GOLD); // her flame in gold
-    block(inner, x - 0.12, x + 0.12, y + 1.22, y + 1.3, z - 0.186, z - 0.18, GOLD);
+    // her flame in gold on the cloth (as tall and as wide as the cloth's middle allows: 0.45 by 0.24): a tongue of
+    // fire, its full belly low, narrowing to a tip that leans a little, and a lick of flame off its left side. Never
+    // an upright crossed by a bar (the owner's rule, no religion anywhere: a gold cross on a great chair reads as one).
+    const flame = (outline) => inner.add(mesh(hull(outline.flatMap(([u, v]) => [[x + u, y + v, z - 0.186], [x + u, y + v, z - 0.18]])), GOLD, { shadow: false }));
+    flame([[0, 1.05], [-0.06, 1.068], [0.06, 1.068], [-0.095, 1.104], [0.095, 1.104], [-0.115, 1.16], [0.115, 1.16], [-0.11, 1.22], [0.11, 1.22], [-0.085, 1.3], [0.095, 1.29], [-0.045, 1.39], [0.065, 1.38], [0.035, 1.5]]); // the body
+    flame([[-0.1, 1.2], [-0.075, 1.27], [-0.122, 1.43]]); // the lick
     for (const s of [-1, 1]) {
       block(inner, x + s * 0.3 - 0.04, x + s * 0.3 + 0.04, y + 0.68, y + 0.74, z - 0.26, z + 0.3, tone(OAK, 1.05)); // the arms
       inner.add(mesh(cyl(0.0, 0.05, 0.16, 4), GOLD, { x: x + s * 0.3, y: y + 2.03, z: z - 0.24, shadow: false })); // gilt finials

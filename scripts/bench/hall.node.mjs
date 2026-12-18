@@ -12,6 +12,8 @@
 //     land, bit for bit; the land as drawn under the hall's floor; the steps' foot sunk under the land;
 //   · WHAT IS DRAWN, KEPT — every point of the place's solid things at a man's height inside a collider (to a
 //     hand: he brushes, never walks through), every point of its shell over his head inside an eye's box;
+//   · HER CHAIR'S FLAME — the gold on her great chair's back is a flame, never an upright crossed by a bar (no
+//     religion anywhere): no row-to-row jump of its width, filling most of its hull, its size on the cloth;
 //   · HER BRAZIER — everything of it inside the solids bodies.node.mjs stands her before (STATIONS.basilia), as
 //     wide and as high as they are (her hands find its rim), its flames under her hands at their tallest flicker;
 //   · THE WALK — the real createPlayer (REALM_BOUND, the village's ground with insides) walked in from the path's
@@ -539,6 +541,103 @@ section('what is drawn, kept: by the colliders at a man’s height, by the eye�
   want(body > 10000 && loose.length === 0, `${loose.length} of ${body} points of what is drawn at a man's height stand out of every collider by more than a hand: ${where(loose)}`);
   want(over > 10000 && open.length === 0, `${open.length} of ${over} points of the shell over his head stand out of every eye's box by more than a hand: ${where(open)}`);
   say(`${body} points of what is drawn at a man's height, every one within a hand (${HAND}) of a collider; ${over} of the shell over his head, every one within a hand of an eye's box`);
+}
+
+// ==================== 2c. HER CHAIR'S FLAME ====================
+section('her chair’s flame: gold on the cloth, never an upright crossed by a bar');
+{
+  // No religion anywhere (the owner, 2026-12-07): the gold on her great chair's back was an upright crossed high by
+  // a shorter bar — a cross. It is her flame. Found in what is drawn within the hall by its color (hall.js GOLD),
+  // on the chair's back (hall.js: the chair stands on the dais at the hall's middle, 0.95 in from the dais's back;
+  // its cloth's face 0.185 before the chair's middle, the gold proud of it; its gilt finials, higher, are not on
+  // the cloth), and laid flat on the cloth's plane as cells of 5 mm.
+  const d = H.dais;
+  const cx = (H.minX + H.maxX) / 2;
+  const cz = d.minZ + 0.95;
+  const GOLD = new THREE.Color(0xc9a14a); // hall.js GOLD (bodies.js: her net)
+  const CELL = 0.005;
+  const [x0, y0] = [cx - 0.3, d.y + 0.5];
+  const [nx, ny] = [Math.round(0.6 / CELL), Math.round(1.32 / CELL)];
+  const on = new Uint8Array(nx * ny);
+  const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let golds = 0;
+  place.group.updateMatrixWorld(true);
+  place.group.getObjectByName('hall-within').traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    const col = o.geometry.attributes.color;
+    if (!col) return;
+    for (let i = 0; i + 2 < pos.count; i += 3) {
+      if (Math.abs(col.getX(i) - GOLD.r) > 1e-4 || Math.abs(col.getY(i) - GOLD.g) > 1e-4 || Math.abs(col.getZ(i) - GOLD.b) > 1e-4) continue;
+      for (let c = 0; c < 3; c++) tri[c].fromBufferAttribute(pos, i + c).applyMatrix4(o.matrixWorld);
+      const [a, b, c] = tri;
+      const mx = (a.x + b.x + c.x) / 3;
+      const my = (a.y + b.y + c.y) / 3;
+      const mz = (a.z + b.z + c.z) / 3;
+      if (Math.abs(mx - cx) > 0.3 || my < d.y + 0.5 || my > d.y + 1.82 || mz < cz - 0.2 || mz > cz - 0.17) continue;
+      golds++;
+      const area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+      if (Math.abs(area) < 1e-9) continue; // (an edge-on face: its side)
+      for (let j = 0; j < ny; j++) {
+        const py = y0 + (j + 0.5) * CELL;
+        for (let k = 0; k < nx; k++) {
+          const px = x0 + (k + 0.5) * CELL;
+          const w0 = (b.x - px) * (c.y - py) - (c.x - px) * (b.y - py);
+          const w1 = (c.x - px) * (a.y - py) - (a.x - px) * (c.y - py);
+          const w2 = (a.x - px) * (b.y - py) - (b.x - px) * (a.y - py);
+          if ((w0 >= 0 && w1 >= 0 && w2 >= 0) || (w0 <= 0 && w1 <= 0 && w2 <= 0)) on[j * nx + k] = 1;
+        }
+      }
+    }
+  });
+  // its shape: the width of each row, its extent, and how much of its outline's convex hull it fills
+  const rows = [];
+  const pts = [];
+  let cells = 0;
+  let [lo, hi, left, right] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (let j = 0; j < ny; j++) {
+    let n = 0;
+    for (let k = 0; k < nx; k++) {
+      if (!on[j * nx + k]) continue;
+      n++;
+      [lo, hi, left, right] = [Math.min(lo, j), Math.max(hi, j), Math.min(left, k), Math.max(right, k)];
+      pts.push([k, j], [k + 1, j], [k, j + 1], [k + 1, j + 1]);
+    }
+    rows.push(n * CELL);
+    cells += n;
+  }
+  const area = cells * CELL * CELL;
+  const width = (right - left + 1) * CELL;
+  const height = (hi - lo + 1) * CELL;
+  // the convex hull of the cells' corners (Andrew's monotone chain) and its area
+  const P = [...new Map(pts.map((p) => [`${p[0]},${p[1]}`, p])).values()].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const h = [];
+    for (const p of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+      h.push(p);
+    }
+    return h.slice(0, -1);
+  };
+  const ring = P.length > 2 ? [...half(P), ...half([...P].reverse())] : [];
+  const hullArea = (Math.abs(ring.reduce((s, p, i) => s + cross([0, 0], p, ring[(i + 1) % ring.length]), 0)) / 2) * CELL * CELL;
+  const solidity = hullArea ? area / hullArea : 0;
+  // A CROSS is an upright crossed by a bar: going up it, the width jumps at least twice over from one row to the
+  // next where the bar begins, and back where it ends. A flame widens and narrows row by row. (Rows narrower than a
+  // quarter of the widest — the very tip and foot — are left out: there one cell more is twice as wide.)
+  const widest = Math.max(...rows);
+  const jumps = [];
+  for (let j = 1; j < ny; j++) {
+    const [a, b] = [rows[j - 1], rows[j]];
+    if (Math.min(a, b) < widest / 4) continue;
+    if (Math.max(a, b) / Math.min(a, b) >= 2) jumps.push(f3(y0 + j * CELL - d.y));
+  }
+  want(golds > 0 && area > 0.02, `her chair's back shows ${golds} gold triangles, ${area.toFixed(4)} m² of gold on its cloth (her flame is gone?)`);
+  want(width >= 0.2 && width <= 0.28 && height >= 0.4 && height <= 0.5, `the gold on her chair is ${f3(width)} wide and ${f3(height)} high (her flame fills the cloth's middle as the old gold did: about 0.24 by 0.45)`);
+  want(jumps.length === 0, `the gold on her chair is an upright crossed by a bar: its width jumps twice over at ${jumps.join(', ')} over the dais (a cross; it must read as a flame)`);
+  want(solidity >= 0.8, `the gold on her chair fills only ${solidity.toFixed(2)} of its outline's hull (arms reaching out from a stem, as a cross's do; a flame is a full tongue: at least 0.8)`);
+  say(`her chair's flame: ${golds} gold triangles, ${f3(width)} by ${f3(height)} on the cloth, ${area.toFixed(4)} m², filling ${solidity.toFixed(2)} of its hull; ${jumps.length ? `its width jumps twice over at ${jumps.join(', ')}` : 'no row-to-row jump of its width (no bar across an upright)'}`);
 }
 
 // ==================== 3. HER BRAZIER ====================

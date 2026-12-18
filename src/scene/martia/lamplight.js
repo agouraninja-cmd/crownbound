@@ -51,7 +51,7 @@ import { createHalos } from '../halos.js';
 //     day the city's programs run the code they ran before the lamplight (as programs of their own: the cache key
 //     sets them apart from the world's, a few more programs at a load). lampCompiled(material) tells which.
 //   paintLamplight(handle, onSlice?) — the painting (the solid cells, the pools, the bytes), sliced: an async
-//     function; `onSlice` is awaited every 8 rows of a pool and every 16 rows of the bytes (city.js hands its own
+//     function; `onSlice` is awaited every 4 rows of a pool and every 8 rows of the bytes (city.js hands its own
 //     pause: no step of its build passes 8 ms). Every number is read from LAMPLIGHT as it paints (and setNight as
 //     it is told).
 // Pure enough for plain node: a DataTexture and arrays (no canvas, no DOM); halos.js's soft dot is the game's own.
@@ -208,7 +208,7 @@ export async function paintLamplight(handle, onSlice = null) {
     const k = 1 / (2 * pool.sigma * pool.sigma);
     const far = REACH * REACH * pool.sigma * pool.sigma;
     for (let j = Math.max(0, sj - r), rows = 0; j <= Math.min(h - 1, sj + r); j++, rows++) {
-      if (rows % 8 === 7) await step(); // (a big pool, cold, is ~10 ms whole: 8 rows a step)
+      if (rows % 4 === 3) await step(); // (a big pool, cold, is ~10 ms whole: 4 rows a step; 8 ran to 4 ms, R48)
       const dz = box.z0 + (j + 0.5) * cell - src.mz;
       for (let i = Math.max(0, si - r); i <= Math.min(w - 1, si + r); i++) {
         const c = j * w + i;
@@ -221,7 +221,7 @@ export async function paintLamplight(handle, onSlice = null) {
     }
     await step();
   }
-  const ROWS = 16;
+  const ROWS = 8; // (16 rows a step ran to 3 ms, R48)
   for (let j0 = 0; j0 < h; j0 += ROWS) {
     for (let c = j0 * w; c < Math.min(h, j0 + ROWS) * w; c++) {
       const m = solid[c] ? 0 : Math.min(TOP, light[c] + FLOOR);

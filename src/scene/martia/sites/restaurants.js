@@ -43,7 +43,11 @@ import { LABELS, ORDER } from '../../../martia/data/dining.js';
 //   rooms   `dining-${h}` (peace)
 //
 // raiseRestaurants(kit, plan) → { built, rooms: { r1 … r4 }, layout } is the same build with its insides handed
-// back, for the district's bench (the rooms' audit(), the tables); the city calls buildRestaurants.
+// back, for the district's bench (the rooms' audit(), the tables).
+// raiseRestaurantsSteps / buildRestaurantsSteps are the same two as generators that yield (a word: what was just
+// made) between the pieces of the build, so the city can draw a frame between them (city.js SITE_TABLE `steps`,
+// RULINGS R48: no slice of the city's build over 8 ms). Every write is the same, in the same order: only the
+// pauses differ. The city calls buildRestaurantsSteps; the synchronous two run the generator to its end.
 
 const PI = Math.PI;
 const D = 'dining';
@@ -51,6 +55,19 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export function buildRestaurants(kit, plan) {
   return raiseRestaurants(kit, plan).built;
+}
+export function* buildRestaurantsSteps(kit, plan) {
+  return (yield* raiseRestaurantsSteps(kit, plan)).built;
+}
+export function raiseRestaurants(kit, plan) {
+  return drain(raiseRestaurantsSteps(kit, plan));
+}
+// a generator run to its end at once: what it returns
+function drain(steps) {
+  for (;;) {
+    const { value, done } = steps.next();
+    if (done) return value;
+  }
 }
 
 // ---------------------------------------------------------------------------------------- each lot's own frame
@@ -199,7 +216,7 @@ const LAYOUT = {
 // the grandstand stands against r4's east side (plan.SITES.racecourse.stand): the room keeps off it by this much
 const KEEP_OFF = 0.1;
 
-export function raiseRestaurants(kit, plan) {
+export function* raiseRestaurantsSteps(kit, plan) {
   const rooms = {};
   const layout = {};
   for (const h of ORDER) {
@@ -232,11 +249,14 @@ export function raiseRestaurants(kit, plan) {
       paint: { shutter: L.house.shutter },
     });
     rooms[h] = room;
+    yield `${h} room`;
     // the sign board on its bracket by the door (a picture, no lettering)
     room.sign({ side: F.wall.front, at: F.along(F.wall.front, doorU + (doorU > 0 ? -1.7 : 1.7), 0), pictogram: L.sign });
+    yield `${h} sign`;
     // and its name board flat over the door, in the house's own colors, so each reads as its own house from the
     // street (review finding 5-12, RULINGS R43): the same picture, no lettering
     room.nameBoard({ side: F.wall.front, at: doorAt, pictogram: L.sign, field: L.house.field, frame: L.house.frame });
+    yield `${h} name board`;
 
     // ---- the solid things first (a chair's stand point is chosen clear of what stands already)
     const C = L.counter;
@@ -252,20 +272,26 @@ export function raiseRestaurants(kit, plan) {
       counter = room.counter({ ...F.m(u, C.w), len: C.len, facingMap: F.f(sgn < 0 ? PI / 2 : -PI / 2) });
       hatch = room.hatch({ side: F.wall[C.wall], at: F.along(F.wall[C.wall], sgn * F.W / 2, C.w) });
     }
+    yield `${h} counter`;
     const Hh = L.hearth;
     const hearth = room.hearth({ side: F.wall[Hh.wall], at: F.along(F.wall[Hh.wall], Hh.u, F.D), kind: Hh.kind });
+    yield `${h} hearth`;
     dress(h, room, F, { counter, hearth });
+    yield `${h} dressing`;
 
     // ---- the tables
-    const tables = L.tables.map((t) =>
-      room.table({ ...F.m(t.u, t.w), seats: t.seats ?? 4, facingMap: F.f(t.phi ?? 0), benches: !!t.benches, round: !!L.round && !t.benches, cloth: L.cloth, things: !L.bare })
-    );
+    const tables = [];
+    for (const t of L.tables) {
+      tables.push(room.table({ ...F.m(t.u, t.w), seats: t.seats ?? 4, facingMap: F.f(t.phi ?? 0), benches: !!t.benches, round: !!L.round && !t.benches, cloth: L.cloth, things: !L.bare }));
+      yield `${h} table`;
+    }
     for (const p of L.lanterns ?? []) room.lantern({ ...F.m(p.u, p.w), hung: true });
     for (const p of L.wallLanterns ?? []) {
       const side = F.wall[p.wall];
       const at = p.wall === 'back' || p.wall === 'front' ? F.along(side, p.u, F.D) : F.along(side, p.wall === 'left' ? -F.W / 2 : F.W / 2, p.w);
       room.lantern({ side, at });
     }
+    yield `${h} lanterns`;
 
     // ---- marks and places
     const door = room.doors[0];
