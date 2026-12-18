@@ -1,3 +1,4 @@
+import { offerRecovery } from "./recovery.js";
 import { saves, accountInfo, logout } from "./account.js";
 // Settings owns its markup and draft display choices for one pause session.
 // The game supplies the current values, text, and original storage and audio functions.
@@ -118,6 +119,7 @@ function savesPage(game) {
         <p class="cb-help">Progress, journal entries, vows and bookmarks save automatically. Display and audio settings stay on this device.</p>
         <div class="cb-actions">
           <button class="cb-solid" data-save-now>${icon("saves")}Save now</button>
+          <button data-recovery>Recovery code</button>
           <button data-logout>Log out</button>
         </div>` : `<h3>Playing as a guest</h3>
         <p>Your progress stays in this browser. Log in to continue across devices.</p>
@@ -435,6 +437,7 @@ export function renderCrownboundSettings(root, game) {
     find("[data-account-name]").textContent = accountInfo.player;
     find("[data-account-status]").textContent = accountInfo.message;
     find("[data-save-now]").onclick = () => saves.flush();
+    find("[data-recovery]").onclick = offerRecovery;
     find("[data-logout]").onclick = async () => {
       if (!await saves.flush() && !confirm("Progress hasn’t synced. Log out anyway?")) return;
       await logout();
