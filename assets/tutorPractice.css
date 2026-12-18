@@ -1,0 +1,81 @@
+/* A loose practice sheet at the tutor's table. */
+.tut-book [hidden] { display: none !important; }
+.tut-book .tut-hw-row .tut-row { margin: 0; flex-shrink: 0; }
+.tut-book .tut-hw-row { flex-wrap: wrap; }
+.tut-practice { flex: 1; min-height: 0; line-height: 1.45; font-size: 17px; }
+.tut-practice * { box-sizing: border-box; }
+.tut-practice p { margin: 6px 0 12px; }
+.tut-practice h3 { font-size: 23px; line-height: 1.2; font-weight: normal; margin: 0 0 12px; }
+.tut-practice button, .tut-practice input, .tut-practice textarea { font: inherit; color: inherit; }
+.tut-practice input { accent-color: var(--sc-teal-dark); }
+.tut-practice input:focus-visible, .tut-practice textarea:focus-visible,
+.tut-practice .ps-file label:focus-within, .ps-source:focus-visible { outline: 2px solid var(--sc-teal); }
+.ps-layout { display: grid; grid-template-columns: minmax(230px, 29%) 1fr; gap: 16px; height: 100%; }
+.ps-working { grid-template-columns: 1fr minmax(310px, 36%); }
+.tut-practice .ps-page, .tut-practice .ps-side {
+  min-width: 0; padding: 16px 20px; overflow-wrap: anywhere; overscroll-behavior: contain;
+  scrollbar-color: #927448 #e4d3aa; scrollbar-width: thin;
+}
+.tut-practice .ps-page {
+  background: #fffaeb99; border: 1px solid var(--parchment-edge);
+  box-shadow: 0 2px 0 #92744833, inset 0 0 24px #92744810;
+}
+.tut-practice .ps-side { padding-inline: 6px 12px; }
+.tut-practice .ps-working .ps-side { padding: 16px; background: #2f7f7a0e; border-top: 3px solid var(--sc-teal); }
+.ps-side h3 { color: var(--sc-teal-dark); }
+.ps-source {
+  background: none; border: none; display: block; width: 100%; text-align: left;
+  border-left: 3px solid var(--parchment-edge); margin-bottom: 6px; padding: 7px 10px;
+}
+.ps-source:hover, .ps-answer:hover, .ps-picks label:hover { background: #fff9e8b0; }
+.tut-practice .ps-source[aria-pressed="true"], .ps-answer:has(:checked) {
+  background: #2f7f7a1a; border-color: var(--sc-teal); color: var(--sc-teal-dark);
+}
+.ps-source span { display: block; color: var(--ink-faded); font-size: 15px; }
+.tut-practice textarea, .ps-written input {
+  width: 100%; border: 1px solid var(--ink-faded); background: #fffaf0; border-radius: 3px; padding: 8px 12px;
+  user-select: text; resize: vertical;
+}
+.tut-practice textarea { min-height: 6em; line-height: 1.5; }
+.ps-file, .ps-bar, .ps-written { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.ps-file, .ps-bar, .ps-feedback { color: var(--ink-faded); font-size: 15px; }
+.ps-bar, .ps-tools { border-block-end: 1px solid var(--parchment-edge); padding-bottom: 9px; }
+.ps-file label { position: relative; }
+.ps-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.ps-file [data-count], .ps-bar span { margin-left: auto; }
+.ps-tools.tut-row { margin-top: 18px; padding-top: 12px; border-block: 1px solid var(--parchment-edge); }
+.ps-written input { flex: 1; min-width: 90px; }
+.tut-practice fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+.ps-answer, .ps-picks label {
+  display: flex; gap: 9px; align-items: baseline; cursor: pointer; padding: 7px 10px;
+  border: 1px solid var(--parchment-edge); border-radius: 3px; margin-bottom: 5px;
+}
+.ps-picks span, .ps-prompt { white-space: pre-line; }
+.ps-missed, .ps-error { color: var(--wax); }
+.ps-feedback { align-self: center; color: var(--wax); }
+.ps-right { color: var(--sc-teal-dark); }
+.ps-page nav { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 18px; }
+.ps-page nav .sc-btn, .ps-tools .sc-btn, .ps-file label.sc-btn { padding: 4px 9px; font-size: 15px; }
+.ps-page nav [aria-current="step"] { background: var(--sc-teal-dark); color: #fffaf0; border-color: var(--sc-teal-dark); }
+.ps-page .ps-prompt { font-size: 20px; margin-bottom: 16px; }
+.ps-side .sc-cost { display: block; text-align: right; }
+.tut-practice [data-sheet="guide"] { display: none; }
+.tut-practice h3:focus { outline: none; }
+.tut-practice .ps-prompt, .tut-practice .ps-answer, .tut-practice .tut-steps { font-family: Georgia, "Times New Roman", serif; }
+.ps-side [data-followup] { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--parchment-edge); }
+@media (max-width: 760px), (max-height: 540px) {
+  .tut-book .tut-practice { overflow: auto; }
+  .tut-practice [data-sheet="guide"] { display: inline-block; }
+  .tut-practice .ps-layout { grid-template-columns: 100%; height: auto; gap: 8px; }
+  .tut-practice .ps-layout .sc-body { padding: 10px; overflow: visible; }
+  .tut-practice .ps-layout:not(.ps-working) .ps-side { max-height: 150px; overflow-y: auto; }
+  .tut-book .tut-tabs button { font-size: 15px; padding: 4px 7px; }
+  .tut-book .tut-pick select { max-width: 62vw; }
+  .tut-practice .ps-working .ps-page { display: flex; flex-direction: column; }
+  .tut-practice .ps-page nav { margin: 8px 0; }
+  .tut-practice .ps-bar { gap: 0 8px; }
+  .tut-practice .ps-file [data-count] { margin: 0; }
+}
+@media (max-height: 540px) {
+  .tut-book:has(.tut-practice:not([hidden])) .lib-head :is(h2,.lib-kicker,.sc-sub) { display: none; }
+}
