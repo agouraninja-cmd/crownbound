@@ -1,5 +1,5 @@
 // Which body the hero wears: 'classic' (the figure built in code, playerMesh.js)
-// or 'real' (the realistic test body — MakeHuman's CC0 human, realHero.js).
+// or 'real' (the Field Hand using MakeHuman's CC0 human, realHero.js).
 // A device preference in its own localStorage slot, read once at load (the
 // rig's measures are laid at load, so a change takes hold on the next load);
 // ?hero=real or ?hero=classic on the address overrides it for that load.

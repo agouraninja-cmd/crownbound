@@ -148,7 +148,7 @@ function draw() {
       </div>
     </div>
     <div class="sheet-section">
-      <h2>Your Character's Look <span class="sub">a test</span></h2>
+      <h2>Your Character's Look</h2>
       <p class="muted">Realistic gives you the Field Hand’s wool hood, tunic and boots. Choose Classic for the original figure and its full armour sets. Changing your appearance saves your progress and reloads the game. This choice stays in this browser.</p>
       <div class="stat-pick">
         <button data-hero-look="classic"${heroLookId() === 'classic' ? ' class="chosen"' : ''}>Classic</button>

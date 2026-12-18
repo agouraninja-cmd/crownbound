@@ -85,6 +85,13 @@ const DEEP = ['nogrove']; // the variants carried to all that their modules load
 //     road's line (owner-8; its look and its keepClear entry where it stood, the grass drawn there weeded AFTER
 //     the draws); and away from the city the drawn land is the land as it would lie without the city, come back
 //     on a cone from the city's land (5-5: the hills and the range east-north-east of Brackenley's green back).
+// The Foregate horses gained a skinned head, muscles and reins. Pin the two
+// model sources by Git blob so the yard and every collider stay on the original
+// base, and even the replacement meshes are checked byte for byte.
+const MODELS_SINCE = {
+  'src/scene/horse.js': 'c40b921ea1488063f0af1bbe3cb0c97efc5819dd',
+  'src/scene/livestock.js': '83f8f2b290314b7272a005810c3b1a7a5563f93f',
+};
 const SINCE = [
   ['src/scene/layout.js', "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-3.0, -2.4, 2.4, 2.4] }", "{ id: 'thatcher', row: 'lane', seed: 9621, x: 14.4, z: 24.6, rotY: 0.611, length: 4.2, width: 3.0, door: ['front', -0.4], yard: [-4.0, -5.1, 3.1, 2.6] }"],
   ['src/scene/layout.js', "{ id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },", "{ id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },\n    { id: 'weaver', row: 'hill', seed: 10145, x: 25.0, z: -14.5, rotY: -1.037, length: 5.2, width: 3.4, door: ['front', 0.5], yard: [-3.8, -3.2, 3.8, 3.8] },\n    { id: 'chandler', row: 'east', seed: 10276, x: -30.0, z: 24.5, rotY: 2.182, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-3.8, -3.2, 3.8, 3.8] },"],
@@ -214,7 +221,8 @@ export async function load(url, context, next) {
   const variant = u.search.slice(1);
   if (url.startsWith(VIRTUAL)) {
     file = u.pathname.slice('/__land_base__/'.length);
-    src = execFileSync('git', ['-C', fileURLToPath(D.root), 'show', D.base + ':' + file], { encoding: 'utf8', maxBuffer: 1 << 26 });
+    const ref = D.models[file] ?? D.base + ':' + file;
+    src = execFileSync('git', ['-C', fileURLToPath(D.root), 'show', ref], { encoding: 'utf8', maxBuffer: 1 << 26 });
     src = apply(src, D.since, file, 'what changed since');
   } else if (url.startsWith(D.root) && u.pathname.endsWith('.js') && u.pathname.includes('/src/')) {
     file = fileURLToPath(url.split('?')[0]).slice(fileURLToPath(D.root).length);
@@ -229,7 +237,7 @@ export async function load(url, context, next) {
 `;
 const MUTANT = process.env.LAND_MUTANT ? MUTANTS[process.env.LAND_MUTANT] : null;
 if (process.env.LAND_MUTANT && !MUTANT) throw new Error(`no such mutant: ${process.env.LAND_MUTANT}`);
-register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, deep: DEEP, since: SINCE, mutant: MUTANT?.edits ?? [] } });
+register(`data:text/javascript,${encodeURIComponent(HOOK)}`, { data: { root: ROOT.href, base: BASE, watch: WATCH, variants: VARIANTS, deep: DEEP, models: MODELS_SINCE, since: SINCE, mutant: MUTANT?.edits ?? [] } });
 await import('./ascent-dom.mjs');
 const THREE = await import('three');
 const ours = (p, v = '') => import(new URL(p, ROOT).href + (v ? `?${v}` : ''));
