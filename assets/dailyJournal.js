@@ -19,7 +19,7 @@ export function calendarViews(active) {
 }
 
 const dateName = (day, weekday) => new Date(day + 'T12:00:00').toLocaleDateString('en-US',
-  { weekday, month: weekday ? 'long' : 'short', day: 'numeric', year: 'numeric' });
+  { weekday, month: weekday ?? 'short', day: 'numeric', year: 'numeric' });
 
 function add(parent, tag, text) {
   const node = document.createElement(tag);
@@ -48,9 +48,9 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
       <h2>${history ? 'Calendar history' : 'Daily Journal'}</h2>
       ${history ? calendarViews('history') : ''}
       <div class="book-nav">
-        <button data-earlier>Previous day</button>
+        <button data-earlier aria-label="Previous day">Previous day</button>
         <input type="date" min="1000-01-01" max="${today}" aria-label="Choose date">
-        <button data-later>Next day</button>
+        <button data-later aria-label="Next day">Next day</button>
         <button data-today>Today</button>
       </div>
       <h3 aria-live="polite"></h3>
@@ -65,6 +65,12 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     </aside>`;
   const find = selector => body.querySelector(selector);
   const picker = find('input[type=date]');
+  const compactDate = document.body.hasAttribute('data-journal-app') && document.createElement('span');
+  if (compactDate) {
+    compactDate.className = 'book-date';
+    picker.before(compactDate);
+    compactDate.append(picker);
+  }
   const fields = find('.book-fields');
   const list = find('.book-list');
   const status = find('[role=status]');
@@ -80,6 +86,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     day = value;
     buttons.get(day)?.classList.add('chosen');
     picker.value = day;
+    if (compactDate) compactDate.dataset.date = dateName(day, 'short');
     find('[data-earlier]').disabled = day === picker.min;
     find('[data-later]').disabled = find('[data-today]').disabled = day === today;
     find('h3').textContent = (day === today ? 'Today · ' : '') + dateName(day, 'long');
@@ -88,6 +95,7 @@ export function renderDailyJournal(body, { state, today, save, spanLabel, histor
     for (const [key, title, hint] of prompts) {
       if (!entry[key] && (history || key === 'original')) continue;
       const section = add(fields, history ? 'div' : 'label', '');
+      section.dataset.prompt = key;
       add(section, 'strong', title);
       if (history) {
         add(section, 'p', entry[key]).className = 'book-note';

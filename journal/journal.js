@@ -24,6 +24,9 @@ const paths = {
   bell: "M5 10a7 7 0 1 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20q2 3 4 0M12 1v2",
   plus: "M5 12h14M12 5v14",
   dawn: "M2 18h20M5 22h14M6 18a6 6 0 1 1 12 0M12 4v4M4 8l2 2m14-2-2 2M1 13l2 1m20-1-2 1",
+  wins: "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H3v1a6 6 0 0 0 6 6m7-7h5v1a6 6 0 0 1-6 6m-3 1v4m-4 4v-2l4-2 4 2v2H8Z",
+  lessons: "M12 6C9 4 6 4 2 4v14c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1",
+  intention: "M2 17h20M5 21h14M6 17a6 6 0 0 1 12 0M12 8V3m-3 3 3-3 3 3M4 9l2 2m12 0 2-2M1 14h2m18 0h2",
   feather: "M2 22 16 8M6 18c-1-7 0-11 6-13l2 3 1-4 7-2-2 7-5 2 3 1C15 17 10 18 6 18Z",
 };
 function icon(name) {
@@ -246,6 +249,17 @@ function enhance() {
   if (book) {
     body.classList.remove("j-week");
     const row = heading(book, page === "diary" ? "feather" : "daily");
+    if (document.body.hasAttribute("data-journal-app")) {
+      const fields = book.querySelector(".book-fields");
+      const decorate = () => {
+        for (const label of fields.querySelectorAll("label[data-prompt]")) {
+          const name = label.dataset.prompt;
+          label.querySelector("strong").prepend(icon(name === "original" ? "feather" : name));
+        }
+      };
+      decorate();
+      new MutationObserver(decorate).observe(fields, { childList: true });
+    }
     if (book.querySelector(".cal-views")) row.append(book.querySelector(".cal-views"));
     heading(body.querySelector(".book-index"), "journal");
     previousEditor = false;
