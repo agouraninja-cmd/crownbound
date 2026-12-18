@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132f2c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Crownbound Journal">
+  <title>Crownbound Journal</title>
+  <link rel="manifest" href="./journal.json">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" href="./crown-192.png">
+  <script type="importmap"></script>
+  <link rel="stylesheet" href="./assets/index-E2_IdfHs.css">
+  <link rel="stylesheet" href="./journal/journal.css">
+  <link rel="stylesheet" href="./journal/daily.css">
+  <link rel="stylesheet" href="./assets/settings.css">
+  <link rel="stylesheet" href="./journal/app.css">
+  <script type="module" src="./journal/journal.js"></script>
+  <script type="module" src="./assets/start.js"></script>
+</head>
+<body data-journal-app>
+  <div id="account-gate">
+    <section>
+      <img src="./assets/settings-valley.webp" width="1056" height="352" alt="">
+      <small>Crownbound</small>
+      <h1>Daily Journal</h1>
+      <p role="status">Opening your journal…</p>
+      <nav aria-label="Account"></nav>
+    </section>
+  </div>
+  <div id="account-warning" role="alert" hidden></div>
+  <main id="game-menu" hidden>
+    <header id="menu-bar"><div class="menu-width">
+      <strong><img src="./apple-touch-icon.png" alt="" width="32" height="32">Crownbound</strong>
+      <span role="status" data-account-status></span>
+      <button data-account>Account</button>
+    </div></header>
+    <section id="journal-panel" class="panel">
+      <header class="menu-cover"><div class="menu-width">
+        <h1>Journal</h1>
+        <div class="menu-sections" id="journal-tabs" role="tablist" aria-label="Journal pages"></div>
+      </div></header>
+      <div class="menu-width" id="journal-body" role="tabpanel"></div>
+      <div class="panel-hint" hidden></div>
+    </section>
+  </main>
+  <dialog id="journal-account" aria-label="Account">
+    <h2 data-owner></h2>
+    <button data-recovery>Recovery code</button>
+    <button data-change></button>
+    <button data-done>Done</button>
+  </dialog>
+  <div id="toasts" role="status"></div>
+  <span hidden id="game-build"></span>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "Crownbound Journal",
+  "short_name": "Journal",
+  "id": "./journal.html",
+  "start_url": "./journal.html",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#132f2c",
+  "background_color": "#132f2c",
+  "icons": [
+    { "src": "./crown-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./crown.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -14,6 +14,12 @@ The realistic body is the default for new browser profiles. Existing appearance 
 
 The realistic hero walks by default. Press **R** to toggle jogging and hold **Shift** to sprint. The realistic hero always wears the Field Hand outfit with its warm wool hood. Older outfit preferences are ignored.
 
+## Crownbound Journal for iPhone
+
+Open [Crownbound Journal](https://agouraninja-cmd.github.io/crownbound/journal.html) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Launch from the new icon and log in with your Crownbound account. The app needs a connection to start. It opens Daily Journal and includes Deeds, Sleep and The Vow without the 3D world. Use `journal.html?test=1` for the separate Proving Ground.
+
+Use the same account on your phone and desktop. Wait for **Saved to your account** before switching devices. Reopen the journal or game to load the latest save. Guest progress stays in that browser or installed app.
+
 ## Desktop releases
 
 Chrome and Edge apps installed from [Crownbound](https://agouraninja-cmd.github.io/crownbound/) check for the latest release when reopened. The opening screen shows the first seven characters of the published commit. If a previous version predates this check, press **Ctrl+Shift+R** once. Keep the same browser profile and site data to retain guest progress.
@@ -32,7 +38,11 @@ To retry, run the workflow on `main`. For a local deployment, use a clean checko
 
 ## Player accounts
 
-Use **Create account** or **Log in** on the opening screen or from **Esc → Settings → Account & saves**. Usernames use 3–24 letters, digits or underscores. Keep the password in a password manager. Passwords cannot be reset. Logging out ends the current session. A new tab may ask you to log in again.
+Use **Create account** or **Log in** on the opening screen or from **Esc → Settings → Account & saves**. Usernames use 3–24 letters, digits or underscores. Keep the password in a password manager. Save a recovery code when prompted, or generate one under **Settings → Account & saves → Recovery code** in the game or **Account → Recovery code** in the journal. Replacing a code invalidates the previous one. Keep it private.
+
+On either device, choose **Log in → Forgot username or password?** and enter the code to see your username. A password reset consumes the code and signs out all sessions. Log in again and generate a new code. If you never set up recovery, use a signed-in device to generate a code or check your password manager. Without either credential the encrypted saves cannot be recovered.
+
+Logging out ends the current session. A new tab may ask you to log in again.
 
 The storage keys above are for guest play. When an account has no save in the current world, you can copy the guest save, including the journal and any vow. The original stays in the browser. Repeat in the other world if needed. **Save now** flushes pending changes. Wait for **Saved to your account** before switching devices. If another session saved first, reload to choose which progress to keep.
 

@@ -18,7 +18,7 @@ for (const name of [...await readdir('highstrand/src'), ...await readdir('highst
   const key = './assets/' + name;
   assert.equal(imports[key], key + '?v=' + files['assets/' + name].slice(0, 16));
 }
-for (const [, name, suffix] of html.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:js|css))([^"]*)"/g))
+for (const [, name, suffix] of html.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:js|css))(\?[^"]*)?"/g))
   assert.equal(suffix, '?v=' + files[name].slice(0, 16), name);
 for (const [name, hash] of Object.entries(files)) {
   if (/^(bracken|highstrand|hero|folk)\//.test(name) && !name.endsWith('.txt'))
@@ -95,3 +95,17 @@ try {
   await rm(root, { recursive: true, force: true });
 }
 console.log('PASS desktop bundle, changed files, cache reuse, missing graphics repair, interrupted update and offline startup');
+
+const journal = await readFile('dist/journal.html', 'utf8');
+const journalManifest = JSON.parse(await readFile('dist/journal.json'));
+assert.equal(journalManifest.start_url, './journal.html');
+assert.equal(journalManifest.display, 'standalone');
+assert.match(journal, /data-journal-app/);
+assert.doesNotMatch(journal, /rel="modulepreload"/);
+for (const { src } of journalManifest.icons) assert.ok(files[src.slice(2)]);
+for (const [, name, suffix] of journal.matchAll(/(?:src|href)="\.\/([^"?]+\.(?:js|css))(\?[^"]*)?"/g))
+  assert.equal(suffix, '?v=' + files[name].slice(0, 16), name);
+const core = await readFile('dist/assets/journalCore.js', 'utf8');
+assert.doesNotMatch(core, /from\s*["']\.\.?\//, 'Journal has an unresolved external module');
+assert.ok(Buffer.byteLength(core) < 1_000_000, 'Journal should not bundle the game or course library');
+console.log('PASS standalone Journal manifest, versioned assets and independent bundle');

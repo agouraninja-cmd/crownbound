@@ -1,12 +1,14 @@
 import { authenticate, session, logout, forget, saveKey, guestData, loadWorld, connect } from "./account.js";
 
-import { a2 as TextureLoader } from "./three-CJIW60EQ.js";
+import { forgot, offerRecovery } from "./recovery.js";
 
-// Textures and binary meshes live outside the ES module graph. Keep the
-// browser cache for unchanged scans and refresh only changed files.
-const versions = JSON.parse(document.getElementById("scene-assets").textContent || "{}");
-new TextureLoader().manager.setURLModifier(path =>
-  Object.hasOwn(versions, path) ? path + "?v=" + versions[path] : path);
+const journal = document.body.hasAttribute("data-journal-app");
+if (!journal) {
+  const { a2: TextureLoader } = await import("./three-CJIW60EQ.js");
+  const versions = JSON.parse(document.getElementById("scene-assets").textContent || "{}");
+  new TextureLoader().manager.setURLModifier(path =>
+    Object.hasOwn(versions, path) ? path + "?v=" + versions[path] : path);
+}
 
 const gate = document.getElementById("account-gate");
 const title = gate.querySelector("h1");
@@ -18,7 +20,7 @@ const label = world === "main" ? "main world" : "Proving Ground";
 
 function show(heading, text, actions = {}) {
   gate.querySelector("form")?.remove();
-  title.textContent = heading;
+  title.textContent = journal && heading === "Crownbound" ? "Daily Journal" : heading;
   description.textContent = text;
   buttons.replaceChildren();
   for (const [name, action] of Object.entries(actions)) {
@@ -31,27 +33,31 @@ function show(heading, text, actions = {}) {
 }
 function welcome(message = "Log in to save your progress across devices.") {
   show("Crownbound", message, {
-    "Log in": () => form("login"),
-    "Create account": () => form("create"),
+    "Log in": () => showForm("login"),
+    "Create account": () => showForm("create"),
     "Continue as guest": () => play(),
   });
 }
 
-function form(mode) {
+function showForm(mode, name = "", note = "") {
   const create = mode === "create";
   const action = create ? "Create account" : "Log in";
-  show(action, create ? "Choose a unique password. Save it somewhere safe, as it can’t be reset." : "Continue your Crownbound journey.");
+  show(action, note || (create ? "Choose a unique password. You can save a recovery code next." : "Continue with your Crownbound account."));
   const form = document.createElement("form");
   form.innerHTML = `
     <label>Username<input name="username" autocomplete="username" pattern="[a-zA-Z0-9_]{3,24}" title="3–24 letters, numbers or underscores" required maxlength="24" autocapitalize="none" spellcheck="false"></label>
     <label>Password<input type="password" name="password" autocomplete="${create ? "new" : "current"}-password" required minlength="12" maxlength="256"></label>
     ${create ? '<small>Use at least 12 characters.</small><label>Confirm password<input type="password" name="confirm" autocomplete="new-password" required></label>' : ""}
     <div role="alert"></div>
-    <button type="submit">${action}</button><button type="button">Back</button>`;
+    <button type="submit">${action}</button>
+    ${create ? "" : '<button type="button" data-forgot>Forgot username or password?</button>'}
+    <button type="button" data-back>Back</button>`;
   buttons.before(form);
   const fields = form.elements;
-  form.querySelector('[type="button"]').onclick = () => welcome();
-  fields.username.focus();
+  form.querySelector("[data-back]").onclick = () => welcome();
+  if (!create) form.querySelector("[data-forgot]").onclick = () => forgot(show, (name, note) => showForm("login", name, note));
+  fields.username.value = name;
+  (name ? fields.password : fields.username).focus();
   const status = form.querySelector('[role="alert"]');
   form.onsubmit = async event => {
     event.preventDefault();
@@ -63,6 +69,7 @@ function form(mode) {
     for (const field of fields) field.disabled = true;
     try {
       const user = await authenticate(mode, fields.username.value, fields.password.value);
+      if (!user.hasRecovery) await offerRecovery();
       await open(user);
     } catch (error) {
       status.textContent = error.status ? error.message : "Couldn’t connect. Check your connection and try again.";
@@ -97,13 +104,16 @@ function choose(user, device, remote, conflict) {
 }
 
 async function play() {
-  show("Crownbound", "Opening your " + label + "…");
+  show("Crownbound", journal ? "Opening your journal…" : "Opening your " + label + "…");
   try {
-    await import("./index-DcG1RE13.js");
+    if (journal) {
+      const { startJournal } = await import("./journalApp.js");
+      startJournal(world);
+    } else await import("./index-DcG1RE13.js");
     gate.remove();
   } catch (error) {
     console.error("Crownbound could not start", error);
-    show("Unable to open Crownbound", "Check that WebGL and browser storage are enabled, then try again.", {
+    show("Unable to open Crownbound", journal ? "Check your connection and browser storage. Your existing save has not been replaced." : "Check that WebGL and browser storage are enabled, then try again.", {
       "Try again": () => location.reload(),
       "Back to login": async () => { await logout(); location.reload(); },
     });
@@ -166,10 +176,14 @@ async function refreshBuild() {
 }
 
 if (!await refreshBuild()) {
+  if (world === "test") {
+    const link = document.querySelector(".journal-link");
+    if (link) link.href = "./journal.html?test=1";
+  }
   const action = sessionStorage.getItem("crownbound:action");
   sessionStorage.removeItem("crownbound:action");
   if (session()) await open(session());
-  else if (action === "login" || action === "create") form(action);
+  else if (action === "login" || action === "create") showForm(action);
   else if (action === "guest") await play();
   else welcome();
 }
