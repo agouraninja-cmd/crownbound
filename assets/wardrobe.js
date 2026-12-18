@@ -34,6 +34,8 @@ export async function loadWardrobe() {
   }
 }
 
+export const wardrobeReady = () => !!library;
+
 function identity(look) {
   let seed = look.seed ?? 0;
   for (const n of [look.skin, look.hair, look.tunic, look.gown, look.hood, look.linen, look.belt])
@@ -95,6 +97,9 @@ function assemble(look, sex, portrait = '') {
     geometry.setAttribute(name, new THREE.BufferAttribute(array, stride, normalized));
     return array;
   }
+  // A tailor can use the original dye boundaries to finish a garment or
+  // change a material without splitting the skinned mesh into more draws.
+  const slotIds = look.tailor && new Uint8Array(count);
   const pos = buffer('position', Float32Array, 3);
   const normal = buffer('normal', Int16Array, 3, true);
   const uv = buffer('uv', Uint16Array, 2, true);
@@ -113,6 +118,7 @@ function assemble(look, sex, portrait = '') {
       const j = start + i, at = i * 28;
       let x = v.getFloat32(at, true), y = v.getFloat32(at + 4, true), z = v.getFloat32(at + 8, true);
       const slot = v.getUint8(at+22);
+      if (slotIds) slotIds[j] = slot;
       const under = layered && y > .39 && y < 1.117 && library.slots[slot] !== 'hose';
       if (head) {
         // A shared neckline in the Blender library. Children have a shorter
@@ -152,6 +158,7 @@ function assemble(look, sex, portrait = '') {
     start += n;
   }
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
+  if (slotIds) look.tailor(geometry, slotIds, library.slots, library.joints, look);
   return geometry;
 }
 
