@@ -7,9 +7,10 @@ const dressed = new WeakMap();
 
 export async function loadWardrobe() {
   try {
+    const loader = new THREE.TextureLoader();
     const [response, map] = await Promise.all([
-      fetch('./folk/wardrobe.bin'),
-      new THREE.TextureLoader().loadAsync('./folk/atlas.jpg'),
+      fetch(loader.manager.resolveURL('./folk/wardrobe.bin')),
+      loader.loadAsync('./folk/atlas.jpg'),
     ]);
     if (!response.ok) throw Error(response.status);
     map.colorSpace = THREE.SRGBColorSpace;

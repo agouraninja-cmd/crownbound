@@ -10,7 +10,7 @@ const noise = (x, z) => {
 };
 
 async function plantLibrary() {
-  const res = await fetch('./bracken/plants.bin');
+  const res = await fetch(loader.manager.resolveURL('./bracken/plants.bin'));
   if (!res.ok) throw Error('Cannot load Brackenwood meshes: ' + res.status);
   const data = await res.arrayBuffer();
   const decoder = new TextDecoder();
@@ -211,11 +211,16 @@ function understory(group, world, models, sprays) {
     if (meadow) for (const spot of meadow) plant('meadow', spot);
     if (sward) for (const spot of sward) {
       plant('sward', spot);
-      // Break up the edges of the tufts with low, uneven runners.
-      const a = spot.ry + 2.2;
-      const span = .24 + noise(spot.x, spot.z) * .35;
-      plant('sward', { ...spot, x: spot.x + span * Math.sin(a), z: spot.z + span * Math.cos(a),
-        size: spot.size * .85, tall: .43 + .52 * noise(spot.z, spot.x), ry: a });
+      // Fan short, uneven runners out from established tufts. Keep the
+      // authored paths open and reuse the same wind and instance batches.
+      const runners = Math.hypot(spot.x, spot.z) < 36 ? 4 : 1;
+      for (let i = 0; i < runners; i++) {
+        const a = spot.ry + 2.4 * (i + 1);
+        const span = .16 + noise(spot.x + i, spot.z) * .41;
+        plant('sward', { ...spot, x: spot.x + span * Math.sin(a), z: spot.z + span * Math.cos(a),
+          size: spot.size * (.51 + .36 * noise(spot.z, spot.x + i)),
+          tall: .53 + .67 * noise(spot.z + i, spot.x), ry: a });
+      }
     }
     if (ferns) for (const spot of ferns) plant('fern', spot);
   }
@@ -285,9 +290,11 @@ async function plantWorld(world) {
 export function dressBrackenley(world) {
   if (!globalThis.document?.baseURI) return;
   atmosphere(world.scene);
-  earth(world).catch(error => console.warn('Using original terrain', error));
-  cottages(world).catch(error => console.warn('Using original buildings', error));
-  plantWorld(world).catch(error => console.warn('Using original woodland', error));
+  return Promise.all([
+    earth(world).catch(error => console.warn('Using original terrain', error)),
+    cottages(world).catch(error => console.warn('Using original buildings', error)),
+    plantWorld(world).catch(error => console.warn('Using original woodland', error)),
+  ]);
 }
 
 // Project tileable scans onto the existing geometry. The game's vertex
@@ -341,11 +348,15 @@ async function earth({ terrain }) {
     float road = abs(metres.x - sin(metres.y*.045)*5.);
     float rut = 1.-smoothstep(.035,.19,abs(road-.81 + .16*patches + .07*sin(metres.y*.85)));
     rut *= 1. - smoothstep(60.,79.,abs(metres.y));
-    vec3 dirt = vec3(.30,.214,.142)*(.99-.33*rut);
-    vec3 green = mix(vec3(.22,.258,.115),vec3(.145,.135,.079),floorMix);
+    // Worn, irregular wheel ruts interrupted by dry, stony patches.
+    rut *= smoothstep(.09,.48,soil.r + patches);
+    vec3 dirt = vec3(.28,.193,.121)*(.99-.29*rut);
+    vec3 green = mix(vec3(.199,.238,.096),vec3(.145,.135,.079),floorMix);
     vec3 tint = mix(dirt,green,turf);
     float shade = clamp(dot(diffuseColor.rgb,vec3(.4,.55,.05)) / mix(.185,.272,turf),.46,1.32);
-    vec3 grain = mix(earth,cover,turf);
+    // Vary the scale of the scan over long stretches of the lane.
+    vec3 silt = texture2D(scan2, large*2.2).rgb/vec3(.45,.355,.24);
+    vec3 grain = mix(mix(earth,silt,.21),cover,turf);
     vec3 pigment = tint * mix(vec3(1.),grain*grain,.61) * (1.+patches*1.36) * shade;
     float strength = 1.-smoothstep(158.,202.,length(metres));
     diffuseColor.rgb = mix(diffuseColor.rgb,pigment,strength);
@@ -411,7 +422,7 @@ function project(geo, rocks) {
     const kind = rocks || (r < b*1.37 && g < r*1.08) ? 3 :
       slope && r > .095 && g > b*1.18 ? 1 :
       r > .285 && g > r*.52 && high-low > .26 ? 2 : 0;
-    const pitch = [1.18, 1.88, 1.76, 1.4][kind];
+    const pitch = [1.18, 1.23, 1.76, 1.4][kind];
     for (let j=i; j<i+3; j++) {
       const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
       const along = flat ? x : (nz*x - nx*z)/horizontal;
@@ -439,7 +450,10 @@ async function cottages({ buildings, scatter }) {
       detail.xy *= 1.27;
     } else if (vSurface < 1.5) {
       vec3 straw = texture2D(scan2,st).rgb/vec3(.33,.313,.286);
-      stain = mix(vec3(.98),straw*straw,.87)*vec3(.77,.85,1.44);
+      // Uneven rain-darkened straw follows the roof rather than each
+      // individual course. A second scale breaks up repeated bright streaks.
+      float age = texture2D(scan2,st*vec2(.32,.21)).g;
+      stain = mix(vec3(.91),straw*straw,.68)*vec3(.64,.75,1.32)*(.65+.84*age);
       detail = texture2D(scan3,st).xyz*2.-1.;
       detail.xy *= .88;
     } else if (vSurface < 2.5) {
@@ -491,10 +505,10 @@ function dressEaves(group, buildings, model) {
           const count = Math.ceil(length / 1.45);
           across.set(n.z, 0, -n.x).normalize();
           down.crossVectors(across, n);
-          const tint = new THREE.Color().fromBufferAttribute(color, i);
+          const tint = new THREE.Color().fromBufferAttribute(color, i).multiplyScalar(.68);
           for (let k = 0; k < count; k++) {
             midpoint.lerpVectors(a, b, (k+.5)/count);
-            const stretch = .62 + .48*noise(midpoint.x,midpoint.z);
+            const stretch = .38 + .34*noise(midpoint.x,midpoint.z);
             const matrix = new THREE.Matrix4().makeBasis(across, n, down)
               .scale(new THREE.Vector3(length/count, 1, stretch)).setPosition(midpoint);
             edges.push({ matrix, tint, x: midpoint.x, z: midpoint.z });

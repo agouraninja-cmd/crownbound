@@ -5,12 +5,15 @@ import{a as BufferAttribute,a4 as Standard}from"./three-CJIW60EQ.js";const pavem
       // Trace the depression twice. Use the final height for self-shading.
       float h0=texture2D(u_pavingHeight,grid).r;
       if(h0>.0001) {
-        vec2 ray=slide*(.0135*detail);
+        vec2 ray=slide*(.019*detail);
         vec2 q=grid+ray*(h0-.52);
         float h1=texture2D(u_pavingHeight,q).r;
         grid+=ray*(mix(h0,h1,.81)-.52);
         float h2=texture2D(u_pavingHeight,grid).r;
-        mineralShade=mix(.59,1.04,smoothstep(.085,.61,h2));
+        // Recessed joints collect dark grit. Smooth the edges at a
+        // distance so the relief does not shimmer as the camera moves.
+        float wear = max(.06, fwidth(h2));
+        mineralShade=mix(.43,1.05,smoothstep(.26-wear,.58+wear,h2));
       }
       groutNormal=slopeOf(u_pavingNormal,grid);
       scanSlope=vec3(groutNormal.x,0.,groutNormal.y)*1.08;
@@ -18,7 +21,8 @@ import{a as BufferAttribute,a4 as Standard}from"./three-CJIW60EQ.js";const pavem
     }
     texel=texture2D(u_paving,grid).rgb / vec3(.421,.387,.344);
     vec3 weather=texture2D(u_paving,p.yx*.052).rgb;
-    texel*=clamp(.80+.53*weather.g,.86,1.14);
+    float patina = smoothstep(.25,.52,weather.g);
+    texel *= mix(vec3(.76,.79,.74),vec3(1.13,1.08,1.02),patina);
     strength=ground?.9:.81;
     relief=.058;
 `;function classify(geo){if(geo.attributes.craft)return;const{position,color}=geo.attributes;const a=position.array,info=new Uint8Array(position.count*2);for(let v=0;v<position.count;v+=3){const r=color.getX(v),g=color.getY(v),b=color.getZ(v);if(r<.018||r>g*5.65||r<g*1.83||g<b*1.29||g>.34)continue;const i=v*3;const x=Math.max(a[i],a[i+3],a[i+6])-Math.min(a[i],a[i+3],a[i+6]);const y=Math.max(a[i+1],a[i+4],a[i+7])-Math.min(a[i+1],a[i+4],a[i+7]);const z=Math.max(a[i+2],a[i+5],a[i+8])-Math.min(a[i+2],a[i+5],a[i+8]);const size=Math.max(x,y,z);if(size<.102)continue;const broad=x+y+z-size>.56;const axis=broad&&y>.8?2:x===size?1:y===size?2:3;let key=Math.min(a[i],a[i+3],a[i+6])*151+Math.min(a[i+1],a[i+4],a[i+7])*123+Math.min(a[i+2],a[i+5],a[i+8])*89&255;for(let j=v*2;j<v*2+6;j+=2){info[j]=axis+(broad?3:0);info[j+1]=key}}const ranges=geo.userData.courses||[];for(let i=0;i<ranges.length;i+=3){for(let v=ranges[i]*2;v<ranges[i+1]*2;v+=2){info[v]=ranges[i+2];info[v+1]=0}}geo.setAttribute("craft",new BufferAttribute(info,2))}const vary=`

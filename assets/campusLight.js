@@ -18,7 +18,7 @@ import{WebGLRenderTarget,DepthTexture,OrthographicCamera,a8 as Scene,r as Shader
    float range=-hit.z;
    if(range<29. && range>.1) {
      float occ=0.;
-     float radius=min(38.,size.y*.21/(lens.y*range));
+     float radius=min(64.,size.y*.31/(lens.y*range));
      float start=6.283*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
      vec2 dir=vec2(cos(start),sin(start));
      for(int i=0;i<12;i++){
@@ -27,10 +27,10 @@ import{WebGLRenderTarget,DepthTexture,OrthographicCamera,a8 as Scene,r as Shader
        vec3 delta=viewAt(uv)-hit;
        float d=dot(delta,delta);
        float casting=max(0.,(dot(delta,n)-.004)*inversesqrt(.000025+d)-.076);
-       occ+=casting*max(0.,1.-d*3.48);
+       occ+=casting*max(0.,1.-d*1.8);
        dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
      }
-     float contact=1.-min(.48,occ*.116)*(1.-smoothstep(16.,29.,range));
+     float contact=1.-min(.55,occ*.168)*(1.-smoothstep(16.,29.,range));
      vec3 offset=hit-feet;
      float altitude=dot(offset,up);
      float r2=dot(offset,offset)-altitude*altitude;
@@ -39,9 +39,9 @@ import{WebGLRenderTarget,DepthTexture,OrthographicCamera,a8 as Scene,r as Shader
    }
    // Slightly cooler skylight in shadow balances the warm late-afternoon sun.
    float dark=1.-smoothstep(.03,.54,dot(rgb,vec3(.24,.66,.1)));
-   rgb*=mix(vec3(.995,1.,1.01),vec3(1.095,1.165,1.25),dark);
+   rgb*=mix(vec3(.995,1.,1.01),vec3(1.16,1.22,1.31),dark);
    gl_FragColor=vec4(rgb,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
  }
-`;let pipeline;function build(renderer){const gl=renderer.getContext();if(!renderer.extensions.has("EXT_color_buffer_float"))return null;const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);if(!samples||!samples.some(x=>x>=2))return null;const screen=new Scene,camera=new OrthographicCamera(-1,1,1,-1,0,1);const target=new WebGLRenderTarget(1,1,{type:1016,depthTexture:new DepthTexture(1,1),samples:2});const params={imageMap:{value:target.texture},zMap:{value:target.depthTexture},feet:{value:new Vector3},up:{value:new Vector3},size:{value:new Vector2},lens:{value:new Vector2},clipAt:{value:new Vector2}};const quad=new Mesh(new Plane(2,2),new Shader({depthTest:false,depthWrite:false,vertexShader,fragmentShader,uniforms:params}));quad.frustumCulled=false;screen.add(quad);return(scene,eye,w,h,player)=>{target.setSize(w,h);params.size.value.set(w,h);params.clipAt.value.set(eye.near,1-eye.near/eye.far);params.lens.value.set(1/eye.projectionMatrix.elements[0],1/eye.projectionMatrix.elements[5]);renderer.setRenderTarget(target);renderer.render(scene,eye);params.feet.value.copy(player).applyMatrix4(eye.matrixWorldInverse);params.up.value.set(0,1,0).transformDirection(eye.matrixWorldInverse);renderer.setRenderTarget(null);const info=renderer.info.render;const{calls,triangles,points,lines}=info;renderer.render(screen,camera);Object.assign(info,{calls:calls+1,triangles:triangles+2,points,lines})}}function renderCampus(renderer,scene,camera,player){const{width,height}=renderer.domElement;if(pipeline===void 0)pipeline=build(renderer);if(!pipeline||width*height>42e5||width*height<1)return renderer.render(scene,camera);pipeline(scene,camera,width,height,player)}export{renderCampus};
+`;let pipeline;function build(renderer){const gl=renderer.getContext();if(!renderer.extensions.has("EXT_color_buffer_float"))return null;const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES);const canSmooth=samples?.some(x=>x>=2);const screen=new Scene,camera=new OrthographicCamera(-1,1,1,-1,0,1);const target=new WebGLRenderTarget(1,1,{type:1016,depthTexture:new DepthTexture(1,1),samples:0});const params={imageMap:{value:target.texture},zMap:{value:target.depthTexture},feet:{value:new Vector3},up:{value:new Vector3},size:{value:new Vector2},lens:{value:new Vector2},clipAt:{value:new Vector2}};const quad=new Mesh(new Plane(2,2),new Shader({depthTest:false,depthWrite:false,vertexShader,fragmentShader,uniforms:params}));quad.frustumCulled=false;screen.add(quad);return(scene,eye,w,h,player)=>{const samples2=canSmooth&&w*h<=42e5?2:0;if(target.samples!==samples2){target.dispose();target.samples=samples2}target.setSize(w,h);params.size.value.set(w,h);params.clipAt.value.set(eye.near,1-eye.near/eye.far);params.lens.value.set(1/eye.projectionMatrix.elements[0],1/eye.projectionMatrix.elements[5]);renderer.setRenderTarget(target);renderer.render(scene,eye);params.feet.value.copy(player).applyMatrix4(eye.matrixWorldInverse);params.up.value.set(0,1,0).transformDirection(eye.matrixWorldInverse);renderer.setRenderTarget(null);const info=renderer.info.render;const{calls,triangles,points,lines}=info;renderer.render(screen,camera);Object.assign(info,{calls:calls+1,triangles:triangles+2,points,lines})}}function renderLandscape(renderer,scene,camera,player){const{width,height}=renderer.domElement;if(pipeline===void 0)pipeline=build(renderer);if(!pipeline||width*height>85e5||width*height<1)return renderer.render(scene,camera);pipeline(scene,camera,width,height,player)}export{renderLandscape};
