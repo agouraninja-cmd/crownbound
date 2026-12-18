@@ -351,3 +351,45 @@
 #account-gate section:has(form) img { height: clamp(3rem,12vh,7rem); object-fit: cover; margin-bottom: 1rem; }
 #account-gate :is(button,input):focus-visible { outline: 3px solid #996923; outline-offset: 2px; }
 #account-gate nav > :nth-child(3) { background: none; border: 0; text-decoration: underline; text-underline-offset: .25em; }
+
+#account-gate .journal-link, #account-gate [data-forgot] {
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .2rem;
+}
+#account-gate .journal-link { margin: .5rem auto -.6rem; }
+#account-gate:has(form) .journal-link { display: none; }
+#recovery-dialog {
+  background: #fff9e8;
+  color: #173f34;
+  border: 1px solid #ac8549;
+  border-radius: .5rem;
+  font: 1rem/1.45 Georgia, serif;
+  width: min(28rem, 90vw);
+  box-sizing: border-box;
+  padding: 1.25rem;
+  text-align: center;
+}
+#recovery-dialog::backdrop { background: #031c18bb; }
+#recovery-dialog h2 { margin: 0; font-size: 1.45rem; }
+#recovery-dialog input {
+  width: 100%; box-sizing: border-box; padding: .7rem .25rem; color: #12362e;
+  font: clamp(10px, 2.6vw, 16px) monospace; text-align: center; user-select: text;
+}
+#recovery-dialog button {
+  font: 1rem Georgia, serif; color: #fff9e8; background: #173f34; border: 1px solid #173f34;
+  padding: .8rem; border-radius: .3rem; min-height: 44px; cursor: pointer;
+}
+#recovery-dialog [data-dismiss] { color: #173f34; background: transparent; }
+#account-gate :is(section,input,button,form) { box-sizing: border-box; min-width: 0; }
+#account-gate { grid-template-columns: minmax(0, 1fr); overscroll-behavior: contain; }
+#account-gate form { grid-template-columns: minmax(0, 1fr); }
+#account-gate h1 { overflow-wrap: anywhere; }
+@media (max-width: 32rem) {
+  #account-gate { padding: .85rem; }
+  #account-gate form { margin-inline: .65rem; }
+  #account-gate section:has(form) img { display: none; }
+}

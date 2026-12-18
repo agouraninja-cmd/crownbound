@@ -1923,6 +1923,21 @@ export function isPanelOpen() {
   return open !== null;
 }
 
+function bindJournalTabs() {
+  journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
+  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
+}
+
+export function initStandaloneJournal() {
+  journalPanel = document.getElementById('journal-panel');
+  journalTabs = document.getElementById('journal-tabs');
+  journalBody = document.getElementById('journal-body');
+  open = 'journal';
+  journalPage = 'diary';
+  bindJournalTabs();
+  renderJournal();
+}
+
 export function initPanels(openChangeCallback, shopHooks) {
   onOpenChange = openChangeCallback;
   if (shopHooks) shopActions = { ...shopActions, ...shopHooks };
@@ -1945,18 +1960,15 @@ export function initPanels(openChangeCallback, shopHooks) {
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
-  // the journal's three pages, a tab each (drawn once here; renderJournal marks the one shown)
-  journalTabs.innerHTML = JOURNAL_PAGES.map(([id, name]) => `<button role="tab" data-journal-page="${id}">${name}</button>`).join('');
-  for (const b of journalTabs.querySelectorAll('[data-journal-page]')) b.addEventListener('click', () => showJournalPage(b.dataset.journalPage));
+  bindJournalTabs();
   // over them, the Esc panel's row of tabs (Journal chosen), and the way back to the game
   if (release) {
     release.menu.bindGameMenu(document.getElementById('game-menu'), showEscTab, resumeGame);
   } else {
-  journalTop.innerHTML = escTabsHtml('journal');
-  journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
-  for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
-  journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
-
+    journalTop.innerHTML = escTabsHtml('journal');
+    journalTop.querySelector('.set-tabs').insertAdjacentHTML('beforeend', '<button class="set-tabs-end" data-resume>Return to the game</button>');
+    for (const b of journalTop.querySelectorAll('[data-tab]')) b.addEventListener('click', () => b.dataset.tab !== 'journal' && showEscTab(b.dataset.tab));
+    journalTop.querySelector('[data-resume]').addEventListener('click', () => resumeGame());
   }
 
   // an Esc pressed with nothing in particular in focus — not in a box, nor in

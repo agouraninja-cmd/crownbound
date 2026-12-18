@@ -16,15 +16,14 @@ async function request(action, fields, keepalive = false) {
     keepalive: keepalive && body.length < 64000, signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) {
-    const message = action === "login" && res.status === 401 ? "Incorrect username or password." : errors[res.status];
+    const message = ["recover", "reset"].includes(action) && res.status === 401 ? "That recovery code is invalid or has already been used."
+      : action === "login" && res.status === 401 ? "Incorrect username or password." : errors[res.status];
     throw Object.assign(new Error(message || "The save service is unavailable."), { status: res.status });
   }
   return res.json();
 }
 
-export async function authenticate(action, username, password) {
-  const name = username.trim().toLowerCase();
-  const salt = action === "create" ? hex(crypto.getRandomValues(new Uint8Array(32))) : (await request("salt", { name })).salt;
+async function passwordKeys(name, password, salt) {
   const secret = await crypto.subtle.importKey("raw", text.encode(password), "PBKDF2", false, ["deriveBits"]);
   const material = await crypto.subtle.deriveBits({
     name: "PBKDF2", hash: "SHA-256", salt: text.encode("Crownbound:" + name + ":" + salt), iterations: 600000,
@@ -34,11 +33,63 @@ export async function authenticate(action, username, password) {
   const derive = async purpose => new Uint8Array(await crypto.subtle.deriveBits({
     name: "HKDF", hash: "SHA-256", salt: text.encode(salt), info: text.encode(purpose),
   }, kdf, 256));
-  const proof = hex(await derive("login"));
-  const { token } = await request(action, { name, salt, proof });
-  const session = { name, token, key: Array.from(await derive("saves")) };
-  sessionStorage.setItem(sessionKey, JSON.stringify(session));
-  return session;
+  return { proof: hex(await derive("login")), key: await derive("saves") };
+}
+
+// Preserve the original key across password changes, including both worlds
+// and any encrypted writes still waiting to be uploaded by another device.
+const unhex = value => Uint8Array.from(value.match(/../g), pair => parseInt(pair, 16));
+async function keyBox(key, name, data, decrypt = false) {
+  const operation = decrypt ? "decrypt" : "encrypt";
+  const aes = await crypto.subtle.importKey("raw", key, "AES-GCM", false, [operation]);
+  const iv = decrypt ? data.slice(0, 12) : crypto.getRandomValues(new Uint8Array(12));
+  const params = { name: "AES-GCM", iv, additionalData: text.encode("Crownbound:key:" + name) };
+  const result = new Uint8Array(await crypto.subtle[operation](params, aes, decrypt ? data.slice(12) : data));
+  return decrypt ? result : hex(iv) + hex(result);
+}
+
+export async function authenticate(action, username, password) {
+  const name = username.trim().toLowerCase();
+  const salt = action === "create" ? hex(crypto.getRandomValues(new Uint8Array(32))) : (await request("salt", { name })).salt;
+  const { proof, key } = await passwordKeys(name, password, salt);
+  const { token, hasRecovery, passwordBox } = await request(action, { name, salt, proof, keyVersion: 1 });
+  const original = passwordBox ? await keyBox(key, name, unhex(passwordBox), true) : key;
+  const user = { name, token, key: Array.from(original), hasRecovery };
+  sessionStorage.setItem(sessionKey, JSON.stringify(user));
+  return user;
+}
+
+async function recoveryKeys(code) {
+  const value = code.toLowerCase().replace(/[-\s]/g, "");
+  if (!/^[a-f0-9]{32}$/.test(value)) throw Object.assign(new Error("Enter the full 32-character code."), { status: 400 });
+  const derive = async purpose => new Uint8Array(await crypto.subtle.digest("SHA-256",
+    text.encode("Crownbound:recovery:" + purpose + ":" + value)));
+  return { recoveryProof: hex(await derive("proof")), key: await derive("wrap") };
+}
+
+export async function enroll() {
+  const user = session();
+  const code = hex(crypto.getRandomValues(new Uint8Array(16))).match(/..../g).join("-").toUpperCase();
+  const { recoveryProof, key } = await recoveryKeys(code);
+  const recoveryBox = await keyBox(key, user.name, new Uint8Array(user.key));
+  await request("enroll", { token: user.token, recoveryProof, recoveryBox });
+  if (session()?.token === user.token) sessionStorage.setItem(sessionKey, JSON.stringify({ ...user, hasRecovery: true }));
+  return code;
+}
+
+export async function recover(code) {
+  const { recoveryProof, key } = await recoveryKeys(code);
+  const { name, recoveryBox } = await request("recover", { recoveryProof });
+  const original = await keyBox(key, name, unhex(recoveryBox), true);
+  return {
+    name,
+    async reset(password) {
+      const salt = hex(crypto.getRandomValues(new Uint8Array(32)));
+      const next = await passwordKeys(name, password, salt);
+      const passwordBox = await keyBox(next.key, name, original);
+      await request("reset", { recoveryProof, proof: next.proof, salt, passwordBox });
+    },
+  };
 }
 export const session = () => JSON.parse(sessionStorage.getItem(sessionKey));
 export const forget = () => sessionStorage.removeItem(sessionKey);

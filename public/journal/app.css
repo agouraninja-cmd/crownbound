@@ -1,0 +1,32 @@
+body { -webkit-text-size-adjust: 100%; }
+[hidden], #game-menu[hidden] { display: none !important; }
+#game-menu #menu-bar .menu-width { gap: .65rem; align-items: center; color: #fff5db; }
+#menu-bar strong { display: flex; align-items: center; gap: .35rem; font-size: 1.2rem; }
+#menu-bar img { border-radius: 7px; }
+#menu-bar [data-account-status] { margin-left: auto; font-size: .9rem; text-align: right; line-height: 1.1; }
+#game-menu #menu-bar button { padding: .55rem .25rem; min-height: 48px; }
+#game-menu #journal-panel { overflow-y: auto; box-sizing: border-box; }
+#game-menu #journal-body { padding-bottom: 1.2rem; }
+#game-menu #journal-tabs button { min-height: 44px; }
+#journal-panel :is(textarea,input,select) { -webkit-user-select: text; font-size: max(16px, 1rem); }
+#journal-account {
+  border: 1px solid #ac8549; padding: 1rem; border-radius: 8px;
+  width: min(23rem, 90vw); background: #fbf4e2; color: #203f38;
+  font: 1.15rem "Journal Garamond", Georgia, serif; text-align: center; overflow-wrap: anywhere;
+}
+#journal-account::backdrop { background: #061d19ad; }
+#journal-account button {
+  width: 100%; min-height: 44px; margin-top: .45rem; font: inherit; color: #173f34;
+  background: #fff9e8; border: 1px solid #ac8549; border-radius: 4px;
+}
+#journal-account [data-done] { background: #173f34; color: #fff9e8; }
+#account-warning { width: min(90%, 32rem); }
+#toasts { pointer-events: none; position: fixed; z-index: 10; }
+.toast { white-space: normal; width: min(86vw, 26rem); }
+@media (max-width: 30rem) {
+  #game-menu #menu-bar .menu-width { gap: .35rem; }
+  #menu-bar strong { font-size: 1.05rem; }
+  #menu-bar [data-account-status] { font-size: .8rem; }
+  #game-menu #journal-tabs { gap: .4rem; }
+  #game-menu #journal-tabs button { padding-inline: .25rem; }
+}

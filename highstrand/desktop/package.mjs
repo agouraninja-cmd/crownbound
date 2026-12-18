@@ -43,14 +43,19 @@ const vite = await readFile(join(out, 'index.html'), 'utf8');
 const entry = vite.match(/<script type="module"[^>]+src="\.\/([^"]+)"/)[1];
 const style = vite.match(/<link rel="stylesheet"[^>]+href="\.\/(assets\/index-[^"]+\.css)"/)[1];
 if (!files[entry] || !files[style]) throw Error('Missing village build');
-const html = (await readFile('highstrand/index.html', 'utf8'))
-  .replace(/(src|href)="\.\/([^"]+\.(?:js|css))"/g, (_, attr, name) => attr + '="' + versioned(name) + '"')
-  .replace('<meta name="lowlands" />', `<meta name="lowlands" data-entry="./${entry}" data-style="./${style}" />`)
-  .replace('<script type="importmap"></script>', '<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
-  .replace('id="scene-assets"></script>', 'id="scene-assets">' + JSON.stringify(scenery) + '</script>')
-  .replace('id="game-build"></span>', 'id="game-build">' + revision.slice(0, 7) + '</span>');
-await writeFile(join(out, 'index.html'), html);
-files['index.html'] = checksum(html);
+function packagePage(source) {
+  return source
+    .replace('<meta name="lowlands" />', `<meta name="lowlands" data-entry="./${entry}" data-style="./${style}" />`)
+    .replace(/(src|href)="\.\/([^"]+\.(?:js|css))"/g, (_, attr, name) => attr + '="' + versioned(name) + '"')
+    .replace('<script type="importmap"></script>', '<script type="importmap">' + JSON.stringify({ imports }) + '</script>')
+    .replace('id="scene-assets"></script>', 'id="scene-assets">' + JSON.stringify(scenery) + '</script>')
+    .replace('id="game-build"></span>', 'id="game-build">' + revision.slice(0, 7) + '</span>');
+}
+for (const page of ['index.html', 'journal.html']) {
+  const html = packagePage(await readFile('highstrand/' + page, 'utf8'));
+  await writeFile(join(out, page), html);
+  files[page] = checksum(html);
+}
 await copyFile(new URL('./play.mjs', import.meta.url), join(out, 'play.mjs'));
 for (const game of ['Crownbound', 'Highstrand']) {
   const lines = ['@echo off', 'cd /d "%~dp0"', 'node play.mjs --open' + (game === 'Highstrand' ? ' --campus' : ''), 'if errorlevel 1 pause', ''];

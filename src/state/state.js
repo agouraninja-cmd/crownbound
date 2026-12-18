@@ -44,11 +44,12 @@ function emit(reason) {
 // copy, a wiped test world), the page is about to reload onto it: nothing
 // more is written, or a stray step taken meanwhile would put the old save back.
 let sealed = false;
+let journalStorage;
 
 // SAVE_KEY is the true save's slot — or the test world's own (proving.js)
 export function save() {
   if (sealed) return;
-  storage().setItem(SAVE_KEY, JSON.stringify(state));
+  (journalStorage ?? storage()).setItem(SAVE_KEY, JSON.stringify(state));
 }
 
 // ---------- backup (the Scribe) ----------
@@ -494,6 +495,24 @@ function rollover() {
 
 // the keys, in one line: a newcomer's first toast
 export const KEYS_LINE = 'WASD walk · ' + (REAL_HERO ? 'R toggle jog · H toggle hood · ' : '') + 'Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings & journal';
+
+// The standalone Journal uses the same state and rollover rules. Never
+// overwrite a damaged or newer save with a blank world when opening it.
+export function loadJournalState(storage) {
+  const raw = storage.getItem(SAVE_KEY);
+  if (raw !== null) {
+    const parsed = parseSave(raw);
+    if (!parsed || parsed.saveVersion > CONFIG.saveVersion) throw Error("Unsupported save");
+    state = migrate(parsed);
+    // No partial writes while the day rolls over (births and candles can save).
+    const previous = sealed;
+    sealed = true;
+    try { rollover(); } finally { sealed = previous; }
+  } else {
+    state = defaultState();
+  }
+  journalStorage = storage;
+}
 
 export function loadState() {
   const raw = storage().getItem(SAVE_KEY);

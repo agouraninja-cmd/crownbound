@@ -36,6 +36,26 @@ await cp('src/journal', out, { recursive: true });
 await cp('src/ui/deedJournal.js', out + 'deedJournal.js');
 await cp('src/ui/character.css', out + 'character.css');
 
+// Bundle the four Journal pages independently of the renderer, world and
+// game settings. The account adapter stays external so both use one session.
+await build({
+  entryPoints: ['highstrand/journalCore.js'], outfile: out + 'journalCore.js',
+  bundle: true, format: 'esm', target: 'es2022', minify: true, charset: 'utf8',
+  plugins: [{
+    name: 'journal-only',
+    setup(plugin) {
+      plugin.onResolve({ filter: /^\.\/(settings|looks|map|treasury|wares)\.js$/ }, args =>
+        args.importer.endsWith('/ui/panels.js') ? { path: args.path, external: true, sideEffects: false } : undefined);
+      plugin.onResolve({ filter: /\/school\/(progress|catalogue)\.js$/ }, args =>
+        ({ path: args.path, external: true, sideEffects: false }));
+      // Journals use manual virtue selection. No personal text goes to the Sage.
+      plugin.onLoad({ filter: /ai\/sage\.js$/ }, () => ({
+        contents: 'export const sageEnabled = () => false, sageWillJudge = () => false, judgeDeed = async () => ({});',
+      }));
+    }
+  }]
+});
+
 const engine = {
   'playerMesh.js': ['buildPlayerMesh', 'applyLooks', 'setWeaponMetal'],
   'playerAnim.js': ['createPlayerAnimator'], 'heroLook.js': ['REAL_HERO'],
