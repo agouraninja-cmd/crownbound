@@ -42,13 +42,17 @@ function brocade() {
 export function wizardRoom() {
   const group = new THREE.Group();
   group.name = 'martia-clock-basement';
+  // The landing, treads and walking surface all use the same stair dimensions.
+  const foot = 8, count = 16, run = .36, rise = .18, halfWidth = 2;
+  const top = foot + count * run, height = count * rise, door = top + 4;
+  const floorAt = (z) => rise * THREE.MathUtils.clamp(Math.floor((z - foot) / run) + 1, 0, count);
   const points = {
-    exit: mark(0, 6.55), seal: mark(0, .55),
+    exit: mark(0, door - .48), seal: mark(0, .55),
     orrery: mark(0, -10), cauldron: mark(-5.65, -6.6, PI / 2), chimes: mark(5.65, -6.6, -PI / 2),
     wizard1: mark(-3.85, -11.6, .55), wizard2: mark(3.85, -11.6, -.55),
   };
   const walls = [
-    rect(-4.5, -4, 0, 8), rect(4, 4.5, 0, 8), rect(-4, 4, 8, 8.5), rect(-1.36, 1.36, 6.88, 8, 1.23),
+    rect(-4.5, -4, 0, 8), rect(4, 4.5, 0, 8), rect(-halfWidth, halfWidth, door, door + .4),
     rect(-8.5, -8, -16, 0), rect(8, 8.5, -16, 0), rect(-8, 8, -16.5, -16),
     rect(-8, -1.55, -.23, .23), rect(1.55, 8, -.23, .23),
     rect(-1.05, 1.05, -11.05, -8.95, 3.1), rect(-6.4, -4.9, -7.35, -5.85, 1.2), rect(5.25, 6.05, -7.83, -5.37, 4.1),
@@ -99,7 +103,6 @@ export function wizardRoom() {
   // Winding room. The three wheels over the seam turn tooth for tooth.
   const base = batch(group, 'clock-stairs');
   base.box(floor, 0x9d978e, 0, -.16, 4, 8, .32, 8);
-  base.box(stone, 0x8d7868, 0, 3, 8.2, 8, 6, .4);
   base.box(timber, 0x634638, 0, 6, 4, 8, .15, 8);
   // The little dial set into the floor sits within casting range.
   for (const r of [.77, .89]) base.hoop(metal, brass, 0, .012, 1.92, r, .019, PI / 2);
@@ -108,10 +111,36 @@ export function wizardRoom() {
     base.box(metal, i % 3 ? bronze : brass, .48 * Math.sin(a), .014, 1.92 + .48 * Math.cos(a), .05, .014, i % 3 ? .23 : .5, 0, a);
   }
   base.post(metal, brass, 0, .011, 1.92, .162, .022);
-  for (let i = 0; i < 6; i++) base.box(stone, 0xc9ad92, 0, .1 * (i + 1), 7 + i * .19, 2.72, .2 * (i + 1), .2);
-  for (let i = -5; i <= 5; i++) base.box(timber, oak, i * .21, 2.45, 7.9, .20, 2.56, .12);
-  for (const y of [1.58, 2.55, 3.38]) base.box(metal, iron, 0, y, 7.8, 2.3, .12, .08);
-  base.hoop(metal, brass, -.77, 2.42, 7.71, .12, .035);
+  const width = 2 * halfWidth, depth = door - foot;
+  for (let i = 0; i < count; i++) {
+    const h = (i + 1) * rise, z = foot + (i + .5) * run;
+    base.box(stone, 0xa89482, 0, h / 2, z, width, h, run);
+    base.box(stone, 0xd1bda2, 0, h - .03, z - run / 2, width, .06, .05);
+  }
+  base.box(floor, 0x9d978e, 0, height - .16, (top + door) / 2, width, .32, door - top);
+  base.box(timber, 0x634638, 0, 6, foot + depth / 2, width, .15, depth);
+  base.box(stone, 0x8d7868, 0, 3, door + .2, width, 6, .4);
+  for (const side of [-1, 1]) {
+    const x = side * halfWidth;
+    walls.push(side < 0 ? rect(-4, x, foot, door + .4) : rect(x, 4, foot, door + .4));
+    base.box(stone, 0x8d7868, side * 3, 3, foot + .2, 2, 6, .4);
+    base.box(stone, 0xa89c93, x + side * .2, 3, foot + depth / 2, .4, 6, depth);
+    // Oak rails and wall lamps lead down to the winding room.
+    base.piece(timber, oak, new THREE.BoxGeometry(.1, .11, Math.hypot(top - foot, height)),
+      x - side * .12, 1 + height / 2, (foot + top) / 2, -Math.atan2(rise, run));
+    for (const z of [foot + run, (foot + top) / 2, top - run]) {
+      const railY = 1 + (z - foot) * rise / run;
+      base.box(metal, bronze, x - side * .09, railY - .08, z, .2, .12, .1);
+      base.box(metal, iron, x - side * .07, floorAt(z) + 1.94, z, .16, .52, .24);
+      base.post(bright, 0xffca63, x - side * .17, floorAt(z) + 1.94, z, .095, .33);
+    }
+    base.box(timber, oak, side * .77, height + 1.18, door - .1, .18, 2.36, .2);
+  }
+  base.box(timber, oak, 0, height + 2.44, door - .1, 1.76, .16, .2);
+  for (let i = 0; i < 8; i++) base.box(timber, 0x763e29, (i - 3.5) * .17, height + 1.18, door - .05, .163, 2.36, .1);
+  for (const y of [.4, 2.04]) base.box(metal, iron, .425, height + y, door - .12, .51, .08, .04);
+  base.ball(metal, brass, -.47, height + 1.02, door - .18, .066);
+  lamp(group, 0, height + 1.8, top, 0xffbf79, 8, 7);
   base.box(stone, 0xb4a291, 0, 6.31, 0, 3.1, 5.38, .4);
   const basementLights = [];
   const pendulums = [];
@@ -485,6 +514,6 @@ export function wizardRoom() {
     spot.dispose();
   }
   update(0);
-  return { group, update, dispose, open, cast, play, points, spawn: mark(0, 4, PI),
+  return { group, update, dispose, open, cast, play, points, floorAt, spawn: mark(0, top + .65, PI),
     get walls() { return opened ? walls : [...walls, closed]; } };
 }

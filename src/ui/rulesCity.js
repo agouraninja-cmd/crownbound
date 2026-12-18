@@ -205,8 +205,8 @@ export function cityRulesHtml() {
       baker also sells the loaf for your larder, ${S.loaf} coins (the chest by your cot keeps ${S.larder}). The goods
       stalls (${words(S.wares)}) are for looking. At the top of the street, ${N.clockSquare} has the clock tower, which
       strikes the hour, a fountain and a second map board.</p>
-      <p class="muted"><b>Hidden rooms.</b> Follow the fountain to the clock tower and press E at its door.
-      In the basement, cast a wizard spell at the brass seal and walk through the wall.
+      <p class="muted"><b>Hidden rooms.</b> At the clock tower facing the fountain, press E to open the door.
+      Walk down the stairs to the basement, cast a wizard spell at the brass seal and walk through the wall.
       Dragics can use Mind Speech or Dominion on ${M.smith} while he works. Only his fingerprint opens the hidden door.
       Once you know a Meric spell, press V on foot in Martia to cross into the Stillwater.
       Press V again to return to the spot you left.</p>

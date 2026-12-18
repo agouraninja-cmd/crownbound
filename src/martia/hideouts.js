@@ -8,18 +8,17 @@ import { residents, activity, greet } from './meetings.js';
 
 const rooms = { wizard: wizardRoom, dragic: dragicRoom, meric: mericRoom };
 const labels = {
-  tower: 'go down to the clock tower basement',
+  tower: 'open the clock tower door',
   seal: 'cast a spell at the brass seal',
   orrery: 'turn the stars', cauldron: 'mix a potion', chimes: 'play the glass chimes',
   mirror: 'try the shadow mirror', spring: 'change the current',
 };
-const exits = { wizard: 'climb up to Clock Square', dragic: 'return to the smithy', meric: 'return to Martia' };
+const exits = { wizard: 'return to Clock Square', dragic: 'return to the smithy', meric: 'return to Martia' };
 const welcome = {
-  wizard: 'Clock tower basement · Cast a wizard spell at the brass seal.',
+  wizard: 'Clock tower · Walk downstairs to the basement.',
   dragic: 'The Black Glass · The Dragics have been expecting you.',
   meric: 'The Stillwater · Jump to float. Press V to return to Martia.',
 };
-const floor = () => 0;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const facing = Math.PI;
 
@@ -27,6 +26,7 @@ const facing = Math.PI;
 // applies, but none of the street's colliders, sights or people can intrude.
 function furnish(id, center, ctx) {
   const room = rooms[id](ctx);
+  const groundAt = (x, z) => room.floorAt?.(z - center.z) ?? 0;
   const scene = new THREE.Scene();
   scene.name = 'martia-' + id;
   const [sky, earth, key, strength] = {
@@ -56,7 +56,7 @@ function furnish(id, center, ctx) {
   });
   function shadowAt(p) {
     const shadow = new THREE.Mesh(footprint, shade);
-    shadow.position.set(p.x, .045, p.z);
+    shadow.position.set(p.x, groundAt(p.x, p.z) + .045, p.z);
     scene.add(shadow);
     return shadow;
   }
@@ -73,7 +73,7 @@ function furnish(id, center, ctx) {
       });
     }
     const label = row ? 'talk to ' + row.name : key === 'exit' ? exits[id] : labels[key];
-    targets.push({ ...at, y: 0, id: key, label, hideout: true, martia: true, radius: row ? 2.45 : 2.1 });
+    targets.push({ ...at, y: groundAt(at.x, at.z), id: key, label, hideout: true, martia: true, radius: row ? 2.45 : 2.1 });
   }
   const colliders = [];
   const boxes = [];
@@ -97,11 +97,12 @@ function furnish(id, center, ctx) {
     return Math.max(0, length);
   }
   return {
-    ...room, id, scene, actors, targets, sight, colliders, spawn: world(room.spawn), center,
+    ...room, id, scene, actors, targets, sight, groundAt, colliders, spawn: world(room.spawn), center,
     update(dt) {
       const p = ctx.player.pos;
-      underfoot.position.set(p.x, .045, p.z);
-      underfoot.scale.setScalar(1 / (1 + .45 * Math.max(0, p.y)));
+      const floor = groundAt(p.x, p.z);
+      underfoot.position.set(p.x, floor + .045, p.z);
+      underfoot.scale.setScalar(1 / (1 + .45 * Math.max(0, p.y - floor)));
       room.update(dt);
     },
     unlock() { room.open(); rebuild(); this.opened = true; },
@@ -165,12 +166,12 @@ export function createHideouts(ctx, camera, occupied) {
         peaceful: player.peaceful, mark: back, view: orbitCam.getView() };
       room = next;
       room.scene.add(player.mesh.group);
-      player.groundAt = floor;
+      player.groundAt = room.groundAt;
       player.gravityScale = id === 'meric' ? 0.34 : 1;
       player.peaceful = true;
       ctx.moveTo(room.spawn);
       camera?.(room);
-      orbitCam.setView(0, 0.16, id === 'meric' ? 5.6 : 3.5);
+      orbitCam.setView(0, id === 'wizard' ? .4 : .16, id === 'meric' ? 5.6 : 3.5);
       ctx.toast(welcome[id], 'gold');
     } catch (e) {
       restore();

@@ -28,7 +28,7 @@ const ctx = {
   runTalk: run => run(script),
   toast() {}, seated: () => false, fade: async () => true,
   later: (_, run) => run(),
-  moveTo: ({ x, z }) => player.pos.set(x, 0, z),
+  moveTo: ({ x, z }) => player.pos.set(x, player.groundAt?.(x, z) ?? 0, z),
 };
 const game = createHideouts(ctx, () => {}, () => false);
 const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -51,8 +51,8 @@ function flood(expected) {
     visited.add(tile);
     const x = spawn.x + u / 5, z = spawn.z + v / 5;
     if (solidAt(colliders, x, z, .35)) continue;
-    assert(Math.abs(u) < 150 && Math.abs(v) < 150, id + ' boundary is open');
-    player.pos.set(x, 0, z);
+    assert(Math.abs(u) < 150 && Math.abs(v) < 170, id + ' boundary is open');
+    ctx.moveTo({ x, z });
     const stop = game.nearest();
     if (stop && !reached.has(stop.id)) {
       assert(stop.label, stop.id + ' has no interaction label');
@@ -104,6 +104,21 @@ async function checkRoom(id, expected) {
   assert.equal(player.mesh.group.parent, room.scene);
   assert.equal(player.gravityScale, id === 'meric' ? .34 : 1);
   if (id === 'wizard') {
+    // Walk from the landing to the seal and back, with no interaction along the way.
+    const { x, z } = player.pos;
+    assert(player.pos.y > 2.5 && !game.nearest(), 'enter on the upper landing');
+    const heights = [];
+    for (let at = z; at >= clock.z + 1; at -= .1) {
+      assert(!solidAt(room.colliders, x, at, .35), 'stair blocked');
+      const y = player.groundAt(x, at);
+      const step = (heights.at(-1) ?? y) - y;
+      assert(step >= 0 && step <= .21, 'stair too high to climb back');
+      heights.push(y);
+    }
+    assert.equal(heights.at(-1), 0);
+    assert(new Set(heights).size >= 14, 'missing stair treads');
+    const exit = room.targets.find(t => t.id === 'exit');
+    assert.equal(exit.y, player.pos.y);
     const use = flood('exit seal');
     use('seal');
     assert(!room.opened, 'seal must require a learned spell');

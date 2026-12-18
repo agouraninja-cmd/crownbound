@@ -759,39 +759,17 @@ export function buildStrip(kit, plan) {
     for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       for (let y = 0.5; y < 12.9; y += 0.9) box(s, P, u > 0 ? 1.92 : -2.26, u > 0 ? 2.26 : -1.92, y, y + 0.45, v > 0 ? 1.92 : -2.26, v > 0 ? 2.26 : -1.92, PALETTE.quoin);
     }
-    // Clockmaker’s stair. The door faces the fountain. The short treads
-    // stay within the player's clearance from the existing plinth collider.
-    box(s, P, 2.59, 2.94, 0.03, 0.17, -1.01, 1.01, PALETTE.quoin);
-    box(s, P, 2.59, 2.77, 0.17, 0.33, -0.91, 0.91, PALETTE.band);
-    box(s, P, 2.2, 2.32, 2.8, 3.0, -0.93, 0.93, PALETTE.trim);
-    box(s, P, 2.2, 2.4, 3, 3.09, -1, 1, PALETTE.quoin);
-    for (const x of [-0.76, 0.76]) {
-      box(s, P, 2.2, 2.31, 0.5, 2.8, x - 0.1, x + 0.1, PALETTE.trim);
-      for (const y of [0.5, 2.64]) box(s, P, 2.2, 2.35, y, y + 0.16, x - 0.14, x + 0.14, PALETTE.band);
-    }
-    face(s, P, 2.21, 0.5, 2.8, -0.66, 0.66, C.iron);
+    // A plain oak door at street level, facing the fountain.
+    box(s, P, 2.2, 2.65, 2.36, 2.53, -.88, .88, PALETTE.trim);
+    for (const x of [-.77, .77]) box(s, P, 2.2, 2.65, 0, 2.36, x - .09, x + .09, PALETTE.trim);
+    box(s, P, 2.2, 2.61, 0, 2.36, -.68, .68, C.iron);
     for (let i = 0; i < 8; i++) {
-      const x = -0.65 + i * 0.1625;
-      face(s, P, 2.22, 0.51, 2.79, x, x + 0.155, 0x763e29, 0.91 + (i % 3) * 0.09);
+      const x = -.68 + i * .17;
+      face(s, P, 2.62, .02, 2.35, x, x + .163, 0x763e29, .94 + (i % 3) * .06);
     }
-    for (const y of [0.83, 2.53]) {
-      box(s, P, 2.22, 2.29, y - 0.11, y + 0.11, -0.68, -0.61, C.brass);
-      face(s, P, 2.24, y - 0.042, y + 0.042, -0.64, 0.11, C.iron);
-      for (const x of [-0.54, -0.29, -0.04]) disc(s, P, 2.25, y, x, 0.025, 7, C.brass);
-      s.tri(P(2.24, y - 0.08, 0.08), P(2.24, y, 0.22), P(2.24, y + 0.08, 0.08), C.iron);
-    }
-    // A gilded night dial with hour studs and a pair of lance-shaped hands.
-    disc(s, P, 2.25, 1.94, 0, 0.39, 32, C.brass);
-    disc(s, P, 2.26, 1.94, 0, 0.35, 32, 0x182335);
-    for (let i = 0; i < 12; i++) {
-      const angle = i * Math.PI / 6;
-      const dial = (r, w) => P(2.27, 1.94 + r * Math.cos(angle) - w * Math.sin(angle), r * Math.sin(angle) + w * Math.cos(angle));
-      s.tri(dial(0.32, -0.02), dial(0.32, 0.02), dial(i % 3 ? 0.27 : 0.21, 0), 0xffdf87);
-      if (i === 2 || i === 10) s.tri(dial(0, 0.022), dial(0, -0.022), dial(i === 2 ? 0.26 : 0.19, 0), C.brass);
-    }
-    disc(s, P, 2.28, 1.94, 0, 0.045, 8, C.brass);
-    disc(s, P, 2.24, 1.4, 0.45, 0.09, 10, C.iron);
-    ball(s, P, 2.29, 1.4, 0.45, 0.066, C.brass);
+    for (const y of [.36, 2]) face(s, P, 2.63, y, y + .08, -.68, -.17, C.iron);
+    disc(s, P, 2.63, 1.02, .47, .09, 10, C.iron);
+    ball(s, P, 2.69, 1.02, .47, .066, C.brass);
     for (const side of [0, 1, 2, 3]) {
       const Q2 = frame(tower.mx, tower.mz, side * (Math.PI / 2));
       for (const y of [5.2, 9.0]) {
