@@ -1,7 +1,7 @@
 // THE ARTIFICERS' SQUARE, IN NUMBERS AND WORDS — every tuning number and every word a player reads at the square:
 // the contests' timetable and beats, the judges and their remarks, the nine inventions shown on the stage (each with
-// a WORKS and a MISFIRES ending), the eight stalls' inventors and what they pitch, the curio stall (the one thing
-// truly sold here: the wind-up songbird), the notice board, the labels and the test world's row. Owner: SQUARE (the
+// a WORKS and a MISFIRES ending), the eight stalls' inventors and what they pitch, the curio stall and its
+// wind-up songbird, the notice board, the labels and the test world's row. Owner: SQUARE (the
 // square builder). PURE: plain data, no import, loads in plain node; src/martia/contestClock.js composes the
 // contests' lines from it, src/martia/contest.js plays them, src/scene/martia/sites/square.js reads the stall
 // inventors' labels.
@@ -256,8 +256,8 @@ export const DATA = {
   },
 
   // ---------------------------------------------------------------- the stalls round the edge (plan.STALLS art0…art7)
-  // Each inventor pitches in earnest, and each invention is undone by its own flaw. Nothing here is sold, but the
-  // curio stall's songbird (below). Prices named in a pitch are the inventor's hopes, never asked of him.
+  // Each pitch doubles as the entry in the player's chest. Keep the id stable across releases:
+  // a save records a date against it, never the item's price, name, or place in a stall's rotation.
   stalls: {
     art0: {
       name: 'Cade Brack',
@@ -266,11 +266,15 @@ export const DATA = {
       label: 'Cade Brack’s inventions',
       pitches: [
         {
+          id: 'stirringPot', name: 'Self-Stirring Pot', price: 12,
+          use: 'Stir soup', sound: 'splash', result: 'The spoon spins. A carrot lands in your pocket.',
           pitch: 'The Self-Stirring Pot! Wind it up, set it on the fire, and it stirs your soup all day. Twelve coins.',
           flaw: 'It does stir a little fast. Wear a hat and stand well back. The ceiling never quite recovers.',
           bye: 'Fair enough. I am fitting a slower spring this week.',
         },
         {
+          id: 'bellows', name: 'Pocket Bellows', price: 3,
+          use: 'Give a puff', sound: 'swing', result: 'Your soup cools. So does the far wall.',
           pitch: 'Pocket Bellows! Soup too hot? One squeeze and it cools in a blink. Only three coins.',
           flaw: 'Squeeze gently, though. Squeeze hard and the soup cools on your face.',
           bye: 'Gently is the trick. Come back when you have practiced.',
@@ -285,6 +289,8 @@ export const DATA = {
       curio: true,
       pitches: [
         {
+          id: 'rooster', name: 'Clockwork Rooster', price: 20,
+          use: 'Set the alarm', sound: 'horn', result: 'One bright crow wakes you up. Two more, just to be safe.',
           pitch: 'The Clockwork Rooster! It crows at dawn, every dawn, without fail. Twenty coins.',
           flaw: 'Also at noon, at supper, and twice at midnight. I cannot find where it keeps its schedule.',
           bye: 'Father says it is a rooster with ambition.',
@@ -298,11 +304,15 @@ export const DATA = {
       label: 'Fennick Holt’s inventions',
       pitches: [
         {
+          id: 'boots', name: 'Homeward Boots', price: 30,
+          use: 'Set them loose', sound: 'step', result: 'They march straight back into the chest and wipe their soles.',
           pitch: 'Homeward Boots! Wear them anywhere, and at closing time they walk you home. Thirty coins.',
           flaw: 'They walk home at closing time whether you are in them or not. Mine left without me last night.',
           bye: 'If you see a pair of boots walking down Gear Street, they are mine.',
         },
         {
+          id: 'chair', name: 'Up-and-Away Chair', price: 15,
+          use: 'Trip the spring', sound: 'thud', result: 'The cushion hits the rafters. You land on your feet!',
           pitch: 'The Up-and-Away Chair! When supper is done, a spring stands you up. No more dozing. Fifteen coins.',
           flaw: 'It decides when supper is done. Usually at the soup.',
           bye: 'Eat fast. That is my advice.',
@@ -316,11 +326,15 @@ export const DATA = {
       label: 'Greer Quirk’s inventions',
       pitches: [
         {
+          id: 'toast', name: 'Self-Buttering Toast Rack', price: 8,
+          use: 'Butter toast', sound: 'tap', result: 'Two golden slices pop up. The table gleams with butter.',
           pitch: 'The Self-Buttering Toast Rack! Butter on both sides of every slice, no knife needed. Eight coins.',
           flaw: 'And the table. And the plates. And, if you sit close, your sleeves.',
           bye: 'A tablecloth helps. A rain cloak helps more.',
         },
         {
+          id: 'cradle', name: 'Self-Rocking Cradle', price: 25,
+          use: 'Rock it', sound: 'creak', result: 'The cradle rocks itself halfway to the kitchen.',
           pitch: 'The Self-Rocking Cradle! Wind it, and it rocks the baby to sleep. Twenty-five coins.',
           flaw: 'It rocks so well that it wanders. Put the baby down in the nursery, and find it in the kitchen.',
           bye: 'The baby loves it, mind you. The best-traveled baby in the city.',
@@ -334,11 +348,15 @@ export const DATA = {
       label: 'Wyn Pell’s inventions',
       pitches: [
         {
+          id: 'windmill', name: 'Windmill Hat', price: 10,
+          use: 'Spin the sails', sound: 'swing', result: 'The breeze lifts your hair and scatters your papers.',
           pitch: 'The Windmill Hat! A little windmill on top keeps the rain off and cools your head. Ten coins.',
           flaw: 'In a strong wind it lifts you clean off the ground. I spent all of Tuesday on a roof.',
           bye: 'Wear it on calm days, and keep near a lamp post.',
         },
         {
+          id: 'snore', name: 'Snore Catcher', price: 12,
+          use: 'Let it out', sound: 'growl', result: 'All those snores escape in one enormous rumble.',
           pitch: 'The Snore Catcher! It catches your snores in a bellows, so the house sleeps in peace. Twelve coins.',
           flaw: 'Then it lets them all out at noon, at once. It sounds like a bear in a barrel.',
           bye: 'My neighbors have asked me to stop. Twice.',
@@ -352,11 +370,15 @@ export const DATA = {
       label: 'Everard Lark’s inventions',
       pitches: [
         {
+          id: 'rover', name: 'Brass Rover', price: 40,
+          use: 'Play fetch', sound: 'yelp', result: 'He brings back your stick and a very surprised chicken.',
           pitch: 'Brass Rover, the clockwork dog! He fetches anything you throw. Forty coins.',
           flaw: 'He fetches anything, full stop. I have four of my neighbor’s chickens and his front gate.',
           bye: 'I am giving the gate back. The chickens like it here.',
         },
         {
+          id: 'scarer', name: 'Bird-Scarer', price: 15,
+          use: 'Scare birds', sound: 'clash', result: 'The sparrows take off. So does the farmer’s hat.',
           pitch: 'The Bird-Scarer! It flaps its brass arms and rattles. No bird will touch your garden. Fifteen coins.',
           flaw: 'No farmer will touch it either. It chased mine across two fields.',
           bye: 'Wonderful at scaring. A little too wonderful.',
@@ -370,11 +392,15 @@ export const DATA = {
       label: 'Clem Ashby’s inventions',
       pitches: [
         {
+          id: 'quill', name: 'Steam Quill', price: 20,
+          use: 'Write a letter', sound: 'page', result: '“Dear friend, sorry about the soup.” Signed and sent!',
           pitch: 'The Steam Quill! Tell it your letter, and it writes it out in a perfect hand. Twenty coins.',
           flaw: 'Then it folds it, seals it and sends it before you can read it over. Even the angry ones.',
           bye: 'I sent three apologies this week, for letters I never meant to send.',
         },
         {
+          id: 'knocker', name: 'Automatic Knocker', price: 6,
+          use: 'Knock', sound: 'knock', result: 'Three neat taps. Still nobody there.',
           pitch: 'The Automatic Knocker! It knocks on your door for your guests, so they need not. Six coins.',
           flaw: 'It knocks whether anyone is there or not. All night. Very politely.',
           bye: 'Nobody in my house has slept since I fitted it. Still, very polite.',
@@ -388,11 +414,15 @@ export const DATA = {
       label: 'Clary Marrow’s inventions',
       pitches: [
         {
+          id: 'picker', name: 'Pickle Picker', price: 5,
+          use: 'Pick a pickle', sound: 'squeak', result: 'The tongs snatch a pickle and fling it out the window.',
           pitch: 'The Pickle Picker! Spring tongs pull a pickle from the jar, no fingers needed. Five coins.',
           flaw: 'It does pull them out. Very fast. I lost two pickles through a window yesterday.',
           bye: 'The baker caught one. He was not pleased.',
         },
         {
+          id: 'brush', name: 'Wind-Up Hairbrush', price: 9,
+          use: 'Brush hair', sound: 'reap', result: 'Your hair shines. The brush starts on the rug.',
           pitch: 'The Wind-Up Hairbrush! A hundred strokes a minute, and your hair will shine. Nine coins.',
           flaw: 'It does not know when to stop. Look at my hair. This is after one go.',
           bye: 'I am working on a brake. And on my hair.',
@@ -410,18 +440,26 @@ export const DATA = {
     readOn: 'Read on.',
     done: 'Done.',
   },
+  sale: {
+    buy: 'Buy {name}',
+    other: 'Show me the {name}.',
+    tryAgain: 'Try my {name} again.',
+    short: 'A few coins short. I’ll keep this one for you.',
+    sold: 'Sold! I’ll send it to the chest beside your cot. Open it at home to try it out.',
+    toast: '{name} is yours. Look in your chest at home.',
+  },
   notNowBye: 'Come back soon. It gets better every week.',
 
-  // ---------------------------------------------------------------- the curio stall: the ONE thing sold here
+  // ---------------------------------------------------------------- the curio stall and its singing bird
   curio: {
     stall: 'art1',
     price: 180, // the wind-up songbird (a home good: it sits on the hovel's shelf and sings as he comes in)
-    greet: 'Curios that truly work! Well, these three do. Have a look.',
+    greet: 'Curios that truly work! I’ve even got a rooster with a spring in its tail.',
     greetOwned: 'How is your songbird? One to a home, I always say. Two would only argue.',
     buy: 'The wind-up songbird.',
     compassAsk: 'The pocket compass?',
     spyglassAsk: 'The spyglass?',
-    newAsk: 'Anything new?',
+    newAsk: 'Show me the Clockwork Rooster.',
     sold: 'Wound and wrapped. Set it on a shelf at home, and it sings whenever you come in.',
     soldToast: 'The wind-up songbird is yours. It waits for you on your hovel’s shelf.',
     short: 'Short of coins? The bird will wait. It is very patient. It is clockwork.',

@@ -60,6 +60,9 @@ export function martiaDoor(game) {
       return glue ? glue.districts : {};
     },
     nearest: () => (glue ? glue.nearest() : null),
+    get room() { return glue?.room ?? null; },
+    veil: () => glue?.veil(),
+    castAtSeal: (art) => glue?.castAtSeal(art),
     interact: (a) => (glue ? glue.interact(a) : false),
     update(dt) {
       if (glue) glue.update(dt);

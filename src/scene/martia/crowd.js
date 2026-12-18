@@ -3,10 +3,12 @@ import { makeRng } from '../meshUtils.js';
 
 // THE CROWD — src/scene/martia/crowd.js. Owner: PEOPLE (the crowd builder). LAZY: part of the one Martia chunk.
 // "Lots of people walking" (master design §7; docs/martia/briefs/people-crowd.md; the lead's rulings R8 and R29): every walker
-// of the city drawn as ONE skinned mesh on the plan's LANES. No colliders, no path-finding, no scan of the world's
-// colliders — lanes only. No light, no shadow cast, no word said.
+// of the city on the plan's LANES. One skinned batch for the distant street.
+// No colliders or pathfinding. As they approach, the nearest walkers wear the detailed wardrobe.
 //
-//   createCrowd({ parent, lanes, seed, max = 150, mode = CROWD_MODE, pause }) → crowd, or a Promise of it
+//   createCrowd({ parent, lanes, seed, max = 150, mode = CROWD_MODE, pause, nearby }) → crowd, or a Promise of it
+//     nearby   OPTIONAL close-up models for walkers. The lane simulation and
+//              distant mesh remain independent of wardrobe and texture loading.
 //     pause    OPTIONAL async function: given one, createCrowd answers a Promise of the crowd and awaits
 //              pause('crowd') about every 5 walkers it makes, so a city built in slices never spends one slice
 //              on the whole crowd (RULINGS R34; the integration). None: the crowd itself, made at once.
@@ -21,7 +23,7 @@ import { makeRng } from '../meshUtils.js';
 //     mode     'skin' (one SkinnedMesh, its bones in three's float texture) or 'cpu' (the fallback: one plain mesh
 //              posed on the CPU, at most 60 walkers). Leave it out: CROWD_MODE, the one flag, decides.
 //   crowd = {
-//     object          the Group named 'martia-crowd' put under `parent`, holding the one mesh; NULL when there is
+//     object          the Group named 'martia-crowd' put under `parent`, holding the batch and close-ups; NULL when there is
 //                     nothing to walk on (no lanes, or max 0) — the city then neither adds nor steps it
 //     update(dt, him, hour, on)
 //                     him = { x, z, speed, r? } (WORLD; r: his reach beyond his own point — 1.6 while he rides,
@@ -389,6 +391,16 @@ function writeBody(look) {
     const upper = (i) => (i === FRONT ? look.skin : cover); // the brow, and whatever covers the rest
     prism(HEAD, r0, r1, lower);
     prism(HEAD, r1, r2, upper, { top: cover });
+    // Keep the eye sockets and lip line readable at the handoff to a
+    // detailed head. These sit on the front facets of the two bands.
+    if (!look.goggles) {
+      for (const s of [-1, 1]) {
+        face(HEAD, [[s*.013, .118, .106], [s*.048, .118, .106], [s*.035, .130, .105]],
+          shade(look.skin, .42), [0, .12, 0]);
+      }
+    }
+    face(HEAD, [[-.027, .061, .093], [0, .052, .092], [.027, .061, .093]],
+      shade(look.skin, .63), [0, .061, 0]);
     if (look.head === 'cap') panel(HEAD, [[-0.075, 0.2, 0.08], [0.075, 0.2, 0.08], [0.07, 0.185, 0.17], [-0.07, 0.185, 0.17]], shade(look.headColor, 0.85));
     if (look.head === 'hat') {
       prism(HEAD, ring(6, 0, 0.2, 0, 0.11, 0.12), ring(6, 0, 0.31, 0, 0.09, 0.1), () => look.headColor, { top: shade(look.headColor, 1.1) });
@@ -518,7 +530,7 @@ const PAUSE_EVERY = 5; // walkers made between two of the caller's pauses (RULIN
 // at 10 the first, cold ten took 4–9 ms in plain node, and a slice ran to 11 ms: the integration's check)
 
 // the crowd's making, as a generator: it yields where the caller may pause (createCrowd above runs it)
-function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }) {
+function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE, nearby }) {
   const L = prepareLanes(Array.isArray(lanes) ? lanes : []);
   const walkable = L.some((l) => l.len > 0.5);
   const built = Math.max(0, Math.min(Math.floor(Number(max) || 0), CROWD.MAX));
@@ -1213,7 +1225,12 @@ function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }
       }
       w.glance += (g - w.glance) * Math.min(1, 3 * dt);
       if (w.dist > CROWD.POSE_R && w.posed) continue; // beyond 140: left as he was last posed
+      // A detailed passerby replaces, rather than overlays, this slot. Keep
+      // the matrices valid and tuck the unused body beneath the pavement.
       poseWalker(w, m, k * B * 16);
+      if (w.detailed) {
+        for (let b = 0; b < B; b++) m[(k * B + b) * 16 + 13] -= 50;
+      }
       if (!skin) cpuPose(k, w);
       w.posed = true;
       posedCount++;
@@ -1295,6 +1312,7 @@ function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }
       if (w.dist > CROWD.REDEAL_R && !w.leave) redeal(w, shown);
     }
     if (step_ > 0) step(step_);
+    nearby?.update(object, slots, shown, step_, current.mode === 'skin');
     poseAll(step_);
     current.geometry.setDrawRange(0, shown * V);
     current.sphere.center.set(himX, 1, himZ);
@@ -1309,12 +1327,12 @@ function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }
       shown,
       want,
       posed: posedCount,
-      triangles: object.visible ? shown * T : 0,
+      triangles: object.visible ? shown * T + (nearby?.triangles ?? 0) : 0,
       trianglesBuilt: current.cap * T,
       perWalker: T,
       bones: current.mode === 'skin' ? current.cap * B : 0,
       boneSide: current.mode === 'skin' ? boneSide(current.cap) : 0,
-      calls: object.visible && shown > 0 ? 1 : 0,
+      calls: object.visible && shown > 0 ? 1 + (nearby?.calls ?? 0) : 0,
       deals,
       redeals,
       redealNearest,
@@ -1343,6 +1361,7 @@ function* crowdBuild({ parent, lanes, seed, max = CROWD.MAX, mode = CROWD_MODE }
         tris: w.body.tris,
       })),
     dispose() {
+      nearby?.dispose();
       object.removeFromParent();
       current.mesh.removeFromParent();
       current.geometry.dispose();

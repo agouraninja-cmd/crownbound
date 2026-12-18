@@ -4,6 +4,8 @@ import { buildWoman, createWomanAnimator, FIGURE } from '../../folk/figure.js';
 import { buildMan, createManAnimator, MAN } from '../../folk/man.js';
 import { createChores, choreIs } from '../../folk/chores.js';
 import { skinFigure } from '../../folk/skin.js';
+import { tailor, finishFigure } from './folkSurface.js';
+import { lampLit } from './lamplight.js';
 import { lookFor, personSeed } from '../peaks/people.js';
 import { buildHorse, HORSE } from '../horse.js';
 
@@ -40,7 +42,7 @@ import { buildHorse, HORSE } from '../horse.js';
 //              kerchief — a wimple reads as a nun's, and Martia has no religion)
 //              and a kind's own keys (knight: field, tincture, device 'chevron'|'bars'|'beast'; artificer: brass
 //              'arm'|'leg'|null; guard: arm 'halberd'|'spear' (what his chore 'guard' stands); steward: flag
-//              [c1, c2]; rider: silk, sash, cap)
+//              [c1, c2]; rider: silk, sash, cap; order: 'wizard'|'dragic'|'meric')
 //     seat     a WORLD { x, z, facing } seat to begin on (its middle; it carries no height: SEAT_H)
 //     chore    a chore to begin at (a name of CHORES, or of chores.js); phase: where in its round to begin (0…1)
 //     seed     the figure's own stream of chance: two seeds, two looks; one seed, the same figure. Default: from
@@ -127,7 +129,7 @@ const WOMAN_D = { H: FIGURE.hip + FIGURE.spine + FIGURE.shoulderY, upper: FIGURE
 const MAN_D = { H: MAN.hip - 0.025 + MAN.spine + MAN.shoulderY, upper: MAN.upperArm, fore: MAN.forearm };
 
 // ONE material for every townsfolk skin: one program, one set of uniforms (no unskinned mesh may wear it: skin.js)
-const TOWNSFOLK = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const TOWNSFOLK = lampLit(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .65 }));
 TOWNSFOLK.name = 'townsfolk';
 
 // What the figures carry for the village's own folk and no townsman needs (people.js unburden, copied)
@@ -171,6 +173,43 @@ function against(rng, list, on, apart = 0.28) {
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (rt, rb, h, seg = 8) => new THREE.CylinderGeometry(rt, rb, h, seg);
 const flat = (m, z) => ((m.scale.z = z), m);
+
+// Each circle fastens its mantle with its own brooch. The paired cords
+// follow the slope of the cape up to the shoulder seams.
+function clasp({ chest }, order, woman) {
+  const y = woman ? .263 : .282, z = .172;
+  const metal = order === 'dragic' ? 0xc9badb : order === 'meric' ? 0xd4bb76 : 0xffcb56;
+  for (const s of [-1, 1]) {
+    const path = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, y, z), new THREE.Vector3(s*.066, y+.024, .163),
+      new THREE.Vector3(s*.119, y+.062, .121), new THREE.Vector3(s*.149, y+.084, .084),
+    ]);
+    chest.add(mesh(new THREE.TubeGeometry(path, 10, .004, 4), metal));
+  }
+  if (order === 'meric') {
+    for (const s of [-1, 1]) {
+      const leaf = mesh(new THREE.SphereGeometry(.017, 8, 5), s < 0 ? 0x75bf81 : 0xb7da82,
+        { x: s*.021, y, z, rz: -s*.72 });
+      leaf.scale.set(.92, 1.96, .44);
+      chest.add(leaf);
+    }
+    chest.add(mesh(new THREE.OctahedronGeometry(.018), 0x55c6b6, { y: y-.03, z }));
+  } else if (order === 'dragic') {
+    chest.add(mesh(new THREE.TorusGeometry(.032, .005, 4, 4), metal, { y, z }));
+    const gem = mesh(new THREE.OctahedronGeometry(.020), 0x9d64df, { y, z });
+    gem.scale.y = 1.33;
+    chest.add(gem);
+    chest.add(mesh(new THREE.OctahedronGeometry(.012), metal, { y: y-.045, z }));
+  } else {
+    for (let i = 0; i < 10; i++) {
+      const a = TAU*i/10;
+      chest.add(mesh(new THREE.ConeGeometry(.008, .023, 5), metal,
+        { x: Math.sin(a)*.031, y: y+Math.cos(a)*.031, z, rz: -a }));
+    }
+    chest.add(mesh(new THREE.TorusGeometry(.02, .004, 4, 16), metal, { y, z }));
+    chest.add(mesh(new THREE.IcosahedronGeometry(.018), 0xc84323, { y, z }));
+  }
+}
 
 // a surcoat (a man's): over the chest and shoulders, and hung from the belt to the knee (trainingYard.js buildKnight)
 function surcoat(rig, color, { long = 0.4 } = {}) {
@@ -458,7 +497,12 @@ function dressFor(kind, seed, over = {}) {
   // the body's draws (skin, hair, beard, brow, lips, plait) laid under the kind's dress, the caller's look over all
   const body = {};
   for (const k of ['skin', 'hair', 'beard', 'brow', 'lips', 'chin', 'plait']) if (who.look[k] !== undefined) body[k] = who.look[k];
-  const look = { ...body, ...(woman ? {} : { pads: false, palm: false }), ...made.look };
+  const order = ['wizard', 'meric', 'dragic'].includes(over.order) ? over.order : null;
+  const look = {
+    order, seed: personSeed(id), age: who.age, trade: kind, tailor, brass: made.brass,
+    overcoat: !woman && ['doorman', 'guard', 'knight', 'judge'].includes(kind),
+    ...body, ...(woman ? {} : { pads: false, palm: false }), ...made.look,
+  };
   for (const [k, v] of Object.entries(over)) if (typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean') if (k in look || /^(tunic|gown|hood|hose|shoe|belt|skin|hair|apron|linen|smock|headdress|head|chin|sleeves|cape)$/.test(k)) look[k] = v;
   // no veil and wimple in Martia, even asked for (figure.js's 'veil' reads as a nun's: the no-religion rule)
   if (look.headdress === 'veil') look.headdress = 'kerchief';
@@ -1067,8 +1111,9 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   const woman = d.woman;
   const rig = woman ? buildWoman({ ...d.look, craft: 'sew', tally: false }) : buildMan(d.look);
   unburden(rig, woman);
-  if (d.wear) {
-    d.wear(rig);
+  if (d.wear || d.look.order) {
+    d.wear?.(rig);
+    if (d.look.order) clasp(rig, d.look.order, woman);
     // fold the new pieces as the figure folded its own, and into its one cloth
     bake(rig.group);
     rig.group.traverse((o) => {
@@ -1092,6 +1137,7 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   const lift = Math.max(0, SEAT_H - builtSeat * size); // world units, seated
   rig.group.updateMatrixWorld(true);
   const skin = skinFigure(rig.group, rig.cloth, { wear: TOWNSFOLK });
+  finishFigure(skin);
   skin.name = `townfolk-${kind}`;
 
   // ---- the state of it ----
@@ -1110,6 +1156,8 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
   let hit = null;
   const intent = { seat: 0, chore: baseChore, gaze: null, speak: false };
   const gazeAt = new THREE.Vector3();
+  let glance = 0;
+  const attentionSpan = 1.2 + (animSeed % 19)*.08;
   const warned = new Set();
   const solve = makeSolver();
   const v1 = new THREE.Vector3();
@@ -1351,6 +1399,10 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
       let far = false;
       if (him) {
         const dist = Math.hypot(him.x - rig.group.position.x, him.z - rig.group.position.z);
+        // At an approach, acknowledge the visitor and then look away. A
+        // pause and a little hysteresis keep the whole room from staring.
+        if (dist > 4.5) glance = 0;
+        else if (dist < 3.6 || glance > 0) glance += dt;
         if (dist > SEEN) {
           lag = 0;
           return;
@@ -1376,6 +1428,8 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
       if (attending) {
         gazeAt.set(attending.x, (him?.y ?? 0) + 1.5, attending.z);
         intent.gaze = gazeAt;
+      } else if (him && !baseChore && !carrying && !intent.seat && glance > .15 && glance < attentionSpan) {
+        intent.gaze = gazeAt.set(him.x, (him.y ?? 0) + 1.48, him.z);
       } else intent.gaze = null;
       anim.update(dt, intent);
       const k = anim.seat01;
@@ -1389,8 +1443,8 @@ function makeFigure(kind, { parent = null, at = { x: 0, z: 0, facing: 0 }, look 
       rig.group.removeFromParent();
       rig.group.traverse((o) => {
         if (o.isMesh) o.geometry?.dispose();
+        if (o.isSkinnedMesh) o.skeleton.dispose();
       });
-      if (skin.skeleton?.boneTexture) skin.skeleton.boneTexture.dispose();
       rig.cloth.dispose();
     },
   };
@@ -1616,6 +1670,7 @@ export function rider(look = {}, { parent = null, at = { x: 0, z: 0, facing: 0 }
   rig.group.scale.setScalar(size);
   rig.group.updateMatrixWorld(true);
   const skin = skinFigure(rig.group, rig.cloth, { wear: TOWNSFOLK });
+  finishFigure(skin);
   skin.name = 'townfolk-jockey';
   horse.group.add(rig.group);
   horse.group.name = `townfolk:rider:${s}`;

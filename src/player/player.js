@@ -1929,7 +1929,7 @@ export function createPlayer(scene, spawn) {
     } else if (player.airborne) {
       // an art done in the air: he hangs there a little while he is at it (a plunge does not)
       const hang = player.mode === 'art' && !player.dropping && player.vy < 3 ? CONFIG.paths.hang : 1;
-      player.vy -= P.gravity * hang * dt;
+      player.vy -= P.gravity * (player.gravityScale ?? 1) * hang * dt;
       player.pos.y += player.vy * dt;
       if (player.waterAt !== NO_WATER) airOverWater(dt);
       if (surf !== null && depth >= S.entryDepth && player.vy < 0 && player.pos.y + lowestAbove() <= surf) {

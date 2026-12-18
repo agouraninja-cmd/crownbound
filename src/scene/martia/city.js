@@ -17,7 +17,9 @@ import {
   paintPanes,
   PALETTE,
 } from './faces.js';
+import { nameShops, shopSigns } from './shopSigns.js';
 import { createCrowd } from './crowd.js';
+import { streetFolk } from './streetFolk.js';
 import { bench, barrel, planter } from '../peaks/props.js';
 import { oak, birch } from '../greenery.js';
 import { withWind } from '../wind.js';
@@ -34,6 +36,9 @@ import { buildSquare, gearStreetLayout } from './sites/square.js';
 import { buildRacecourse, buildRacecourseSteps } from './sites/racecourse.js';
 import { buildStrip, clockGables } from './sites/strip.js';
 import { foldShells } from './roomkit.js';
+import { dressSurface, townHeights } from './surfaces.js';
+import { gardenPlants } from './garden.js';
+import { createPuffs } from '../particles.js';
 import { createLamplight, paintLamplight, lampLit, LAMPLIGHT } from './lamplight.js';
 
 // THE CITY OF MARTIA, BUILT — LAZY: part of the one Martia chunk (src/martia/entry.js), never in the first load.
@@ -203,6 +208,10 @@ const PAVING = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: 
 // R35; the integration, 2026-12-15, seen in city-night-2). With units alone a bar wins wherever it is a pixel wide.
 const PANES = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
 
+dressSurface(FABRIC);
+dressSurface(PAVING, 'street');
+dressSurface(PANES, 'glass');
+
 // THE LAMPLIGHT ON WHAT STANDS IN THE STREETS (review finding merge-1, RULINGS R43). FABRIC and PAVING read the lamp
 // map (lamplight.js lampLit); so does every other Lambert material of the city's own — a site's (a stall, a stage, a
 // shell), a district's, a board's — so a stall or a crate by a lamp catches its light instead of standing black in
@@ -219,7 +228,7 @@ const SHARED_BAKED = (() => {
   m?.geometry.dispose();
   return m?.material ?? null;
 })();
-const CITY_BAKED = SHARED_BAKED ? lampLit(SHARED_BAKED.clone()) : null;
+const CITY_BAKED = SHARED_BAKED ? lampLit(dressSurface(SHARED_BAKED.clone())) : null;
 // every Lambert mesh under `group` made to read the lamp map (a second time does nothing); how many were changed
 export function lampCity(group) {
   let changed = 0;
@@ -231,6 +240,11 @@ export function lampCity(group) {
       o.material = CITY_BAKED;
       changed++;
     } else if (!m.userData.shared) {
+      // Apply after folding to avoid separating the architectural batches.
+      if (o.name === 'racecourse-ground') dressSurface(m, 'street');
+      else if (m.name === 'room-shell' || m.name === 'racecourse-shell' ||
+        ['martia-strip-clock', 'martia-strip-built', 'martia-square-built'].includes(o.name)) dressSurface(m);
+      else if (m.name.startsWith('room-') || m.name.endsWith('-insides')) dressSurface(m, 'inside');
       lampLit(m);
       changed++;
     }
@@ -574,8 +588,12 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
 
   // ---------- each block's fabric: terraces (lots, ends, arcades), yard walls, the wall's pieces, lamps ----------
   let treeMesh = null; // the garden's trees (one batch)
+  const grove = [];
+  let groveMesh = null;
   const gardenProps = []; // the garden's benches and planters, dressed with the rest
   // the bare side walls facing Clock Square, by lot (5-6: windows on them, written with the house)
+  const shopBoards = [];
+  const hearths = [];
   const gablesOf = new Map();
   for (const g of clockGables(plan)) gablesOf.set(g.lot.id, [...(gablesOf.get(g.lot.id) ?? []), g.side]);
   for (const [id, blk] of B) {
@@ -589,6 +607,8 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
       const lotOut = { head: blk.head, tail: blk.tail, panes: panesOf.panes };
       for (const lot of lots) {
         const r = writeLot(lotOut, lot, { arcade: !!t.arcade });
+        if (r.fascia) shopBoards.push(r.fascia);
+        if (r.flue && lot.seed % (lot.kind === 'workshop' ? 3 : 9) === 0) hearths.push(r.flue);
         panesOf.windows.push(...r.windows);
         for (const side of gablesOf.get(lot.id) ?? []) panesOf.windows.push(...writeSideWindows(lotOut, lot, side, { arcade: !!t.arcade }).windows);
         await pause(`lot ${lot.id}`); // (R48: a terrace's lots together were a step of up to 4.5 ms)
@@ -798,7 +818,9 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     for (const [i, p] of placed.entries()) {
       const s = 0.95 + rng() * 0.3;
       const tr = { x: p.x, z: p.z, ry: rng() * Math.PI * 2, s };
-      if (i % 5 === 2 || i % 5 === 4) birch(batch, rng, tr, 0);
+      const isBirch = i % 5 === 2 || i % 5 === 4;
+      grove.push({ ...tr, kind: isBirch ? 'birch' : 'oak' });
+      if (isBirch) birch(batch, rng, tr, 0);
       else oak(batch, rng, tr, 0);
       city.circle(p.x, p.z, 0.3 * s);
       kinds.trunk++;
@@ -1059,6 +1081,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   await pause('lamplight-made');
   let painted = 0;
   await paintLamplight(lamplight, () => pause(`lamplight ${++painted}`));
+  townHeights(lamplight, LOTS);
   lampLit(FABRIC);
   lampLit(PAVING);
   await pause('lamplight lit');
@@ -1223,7 +1246,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     });
     try {
       // made in steps of about ten walkers, the city's own pause between them (RULINGS R34: no slice over 8 ms)
-      crowd = await createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX, pause });
+      crowd = await createCrowd({ parent: live, lanes, seed: SEED_CROWD, max: CROWD_MAX, pause, nearby: streetFolk() });
       if (!crowd || crowd.object === null) crowd = null;
       const made = crowd;
       if (made) undo.push(() => made.dispose?.());
@@ -1285,6 +1308,40 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     await pause('site');
   }
 
+  // The lettering on shops, workshops and dining houses shares one atlas.
+  nameShops(shopBoards);
+  for (const site of sites) if (site.built.nameBoards) shopBoards.push(...site.built.nameBoards);
+  const signs = shopSigns(shopBoards);
+  if (signs) {
+    city.add(signs);
+    meshes.push(signs);
+    tris.words += shopBoards.length * 2;
+  }
+  await pause('shop signs');
+
+  // The same woodsmoke as the village, rising from the actual chimney pots.
+  // Only track nearby hearths. A single particle pool carries all of them.
+  const smoke = createPuffs({ max: 192 });
+  const soot = new THREE.Color(0x615752), haze = new THREE.Color(0xc5beb3);
+  const drift = city.rng(0x68656174);
+  smoke.points.name = 'martia-hearths';
+  city.add(smoke.points);
+  let smokeTime = 0;
+  function chimneys(dt, mx, mz) {
+    smokeTime += dt;
+    if (smokeTime > .51) {
+      smokeTime %= .51;
+      for (const [x,y,z] of hearths) {
+        if ((x-mx)**2 + (z-mz)**2 > 64**2) continue;
+        smoke.spawn({
+          x, y, z, vx: .21 + drift() * .17, vy: .52 + drift() * .21, vz: .09 + drift() * .12,
+          life: 4 + drift() * 2, size0: .26, size1: 1.87, alpha: .16, from: soot, to: haze,
+        });
+      }
+    }
+    smoke.update(dt);
+  }
+
   // ---------- CITY's step: the LOD pass, the panes' repaint, the crowd ----------
   const COS = Math.cos(MARTIA.turn);
   const SIN = Math.sin(MARTIA.turn);
@@ -1339,7 +1396,14 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
     if (treeMesh) {
       const d = rectDist(SITES.garden ?? gardenBlock, mx, mz);
       const on = treesOn ? d < TREES_OUT : d < TREES_IN;
-      if (on !== treesOn) treesOn = treeMesh.visible = on;
+      treesOn = on;
+      // The simpler crowns keep their place at a distance or while the models load.
+      if (!groveMesh && d < 40) {
+        groveMesh = gardenPlants(scene, grove, SEED_GARDEN);
+        if (groveMesh) city.add(groveMesh);
+      }
+      if (groveMesh) groveMesh.visible = d < (groveMesh.visible ? 46 : 40);
+      treeMesh.visible = on && !groveMesh?.visible;
     }
     // a district whose every block is drawn head-only is drawn as its one far mesh (the same faces: no pop); and
     // while EVERY block of the city is, the whole city's far draw, paving and panes are three draws in all (WIDE_O)
@@ -1405,6 +1469,7 @@ async function raiseMartia({ scene, plan, table = SITE_TABLE, clock = null }, un
   function step(dt, p, camera, opts) {
     if (camera) lastCamera = camera;
     const [mx, mz] = toMapXZ(p.x, p.z);
+    chimneys(dt, mx, mz);
     if (last && dt > 0) speed = speed * 0.8 + 0.2 * (Math.hypot(p.x - last.x, p.z - last.z) / dt);
     last = { x: p.x, z: p.z };
     if (crowd) {

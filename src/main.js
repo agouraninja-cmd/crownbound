@@ -911,7 +911,7 @@ function haulAction() {
 const getDown = { id: 'dismount', x: 0, z: 0, y: 0, raise: 1.9 };
 function nearestAction() {
   const inMartia = martia.nearest(); // (asked first; null anywhere but at a spot of the city's)
-  if (inMartia) return inMartia;
+  if (inMartia || martia.room) return inMartia;
   if (player.riding) {
     // in the saddle E does one thing: gets him down
     if (player.gettingDown()) return null;
@@ -1084,6 +1084,7 @@ const ascent = initAscent({
   insides, // the masters' places build their floors, rooms and guard boxes into it (src/scene/insides.js)
   // the village's folk as minds (The Five Virtues: the dragic's Read Mind and Mind Speech — below, by the folk)
   minds: () => folkMinds(),
+  castAtSeal: (art) => martia.castAtSeal(art),
   mindRead: (m) => readFolkMind(m),
   mindSpeak: (m) => speakToFolkMind(m),
 });
@@ -1109,6 +1110,12 @@ const martia = martiaDoor({
   foes: ascent.foes,
   arts: ascent.arts,
   ascent,
+  roomCamera(room) {
+    orbitCam.setGround(room ? player.groundAt : insides.groundAt);
+    orbitCam.setInterior(room ? null : villageRooms);
+    orbitCam.setGuard(room ? room.sight : homeSight);
+    orbitCam.snap();
+  },
   hour: () => clockHour(skyClock()), // 0..24, as the sky shows it
   clock: worldClock, // (the world's: it runs on under ?hour=)
   // the householders' reading of his real day (folk/householdTalk.js), for whoever in the city asks after it
@@ -3651,7 +3658,7 @@ if (staminaSpent() || opening) {
   }
 }
 
-trackPosition(player, getState(), () => !travelling && !martia.busy() && !staminaSpent() && !introPlaying(), saveState);
+trackPosition(player, getState(), () => !travelling && !martia.room && !martia.busy() && !staminaSpent() && !introPlaying(), saveState);
 
 // his horse, if he has one: tied by the hovel — or at Martia's rail, if he begins there
 if (ownsHorse()) {
@@ -3694,6 +3701,12 @@ try {
 } catch {
   // the word is only lost
 }
+
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyV' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
+  if (place !== 'village' || !player.isEnabled() || isUiOpen() || talking() || e.target?.closest?.('input,textarea,select,[contenteditable]')) return;
+  martia.veil();
+});
 
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
@@ -3898,6 +3911,21 @@ const MAX_CATCHUP = 0.5; // a tab stalled longer than this simply loses the time
 function step(dt) {
   if (place !== 'village') {
     stepAway(dt);
+    return;
+  }
+  // In the meeting rooms the street and its people are out of reach. Keep the
+  // same body, controls, stamina, clock and conversation camera.
+  if (martia.room) {
+    if (!isUiOpen()) {
+      stepSpent(dt);
+      if (!martia.room) return;
+      player.update(dt, orbitCam.getYaw(), martia.room.colliders);
+      martia.update(dt);
+      promptFor = player.isEnabled() ? nearestAction() : null;
+      showPrompt(promptFor ? promptText(promptFor) : null);
+    }
+    orbitCam.update(dt, talkFocus ?? player.pos);
+    player.mesh.group.visible = !orbitCam.crowded();
     return;
   }
   if (!isUiOpen()) {
@@ -4148,7 +4176,7 @@ function tick() {
 
   // placed after the camera settles so the tag never trails a frame behind
   if (promptFor) placePrompt(promptScreenPos(promptFor));
-  const mark = isPanelOpen() ? null : waymarkPlace();
+  const mark = isPanelOpen() || martia.room ? null : waymarkPlace();
   showWaymark(mark?.text ?? null);
   if (mark) placeWaymark(mark.pos, mark.edge);
   updateDamage(Math.min(frameDt, MAX_CATCHUP), camera);
@@ -4157,7 +4185,7 @@ function tick() {
 
   // The full-screen Character sheet has its own 3D view. Keep the clock
   // running, but don't draw the entire world behind its portrait and clips.
-  if (openPanelId() !== 'settings' || settingsTab() !== 'character') renderer.render(away ? away.scene : scene, camera);
+  if (openPanelId() !== 'settings' || settingsTab() !== 'character') renderer.render(away?.scene ?? martia.room?.scene ?? scene, camera);
   requestAnimationFrame(tick);
 }
 

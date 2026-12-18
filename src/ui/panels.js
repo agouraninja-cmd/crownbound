@@ -1752,7 +1752,17 @@ function renderChest() {
         <button class="primary" data-eat ${!loaves || hale ? 'disabled' : ''}
           title="${loaves && hale ? 'You aren’t hurt — bread keeps.' : ''}">Eat a loaf</button>
       </div>
-    </div>`;
+    </div>
+    <div data-inventions></div>`;
+
+  // Load the square's catalogue and its pictures only for an owner opening this chest.
+  const goods = s.martia?.contest;
+  if (goods && Object.keys(goods).some(id => id !== 'songbird')) {
+    const place = chestBody.querySelector('[data-inventions]');
+    import('./inventions.js').then(({ showInventions }) => {
+      if (place.isConnected) showInventions(place, goods, sfx);
+    }).catch(() => { place.textContent = 'Couldn’t unpack your inventions. Open the chest again to retry.'; });
+  }
 
   bindWareToggles(chestBody, renderChest);
   chestBody.querySelector('[data-eat]').addEventListener('click', () => {

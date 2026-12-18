@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createSoup, joinSoups, PALETTE, lotSide } from '../faces.js';
+import { shopSigns } from '../shopSigns.js';
 import { DATA } from '../../../martia/data/stalls.js';
 
 // THE STRIP'S SITE — what STANDS STILL on the Strip, at Gate Square, at Clock Square and at the North Gate's guard
@@ -33,7 +34,7 @@ import { DATA } from '../../../martia/data/stalls.js';
 //                        and the jack there (RULINGS R21: what moves is the district's; this tower has none of it)
 //   marks      gate (Gate Square, looking up the Strip), clock (Clock Square, before the fountain), north (the North
 //              Gate's post): where the test world's `strip go` sets him.
-// furnish() makes the meshes only: THREE draws — 'martia-strip-built' (the Strip's stalls and bunting, Gate Square,
+// furnish() makes the meshes only: four draws (the counter lettering in one atlas and the following three) — 'martia-strip-built' (the Strip's stalls and bunting, Gate Square,
 // Clock Square's fountain, benches and map board and the North Gate's post in the city's stone-and-timber material,
 // written over three pieces of the handle's queue (kit.soon) and joined in a fourth), 'martia-strip-clock' (the
 // clock tower and Clock Square's two still stalls, in the same material: made in the third piece, its bounds hold
@@ -93,7 +94,6 @@ const C = {
   rope: 0xc8a86a,
   straw: 0xc9a65a,
   leather: 0x7a4a2a,
-  steam: 0xe9ecee,
   dial: 0xf3ecd8,
   sack: 0xb59a6a,
 };
@@ -203,6 +203,9 @@ function goods(s, P, ware, rng) {
         const c = P(cu + 0.22, top + 0.09, v);
         const d = P(cu, top + 0.07, v - 0.06);
         s.quad(a, b, c, d, C.fish);
+        s.tri(c, P(cu+0.28, top+0.11, v+0.065), P(cu+0.28, top+0.09, v-0.065), 0x546f7e);
+        s.tri(a, P(cu-0.13, top+0.065, v), d, 0xcbd8dc);
+        s.tri(c, P(cu-0.13, top+0.065, v), d, 0xb2ced8);
       }
       for (const y of shelf) for (const v of along(3)) box(s, P, ST.shelfU0, ST.shelfU1, y, y + 0.18, v - 0.3, v + 0.3, C.wood);
       break;
@@ -211,8 +214,19 @@ function goods(s, P, ware, rng) {
       for (const v of along(2)) {
         cyl(s, P, cu, v * 0.8, 0.26, top, top + 0.3, 10, C.iron);
         cyl(s, P, cu, v * 0.8, 0.22, top + 0.3, top + 0.31, 10, ware === 'soup' ? 0xa8a24a : 0x7a4a2a);
-        ball(s, P, cu, top + 0.52, v * 0.8, 0.09, C.steam, 1.1);
-        ball(s, P, cu + 0.05, top + 0.7, v * 0.8 + 0.04, 0.07, C.steam, 1.15);
+        // One cook keeps a copper ladle in the stew. The other rests a
+        // long pale wooden spoon against the rim of the soup pot.
+        const vs = v * 0.8, metal = ware === 'stew' ? C.copper : C.rope;
+        const a = vs + 0.11, b = vs + (ware === 'stew' ? 0.31 : 0.25);
+        s.quad(P(cu, top+0.29, a), P(cu, top+0.29, a+0.04), P(cu, top+0.62, b+0.04), P(cu, top+0.62, b), metal);
+        for (const dir of [-1, 1]) {
+          const edge = vs + dir * 0.27;
+          box(s, P, cu-0.075, cu+0.075, top+0.22, top+0.25, edge-0.055, edge+0.055, C.iron);
+        }
+        for (let j = 0; j < 5; j++) {
+          const x = cu + 0.11 * Math.cos(j * 1.5), z = vs + 0.12 * Math.sin(j * 1.5);
+          s.quad(P(x-0.025, top+0.315, z), P(x, top+0.32, z-0.02), P(x+0.035, top+0.315, z), P(x, top+0.315, z+0.04), j % 2 ? 0xe8bf60 : PALETTE.leaf);
+        }
       }
       for (const y of shelf) for (const v of along(6)) cyl(s, P, su, v, 0.08, y, y + 0.09, 6, 0xd9d2c2);
       break;
@@ -271,13 +285,25 @@ function goods(s, P, ware, rng) {
         box(s, P, cu - 0.02, cu + 0.02, top, top + 0.03, v - 0.18, v + 0.18, C.wood);
         box(s, P, cu - 0.05, cu + 0.05, top, top + 0.06, v + 0.12, v + 0.2, C.iron);
       }
-      for (const v of along(3)) face(s, P, ST.shelfU0 - 0.02, 1.35, 1.85, v - 0.3, v + 0.3, PALETTE.steel);
+      // The smith's saw blades hang by their oiled wooden handles.
+      for (const v of along(3)) {
+        const u = ST.shelfU0 - 0.025;
+        box(s, P, u-0.03, u+0.03, 1.72, 1.85, v-0.12, v+0.12, C.wood);
+        s.quad(P(u, 1.73, v-0.07), P(u, 1.73, v+0.07), P(u, 1.26, v+0.02), P(u, 1.26, v-0.07), PALETTE.steel);
+        for (let i = 0; i < 8; i++) {
+          const y = 1.26 + i * 0.056;
+          s.tri(P(u, y, v-0.07), P(u, y+0.045, v-0.07), P(u, y, v-0.1), PALETTE.steel);
+        }
+      }
       for (const v of along(5)) box(s, P, ST.shelfU0, ST.shelfU1, 0.66, 0.74, v - 0.15, v + 0.15, C.iron);
       break;
     case 'lamps':
       for (const v of along(5)) {
         box(s, P, cu - 0.09, cu + 0.09, top, top + 0.22, v - 0.09, v + 0.09, C.brass);
         cone(s, P, cu, v, 0.12, top + 0.22, top + 0.33, 4, C.iron, 1, Math.PI / 4);
+        face(s, P, cu + 0.095, top + 0.035, top + 0.19, v - 0.06, v + 0.06, C.ink);
+        face(s, P, cu + 0.1, top + 0.047, top + 0.18, v - 0.047, v + 0.047, 0xffe2a2);
+        disc(s, P, cu, top + 0.34, v, 0.036, 6, C.brass);
       }
       for (const y of shelf) for (const v of along(5)) box(s, P, su - 0.08, su + 0.08, y, y + 0.2, v - 0.08, v + 0.08, pick([C.brass, PALETTE.steel, C.copper]));
       break;
@@ -289,6 +315,8 @@ function goods(s, P, ware, rng) {
       for (const v of along(3)) {
         cyl(s, P, cu, v, 0.24, top, top + 0.26, 8, C.straw);
         cyl(s, P, cu, v, 0.2, top + 0.26, top + 0.27, 8, C.woodDark);
+        const hoop = (j, r) => P(cu, top + 0.26 + r * Math.sin(j * Math.PI / 10), v + r * Math.cos(j * Math.PI / 10));
+        for (let j = 0; j < 10; j++) s.quad(hoop(j, 0.2), hoop(j, 0.23), hoop(j+1, 0.23), hoop(j+1, 0.2), C.straw, j % 2 ? 0.86 : 1);
       }
       for (const y of shelf) for (const v of along(4)) cyl(s, P, su, v, 0.15, y, y + 0.22, 7, C.straw, 0.92);
       break;
@@ -312,7 +340,11 @@ function goods(s, P, ware, rng) {
       break;
     case 'leather':
       for (const v of along(4)) box(s, P, ST.counterU0 + 0.05, ST.counterU1 - 0.05, top, top + 0.05, v - 0.18, v + 0.18, C.leather, 0.9 + rng() * 0.2);
-      for (const v of along(6)) face(s, P, ST.shelfU0 - 0.02, 1.25, 1.95, v - 0.03, v + 0.03, C.leather);
+      box(s, P, ST.shelfU0-0.05, ST.shelfU0+0.05, 1.91, 1.96, -1.13, 1.13, C.timber);
+      for (const [i,v] of along(6).entries()) {
+        face(s, P, ST.shelfU0 - 0.02, 1.29 + 0.06 * (i % 3), 1.95, v - 0.03, v + 0.03, i % 2 ? C.woodDark : C.leather);
+        face(s, P, ST.shelfU0 - 0.04, 1.42, 1.48, v - 0.04, v + 0.04, C.brass);
+      }
       for (const v of along(4)) box(s, P, ST.shelfU0, ST.shelfU1, 0.66, 0.8, v - 0.14, v + 0.14, C.leather, 0.8);
       break;
     default:
@@ -320,14 +352,58 @@ function goods(s, P, ware, rng) {
   }
 }
 
+// Distinctive dye, lining and cut for each trader. The movable flap uses
+// the same two dyes as the roof. A point, a scallop, a notch or a flat hem
+// hangs under the counter, clear of the flap and the lantern.
+const CANVAS = {
+  tools:    [0x364450, 0xb7915d, 'flat'],
+  lamps:    [0x333357, 0xe9bf6e, 'point'],
+  rope:     [0x497365, 0xd6be89, 'notch'],
+  baskets:  [0x976629, 0xe2c77c, 'round'],
+  sweets:   [0x993753, 0xf4cdbe, 'round'],
+  nuts:     [0x84382c, 0xce8c57, 'flat'],
+  cakes:    [0xb77915, 0xffe9b9, 'point'],
+  soup:     [0x3e6c37, 0xe6e4b7, 'round'],
+  skewers:  [0xa83521, 0xe09c54, 'notch'],
+  dumplings: [0x45677f, 0xece9d5, 'round'],
+  fish:     [0x1f5e7f, 0x9dc7c9, 'notch'],
+  pies:     [0x772f26, 0xfae1b7, 'round'],
+  sausages: [0x9b432c, 0xdaba89, 'point'],
+  cheese:   [0xd49825, 0xffe5a3, 'flat'],
+  griddle:  [0x5b5477, 0xe5c290, 'notch'],
+  parsnips: [0x556e3b, 0xc3bc71, 'point'],
+  fritters: [0x783841, 0xd6896d, 'notch'],
+  fruit:    [0x285f48, 0xd0dca3, 'round'],
+  stew:     [0x653525, 0xd69f68, 'notch'],
+  bread:    [0xb46b2a, 0xf4deae, 'round'],
+  cloth:    [0x5d315c, 0xb5899f, 'point'],
+  pots:     [0x275a5c, 0xb9734e, 'flat'],
+  brooms:   [0x786133, 0xc3c286, 'notch'],
+  leather:  [0x522e2b, 0xc38957, 'flat'],
+};
+
 // one stall of the Strip: counter, back shelf, posts, the fixed striped roof (the flap that is let down is stalls.js's)
 function writeStall(s, st, awning, rng) {
   const P = frame(st.mx, st.mz, st.facingMap);
   const [a, b] = awning;
+  const cut = st.cut ?? 'flat';
   // the counter, its top, and a valance of the awning's color hung on its front
   box(s, P, ST.counterU0, ST.counterU1, 0, ST.counterTop, -1.42, 1.42, C.wood);
   box(s, P, ST.counterU0 - 0.04, ST.counterU1 + 0.06, ST.counterTop, ST.counterTop + 0.04, -1.48, 1.48, C.timber);
-  for (let i = 0; i < 6; i++) face(s, P, ST.counterU1 + 0.02, 0.55, 0.98, -1.42 + i * 0.473, -1.42 + (i + 1) * 0.473, i % 2 ? C.canvas : a);
+  const cloth = (v, y) => P(ST.counterU1 + 0.02, y, v);
+  const panels = cut === 'notch' ? 4 : cut === 'round' ? 8 : 6;
+  for (let i = 0; i < panels; i++) {
+    const lo = -1.42 + (2.84 * i) / panels, hi = -1.42 + (2.84 * (i + 1)) / panels;
+    const mid = (lo + hi) / 2, color = i % 2 ? b : a;
+    face(s, P, ST.counterU1 + 0.02, 0.46, 0.99, lo, hi, color);
+    const left = cloth(lo, 0.46), right = cloth(hi, 0.46);
+    if (cut === 'point') s.tri(left, cloth(mid, 0.28), right, color);
+    if (cut === 'round') s.quad(left, cloth(mid - 0.09, 0.35), cloth(mid + 0.09, 0.35), right, color);
+    if (cut === 'notch') {
+      s.tri(left, cloth(lo, 0.27), cloth(mid, 0.46), color);
+      s.tri(cloth(mid, 0.46), cloth(hi, 0.27), right, color);
+    }
+  }
   // the back shelf (two boards on its frame)
   box(s, P, ST.shelfU0, ST.shelfU1, 0, 0.12, -1.42, 1.42, C.woodDark);
   for (const y of [0.6, 1.18]) box(s, P, ST.shelfU0, ST.shelfU1, y, y + 0.05, -1.42, 1.42, C.wood);
@@ -343,6 +419,8 @@ function writeStall(s, st, awning, rng) {
     const v1 = -ST.side + ((i + 1) / n) * 2 * ST.side;
     s.quad(P(-1.26, ST.roofBack, v0), P(ST.front, DATA.awning.hinge, v0), P(ST.front, DATA.awning.hinge, v1), P(-1.26, ST.roofBack, v1), i % 2 ? b : a);
   }
+  // The top rail carries the rear display of saws or belts.
+  if (st.ware === 'tools' || st.ware === 'leather') box(s, P, -1.19, -1.11, 1.83, 1.91, -1.42, 1.42, C.timber);
   // a crate or a barrel at the back corner
   if (rng() < 0.5) cyl(s, P, -0.98, 1.23, 0.24, 0, 0.66, 8, C.wood, 0.9);
   else box(s, P, -1.16, -0.7, 0, 0.42, 0.98, 1.44, C.wood, 0.85);
@@ -442,11 +520,10 @@ export function buildStrip(kit, plan) {
 
   // ----- the Strip's stalls: one solid rect a pitch, a spot before its counter, its places -----
   const stalls = plan.STALLS.filter((s) => s.kind === 'food' || s.kind === 'goods').filter((s) => D.stalls[s.id]);
-  const awnings = PALETTE.awnings;
-  const rows = stalls.map((s, i) => {
+  const rows = stalls.map((s) => {
     const facingMap = s.face === 'e' ? EAST : s.face === 'w' ? WEST : s.face === 'n' ? NORTH : SOUTH;
-    const a = awnings[(i * 3) % awnings.length];
-    return { ...s, facingMap, awning: [a, C.canvas] };
+    const [a, b, cut] = CANVAS[D.stalls[s.id].ware];
+    return { ...s, facingMap, awning: [a, b], cut, ware: D.stalls[s.id].ware };
   });
   for (const s of rows) {
     const across = s.face === 'e' || s.face === 'w';
@@ -682,8 +759,39 @@ export function buildStrip(kit, plan) {
     for (const [u, v] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       for (let y = 0.5; y < 12.9; y += 0.9) box(s, P, u > 0 ? 1.92 : -2.26, u > 0 ? 2.26 : -1.92, y, y + 0.45, v > 0 ? 1.92 : -2.26, v > 0 ? 2.26 : -1.92, PALETTE.quoin);
     }
-    face(s, P, 2.21, 0.5, 2.8, -0.65, 0.65, PALETTE.doors[0]);
-    box(s, P, 2.2, 2.32, 2.8, 3.0, -0.8, 0.8, PALETTE.trim);
+    // Clockmaker’s stair. The door faces the fountain. The short treads
+    // stay within the player's clearance from the existing plinth collider.
+    box(s, P, 2.59, 2.94, 0.03, 0.17, -1.01, 1.01, PALETTE.quoin);
+    box(s, P, 2.59, 2.77, 0.17, 0.33, -0.91, 0.91, PALETTE.band);
+    box(s, P, 2.2, 2.32, 2.8, 3.0, -0.93, 0.93, PALETTE.trim);
+    box(s, P, 2.2, 2.4, 3, 3.09, -1, 1, PALETTE.quoin);
+    for (const x of [-0.76, 0.76]) {
+      box(s, P, 2.2, 2.31, 0.5, 2.8, x - 0.1, x + 0.1, PALETTE.trim);
+      for (const y of [0.5, 2.64]) box(s, P, 2.2, 2.35, y, y + 0.16, x - 0.14, x + 0.14, PALETTE.band);
+    }
+    face(s, P, 2.21, 0.5, 2.8, -0.66, 0.66, C.iron);
+    for (let i = 0; i < 8; i++) {
+      const x = -0.65 + i * 0.1625;
+      face(s, P, 2.22, 0.51, 2.79, x, x + 0.155, 0x763e29, 0.91 + (i % 3) * 0.09);
+    }
+    for (const y of [0.83, 2.53]) {
+      box(s, P, 2.22, 2.29, y - 0.11, y + 0.11, -0.68, -0.61, C.brass);
+      face(s, P, 2.24, y - 0.042, y + 0.042, -0.64, 0.11, C.iron);
+      for (const x of [-0.54, -0.29, -0.04]) disc(s, P, 2.25, y, x, 0.025, 7, C.brass);
+      s.tri(P(2.24, y - 0.08, 0.08), P(2.24, y, 0.22), P(2.24, y + 0.08, 0.08), C.iron);
+    }
+    // A gilded night dial with hour studs and a pair of lance-shaped hands.
+    disc(s, P, 2.25, 1.94, 0, 0.39, 32, C.brass);
+    disc(s, P, 2.26, 1.94, 0, 0.35, 32, 0x182335);
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const dial = (r, w) => P(2.27, 1.94 + r * Math.cos(angle) - w * Math.sin(angle), r * Math.sin(angle) + w * Math.cos(angle));
+      s.tri(dial(0.32, -0.02), dial(0.32, 0.02), dial(i % 3 ? 0.27 : 0.21, 0), 0xffdf87);
+      if (i === 2 || i === 10) s.tri(dial(0, 0.022), dial(0, -0.022), dial(i === 2 ? 0.26 : 0.19, 0), C.brass);
+    }
+    disc(s, P, 2.28, 1.94, 0, 0.045, 8, C.brass);
+    disc(s, P, 2.24, 1.4, 0.45, 0.09, 10, C.iron);
+    ball(s, P, 2.29, 1.4, 0.45, 0.066, C.brass);
     for (const side of [0, 1, 2, 3]) {
       const Q2 = frame(tower.mx, tower.mz, side * (Math.PI / 2));
       for (const y of [5.2, 9.0]) {
@@ -820,6 +928,20 @@ export function buildStrip(kit, plan) {
       kit.soon(() => {
         toMesh('martia-strip-built', parts, { ox: 0, oy: 0, oz: (G.z1 + nz) / 2 });
         parts.length = 0;
+      });
+      // Painted names stay with their counters, even when the flaps close.
+      kit.soon(() => {
+        const signs = shopSigns(rows.map(st => {
+          const P = frame(st.mx, st.mz, st.facingMap);
+          const point = (v, y) => P(ST.counterU1 + 0.033, y, v);
+          return { text: D.stalls[st.id].label, color: st.awning[0],
+            corners: [point(-1.16, 0.53), point(1.16, 0.53), point(1.16, 0.94), point(-1.16, 0.94)] };
+        }));
+        if (signs) {
+          signs.name = 'martia-strip-traders';
+          kit.add(signs);
+          meshes.push(signs);
+        }
       });
     },
     setNight(k) {

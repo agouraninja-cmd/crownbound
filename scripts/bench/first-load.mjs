@@ -58,7 +58,7 @@ for (const f of files.filter((n) => /^entry-.*\.js$/.test(n))) {
   console.log('lazy', f, b.length, gzipSync(b).length, gzipSync(b, { level: 9 }).length);
 }
 // the city's plan: words plan.js alone holds (a site's description, a sign's id), never in a first-load chunk
-const PLAN_WORDS = ['the busiest street: stalls down both curbs', 'sign-strip-south'];
+const PLAN_WORDS = ['the busiest street: stalls down both curbs', 'sign-south-gate'];
 const planIn = (f) => PLAN_WORDS.some((w) => read(f).includes(w));
 const planFirst = [...first].filter(planIn);
 const planLazy = files.filter((f) => f.endsWith('.js') && !first.has(f) && PLAN_WORDS.every((w) => read(f).includes(w)));

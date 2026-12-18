@@ -28,7 +28,7 @@
 //   · keeps on the three squares and on northAvenue, each inside its site's rect, clear of both gates' passages,
 //     holding no lamp, sign or stall; ground for the South Gate's two guards at Gate Square's south edge and the
 //     North Gate's post (about 2 × 3 either side of the gate's line) at North Avenue's north end;
-//   · lamps clear of doors, lane bands, keeps, stalls and towers; signs (both gates, the Strip's ends, the
+//   · lamps clear of doors, lane bands, keeps, stalls and towers; signs (both gates, the
 //     Artificers' Square, the racecourse, the bar) clear of keeps and lanes;
 //   · words: every SIGNS text, SITES name and DISTRICTS name passes checkLine (scripts/bench/martia-words.mjs);
 //   · determinism: buildPlan() twice and the module's PLAN hash the same.
@@ -436,7 +436,7 @@ for (const s of SIGNS) {
 {
   const near = (x, z, r) => SIGNS.some((s) => Math.hypot(s.mx - x, s.mz - z) <= r);
   want(near(0, SITES.gateSquare.z1, 25) && near(0, SITES.northAvenue.z0, 12), 'no sign at both gates');
-  want(near(0, S.z1, 8) && near(0, S.z0, 8), 'no sign at both of the Strip’s ends');
+  want(!SIGNS.some((s) => s.id.startsWith('sign-strip-') || /\bthe strip\b/i.test(s.text)), 'the market still has a Strip sign');
   const A = SITES.artificersSquare, RC = SITES.racecourse, B = SITES.bar;
   want(SIGNS.some((s) => distToRect(A, s.mx, s.mz) <= 2), 'no sign at the Artificers’ Square');
   want(near(RC.door.mx, RC.door.mz, 8), 'no sign by the racecourse’s gate');

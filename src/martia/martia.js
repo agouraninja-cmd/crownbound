@@ -11,6 +11,7 @@ import { createClub, COMMANDS as CLUB_COMMANDS } from './club.js';
 import { createContest, COMMANDS as CONTEST_COMMANDS } from './contest.js';
 import { createRace, COMMANDS as RACE_COMMANDS } from './race.js';
 import { createStalls, COMMANDS as STALLS_COMMANDS } from './stalls.js';
+import { createHideouts } from './hideouts.js';
 
 // THE GLUE — what happens in Martia, and the only file of it main.js talks to (through the little static
 // front src/martia/door.js, which begins this once the city stands). LAZY: part of the one Martia chunk
@@ -608,8 +609,14 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   // what a reload cut short is given back now (each district's own to do, from its section's `open`)
   for (const o of order) abortOne(o, 'reload');
 
+  // The meeting rooms share neither the streets' collisions nor their E targets.
+  // Only the smith has the callback for a successful fingerprint.
+  const hideouts = createHideouts(ctx, game.roomCamera, () => busy() || holding());
+  districts.smith?.setDragicEntrance?.(hideouts.fromForge);
+
   const action = { id: '', label: '', martia: true, x: 0, z: 0, spot: null };
   function nearest() {
+    if (hideouts.room) return hideouts.nearest();
     const p = player.pos;
     if (!city.holds(p.x, p.z)) return null;
     const riding = !!player.riding;
@@ -627,7 +634,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
         bestD = d;
       }
     }
-    if (!best) return null;
+    if (!best) return !riding && !sat ? hideouts.nearest() : null;
     action.id = best.id;
     action.label = best.label;
     action.x = best.x;
@@ -637,6 +644,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   }
 
   function interact(a) {
+    if (a?.hideout) return hideouts.interact(a);
     const spot = a?.spot;
     const d = spot && !spot.off ? districts[spot.district] : null;
     if (!d) return false;
@@ -650,6 +658,12 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
 
   function update(dt) {
     ran += dt;
+    if (hideouts.room) {
+      tag = null;
+      stepTimers(dt);
+      hideouts.update(dt);
+      return;
+    }
     const p = player.pos;
     // the city holds him: in at the walls' line, out only CITY_MARGIN beyond it
     const gap = city.gap(p.x, p.z);
@@ -659,6 +673,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
       peaceRule(p);
       paceRule(p);
       hideRule(true);
+      hideouts.hint();
     }
     // up off his seat by a movement key (player.js): stood at seat.stand, and the seat's district told
     if (sat && player.mode !== undefined && player.mode !== 'desk') {
@@ -793,6 +808,7 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
   }
 
   function abortAll(reason) {
+    hideouts.abort();
     dropTimers();
     held = false;
     keysTaken = false; // (let go, not handed back: whoever cut it short has the keys — see THE KEYS above)
@@ -810,6 +826,9 @@ export function initMartia(game, { table = DISTRICT_TABLE } = {}) {
     city,
     ctx,
     districts,
+    get room() { return hideouts.room; },
+    veil: hideouts.veil,
+    castAtSeal: (art) => hideouts.room ? hideouts.castAtSeal(art) : districts.smith?.castAtSeal?.(art),
     nearest,
     interact,
     update,

@@ -468,7 +468,17 @@ export function indoorWear(base, k) {
     m = base.clone();
     m.name = `${base.name}-indoor`;
     m.userData.shared = false;
-    tintGlow(m, !base.vertexColors);
+    // The atlas contains the facial detail. Tint with the sampled skin and
+    // garment as well as the dye, so faces stay legible in candlelight.
+    tintGlow(m, !base.vertexColors || !!base.map);
+    if (base.isMeshStandardMaterial && base.name === 'townsfolk') {
+      const glow = m.onBeforeCompile;
+      m.onBeforeCompile = (shader, renderer) => {
+        base.onBeforeCompile(shader, renderer);
+        glow(shader);
+      };
+      m.customProgramCacheKey = () => base.customProgramCacheKey() + '|indoor';
+    }
     indoor.set(base, m);
     copied.set(m, base);
   }
@@ -570,7 +580,7 @@ function foldInsides(group, insides, floors = []) {
       {
         vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
         float up = dot(normal, upV);
-        totalEmissiveRadiance = uGlow[int(vRoom + 0.5)] * vColor.rgb * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
+        totalEmissiveRadiance = uGlow[int(vRoom + 0.5)] * diffuseColor.rgb * (${GLOW_GAIN.toFixed(2)} * (0.68 + 0.32 * up));
       }`
     );
   };
@@ -740,7 +750,7 @@ export function raiseRoom(kit, spec = {}) {
   // ----- the room's own material: the shell's inside and the furnishing; its emissive is the night's glow -----
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, polygonOffset: true, polygonOffsetFactor: ROOM_OFFSET.factor, polygonOffsetUnits: ROOM_OFFSET.units });
   mat.name = `room-${id}`;
-  tintGlow(mat);
+  tintGlow(mat, true);
   let glowK = 0;
   let haloMat = null;
   const applyGlow = () => {

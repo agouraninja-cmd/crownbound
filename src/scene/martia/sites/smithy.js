@@ -4,13 +4,14 @@ import { createSoup, joinSoups, writeYardWall, writePaving } from '../faces.js';
 import { mesh, bakeDeep } from '../../meshUtils.js';
 import { anvil, trough, barrel, crate, workbench, timberStack, wheel } from '../../peaks/props.js';
 import { DATA } from '../../../martia/data/smith.js';
+import { sealFrame } from '../smithSeal.js';
 
 // A SITE OF MARTIA — sites/smithy.js: THE SMITHY, on the Strip's east side. Owner: SMITHY (with src/martia/smith.js,
 // src/martia/data/smith.js and src/ui/smith.js). LAZY: reached only through the Martia chunk (city.js SITE_TABLE,
 // id 'smithy', ground plan.SITES.smithy).
 //
 // The contract (DISTRICT-COMMON, RULINGS R19, R20):
-//   buildSmithy(kit, plan) → { furnish(), update(dt, playerPos), setNight(k) } and nothing else.
+//   buildSmithy(kit, plan) → { furnish(), update(dt, playerPos), setNight(k), nameBoards }
 //   · `kit` is this site's own kit (citykit.js createKit): every write is made HERE, before buildSmithy returns (the
 //     city copies the kit's stores once, as its handle is made). Every number is a MAP number (x east, z south),
 //     laid out from plan.SITES.smithy (its rect and its street door), never typed from a document.
@@ -42,7 +43,7 @@ import { DATA } from '../../../martia/data/smith.js';
 //           axle's height, r: the stone's radius, w: its width }: facing points from the stone to the man at it),
 //           yard (the zone's rect)
 //   spots   (district 'smith') forge (kind 'panel': "Talk to the smith"), grindstone (kind 'buy': "Sharpen your
-//           blade")
+//           blade"), smith-seal (the fingerprint plate beside the shields)
 //   rooms   'smithy-forge' (peace), 'smithy-yard' (a zone: peace false)
 //
 // raiseSmithy(kit, plan) → { built, room, layout } is the same build with its insides handed back, for the
@@ -98,6 +99,7 @@ export function* raiseSmithySteps(kit, plan) {
     open: 'w', // whole open to the Strip
     height: 3.8,
     storeysAbove: 0,
+    style: { floorA: 0x72675f, floorB: 0x615a55, plaster: 0xad9781, wainscot: 0x4c382b, ceiling: 0x716056 },
     emissive: [0.42, 0.24, 0.1], // the fire's glow on the walls at night: warmer than a room's lamps
     doors: [{ side: 'e', at: z1 - 3, width: 1.6 }], // to the yard
     windows: [
@@ -113,6 +115,7 @@ export function* raiseSmithySteps(kit, plan) {
   // the hearth's own frame (as the room kit's: forward into the room, local x to the bellows' side)
   const hf = hearth.front.facingMap - PI;
   const hearthAt = (lx, lz) => ({ mx: hearth.fire.mx + lx * Math.cos(hf) + lz * Math.sin(hf), mz: hearth.fire.mz - lx * Math.sin(hf) + lz * Math.cos(hf) });
+  forge.put(firebrick(), { ...hearthAt(0, 0), facingMap: hf });
   // the anvil before the hearth, its face toward the hearth (where the smith stands, facing the street)
   // (at 0.7 of the props' anvil its face stands 0.57 high: where the townsfolk smith's hammer lands, 0.6 before his feet)
   const anvilAt = { mx: x0 + 6.1, mz: hearthZ };
@@ -125,6 +128,19 @@ export function* raiseSmithySteps(kit, plan) {
   yield 'rack';
   forge.rack({ side: 'n', at: x0 + 5.4, with: 'plate', w: 1.4 });
   yield 'rack';
+  // The wall stays solid. The smith's two shield displays open onto the
+  // passage, entered with E just like the steps down to the knights' club.
+  const seal = forge.against('n', x0 + 7);
+  forge.put(sealFrame(), seal);
+  kit.rect(seal.mx, seal.mz + 0.15, 0.82, 0.15);
+  kit.place('seal', seal);
+  kit.place('touch', { mx: seal.mx + 1.02, mz: seal.mz + 0.263, y: 1.13 });
+  kit.place('sealWalk', [
+    { mx: seal.mx + 0.04, mz: hearthZ - 1.15 },
+    { mx: seal.mx + 0.73, mz: z0 + 2.1 },
+    { mx: seal.mx + 0.73, mz: seal.mz + 0.79, facingMap: NORTH },
+  ]);
+  yield 'seal';
   forge.rack({ side: 's', at: x0 + 3.2, with: 'tools', w: 1.4 });
   yield 'rack';
   const bench = forge.against('s', x0 + 6.6, 0.38);
@@ -147,6 +163,16 @@ export function* raiseSmithySteps(kit, plan) {
   yield 'lanterns';
   forge.sign({ side: 'w', at: doorZ, pictogram: 'anvil' });
   yield 'sign';
+  // Center the painted shop name above the anvil. It shares the city's sign atlas.
+  const field = 0x692112;
+  const board = forge.nameBoard({ side: 'w', at: hearthZ, width: 3.8, field, frame: 0x362d29 });
+  const corner = (dz, y) => [x0 - 0.09, y, hearthZ + dz];
+  const nameBoards = [{
+    text: DATA.labels.name, color: field, caps: true,
+    corners: [corner(-1.83, board.y0 + 0.07), corner(1.83, board.y0 + 0.07),
+      corner(1.83, board.y1 - 0.07), corner(-1.83, board.y1 - 0.07)],
+  }];
+  yield 'name board';
 
   // ======================================================================================== THE YARD
   const yard = { x0: fx1, x1, z0, z1 };
@@ -223,9 +249,11 @@ export function* raiseSmithySteps(kit, plan) {
   // ======================================================================================== SPOTS (district 'smith')
   kit.spot({ id: 'forge', kind: 'panel', district: 'smith', mx: anvilAt.mx - 1.2, mz: anvilAt.mz + 0.3, radius: 1.8, label: DATA.labels.forge });
   kit.spot({ id: 'grindstone', kind: 'buy', district: 'smith', mx: stand.mx, mz: stand.mz, radius: 1.1, label: DATA.labels.grindstone });
+  kit.spot({ id: 'smith-seal', kind: 'door', district: 'smith', mx: seal.mx, mz: seal.mz + 1.05, radius: 1.34, label: DATA.labels.seal });
 
   let yardDressing = null; // (made in furnish(); shown and hidden with the forge's furnishing: two draws saved far off)
   const built = {
+    nameBoards,
     furnish() {
       forge.finish();
       if (yardDressing) return;
@@ -248,6 +276,29 @@ export function* raiseSmithySteps(kit, plan) {
   };
   const layout = { forge: { x0, x1: fx1, z0, z1 }, yard, walls, hearth, anvil: anvilAt, stone: stoneAt, stand, form: formAt, post, dressing };
   return { built, room: forge, layout };
+}
+
+// Individually set, staggered firebricks over the hearth's mortar, and a
+// riveted iron hood. Folded into the forge's furniture in one draw.
+function firebrick() {
+  const g = new THREE.Group();
+  const clay = [0x883c27, 0x773a29, 0x964d33, 0x632e22, 0xa05332];
+  for (let j = 0; j < 6; j++) {
+    for (let i = 0; i < 5 + j % 2; i++) {
+      const left = Math.max(0, i - (j % 2) / 2), right = Math.min(5, i + 1 - (j % 2) / 2);
+      const color = j === 5 ? 0x3c302c : clay[(3 * i + j) % clay.length];
+      g.add(mesh(new THREE.BoxGeometry((right - left) * 0.3 - 0.012, 0.125, 0.044), color,
+        { x: (left + right - 5) * 0.15, y: 0.07 + 0.14 * j, z: 0.518 }));
+    }
+  }
+  for (const y of [0.835, 1.855]) {
+    g.add(mesh(new THREE.BoxGeometry(1.65, 0.11, 0.09), 0x302724, { y, z: 0.56 }));
+    for (let i = -3; i <= 3; i++) {
+      g.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.024, 6), 0xa68a69,
+        { x: 0.25 * i, y, z: 0.611, rx: PI / 2 }));
+    }
+  }
+  return g;
 }
 
 // The grindstone's trestle (front +z: where the man stands): two oak uprights either side of the stone carrying its

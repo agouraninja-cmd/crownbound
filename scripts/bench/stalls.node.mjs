@@ -185,6 +185,7 @@ const store = kit.store;
   // the places stalls.js builds at
   const P = store.places;
   want(Array.isArray(P.stalls) && P.stalls.length === 24 && P.stalls.every((s) => Number.isFinite(s.x) && Number.isFinite(s.facing) && s.awning?.length === 2), 'places.stalls is not 24 WORLD stalls with their awning colors');
+  want(new Set(P.stalls.map(s => s.awning.join('/'))).size === 24, 'two traders share the same awning dyes');
   want(Array.isArray(P.holders) && P.holders.length === 24, 'places.holders is not 24');
   want(Array.isArray(P.guards) && P.guards.length === 4, 'places.guards is not 4');
   want(P.clock && P.clock.dial && P.clock.gears?.length >= 3 && P.clock.jack && P.clock.gong, 'places.clock lacks its dial, gears, jack or gong');
@@ -212,10 +213,11 @@ const store = kit.store;
   kit.group.traverse((o) => {
     if (o.isMesh) {
       draws++;
-      tris += o.geometry.attributes.position.count / 3;
+      tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
     }
   });
-  want(draws === 3, `the site draws ${draws} meshes (3: all it built in one but the clock tower and Clock Square's still stalls, those in one of their own — RULINGS R37 — and the dials)`);
+  const painted = kit.group.getObjectByName('martia-strip-traders');
+  want(draws === 4 && painted?.geometry.index.count === P.stalls.length * 6, 'one shared name atlas should add one draw and one quad per stall');
   say(`site: ${store.colliders.length} colliders (${atPitch} stall pitches, ${store.colliders.length - atPitch} in keeps), ${store.spots.length} spots, ${store.sightBoxes.length} sight box; ${draws} meshes, ${tris} triangles`);
 }
 
@@ -956,10 +958,10 @@ const asks = [];
 {
   let tris = 0;
   const group = scene.getObjectByName('martia-strip');
-  group?.traverse((o) => o.isMesh && (tris += o.geometry.attributes.position.count / 3));
+  group?.traverse((o) => o.isMesh && (tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3));
   const live = city.live.children.filter((o) => o.name.startsWith('martia-stalls-'));
   const liveTris = live.reduce((a, o) => a + o.geometry.drawRange.count / 3, 0);
-  say(`weight: the site ${tris} triangles in 3 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ ${DATA.figures.max}`);
+  say(`weight: the site ${tris} triangles in 4 draws; the moving parts ${Math.round(liveTris)} triangles in ${live.length} draws (the lanterns' only while a stall is shut); figures one draw each (and a guard's halberd), ≤ ${DATA.figures.max}`);
   const FILES = ['src/scene/martia/sites/strip.js', 'src/martia/stalls.js', 'src/martia/data/stalls.js'];
   const BAD = [/addXp\s*\(/, /(grant|give|award|add|raise|bump|restore|refill)(Xp|XP|Streak|Stamina)\s*\(/, /\b(xp|streak|stamina)\s*(\+=|\+\+|-=)/i, /\.(xp|streak|stamina)\s*=[^=]/i, /Math\.random\(|Date\.now\(|setTimeout\(|setInterval\(/];
   for (const f of FILES) {

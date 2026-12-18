@@ -43,18 +43,17 @@ import { SLOTS, PURPOSES, dayKey, contestAt, nextContest, program, boardLines, t
 //   the judges and its three makers first, then the watchers (what is left of the ten); between contests the nearest of
 //   the judges and the inventors. A hidden inventor's stall still answers E: he is shown at once (the farthest shown
 //   one hidden for him).
-// BETWEEN CONTESTS (E): a stall's inventor pitches an invention in earnest, undone by its own flaw (two a stall, by the
-//   day and his asking); the curio stall (DATA.curio.stall) sells the ONE thing sold here — the wind-up songbird, 180
-//   coins (ctx.state.spendCoins(180).ok), kept in this district's section as songbird = 'YYYY-MM-DD' (a home good: the
-//   hovel's shelf shows it once the lead wires it — see the report) and refused a second time; the pocket compass and
-//   the spyglass are shown, "not for sale yet". The judges' bench tells the next contest and says entries for
+// BETWEEN CONTESTS (E): a pitch can be bought on the spot or after hearing its flaw. Inventions go to the
+//   chest beside the cot, except the wind-up songbird which lives on a shelf. The pocket compass and spyglass
+//   are prototypes. The judges' bench tells the next contest and says entries for
 //   outsiders open "when the guild has its new rules written". The notice board is read; the watch spot tells what is
 //   on; the benches seat him (ctx.sitDown(spot.seat)).
-// STATE: the section is {} or { songbird: 'YYYY-MM-DD' }; vet accepts nothing else. Coins buy swagger only: nothing here
+// STATE: one date per purchased id, including the original { songbird: 'YYYY-MM-DD' }. Nothing here
 //   touches XP, streak or stamina. Time: dt only (no setTimeout, no Date.now, no Math.random); no ctx.later.
 
 const SITE = 'square';
 const ID = 'contest';
+const goods = new Set(['songbird', ...Object.values(DATA.stalls).flatMap(row => row.pitches.map(p => p.id))]);
 const TAU = Math.PI * 2;
 const SCRATCH = new THREE.Color();
 const rgb = (hex) => (SCRATCH.setHex(hex), [SCRATCH.r, SCRATCH.g, SCRATCH.b]);
@@ -1313,37 +1312,57 @@ export function createContest(ctx) {
     asked.set(id, n + 1);
     return row.pitches[(seedOf(`contest-pitch:${dayKey(now())}:${id}`) + n) % row.pitches.length];
   }
-  async function pitch(t, name, p) {
-    const a = await t.say(name, p.pitch, { replies: [R.catch, R.notNow] });
-    if (a === 0) {
-      await t.say(name, p.flaw, { replies: [R.pass] });
-      await t.say(name, p.bye);
-    } else await t.say(name, DATA.notNowBye);
+  const owned = (id) => !!ctx.state.getState()?.martia?.[ID]?.[id];
+  function buy(id, price) {
+    // Recheck after the dialogue: a player might have spent coins while reading the offer.
+    if (owned(id)) return 'owned';
+    if (!ctx.state.spendCoins(price)?.ok) return 'short';
+    ctx.state.martiaSave(ID)[id] = dayKey(now());
+    ctx.state.commit('martia');
+    return 'sold';
+  }
+  async function pitch(t, id) {
+    const { name, pitches } = DATA.stalls[id];
+    const sale = DATA.sale;
+    let p = pitchOf(id);
+    for (;;) {
+      const other = pitches.find(item => item !== p);
+      const offer = owned(p.id) ? fill(sale.tryAgain, p) : { text: fill(sale.buy, p), price: p.price };
+      const replies = [R.catch, offer];
+      if (other) replies.push(fill(sale.other, other));
+      replies.push(R.notNow);
+      const choice = await t.say(name, p.pitch, { replies, deliberate: true });
+      if (choice === 2 && other) {
+        p = other;
+        continue;
+      }
+      if (choice === 0) {
+        const after = await t.say(name, p.flaw, { replies: [R.pass, offer], deliberate: true });
+        if (after !== 1) return t.say(name, p.bye);
+      } else if (choice !== 1) return t.say(name, DATA.notNowBye);
+
+      const result = buy(p.id, p.price);
+      if (result === 'short') return t.say(name, sale.short);
+      if (result === 'owned') {
+        ctx.sfx?.[p.sound]?.(0.5);
+        return t.say(name, p.result, { narrate: true });
+      }
+      ctx.sfx?.coin?.();
+      ctx.toast?.(fill(sale.toast, p));
+      return t.say(name, sale.sold);
+    }
   }
   function stallTalk(id) {
     const row = DATA.stalls[id];
     const fig = bring(id);
-    return talkWith(fig, row.name, (t) => pitch(t, row.name, pitchOf(id)));
+    return talkWith(fig, row.name, (t) => pitch(t, id));
   }
-  // the ONE purchase of the square: the songbird → 'sold' | 'short' | 'owned'
-  function buySongbird() {
-    const sec = ctx.state.martiaSave(ID);
-    if (sec.songbird) return 'owned';
-    if (!ctx.state.spendCoins(DATA.curio.price)?.ok) return 'short';
-    sec.songbird = dayKey(now());
-    ctx.state.commit('martia');
-    return 'sold';
-  }
-  const owned = () => {
-    const m = ctx.state.getState?.()?.martia;
-    return !!(m && m[ID] && m[ID].songbird);
-  };
   function curioTalk(id) {
     const row = DATA.stalls[id];
     const C = DATA.curio;
     const fig = bring(id);
     return talkWith(fig, row.name, async (t) => {
-      const has = owned();
+      const has = owned('songbird');
       const replies = [];
       const what = [];
       if (!has) {
@@ -1356,7 +1375,7 @@ export function createContest(ctx) {
       const a = await t.say(row.name, has ? C.greetOwned : C.greet, { replies, deliberate: !has });
       switch (what[a]) {
         case 'buy': {
-          const r = buySongbird();
+          const r = buy('songbird', C.price);
           if (r === 'sold') {
             await t.say(row.name, C.sold);
             ctx.toast?.(C.soldToast);
@@ -1372,7 +1391,7 @@ export function createContest(ctx) {
           await t.say(row.name, C.spyglass);
           break;
         case 'new':
-          await pitch(t, row.name, pitchOf(id));
+          await pitch(t, id);
           break;
         default:
           await t.say(row.name, C.bye);
@@ -1455,7 +1474,7 @@ export function createContest(ctx) {
   function vet(section) {
     if (!section || typeof section !== 'object' || Array.isArray(section)) return false;
     for (const [k, v] of Object.entries(section)) {
-      if (k !== 'songbird') return false;
+      if (!goods.has(k)) return false;
       if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
     }
     return true;
@@ -1526,7 +1545,8 @@ export function createContest(ctx) {
       last,
       captions: captions.slice(),
       talking,
-      songbird: owned(),
+      songbird: owned('songbird'),
+      inventions: [...goods].filter(id => id !== 'songbird' && owned(id)),
       drawn: mesh ? mesh.count : 0,
       drawnOver: mesh ? mesh.over : false,
       board: boardText,

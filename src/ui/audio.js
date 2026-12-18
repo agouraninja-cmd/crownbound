@@ -239,6 +239,11 @@ export const sfx = {
     tone({ freq: 404, dur: 1.1, gain: 0.1 * vol, type: 'triangle' });
     tone({ freq: 713, dur: 0.45, gain: 0.05 * vol });
   },
+  glassNote: (n) => {
+    const freq = [392, 494, 587][n];
+    tone({ freq, dur: 1.5, gain: 0.28 });
+    tone({ freq: freq * 2.01, dur: 0.54, gain: 0.09 });
+  },
   // a horn blown: the militia called, a parley asked
   horn: () => {
     tone({ freq: 196, to: 196, type: 'sawtooth', dur: 0.5, gain: 0.14 });

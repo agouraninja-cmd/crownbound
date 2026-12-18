@@ -144,7 +144,7 @@ export function cityFacts() {
       judge: SQUARE.judges[0].name,
       judges: SQUARE.judges.length,
       purposes: SQUARE.purposeOrder.map((id) => SQUARE.purposes[id].title),
-      inventors: Object.values(SQUARE.stalls).filter((s) => !s.curio).length,
+      inventors: Object.keys(SQUARE.stalls).length,
       songbird: SQUARE.curio.price,
     },
     race: {
@@ -205,6 +205,11 @@ export function cityRulesHtml() {
       baker also sells the loaf for your larder, ${S.loaf} coins (the chest by your cot keeps ${S.larder}). The goods
       stalls (${words(S.wares)}) are for looking. At the top of the street, ${N.clockSquare} has the clock tower, which
       strikes the hour, a fountain and a second map board.</p>
+      <p class="muted"><b>Hidden rooms.</b> Follow the fountain to the clock tower and press E at its door.
+      In the basement, cast a wizard spell at the brass seal and walk through the wall.
+      Dragics can use Mind Speech or Dominion on ${M.smith} while he works. Only his fingerprint opens the hidden door.
+      Once you know a Meric spell, press V on foot in Martia to cross into the Stillwater.
+      Press V again to return to the spot you left.</p>
       <p class="muted"><b>${N.smithy}</b> stands halfway up ${the(N.strip)} on its east side, its forge open to the
       street. ${M.smith} works it from ${M.opens} to ${M.closes}; at night his apprentice, ${M.apprentice}, minds the
       forge: the same work at the same prices. Press E at the forge to buy a sword, a mace, armor, or armor for your
@@ -253,8 +258,9 @@ export function cityRulesHtml() {
       ${Q.judge}, calls its purpose (${orList(Q.purposes)}), three artificers show their inventions in turn, each of
       the ${NUMBER[Q.judges] ?? Q.judges} judges gives a score aloud, and a winner is named. Watch from the benches; it
       costs nothing. Between contests ${NUMBER[Q.inventors] ?? Q.inventors} inventors pitch at their stalls around the
-      square, and one thing there is truly for sale: the wind-up songbird at the curio stall (${coins(Q.songbird)}
-      coins), which sits on your hovel’s shelf and sings when you come in.</p>
+      square. Buy an invention, or ask about the catch first. Open the chest beside your cot to try your purchases.
+      You can also buy the wind-up songbird at the curio stall (${coins(Q.songbird)} coins).
+      It sits on your hovel’s shelf and sings when you come in.</p>
       <p class="muted"><b>${N.racecourse}</b>, east of ${the(N.strip)}, is for you and a horse of your own (the horse
       dealer sells one for ${R.horse} coins). Ride her up to the steward, ${R.steward}, and press E. A time trial is free
       at any hour: ${NUMBER[R.trial] ?? R.trial} lap against the clock, and the board keeps your best. The stakes race

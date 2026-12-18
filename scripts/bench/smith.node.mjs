@@ -8,12 +8,12 @@
 //     src/folk/dealerTalk.js is DATA.hugh with the city's name filled from CONFIG.realm.city, and passes checkLine
 //     (the old one is gone); every barding on show on the form is a metal bardingModel draws;
 //   · THE SITE, built alone: the room kit's audit() is clean; ≤ 110 colliders, every one inside plan.SITES.smithy;
-//     the spots forge (panel) and grindstone (buy), both naming the district smith; the forge a room with peace,
+//     the spots forge (panel), grindstone (buy) and fingerprint (door); the forge a room with peace,
 //     the yard a ZONE (no ceiling) with peace: false; the places and marks smith.js reads; furnish() writes nothing;
 //     the anvil's face where the townsfolk smith's hammer lands (0.57 high, 0.6 before his feet);
 //   · IN THE REAL CITY: the city holds the site's colliders and spots; roomAt tells the forge's peace and the yard's
 //     war; the anvil, the grindstone, the horse-form, the post, the walls stop a walking man and every spot, stand
-//     and mark is clear; ON FOOT (stalls.node.mjs's flood from outside the South Gate) both spots and the post's
+//     and mark is clear; ON FOOT (stalls.node.mjs's flood from outside the South Gate) all spots and the post's
 //     ground are reached; ON HORSEBACK (martia-node.mjs's body and R10's colliders, heights stripped) she reaches
 //     neither the forge nor the yard;
 //   · THE PEOPLE: two at most, ever (R22); none shown beyond 60; the smith hidden abed (20–8) and the apprentice
@@ -177,7 +177,8 @@ const store = kit.store;
   }
   want(out === 0, `${out} collider corners stand outside plan.SITES.smithy`);
   const sp = Object.fromEntries(store.spots.map((s) => [s.id, s]));
-  want(js(Object.keys(sp).sort()) === js(['forge', 'grindstone']), `the site's spots are ${Object.keys(sp)}`);
+  want(js(Object.keys(sp).sort()) === js(['forge', 'grindstone', 'smith-seal']), `the site's spots are ${Object.keys(sp)}`);
+  want(sp['smith-seal']?.kind === 'door' && sp['smith-seal'].label === DATA.labels.seal, 'the fingerprint plate is missing');
   want(sp.forge?.kind === 'panel' && sp.grindstone?.kind === 'buy', 'the forge is no panel spot, or the grindstone no buy spot');
   want(store.spots.every((s) => s.district === 'smith'), 'a spot does not name the district smith');
   want(sp.forge?.label === DATA.labels.forge && sp.grindstone?.label === DATA.labels.grindstone, 'a spot’s label is not the data’s');
@@ -226,7 +227,7 @@ const places = site.places;
   const key = (c) => (c.r !== undefined ? `c${c.x.toFixed(4)},${c.z.toFixed(4)},${c.r}` : `r${c.x.toFixed(4)},${c.z.toFixed(4)},${c.halfX.toFixed(4)},${c.halfZ.toFixed(4)}`);
   const all = new Set(city.colliders.map(key));
   want(store.colliders.every((c) => all.has(key(c))), 'the city does not hold every collider the site wrote');
-  want(site.spots.length === 2 && site.spots.every((s) => city.spots.includes(s)), 'the city does not offer the site’s two spots');
+  want(site.spots.length === 3 && site.spots.every((s) => city.spots.includes(s)), 'the city does not offer the site’s three spots');
   const at = (mx, mz) => {
     const w = toWorld(mx, mz);
     return city.roomAt(w.x, 1, w.z);
@@ -337,7 +338,7 @@ const solidM = (mx, mz, pad) => solidIn(manB, mx, mz, pad);
   const pm = map(places.post);
   want(reachedAt(pm.mx - 1.0, pm.mz, 0.4), 'on foot the flood does not reach the ground before the test post');
   want(reachedAt(map(site.marks.yard).mx, map(site.marks.yard).mz, 0.4), 'on foot the flood does not reach the yard');
-  say('on foot: both spots, the yard and the post’s ground reached from outside the South Gate');
+  say('on foot: all three spots, the yard and the post’s ground reached from outside the South Gate');
 }
 
 // ---------------------------------------------------------------- ON HORSEBACK: never into the forge, never into the yard
@@ -474,7 +475,7 @@ function makeGame(quiet) {
     world,
     player,
     camera: new THREE.PerspectiveCamera(60, 1.6, 0.1, 900),
-    orbitCam: {},
+    orbitCam: { getView: () => ({ yaw: camYaw, pitch: 0.2, dist: 4 }), setView() {}, snap() {} },
     quiet,
     toast: (t, style) => seen.toasts.push({ t, style }),
     caption: (t, s) => seen.captions.push([t, s]),
@@ -687,6 +688,77 @@ async function talk(choose) {
   clockNow = new RealDate(2026, 5, 3, 13, 0, 0);
   stepFor(0.5, 1 / 10);
   say(`the hour: the forge's first talk had at every hour of a day, none out of its hours; Kip's first line in ${firsts.size} forms by the hour`);
+}
+
+// The shield cabinet needs a real hand on the brass. The apprentice, a
+// player who knows no mind art and a cast cut short must all leave it locked.
+{
+  const plate = spot('smith-seal');
+  const speech = PATHS.artById('mindspeech'), dominion = PATHS.artById('dominate');
+  const stage = () => d.state().seal;
+  const door = scene.getObjectByName('smith-passage');
+  putW(plate);
+  stepFor(0.1);
+  want(glue.nearest()?.spot === plate, 'the brass seal is not in reach');
+  glue.interact(glue.nearest());
+  want(!glue.holdsKeys() && !door.visible && stage() === 'locked', 'a stranger got through the shields');
+  putW(site.marks.forge);
+  want(!d.castAtSeal(speech), 'the untrained player used Mind Speech');
+  const learned = { mindspeech: '2026-06-03' };
+  S.getState().training = { learned };
+  clockNow = new RealDate(2026, 5, 3, 21);
+  stepFor(0.2);
+  await talk([1]);
+  want(!d.castAtSeal(speech) && !seen.said.at(-1).replies.some(r => r.text.includes(speech.name)), 'the apprentice took the smith’s place at the lock');
+  clockNow = new RealDate(2026, 5, 3, 13);
+  stepFor(0.2);
+  want(!glue.castAtSeal(dominion) && glue.castAtSeal(speech), 'the learned spell check failed');
+  stepFor(2);
+  want(!door.visible && stage() === 'compelled' && !d.figures().smith.arrived, 'the door opened before Garrick touched it');
+  glue.abortAll('travel');
+  want(stage() === 'locked' && !spot('forge').off && d.figures().smith.arrived, 'leaving the city left the smith at the seal');
+  for (const id of ['mindspeech', 'dominate']) {
+    S.getState().training.learned = { [id]: '2026-06-03' };
+    putW(site.marks.forge);
+    stepFor(0.2);
+    await talk([2]);
+    want(seen.said.at(-1).replies[2].text.includes(PATHS.artById(id).name), 'the reply misnames the learned art');
+    want(stage() === 'compelled' && player.art.anim === PATHS.artById(id).cast.anim, 'casting the suggestion did not move the player');
+    putW(plate);
+    glue.interact(glue.nearest());
+    want(!glue.holdsKeys(), 'E worked before the print');
+    const smith = d.figures().smith;
+    stepFor(4);
+    want(stage() === 'opening' && door.visible && smith.arrived, 'the sliding display never moved after contact');
+    const hand = smith.rig.arms[0].fore.localToWorld(new THREE.Vector3(0, -0.25, 0));
+    want(hand.distanceTo(places.touch) < 0.105, 'Garrick’s hand did not reach the fingerprint');
+    stepFor(5);
+    want(stage() === 'open' && plate.label === DATA.labels.enter && !spot('forge').off, 'the entrance is not offered');
+    putW(site.marks.forge);
+    d.interact(plate);
+    want(!glue.holdsKeys(), 'the doorway can be taken remotely from the anvil');
+    putW(plate);
+    glue.interact(glue.nearest());
+    want(glue.holdsKeys() && !glue.nearest(), 'a second E could use the same print');
+    stepFor(0.75);
+    await settle();
+    stepFor(0.4); // the city holds the screen dark a little longer while the room changes
+    want(glue.room?.id === 'dragic' && player.mesh.group.parent === glue.room.scene, 'E did not reach the Dragic hideout');
+    want(stage() === 'locked' && !door.visible && !d.busy(), 'the smith left the door open');
+    if (glue.room) {
+      const exit = glue.room.targets.find(t => t.id === 'exit');
+      ctx.moveTo(exit);
+      glue.interact(glue.nearest());
+      stepFor(0.75);
+      await settle();
+      stepFor(0.4);
+      want(!glue.room && glue.nearest()?.spot === plate && player.mesh.group.parent === scene, 'leaving the hideout did not return to the seal');
+      glue.interact(glue.nearest());
+      want(!glue.holdsKeys(), 'the old print opened the door twice');
+    }
+  }
+  putW(site.marks.forge);
+  say('the fingerprint lock: both mind arts accepted, only after real contact, one entry each');
 }
 
 // ---------------------------------------------------------------- the panel: Buy

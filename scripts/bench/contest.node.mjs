@@ -104,7 +104,11 @@ const SFX = new Set([...readFileSync(path.join(ROOT, 'src/ui/audio.js'), 'utf8')
   }
   want(js(Object.keys(DATA.stalls).sort()) === js(PITCHES.map((s) => s.id).sort()), `data/contest.js's stalls ${Object.keys(DATA.stalls)} are not the plan's artificer pitches ${PITCHES.map((s) => s.id)}`);
   const pitched = Object.values(DATA.stalls).flatMap((r) => r.pitches);
-  want(pitched.length >= 8 && pitched.every((p) => p.pitch && p.flaw && p.bye), `${pitched.length} pitches (8 at least), or one lacks its flaw or bye`);
+  want(pitched.length === 15 && new Set(pitched.map(p => p.id)).size === 15, 'expected 15 distinct inventions for sale');
+  for (const p of pitched) {
+    want(p.pitch.includes(p.name) && p.flaw && p.bye && p.use && p.result && SFX.has(p.sound), `incomplete pitch or missing effect: ${p.id}`);
+    want(Number.isInteger(p.price) && p.price > 0, `${p.id} has no price`);
+  }
   want(Object.values(DATA.stalls).filter((r) => r.curio).length === 1 && DATA.stalls[DATA.curio.stall]?.curio, 'the curio stall is not one, and DATA.curio.stall');
   want(DATA.curio.price === 180, `the songbird costs ${DATA.curio.price}, not 180`);
   want(DATA.figures.max === 10, `the square's figure ceiling is ${DATA.figures.max}, not 10 (RULINGS R22, raised by R38)`);
@@ -569,11 +573,11 @@ async function press(id, choose = []) {
       const r = await press(s.id, [0, 0]);
       const p = row.pitches.find((x) => x.pitch === r.said[0]?.text);
       want(r.handled === true && p && r.said[1]?.text === p.flaw && r.said[2]?.text === p.bye && r.said.length === 3, `${s.id}: the pitch walked to its end said ${js(r.said.map((l) => l.text))}`);
-      want(r.said[0].who === row.name && r.said[0].replies.every((x) => !x.price), `${s.id}: the pitch is not his, or a reply is priced`);
+      want(r.said[0].who === row.name && r.said[0].replies[1].price === p.price && r.said[1].replies[1].price === p.price, `${s.id}: price before or after hearing the catch`);
       if (p) heard.add(p.pitch);
     }
     want(heard.size === row.pitches.length, `${s.id}: ${heard.size} of his ${row.pitches.length} pitches heard in ${row.pitches.length * 2} asks`);
-    const r = await press(s.id, [1]);
+    const r = await press(s.id, [3]);
     want(r.said.length === 2 && r.said[1].text === DATA.notNowBye, `${s.id}: “Not now.” said ${js(r.said.map((l) => l.text))}`);
     sameBut(b, snapshot(), [], `${s.id}: pitches`);
   }
@@ -645,7 +649,7 @@ async function press(id, choose = []) {
     want(r.said[1]?.text === C.spyglass, `the spyglass: ${js(r.said[1])}`);
     r = await press(id, [3, 0]);
     want(row.pitches.some((p) => p.pitch === r.said[1]?.text) && r.said.length === 4, `the curio stall's pitch: ${js(r.said.map((l) => l.text))}`);
-    r = await press(id, [3, 1]);
+    r = await press(id, [3, 2]);
     want(r.said.at(-1)?.text === DATA.notNowBye, `the curio stall's pitch put off: ${js(r.said.map((l) => l.text))}`);
     r = await press(id, [4]);
     want(r.said[1]?.text === C.bye && r.said[0].replies.some((x) => !x.price), `“Not now.” at the curio stall: ${js(r.said.map((l) => l.text))}`);
@@ -676,6 +680,81 @@ async function press(id, choose = []) {
     want(r.said[0].text === C.greetOwned && r.said[0].replies.every((x) => x.text !== C.buy && !x.price) && r.said[1]?.text === C.compass, `owning the bird, the stall offers ${js(r.said[0].replies)}`);
     sameBut(b, snapshot(), [], 'the songbird, owned');
     want(d.state().songbird === true, 'the district does not know the songbird is his');
+  }
+  // Tilda's rooster is still available after buying her songbird. Each other maker can switch
+  // items during a pitch as well as alternate what they show each time the player returns.
+  {
+    const day = CLOCK.dayKey(clockNow);
+    const bought = new Set();
+    for (const [id, { pitches, curio }] of Object.entries(DATA.stalls)) {
+      const greeting = curio ? [2] : [];
+      const opening = greeting.length;
+      save.coins = 0;
+      const short = snapshot();
+      for (let n = 0; n < pitches.length; n++) {
+        const r = await press(id, [...greeting, 0, 0]);
+        const pitch = r.said[opening];
+        want(pitch.replies[1].off && r.said[opening + 1].replies[1].off, `${id}: cannot afford ${pitch.text}`);
+      }
+      if (!curio) {
+        const r = await press(id, [2, 3]);
+        want(r.said[0].text !== r.said[1].text && r.said[1].replies[1].off, `${id}: a different invention on request`);
+      }
+      sameBut(short, snapshot(), [], `${id}: no money`);
+      save.coins = pitches.reduce((total, p) => total + p.price, 0);
+      for (let n = 0; n < pitches.length; n++) {
+        const before = snapshot();
+        const r = await press(id, [...greeting, ...(n ? [0, 1] : [1])]);
+        const pitch = r.said[opening];
+        const item = pitches.find(p => p.pitch === pitch.text);
+        want(!bought.has(item.id) && pitch.replies[1].text.includes(item.name) && !pitch.replies[1].off, `${id}: exact offer`);
+        bought.add(item.id);
+        want(r.said.at(-1).text === DATA.sale.sold && save.coins === before.coins - item.price, `${id}: sale of ${item.name}`);
+        sameBut(before, snapshot(), ['coins', 'martia.contest.' + item.id], `${id}: purchase`);
+        const stored = JSON.parse(globalThis.localStorage.getItem(SAVE_KEY));
+        want(stored.coins === save.coins && stored.martia.contest[item.id] === day && d.vet(stored.martia.contest), `${id}: persists with coin balance`);
+      }
+      want(save.coins === 0, `${id}: last coin spent`);
+      save.coins = 200;
+      const before = snapshot();
+      for (let n = 0; n < pitches.length; n++) {
+        const r = await press(id, [...greeting, 1]);
+        const pitch = r.said[opening];
+        const item = pitches.find(p => p.pitch === pitch.text);
+        want(!pitch.replies[1].price && r.said.at(-1).text === item.result && seen.sfx.at(-1).k === item.sound, `${id}: free repeat use of ${item.name}`);
+      }
+      sameBut(before, snapshot(), [], `${id}: no repeat sales`);
+    }
+    want(bought.size === 15 && d.state().inventions.length === 15 && d.state().songbird, 'all pitched inventions and the bird can be owned together');
+  }
+  // Read the saved items back at home. Every illustrated switch starts its own moving part
+  // and uses the matching sound and words. Only the purchased inventions get a switch.
+  {
+    const { showInventions } = await import('../../src/ui/inventions.js');
+    const items = Object.values(DATA.stalls).flatMap(r => r.pitches);
+    const place = {
+      querySelectorAll() {
+        return [...this.innerHTML.matchAll(/data-try="(\w+)"/g)].map(([, id]) => {
+          const status = {};
+          let moved = false;
+          const row = { querySelector: () => status, querySelectorAll: () => [{ beginElement() { moved = true; } }] };
+          return {
+            dataset: { try: id },
+            closest: () => row,
+            addEventListener(event, use) {
+              const item = items.find(p => p.id === id);
+              use();
+              want(event === 'click' && moved && status.textContent === item.result && seen.sfx.at(-1).k === item.sound, `chest action: ${id}`);
+            },
+          };
+        });
+      },
+    };
+    const stored = JSON.parse(globalThis.localStorage.getItem(SAVE_KEY));
+    showInventions(place, stored.martia.contest, sfx);
+    want(!place.innerHTML.includes('undefined') && items.every(item => place.innerHTML.includes(`data-try="${item.id}"`)), 'the chest contains all the saved inventions');
+    showInventions(place, { rover: '2026-06-03' }, sfx);
+    want(place.innerHTML.includes('Brass Rover') && place.innerHTML.match(/data-try=/g)?.length === 1, 'the chest contains only owned inventions');
   }
   // the judges: the first meeting, entering, who they are, nothing
   {
@@ -1200,7 +1279,7 @@ let maxDrawn = 0;
   const priced = pricedTalks;
   const loose = priced.filter((x) => !x.deliberate);
   want(priced.length > 0 && loose.length === 0, `of ${priced.length} talks with a priced reply ${loose.length} were not deliberate: ${js(loose.slice(0, 2).map((x) => x.text))}`);
-  say(`deliberate: all ${priced.length} talks with a priced reply (the songbird) passed deliberate`);
+  say(`deliberate: all ${priced.length} talks with a priced reply (inventors and songbird) passed deliberate`);
 }
 
 const ms = ((performance.now() - T0) / 1000).toFixed(1);

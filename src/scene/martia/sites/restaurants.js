@@ -132,6 +132,7 @@ const LAYOUT = {
     wallLanterns: [{ wall: 'right', w: 6.4 }],
   },
   r2: {
+    roof: 'flat',
     style: 'dining',
     styleOver: { plaster: 0xf0ece2, wainscot: 0x8a8a84, floorA: 0x9e988e, floorB: 0x8c867c, ceiling: 0xe6e2da, cloth: 0xe8e0d0 },
     emissive: [0.27, 0.22, 0.14],
@@ -218,6 +219,7 @@ const KEEP_OFF = 0.1;
 
 export function* raiseRestaurantsSteps(kit, plan) {
   const rooms = {};
+  const nameBoards = [];
   const layout = {};
   for (const h of ORDER) {
     const site = plan.SITES[h];
@@ -242,6 +244,7 @@ export function* raiseRestaurantsSteps(kit, plan) {
       id: `dining-${h}`,
       ...lot,
       style: styleSpec,
+      roof: L.roof,
       storeysAbove: L.storeys,
       doors: [{ side: F.wall.front, at: doorAt, width: 1.6 }],
       windows,
@@ -254,8 +257,15 @@ export function* raiseRestaurantsSteps(kit, plan) {
     room.sign({ side: F.wall.front, at: F.along(F.wall.front, doorU + (doorU > 0 ? -1.7 : 1.7), 0), pictogram: L.sign });
     yield `${h} sign`;
     // and its name board flat over the door, in the house's own colors, so each reads as its own house from the
-    // street (review finding 5-12, RULINGS R43): the same picture, no lettering
-    room.nameBoard({ side: F.wall.front, at: doorAt, pictogram: L.sign, field: L.house.field, frame: L.house.frame });
+    // street. Lettering fills the framed face beside the hanging trade mark.
+    const half = 1.18, inset = half - 0.07;
+    const { y0, y1 } = room.nameBoard({ side: F.wall.front, at: doorAt, width: half * 2, pictogram: L.sign, field: L.house.field, frame: L.house.frame });
+    const point = (x, y) => {
+      const { mx, mz } = F.m(doorU - x, -0.09);
+      return [mx, y, mz];
+    };
+    nameBoards.push({ text: site.name, color: L.house.field, caps: site.manner === 'brisk',
+      corners: [point(-inset, y0 + 0.07), point(inset, y0 + 0.07), point(inset, y1 - 0.07), point(-inset, y1 - 0.07)] });
     yield `${h} name board`;
 
     // ---- the solid things first (a chair's stand point is chosen clear of what stands already)
@@ -312,6 +322,7 @@ export function* raiseRestaurantsSteps(kit, plan) {
 
   const list = ORDER.map((h) => rooms[h]);
   const built = {
+    nameBoards,
     furnish() {
       for (const r of list) r.finish();
     },
@@ -347,11 +358,13 @@ function dress(h, room, F, { counter, hearth }) {
     // the joint on its spit in the fire; copper pans and ladles on a rail; ale casks; a carving board
     room.put(spit(), { mx: hearth.fire.mx, mz: hearth.fire.mz, facingMap: hearth.front.facingMap });
     room.put(panRail(2.8), { ...against('right', 9.4) });
+    room.put(dryingRack(), against('back', 0, 0.49));
     room.cask({ side: F.wall.right, at: F.along(F.wall.right, F.W / 2, 14.2), n: 2, lying: true });
     onCounter(platters());
   } else if (h === 'r2') {
     // plain: shelves of jars and crocks, a stack of bowls and a bread basket on the counter
     room.rack({ side: F.wall.left, at: F.along(F.wall.left, -F.W / 2, 9.4), with: 'jars', w: 1.4 });
+    room.put(breadShelf(), against('back', -2.1));
     onCounter(bowls(0xc9b89a, 'bread'));
   } else if (h === 'r3') {
     // pies on the counter; the goose juggling on her board; a shelf of jars
@@ -363,6 +376,33 @@ function dress(h, room, F, { counter, hearth }) {
     room.put(silks(), { ...against('back', -3.2), y: 0 });
     onCounter(bowls(0x8a3a2a, 'noodles'));
   }
+}
+
+// Culinary herbs hang upside down from the roasting fire's mantel.
+function dryingRack() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(1.5, 0.04, 0.08), WOOD, { y: 2.3, z: 0.06 }));
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * 0.29;
+    const c = [0x6e803d, 0x984829, 0x3e6338, 0x836629, 0x4b6731][i];
+    g.add(mesh(new THREE.CylinderGeometry(0.01, 0.02, 0.16, 4, 1, true), 0xbe975a, { x, y: 2.23, z: 0.11 }));
+    for (const d of [-1, 1]) g.add(mesh(new THREE.ConeGeometry(0.07, 0.29 + (i%2)*0.1, 5, 1, true), c,
+      { x: x+d*0.04, y: 2.05, z: 0.11, rz: d*0.28 }));
+  }
+  return g;
+}
+
+// Loaves cooling next to Quick Plate's soup stove.
+function breadShelf() {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.BoxGeometry(1.74, 0.08, 0.35), WOOD, { y: 1.6, z: 0.18 }));
+  for (const x of [-0.68, 0.68]) g.add(mesh(new THREE.BoxGeometry(0.06, 0.33, 0.06), IRON, { x, y: 1.45, z: 0.12, rx: 0.73 }));
+  for (const x of [-0.56, 0, 0.56]) {
+    const bread = mesh(new THREE.SphereGeometry(0.14, 6, 2, 0, PI*2, 0, PI/2), CRUST, { x, y: 1.64, z: 0.17 });
+    bread.scale.x = 1.7;
+    g.add(bread);
+  }
+  return g;
 }
 
 // a spit across the fire: two iron uprights, the rod, the joint on it (local x along the hearth)
@@ -412,7 +452,18 @@ function pies() {
   const g = new THREE.Group();
   [-1.1, -0.4, 0.35, 1.05].forEach((x, i) => {
     g.add(mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.07, 8), CRUST, { x, y: 0.035, z: (i % 2) * 0.06 - 0.03 }));
-    g.add(mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.025, 8), CRUST_TOP, { x, y: 0.08, z: (i % 2) * 0.06 - 0.03 }));
+    const z = (i % 2) * 0.06 - 0.03;
+    g.add(mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.025, 8), [0x9a3826, CRUST_TOP, 0x66344d, CRUST_TOP][i], { x, y: 0.08, z }));
+    // Lattice pastry over fruit, steam vents in the meat pies.
+    if (i % 2 === 0) {
+      for (const d of [-0.07, 0, 0.07]) {
+        const length = d ? 0.22 : 0.26;
+        g.add(mesh(new THREE.BoxGeometry(length, 0.008, 0.021), CRUST, { x, y: 0.096, z: z+d }));
+        g.add(mesh(new THREE.BoxGeometry(0.021, 0.008, length), CRUST, { x: x+d, y: 0.101, z }));
+      }
+    } else {
+      for (const d of [-0.05, 0, 0.05]) g.add(mesh(new THREE.BoxGeometry(0.012, 0.005, 0.09), WOOD, { x: x+d, y: 0.094, z, ry: 0.38 }));
+    }
   });
   return g;
 }
@@ -476,6 +527,9 @@ function silks() {
     g.add(mesh(new THREE.BoxGeometry(0.44, 0.52, 0.03), shirt, { x, y: 1.74, z: 0.06 }));
     g.add(mesh(new THREE.BoxGeometry(0.7, 0.12, 0.03), shirt, { x, y: 1.93, z: 0.06 }));
     g.add(mesh(new THREE.BoxGeometry(0.08, 0.62, 0.035), sash, { x, y: 1.74, z: 0.065, rz: 0.7 }));
+    // A colored rosette pinned to each winning rider's silk.
+    g.add(mesh(new THREE.CircleGeometry(0.075, 10), sash, { x: x+0.12, y: 1.88, z: 0.09 }));
+    g.add(mesh(new THREE.CircleGeometry(0.044, 8), BRASS, { x: x+0.12, y: 1.88, z: 0.097 }));
   });
   return g;
 }

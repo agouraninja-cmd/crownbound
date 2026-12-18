@@ -486,6 +486,66 @@ function lookOf(lot, kind, arcade, W) {
   return L;
 }
 
+// Trade-specific silhouettes on the sill. The depth stays shallow enough for
+// the arcade, and the display replaces the cost of the old three boxes.
+function windowDisplay(s, P, left, right, L, seed) {
+  const mid = (left + right) / 2, gap = Math.min(1.05, (right - left) / 3);
+  const rise = 0.85;
+  const rng = makeRng(mixSeed(seed, 32));
+  const block = (x, w, h, color, base = 0) =>
+    stud(s, P, x - w, x + w, rise + base, rise + base + h, 0.14, 0.33, color);
+  const profile = (x, a, b, h, color) => {
+    // A tapering copper vessel or bolt of cloth, with a lighter lip.
+    const t = rise + h;
+    s.quad(P(x-a, rise, 0.46), P(x+a, rise, 0.46), P(x+b, t, 0.46), P(x-b, t, 0.46), color);
+    s.quad(P(x-a, rise, 0.14), P(x-a, rise, 0.46), P(x-b, t, 0.46), P(x-b, t, 0.14), color, 0.76);
+    s.quad(P(x+a, rise, 0.46), P(x+a, rise, 0.14), P(x+b, t, 0.14), P(x+b, t, 0.46), color, 0.88);
+    hy(s, P, x-b, x+b, 0.14, 0.46, t, true, color, 1.24);
+  };
+  for (const i of [-1, 0, 1]) {
+    const x = mid + (i + (rng() - 0.5) * 0.1) * gap;
+    const h = 0.25 + rng() * 0.22;
+    const c = L.goods[i + 1];
+    if (L.sign === 'fish') {
+      // A fresh catch on ice, with a forked fin.
+      const nose = P(x - 0.4, 0.96, 0.38), tail = P(x + 0.2, 0.96, 0.38);
+      const back = P(x, 1.08, 0.27), belly = P(x, 0.85, 0.32);
+      const side = P(x, 0.96, 0.49);
+      s.tri(nose, side, back, 0x678f9b);
+      s.tri(side, tail, back, 0x47798b);
+      s.tri(nose, belly, side, 0xe8ebe0);
+      s.tri(side, belly, tail, 0xc7d2d3);
+      s.tri(tail, P(x+0.4, 0.87, 0.33), P(x+0.34, 0.97, 0.35), 0x507981);
+      s.tri(tail, P(x+0.34, 0.97, 0.35), P(x+0.4, 1.07, 0.33), 0x507981);
+      hy(s, P, x-0.42, x+0.42, 0.12, 0.51, 0.86, true, 0xdae7ef, 1);
+    } else if (L.sign === 'loaf') {
+      const rim = [[-0.35,0.4],[-0.25,0.49],[0.25,0.49],[0.35,0.4],[0.35,0.22],[0.25,0.12],[-0.25,0.12],[-0.35,0.22]];
+      const crown = P(x, rise + h * 0.75, 0.3);
+      const at = j => P(x + rim[j][0], rise, rim[j][1]);
+      for (let j = 0; j < 8; j++) s.tri(at(j), at((j+1)%8), crown, [0xbf7e3a,0xd89440,0xa36529][i+1], 0.85 + 0.18 * (j%2));
+    } else if (L.sign === 'book') {
+      const cx = mid + i * 0.55;
+      block(cx, 0.255, h * 1.35, c);
+      fw(s, P, cx-0.25, cx+0.25, rise+0.12, rise+0.15, 0.48, PALETTE.brass, 1);
+    } else if (L.sign === 'boot') {
+      if (i === 0) continue;
+      const cx = mid + i * gap * 0.49;
+      const hue = i === 1 ? 0x713d29 : 0x472f26;
+      block(cx - 0.1, 0.13, h + 0.14, hue);
+      profile(cx + 0.15, 0.12, 0.1, 0.14, hue);
+    } else if (L.sign === 'key') {
+      block(x, 0.26, h, 0x6b4130);
+      fw(s, P, x-0.05, x+0.05, rise+h*0.54, rise+h*0.9, 0.48, PALETTE.brass, 1);
+    } else if (L.sign === 'needle') {
+      profile(x, 0.24, 0.19, h * 1.6, c);
+    } else if (L.sign === 'tankard') {
+      profile(x, 0.15, 0.12, h, i === 0 ? PALETTE.steel : PALETTE.copper);
+    } else {
+      profile(x, 0.17, 0.28, h * 0.8, i === 0 ? PALETTE.verdigris : PALETTE.pot);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- a house
 // writeLot(out, lot, { arcade }): one house of 2 or 3 storeys on its lot, every kind (house, shop, workshop).
 // Local frame (rectFrame): u along the front from its left end (0 … W), w out of the front (0 on the front line,
@@ -505,6 +565,14 @@ export function writeLot(out, lot, { arcade = false } = {}) {
   const lit = (shop = false) => (shop ? 0.85 + 0.15 * litRng() : home < 0.15 || litRng() < 0.35 ? 0 : 0.45 + 0.55 * litRng());
   const windows = [];
   const furniture = [];
+  // Geometry for the one shared lettering atlas, front-facing in this lot's frame.
+  let fascia;
+  function lettering(mid, y, width, height, w, color) {
+    const x0 = mid - width / 2, x1 = mid + width / 2;
+    const y0 = y - height / 2, y1 = y + height / 2;
+    fascia = { trade: L.sign, color, caps: !!(lot.seed & 16),
+      corners: [P(x0, y0, w), P(x1, y0, w), P(x1, y1, w), P(x0, y1, w)] };
+  }
   const stone = L.wall;
   const K = L.wallK;
   const J = L.jetty ? JETTY : 0;
@@ -630,6 +698,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
   }
 
   // ---- chimneys (HEAD): a stack astride the ridge near a side, a pot on the first
+  let flue;
   const stacks = [];
   if (kindRoof === 'gable') stacks.push([W / 2, wb + 1.1]);
   else if (kindRoof === 'hip') stacks.push([W / 2 + (L.doorLeft ? 0.6 : -0.6) * Math.min(1, (W - 2 * hr) / 2), ridgeW]);
@@ -650,6 +719,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
       const py1 = Math.min(y1 + 0.4, roofTop - 0.02);
       prism(T, P, cu - 0.1, cu + 0.1, cw - 0.1, cw + 0.1, y1, py1, PALETTE.pot, PALETTE.chimneyTop);
       mark(py1);
+      flue = P(cu, py1, cw);
     }
   });
   // the workshop's thin tall flue, to the very top it may reach, with an iron band
@@ -658,6 +728,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     const fw0 = wb + 0.9;
     const y0 = roofY(fu, fw0) - 0.2;
     const y1 = roofTop - 0.05;
+    flue = P(fu, y1, fw0);
     chimney(H, P, fu - 0.21, fu + 0.21, fw0 - 0.21, fw0 + 0.21, y0, y1, PALETTE.flue);
     prism(T, P, fu - 0.26, fu + 0.26, fw0 - 0.26, fw0 + 0.26, y1 - 0.55, y1 - 0.35, PALETTE.iron, PALETTE.iron);
     mark(y1);
@@ -768,7 +839,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
     }
   }
 
-  return { windows, furniture, eave: E, top, roof: kindRoof };
+  return { windows, furniture, eave: E, top, roof: kindRoof, fascia, flue };
 
   // ================================================================ the parts (they close over the lot)
   function paneTris() {
@@ -856,7 +927,7 @@ export function writeLot(out, lot, { arcade = false } = {}) {
       }
       fw(T, P, sx0, sx1, 2.12, 2.18, 0.05, L.shopfront, 1);
       fw(T, P, sx0, sx1, 0, 0.85, 0.05, L.shopfront, 0.85); // the stall riser
-      // the stall board and three heaps of wares on it: furniture (over the street ≤ 0.6)
+      // the stall board and the shop's own display (over the street ≤ 0.6)
       const f0 = T.vertexCount();
       const a0 = sx0 - 0.05;
       const a1 = sx1 + 0.05;
@@ -865,30 +936,27 @@ export function writeLot(out, lot, { arcade = false } = {}) {
       hy(T, P, a0, a1, 0.05, 0.6, 0.73, false, PALETTE.timberDark, 0.8);
       su(T, P, a0, 0.05, 0.6, 0.73, 0.85, -1, PALETTE.timber, 0.85);
       su(T, P, a1, 0.05, 0.6, 0.73, 0.85, 1, PALETTE.timber, 0.85);
-      const span = sx1 - sx0;
-      for (let i = 0; i < 3; i++) {
-        const a = sx0 + (span * (i + 0.5)) / 3;
-        const hwd = Math.min(0.32, span / 7);
-        stud(T, P, a - hwd, a + hwd, 0.85, 0.97 + 0.06 * i, 0.12, 0.38, L.goods[i]);
-      }
+      windowDisplay(T, P, sx0, sx1, L, lot.seed);
       furniture.push(['tail', f0, T.vertexCount()]);
     }
     // the fascia and the pilasters, in the shop's paint
     band(T, P, 0.15, W - 0.15, 2.62, 3.1, 0, 0.1, L.shopfront, true, true, 3);
     fw(T, P, 0.15, 0.42, 0, 2.62, 0.08, L.shopfront, 0.92);
     fw(T, P, W - 0.42, W - 0.15, 0, 2.62, 0.08, L.shopfront, 0.92);
+    lettering(W / 2, 2.86, Math.min(4, W - 2.4), 0.44, 0.115, L.shopfront);
     if (arcade) {
-      // behind the arcade: the pictogram painted on the fascia itself
-      drawPicto(T, L.sign, (px, py, lift) => P(W / 2 + px, 2.86 + py, 0.1 + lift), 0.42);
+      // Keep the pictogram beside the lettering, visible from under the arcade.
+      drawPicto(T, L.sign, (px, py, lift) => P((L.doorLeft ? du : W - 0.95) + px, 2.86 + py, 0.1 + lift), 0.42);
     }
     if (L.awning) awning(0.3, W - 0.3);
-    if (L.hanging) hangingBoard(clampU(L.doorLeft ? du + 1.0 : du - 1.0), L.awning ? 3.86 : 3.0);
+    if (L.hanging) hangingBoard(L.awning ? (L.doorLeft ? du + 1.0 : du - 1.0) : du, L.awning ? 3.86 : 3.0);
   }
 
   // a workshop: a wide cart door with iron straps, copper pipes up the front, a board with a gear
   function workshopFront() {
     const du = L.doorLeft ? 1.6 : W - 1.6;
     gaps.push([du - 1.45, du + 1.45]);
+    lettering(du, 2.53, 2.24, 0.4, 0.064, L.shopfront);
     fw(T, P, du - 1.2, du + 1.2, 0.1, 2.85, 0.035, PALETTE.timberDark, 1);
     fw(T, P, du - 0.03, du + 0.03, 0.1, 2.85, 0.045, PALETTE.iron, 1);
     fw(T, P, du - 1.2, du + 1.2, 0.6, 0.72, 0.05, PALETTE.iron, 1);

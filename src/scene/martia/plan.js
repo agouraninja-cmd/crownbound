@@ -735,7 +735,7 @@ function makeStalls(SITES) {
   const pitches = [];
   for (const x of [-4.45, 4.45]) {
     for (let z = strip.z0 + 2; z <= strip.z1 - 6; z += 6) {
-      if (x > 0 && z === strip.z0 + 2) continue; // the Strip's north sign stands here
+      if (x > 0 && z === strip.z0 + 2) continue; // leave the northern approach clear
       if (!blockedZ(x, z)) pitches.push({ x, z });
     }
   }
@@ -772,10 +772,8 @@ export function stallRect(s) {
 
 function makeSigns() {
   return [
-    { id: 'sign-south-gate', mx: -7, mz: -42.55, face: 's', text: 'South Gate. The Strip lies straight ahead.' },
+    { id: 'sign-south-gate', mx: -7, mz: -42.55, face: 's', text: 'South Gate. Follow the market to Clock Square.' },
     { id: 'sign-north-gate', mx: -6.8, mz: -305.8, face: 's', text: 'North Gate. The road north to Highstrand.' },
-    { id: 'sign-strip-south', mx: -4.6, mz: -50, face: 's', text: 'The Strip' },
-    { id: 'sign-strip-north', mx: 4.6, mz: -150, face: 'n', text: 'The Strip' },
     { id: 'sign-artificers', mx: -49.8, mz: -179, face: 'e', text: 'The Artificers’ Square', pictogram: 'cog' }, // (stands where city.js SIGN_AT moves it: on Gear Street's south wall, off the walk's middle line)
     { id: 'sign-racecourse', mx: 53.9, mz: -118.7, face: 'w', text: 'The Racecourse' },
     { id: 'sign-bar', mx: 55.5, mz: -205.2, face: 's', text: 'The Dented Helm', pictogram: 'tankard' },

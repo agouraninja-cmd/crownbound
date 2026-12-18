@@ -688,6 +688,7 @@ export function initAscent(game) {
     if (!inVillage() || talking()) return;
     const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
     if (digit) {
+      if (game.castAtSeal?.(arts.bar()[Number(digit[1]) - 1]?.art)) return;
       arts.use(Number(digit[1])); // (with no mentor he has no keys: nothing happens, nothing is said)
     } else if (e.code === 'KeyX') {
       cycleFocus();

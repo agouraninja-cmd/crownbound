@@ -84,7 +84,6 @@ const C = {
   glow: PALETTE.glow,
   coals: 0xd8642a,
   leather: 0x7a4a2a,
-  glass: 0x9fc4d0,
 };
 // the stalls' canopies: artificers' colors (each [main, stripe])
 const CANOPIES = [
@@ -190,6 +189,156 @@ function gearFlat(s, P, u, y, v, r, n, hex, k = 1) {
     s.quad(at(root, am - half * 1.3), at(r, am - half), at(r, am + half), at(root, am + half * 1.3), hex, k);
   }
 }
+// Each counter displays the two things its maker actually sells. Build the samples into the
+// square's static triangle batch. Keep the center clear for the inventor's hands.
+function displayInvention(s, P, across, id) {
+  const Q = (u, y, v) => P(0.86 + u, 0.91 + y, across + v);
+  const block = (x, y, z, w, h, d, color) => box(s, Q, z - d / 2, z + d / 2, y, y + h, x - w / 2, x + w / 2, color);
+  const round = (x, y, z, r, h, color) => cyl(s, Q, z, x, r, y, y + h, 12, color);
+  const rod = (x, y, a, b, r, color, z = 0) => pipe(s, Q(z, y, x), Q(z, b, a), r, color);
+  const sides = [-1, 1];
+  block(0, -0.03, 0, 0.70, 0.03, 0.5, C.timberDark);
+  block(0, -0.023, 0.25, 0.27, 0.018, 0.008, C.brass);
+  switch (id) {
+    case 'stirringPot':
+      round(0, 0, 0, 0.175, 0.23, C.copper);
+      round(0, 0.22, 0, 0.19, 0.028, C.brass);
+      round(0, 0.247, 0, 0.16, 0.004, C.coals);
+      for (const k of sides) block(0.214 * k, 0.17, 0, 0.095, 0.035, 0.05, C.iron);
+      rod(0, 0.25, 0.12, 0.48, 0.019, C.timber);
+      gear(s, Q, 0.18, 0.12, 0, 0.075, 9, C.brass);
+      break;
+    case 'bellows':
+      for (let i = 0; i < 4; i++) block(0.02, i * 0.036, 0, 0.32 + i * 0.02, 0.035, 0.24, i % 2 ? C.leather : C.red);
+      rod(-0.16, 0.04, 0.31, 0.01, 0.023, C.timber);
+      rod(-0.16, 0.11, 0.31, 0.22, 0.023, C.timber);
+      logV(s, Q, 0, 0.075, -0.32, -0.14, 0.032, 8, C.brass);
+      break;
+    case 'rooster':
+      for (const k of sides) round(0.05 * k, 0, 0, 0.018, 0.15, C.iron);
+      logV(s, Q, 0, 0.21, -0.11, 0.13, 0.11, 12, C.copper);
+      round(-0.115, 0.21, 0, 0.075, 0.19, C.brass);
+      block(-0.115, 0.4, 0, 0.09, 0.052, 0.02, C.red);
+      block(-0.21, 0.31, 0, 0.08, 0.04, 0.04, C.gold);
+      block(-0.135, 0.35, 0.077, 0.026, 0.026, 0.012, C.iron);
+      rod(0.08, 0.21, 0.26, 0.38, 0.035, C.verdigris);
+      rod(0.11, 0.21, 0.29, 0.29, 0.03, C.cloth);
+      gear(s, Q, 0.12, 0.22, 0.02, 0.08, 9, C.brass);
+      break;
+    case 'boots':
+      for (const k of sides) {
+        const x = k * 0.14;
+        block(x, 0, 0.04, 0.175, 0.04, 0.355, C.iron);
+        block(x, 0.04, 0.04, 0.17, 0.08, 0.35, C.leather);
+        round(x, 0.08, -0.04, 0.094, 0.24, C.leather);
+        round(x, 0.31, -0.04, 0.104, 0.025, C.brass);
+        round(x, 0.334, -0.04, 0.076, 0.003, C.timberDark);
+        gear(s, Q, 0.066, 0.2, x, 0.047, 8, C.brass);
+      }
+      break;
+    case 'chair':
+      for (const k of sides) {
+        block(0.16 * k, 0, -0.127, 0.036, 0.56, 0.036, C.timber);
+        block(0.16 * k, 0, 0.13, 0.036, 0.17, 0.036, C.timber);
+      }
+      block(0, 0.44, -0.13, 0.31, 0.095, 0.04, C.leather);
+      block(0, 0.15, 0, 0.4, 0.036, 0.33, C.timber);
+      for (let i = 0; i < 4; i++) rod(-0.077, 0.18 + i * 0.03, 0.077, 0.21 + i * 0.03, 0.013, C.brass);
+      block(0, 0.3, 0, 0.37, 0.055, 0.31, C.red);
+      break;
+    case 'toast':
+      block(0, 0, 0, 0.52, 0.12, 0.29, C.copper);
+      for (const k of sides) {
+        block(k * 0.119, 0.12, 0, 0.205, 0.16, 0.07, C.canvas);
+        block(k * 0.119, 0.28, 0, 0.22, 0.023, 0.077, C.leather);
+        block(k * 0.119, 0.19, 0.04, 0.065, 0.053, 0.015, C.gold);
+      }
+      for (let i = -3; i <= 3; i++) block(0.068 * i, 0.025, 0.147, 0.022, 0.08, 0.012, C.brass);
+      break;
+    case 'cradle':
+      for (const z of [-0.13, 0.13]) for (const k of sides) {
+        rod(0, 0.013, k * 0.3, 0.103, 0.016, C.brass, z);
+        rod(k * 0.15, 0.056, k * 0.15, 0.175, 0.015, C.timber, z);
+      }
+      block(0, 0.14, 0, 0.5, 0.145, 0.29, C.leather);
+      block(0, 0.28, 0, 0.51, 0.019, 0.30, C.brass);
+      block(0, 0.296, 0, 0.44, 0.035, 0.25, C.cloth);
+      block(-0.15, 0.33, 0, 0.137, 0.034, 0.20, C.canvas);
+      break;
+    case 'windmill':
+      round(0, 0, 0, 0.205, 0.025, C.verdigris);
+      round(0, 0.025, 0, 0.138, 0.137, C.cloth);
+      round(0, 0.065, 0, 0.14, 0.022, C.brass);
+      round(0, 0.155, 0, 0.013, 0.2, C.iron);
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2 + 0.45;
+        s.tri(Q(0.02, 0.35, 0), Q(0.02, 0.35 + 0.175 * Math.cos(a), 0.175 * Math.sin(a)), Q(0.02, 0.35 + 0.163 * Math.cos(a + 0.47), 0.163 * Math.sin(a + 0.47)), C.canvas);
+      }
+      gear(s, Q, 0.03, 0.35, 0, 0.04, 7, C.brass);
+      break;
+    case 'snore':
+      logV(s, Q, 0, 0.13, -0.25, 0.12, 0.13, 12, C.red);
+      for (let i = 0; i < 5; i++) logV(s, Q, 0, 0.13, -0.25 + i * 0.087, -0.232 + i * 0.087, 0.136, 12, C.brass);
+      logV(s, Q, 0, 0.13, 0.12, 0.24, 0.042, 8, C.copper);
+      logV(s, Q, 0, 0.13, 0.24, 0.29, 0.106, 10, C.brass);
+      break;
+    case 'rover':
+      for (const k of sides) for (const z of [-0.058, 0.058]) round(k * 0.135, 0, z, 0.023, 0.178, C.copper);
+      logV(s, Q, 0, 0.206, -0.17, 0.176, 0.094, 12, C.brass);
+      block(-0.158, 0.254, 0, 0.152, 0.149, 0.15, C.copper);
+      for (const k of sides) block(-0.115, 0.375, k * 0.066, 0.057, 0.085, 0.027, C.timberDark);
+      block(-0.19, 0.334, 0.077, 0.026, 0.026, 0.01, C.iron);
+      block(-0.257, 0.267, 0, 0.083, 0.06, 0.093, C.brass);
+      rod(0.15, 0.23, 0.266, 0.39, 0.017, C.copper);
+      gear(s, Q, 0.10, 0.206, 0, 0.074, 8, C.iron);
+      break;
+    case 'scarer':
+      round(0, 0, 0, 0.12, 0.033, C.iron);
+      round(0, 0.033, 0, 0.034, 0.36, C.timber);
+      round(0, 0.35, 0, 0.074, 0.125, C.copper);
+      round(0, 0.475, 0, 0.108, 0.025, C.iron);
+      for (const k of sides) {
+        block(k * 0.03, 0.415, 0.07, 0.021, 0.021, 0.012, C.iron);
+        rod(0, 0.28, k * 0.26, 0.224, 0.025, C.brass);
+        block(k * 0.24, 0.2, 0, 0.067, 0.104, 0.016, C.copper);
+      }
+      gear(s, Q, 0.046, 0.28, 0, 0.063, 9, C.brass);
+      break;
+    case 'quill':
+      block(0.083, 0, 0.04, 0.33, 0.024, 0.34, C.parchment);
+      for (let i = 0; i < 6; i++) block(0.08, 0.024, -0.058 + i * 0.039, 0.23, 0.002, 0.007, C.iron);
+      round(-0.196, 0, 0, 0.089, 0.102, C.iron);
+      round(-0.196, 0.101, 0, 0.063, 0.03, C.brass);
+      rod(-0.196, 0.13, 0.064, 0.49, 0.01, C.copper);
+      s.tri(Q(0, 0.193, -0.15), Q(0, 0.488, 0.064), Q(0, 0.41, -0.09), C.verdigris);
+      s.tri(Q(0, 0.256, -0.09), Q(0, 0.488, 0.064), Q(0, 0.35, 0.049), C.cloth);
+      break;
+    case 'knocker': {
+      block(0, 0, 0, 0.382, 0.43, 0.071, C.leather);
+      gear(s, Q, 0.04, 0.312, 0, 0.092, 9, C.brass);
+      rod(0, 0.287, 0, 0.339, 0.025, C.copper, 0.065);
+      for (let i = 0; i < 14; i++) {
+        const point = a => Q(0.091, 0.2 + 0.117 * Math.cos(a), 0.117 * Math.sin(a));
+        pipe(s, point(i * Math.PI / 7), point((i + 1) * Math.PI / 7), 0.016, C.brass);
+      }
+      break;
+    }
+    case 'picker':
+      round(0, 0, 0, 0.145, 0.235, C.verdigris);
+      round(0, 0.225, 0, 0.154, 0.032, C.brass);
+      round(0, 0.257, 0, 0.127, 0.003, C.cloth);
+      for (const k of sides) rod(0.071 * k, 0.23, 0.124 * k, 0.451, 0.014, C.steel);
+      rod(-0.124, 0.451, 0.124, 0.451, 0.014, C.copper);
+      break;
+    case 'brush':
+      block(0, 0, 0, 0.234, 0.236, 0.11, C.iron);
+      block(0, 0.236, 0, 0.062, 0.21, 0.07, C.copper);
+      for (let i = -3; i <= 3; i++) block(i * 0.032, 0.021, 0.055, 0.019, 0.198, 0.047, C.canvas);
+      gear(s, Q, 0.04, 0.338, 0, 0.076, 9, C.brass);
+      break;
+  }
+}
+
 // a bunting line between two points of the map, sagging; pennants hang from it (two-tone: a BAR across each, R34),
 // and every third a small brass gear hangs in a pennant's place. Never a cross.
 function bunting(s, a, b, sag, colors, seed = 0) {
@@ -572,11 +721,9 @@ export function buildSquare(kit, plan) {
         s.quad(P(-A - 0.05, 2.75, v0), P(-A - 0.05, 2.75, v1), P(A + 0.35, 2.3, v1), P(A + 0.35, 2.3, v0), j % 2 ? stripe : main);
       }
       gear(s, P, A + 0.36, 2.55, 0, 0.24, 9, C.brass);
-      // what sits on the counter and the shelf: gears, springs, a little boiler, a clockwork thing under a cover
-      gearFlat(s, P, 0.85, 0.885, -0.9, 0.2, 10, C.brass);
-      gearFlat(s, P, 0.8, 0.885, -0.45, 0.13, 8, C.copper);
-      cyl(s, P, 0.85, 0.85, 0.13, 0.88, 1.12, 8, C.copper);
-      cyl(s, P, 0.85, 0.85, 0.05, 1.12, 1.3, 6, C.iron);
+      const stock = DATA.stalls[st.id].pitches;
+      stock.forEach((p, i) => displayInvention(s, P, i ? 0.76 : -0.76, p.id));
+      if (!st.curio) gearFlat(s, P, 0.87, 0.886, 0, 0.142, 8, C.brass);
       for (const y of [0.74, 1.24]) {
         for (const v of [-0.9, -0.3, 0.3, 0.9]) {
           if ((st.i + Math.round(v * 10) + Math.round(y * 10)) % 3 === 0) gearFlat(s, P, -A + 0.22, y + 0.05, v, 0.14, 8, C.brass);
@@ -596,9 +743,6 @@ export function buildSquare(kit, plan) {
         s.quad(P(0.79, 0.912, -0.2), P(0.85, 0.912, -0.21), P(0.91, 0.912, -0.2), P(0.85, 0.912, -0.19), C.red);
         logV(s, (u, y, v) => P(u, y, v), 0.85, 0.93, 0.55, 1.05, 0.045, 8, C.brass); // the spyglass
         logV(s, (u, y, v) => P(u, y, v), 0.85, 0.93, 1.05, 1.18, 0.06, 8, C.copper);
-      } else {
-        // a small working model in a glass cover
-        box(s, P, 0.7, 1.0, 0.88, 1.18, 0.35, 0.75, C.glass, 1.05);
       }
     }
     parts.push(s);

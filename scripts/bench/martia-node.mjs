@@ -398,14 +398,26 @@ say(`on horseback (R10's rule: ${horse.length} of ${all.length} colliders, heigh
   let lotHead = 0;
   let lotMost = 0;
   let lotPanes = 0;
+  const displays = [];
   for (const lot of LOTS) {
     const out = { head: createSoup(), tail: createSoup(), panes: createSoup() };
-    writeLot(out, lot, { arcade: !!TERRACES.find((t) => t.id === lot.terrace)?.arcade });
+    const { fascia } = writeLot(out, lot, { arcade: !!TERRACES.find((t) => t.id === lot.terrace)?.arcade });
+    if (lot.kind === 'shop' || lot.kind === 'workshop') {
+      want(fascia?.trade === lot.sign, lot.id + ' trade mark changed');
+      if (fascia) displays.push(fascia);
+    }
     lotTris += out.head.count() + out.tail.count();
     lotMost = Math.max(lotMost, out.head.count() + out.tail.count());
     lotPanes = Math.max(lotPanes, out.panes.count());
     lotHead += out.head.count();
   }
+  const { nameShops } = await import('../../src/scene/martia/shopSigns.js');
+  nameShops(displays);
+  const { DATA: smith } = await import('../../src/martia/data/smith.js');
+  const names = [...displays.map(s => s.text), ...['r1', 'r2', 'r3', 'r4'].map(id => SITES[id].name), smith.labels.name];
+  want(names.every(n => !checkLine(n).length) && new Set(names).size === names.length, 'shop names must be distinct and pass the words check');
+  const letters = city.root.getObjectByName('martia-trade-names');
+  want(letters?.geometry.index.count === names.length * 6, 'every shop and restaurant should have one lettered board');
   const most = housing.reduce((a, b) => (b.tris > a.tris ? b : a), housing[0]);
   const tr = st.triangles;
   say(`triangles: ${housing.length} housing blocks (the widest ${widest.toFixed(1)} across), ${Math.round(housing.reduce((a, b) => a + b.tris, 0) / housing.length)} a block on average, the most ${most.tris} (${most.id}, the wall's pieces and lamps nearest it included); a house ${(lotTris / LOTS.length).toFixed(0)} (its head ${(lotHead / LOTS.length).toFixed(0)}; the most ${lotMost}; panes ${lotPanes} at most) over ${LOTS.length}`);

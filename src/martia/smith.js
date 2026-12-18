@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import { person } from '../scene/martia/townfolk.js';
+import { person, walker } from '../scene/martia/townfolk.js';
+import { smithSeal } from '../scene/martia/smithSeal.js';
+import { MAN } from '../folk/man.js';
+import { artById } from '../state/paths.js';
 import { makeRng, mesh, bakeDeep } from '../scene/meshUtils.js';
 import { PALETTE } from '../scene/martia/faces.js';
 import { bardingModel } from '../scene/horse.js';
@@ -26,7 +29,7 @@ import { lineFor } from './data/hours.js';
 //                     while no row of its slot exists: gear.js oldBlade)
 //
 // It reads its site ONLY through ctx.city.sites.smithy (WORLD): its marks (forge), places (smith, apprentice, mind,
-// anvil, post, form, stone), spots (forge, grindstone) and rect. Without that site (a bench's fixture city) it is a
+// anvil, post, form, stone, seal, touch, sealWalk), spots (forge, grindstone, smith-seal) and rect. Without that site (a bench's fixture city) it is a
 // district that does nothing and answers no spot.
 //
 // WHAT HE DOES HERE
@@ -210,6 +213,7 @@ export function createSmith(ctx) {
     group.add(sparks);
     ctx.city.live.add(group);
     things = { group, stone, wheel, pivot, sparks, barding: null, bardingMat: null, day: null, geos, materials, shown: true };
+    if (places.seal) things.seal = smithSeal(group, places.seal, geos, materials);
   }
   // the barding on the horse-form: one of DATA.form.shows by the day (its geometry alone is freed: the material is
   // the baked props' shared one)
@@ -332,7 +336,7 @@ export function createSmith(ctx) {
   function make() {
     if (!ctx.city?.live) return;
     if (!figs.smith && places.smith) {
-      figs.smith = person('smith', { parent: ctx.city.live, at: places.smith, chore: 'hammer', seed: seedOf('smith:garrick') });
+      figs.smith = walker('smith', { parent: ctx.city.live, at: places.smith, chore: 'hammer', seed: seedOf('smith:garrick') });
       made++;
     }
     if (!figs.apprentice && places.apprentice) {
@@ -361,6 +365,106 @@ export function createSmith(ctx) {
     if (a && a.shown !== near) a.show(near);
   }
   const shownCount = () => (figs.smith?.shown ? 1 : 0) + (figs.apprentice?.shown ? 1 : 0);
+
+  // A Dragic can plant one suggestion without breaking the peace of the shop.
+  // The spell moves the smith. Only contact between his hand and the lock
+  // will release the two shields. This permission lasts for a single visit.
+  const seal = spots.get('smith-seal');
+  const hand = new THREE.Vector3();
+  const lock = places.touch && new THREE.Vector3(places.touch.x, places.touch.y, places.touch.z);
+  let enterDragic = null, command = null, opened = false, pendingClose = null;
+  const atSpot = (p, spot) => p && spot && Math.hypot(p.x - spot.x, p.z - spot.z) < spot.radius;
+  function mindArt(id) {
+    const learned = ctx.state.getState()?.training?.learned;
+    if (id) return (id === 'mindspeech' || id === 'dominate') && learned?.[id] ? artById(id) : null;
+    return learned?.mindspeech ? artById('mindspeech') : learned?.dominate ? artById('dominate') : null;
+  }
+  function closeSeal() {
+    if (!command && !opened) return;
+    if (command) {
+      figs.smith.chore('hammer');
+      figs.smith.place(places.smith); // cancels the walk, even if cut short at the lock
+    }
+    command = null;
+    opened = false;
+    pendingClose?.();
+    pendingClose = null;
+    seal.off = false;
+    spots.get('forge').off = false;
+    seal.label = DATA.labels.seal;
+    things.seal(0);
+  }
+  function influence(art) {
+    const p = him(), s = figs.smith;
+    if (!art || art !== mindArt(art.id) || !enterDragic || !things?.seal || !s?.shown || night ||
+        command || opened || talking || !atSpot(p, spots.get('forge')) || ctx.player.airborne || ctx.player.jumpIn ||
+        ctx.player.riding || ctx.player.haul || ctx.player.shaped || ctx.player.mode !== 'normal') return false;
+    ctx.player.faceToward?.(s.x, s.z);
+    if (ctx.player.startArt?.(art.cast) === false) return false;
+    ctx.sfx?.art?.('cast', 0.8);
+    ctx.toast?.(W.coax);
+    ctx.orbitCam?.glideTo?.(Math.atan2(p.x - seal.x, p.z - seal.z) - 0.32, 0.12, 0.75);
+    s.chore(null);
+    spots.get('forge').off = true;
+    command = { age: 0, walking: false, reached: null, touched: null, returning: false };
+    return true;
+  }
+  function stepSeal(dt, p) {
+    const c = command, s = figs.smith;
+    if (!c && !opened) return;
+    if (!p || night || !s?.shown || groundGap(p.x, p.z) > 0) return closeSeal();
+    if (!c) return things.seal(1, ran);
+    c.age += dt;
+    if (!c.walking && c.age >= 0.48) {
+      c.walking = true;
+      s.goTo(places.sealWalk, { pace: 1.62 });
+    }
+    if (c.walking && s.arrived && c.reached === null) {
+      c.reached = c.age;
+      s.point();
+    }
+    if (c.reached !== null && c.touched === null) {
+      // Right hand in the animated skeleton, including the smith's scale.
+      s.rig.arms[0].fore.localToWorld(hand.set(0, -MAN.forearm, 0));
+      if (hand.distanceTo(lock) < 0.07) {
+        c.touched = c.age;
+        seal.label = DATA.labels.opening;
+        ctx.sfx?.clash?.(0.5);
+        ctx.sfx?.grind?.(0.58, 1.24);
+      } else if (c.age - c.reached > 2.2) return closeSeal();
+    }
+    const slide = c.touched === null ? 0 : THREE.MathUtils.smoothstep(c.age - c.touched, 0, 1.24);
+    things.seal(slide, ran, slide < 1 ? c.age : 0, p, s);
+    if (slide === 1 && !opened) {
+      opened = true;
+      seal.label = DATA.labels.enter;
+      ctx.sfx?.shut?.(0.6);
+      ctx.toast?.(W.unlock, 'gold');
+    }
+    if (opened && !c.returning && c.age - c.reached > 2.1) {
+      c.returning = true;
+      s.goTo([...places.sealWalk.slice(0, -1).reverse(), places.smith]);
+    }
+    if (c.returning && s.arrived) {
+      s.face(places.anvil.x, places.anvil.z);
+      s.chore('hammer');
+      spots.get('forge').off = false;
+      command = null;
+    }
+  }
+  function touchSeal() {
+    if (!atSpot(him(), seal)) return;
+    const art = mindArt();
+    if (night) ctx.toast?.(W.asleep);
+    else if (!art) ctx.toast?.(W.refused);
+    else if (opened) {
+      if (ctx.player.mode === 'normal' && enterDragic?.({ x: seal.x, z: seal.z, facing: places.seal.facing })) {
+        // Take the key at once. Let the player see the way in through the fade.
+        seal.off = true;
+        pendingClose = ctx.later(0.68, closeSeal);
+      }
+    } else ctx.toast?.(command ? W.wait : fill(W.hint, { spell: art.name }));
+  }
 
   // ---------------------------------------------------------------- the call-out (one a visit, by day)
   let hailed = false;
@@ -497,6 +601,7 @@ export function createSmith(ctx) {
     applyShown();
     const at = p ? { x: p.x, y: p.y, z: p.z } : null;
     for (const f of [figs.smith, figs.apprentice]) if (f?.shown) f.update(dt, at);
+    stepSeal(dt, p);
     const s = figs.smith;
     if (s?.shown && s.hit === 'clang') {
       rings++;
@@ -540,6 +645,7 @@ export function createSmith(ctx) {
     const name = pip ? DATA.names.apprentice : DATA.names.smith;
     const who = pip ? 'martia:smith-apprentice' : 'martia:smith-smith';
     let open = false;
+    let spell = null;
     await talkWith(fig, name, async (t) => {
       const first = !ctx.state.hasMet?.(who);
       if (first) {
@@ -553,18 +659,28 @@ export function createSmith(ctx) {
         if (first) await t.say(name, W.smithFirst);
         const line = greeted ? W.smithBack : athLine();
         greeted = true;
-        pick = await t.say(name, line, { replies: [W.showWork, W.testBlade, W.notNow] });
+        const art = !opened && enterDragic && seal && mindArt();
+        const replies = [W.showWork, W.testBlade];
+        if (art) replies.push(fill(W.command, { spell: art.name }));
+        replies.push(W.notNow);
+        pick = await t.say(name, line, { replies });
+        if (art && pick === 2) spell = art;
       }
       if (pick === 0) open = true;
       else if (!pip && pick === 1) await t.say(name, W.yard);
     });
     if (open) ctx.openPanel('smith');
+    if (spell) influence(spell);
     return open;
   }
 
   function interact(spot) {
     if (!site || !spot || spot.district !== 'smith' || spots.get(spot.id) !== spot) return false;
-    if (talking) return true; // (one talk at a time)
+    if (talking || spot.off) return true;
+    if (spot.id === 'smith-seal') {
+      touchSeal();
+      return true;
+    }
     if (spot.id === 'forge') {
       forgeTalk().catch((e) => console.error('Martia smith: a talk failed.', e));
       return true;
@@ -768,6 +884,7 @@ export function createSmith(ctx) {
   function abort(reason) {
     // nothing of his is held here: a purchase is whole at once, and the grindstone takes nothing until its end
     grindCut(false);
+    closeSeal();
     for (const f of [figs.smith, figs.apprentice]) f?.turnBack?.();
     if (reason === 'left') greeted = false;
   }
@@ -775,6 +892,7 @@ export function createSmith(ctx) {
     return !!section && typeof section === 'object' && !Array.isArray(section) && Object.keys(section).length === 0;
   }
   function dispose() {
+    closeSeal();
     removeTarget?.();
     removeTarget = null;
     for (const k of ['smith', 'apprentice']) {
@@ -804,6 +922,7 @@ export function createSmith(ctx) {
       night: !!night,
       near,
       talking,
+      seal: opened ? 'open' : command?.touched != null ? 'opening' : command ? 'compelled' : 'locked',
       grinding: grind ? { t: grind.t, slot: grind.slot } : null,
       grinds,
       cuts,
@@ -822,7 +941,9 @@ export function createSmith(ctx) {
     }),
     abort,
     vet,
-    busy: () => false,
+    setDragicEntrance(fn) { enterDragic = fn; },
+    castAtSeal: influence,
+    busy: () => !!command && !opened,
     dispose,
     // the panel's
     view,

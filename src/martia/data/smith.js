@@ -47,7 +47,11 @@ export const DATA = {
 
   // ---------------------------------------------------------------- the people and the spots
   names: { smith: 'Garrick', apprentice: 'Kip' },
-  labels: { forge: 'Talk to the smith', forgeNight: 'Talk to the apprentice', grindstone: 'Sharpen your blade' },
+  labels: {
+    name: 'Garrick’s Forge',
+    forge: 'Talk to the smith', forgeNight: 'Talk to the apprentice', grindstone: 'Sharpen your blade',
+    seal: 'Touch the brass fingerprint', opening: 'Watch the shields part', enter: 'Enter the Dragics’ hideout',
+  },
   words: {
     // the smith, by day
     smithFirst: 'A new face! I’m Garrick, smith of this forge. Blades, armor, a keen edge, a dent beaten out: I do it all.',
@@ -65,6 +69,13 @@ export const DATA = {
     showWork: 'Show me your work.',
     testBlade: 'Where can I test a blade?',
     notNow: 'Not now.',
+    command: 'Cast {spell} · Make Garrick touch the seal.',
+    coax: 'You plant a thought in Garrick’s mind. He turns toward the shields.',
+    unlock: 'The brass takes Garrick’s fingerprint. Step up to the opening and press E.',
+    refused: 'Your print leaves no mark. Only Garrick’s finger fits. Lady Basilia teaches Mind Speech.',
+    hint: 'Only Garrick’s fingerprint fits. Talk to him at the anvil and use {spell}.',
+    asleep: 'The lock needs Garrick’s fingerprint. He works from 8 AM to 8 PM. Kip can’t open it.',
+    wait: 'The shields are still moving.',
     // the one call-out (a tag over his head through ctx.hail), by day
     hail: 'Fresh steel off the anvil! Come and look.',
     // the grindstone (E at the spot 'grindstone')
