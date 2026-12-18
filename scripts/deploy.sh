@@ -15,7 +15,9 @@ if [[ -n $(git status --porcelain) ]]; then
   echo "Deploy from a clean checkout of main." >&2
   exit 1
 fi
-npm run build
+# Vite builds the full lesson catalogue in one pass. Some hosted runners
+# give Node a default heap below the peak needed for that step.
+NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=6144}" npm run build
 npm run check:highstrand
 
 # Stage only dist, with a fresh index. No branch switch, force push or stale
