@@ -5,7 +5,9 @@ A third-person, low-poly 3D medieval life RPG — set in **England, around 1250*
 The player lives in **Brackenley**, a village in a clearing of the Brackenwood — his hovel and
 twenty-six neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
-**Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
+**Martia**, in the same world — walked, or ridden on the horse bought there: a walled city of light grey stone for
+knights and artificers (until 2026-12-07 the market town of Hollin Cross), whose horse dealer's yard is now the
+Foregate under its South Gate.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
 (lifting, tennis, business, learning, saving), writes them as deeds in his journal (Esc → Journal), and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
@@ -61,6 +63,8 @@ src/state/farming.js  how wheat is really farmed, as Roger teaches it (The Farme
 src/state/sleep.js    the sleep plan read (pure, plain node — The Journal): parseHm / hmOf / hmLabel ("10:30 PM"), shiftDate, bedTimeOf / wakeTimeOf (a night is named by its evening: a bedtime before noon is after midnight), planHours / hoursWords, nightToAsk / sleepQuestion (the night to ask about once its planned waking has passed — never one before the plan was written, nor one answered or passed over), nightVerdict ('kept' | 'partly' | 'missed'), nightEntry, nightOfEntry / hoursSlept (the cot's old nights and the journal's alike), lastNights
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/paths.js    the Four Paths (v5; reshaped by The Four Masters; pure, loads in plain node): PATHS (sword / wizard / artificer / sorcerer — each one's virtue and its words), FOCI (a wizard's wand, spell book and staff: power, cooldown, cost), ARTS — one row an art: its slot (1–6: its place in its path's order, the order it is taught — not a key; 'basic' = F with a spellcaster in hand, 'air' = F in the air), the level of ITS virtue it is taught at, its cost and cooldown, how it is cast (`cast`: anim, time, air, hands, show) and what it does (`does`: pieces, each at its moment), a line for the Character page (`tell`: every number in it a HOLE — {dash.dist}, {#strike}, {trap.root} … — filled from that art's own row as the table is read, in words to the nearest half by `inWords`; a hole that names nothing in its row throws at load) and its lesson (teacher-neutral: each master frames it in his own voice) — artById / artsOf / allNumbered / artStatus ('learned' | 'ready' | 'locked', by the art's OWN virtue) / levelsOf / nextOf / teachable / upcoming (each with `only`, a path: what ONE master can teach — One Kind Each) / titleOf (his TITLE: the path of his strongest virtue) / builtAtBench, rankStep, armorTier, inWords
+src/state/gear.js     gear (Martia, 2026-12-07; pure, in the first load, loads in plain node; it does not import state.js): what his sword, mace and armor and his horse's barding are MADE OF and what that is worth in a fight — GRADES (the owner's basic / rare / scarce / coveted / legacy), SLOTS (sword, mace, armor, barding), MATERIALS (twelve metals: edge, keen, holds, share, the prices, color and sheen), WON (the three scarce pieces won, never sold), WEAR, SHARPEN_PRICE, MACE_OVER_SWORD; priceOf / reforgePrice / mendPrice, canBuy / canSharpen / canMend (the smith asks, and state.js asks the same), handDamage / armorShareWith (a save with no gear computes v5's numbers exactly), parryBreakEvery / armorTurnEvery (the ring's counters), oldBlade / keepOldBlade (HIS OLD BLADE: a sword or mace he owns with no row of its slot is soft steel and dull, written as a row the first time anything is written in its slot), addGearRow (a blade bought also gives him its form, `shop.owned`, and puts it in his hand: since the peddler went the city's smith is the only seller of blades), owedWon / grantWon, vetGear (from migrate), the wear hooks blowLanded / blowTaken and wearNotices (a dull blade or dented armor told once); state.js buyGear / wearGear / putByGear / reforge / sharpen / mend are the acts that write it
+src/state/martiaState.js  Martia's part of the save, `state.martia` (pure, in the first load; it does not import state.js): vetMartia (from migrate) and bindMartiaState → martiaSave / dayCount / purseLeft / purseWin, which the glue puts into its ctx.state; a read writes nothing; the ONE purse of a day's winnings (`CONFIG.martia.purse`; the day the real date)
 src/state/prefs.js    device preferences (mouse feel; the lighting, rich or classic — read once at load), own localStorage slots outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json); the build's manualChunks (three.js and the university's catalogue built as files of their own, kept by a browser across a new build)
@@ -71,11 +75,12 @@ src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: wa
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
 src/scene/houses/     the neighbours' houses, one file each (26; weaver.js and chandler.js, the two young women's, since Bonds & Bloodline — a live door each, and `seat` / `light` marks: the weaver's `seat` is marked { stands: true }): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and farmer.js — the farmhouse at the wheat field's gate, the thatcher's cottage until The Farmer's Hand: a live door, his bench, a little barn, a rick and a dung heap behind)
 src/scene/village.js  the 26 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
-src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Hollin Cross (the village's heights exactly as they were within 92; Hollin's from hollinLand.js; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain); about the four masters' places (The Four Masters) the HOLLOW (the drawn hills let down onto the walked land within 14 of a place), their glades' earth and their paths' dirt, the CARVES (the WALKED land only, lowered under the workshop's room and stair) and the MOUTH (no drawn land over the stair's open part)
-src/scene/realm.js    the land between (pure): HOLLIN (where Hollin Cross's own map lies in the world, turned) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d)), nearestOnRoad / roadGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the round about Hollin's yard — as player.js's `bound`, with clamp()), masterGap / underGap / MASTERS_REACH (the masters' places and paths, and the workshop's under pieces: REALM_BOUND and regionAt ask them beside walkGap, which is unchanged), regionAt ('village' | 'road' | 'hollin' | 'wood' — at a master's place or on the way there)
-src/scene/hollinLand.js  Hollin Cross's map (pure): roadX (its street and the road north), where its things stand (STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN), hMap (its ground), dirtAt / hollinColour
+src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Martia (the village's heights exactly as they were within 92; the Foregate's from martiaLand.js — hollinLand.js until Martia, 2026-12-07 — and the city's ground flat within its walls, its coarse tiles ONE mesh, 'terrain-city', culled whole; beyond 20 of the walls the land as if there were no city, held to a cone over the city's land by `CITY_RISE`; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain); about the four masters' places (The Four Masters) the HOLLOW (the drawn hills let down onto the walked land within 14 of a place), their glades' earth and their paths' dirt, the CARVES (the WALKED land only, lowered under the workshop's room and stair) and the MOUTH (no drawn land over the stair's open part)
+src/scene/realm.js    the land between (pure): MARTIA (where Martia's own map lies in the world, turned; HOLLIN until Martia, 2026-12-07) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d); since Martia it runs on across the Foregate's yard to the South Gate's sill, LEGACY_ROAD the old road alone), nearestOnRoad / roadGap, cityGap / northGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the Foregate's round, the city within its walls and the way out of its North Gate — as player.js's `bound`, with clamp()), masterGap / underGap / MASTERS_REACH (the masters' places and paths, and the workshop's under pieces: REALM_BOUND and regionAt ask them beside walkGap, which is unchanged), regionAt ('village' | 'road' | 'martia' | 'wood' — at a master's place or on the way there), cityClears (where nothing that grows may stand: weeded after the draw)
+src/scene/martiaLand.js  Martia's map (pure; hollinLand.js until Martia, 2026-12-07): roadX (the Foregate's street and the road north), where the Foregate's things stand (STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, FOUNTAIN — where the market cross stood —, HOLLY, SIGN, SPAWN), hMap (its ground), inPaddock, the city's frozen lines (CITY, GATES, WALL, NORTH_ROAD; cityGapMap, wallRectsMap), dirtAt / foregateColour
+src/scene/greenery.js the trees, rail fences, tufts and flowers of the Foregate and the east road (railFence, oak, pine, birch, holly, tuftGeometry / plantTufts, FLOWERS / flowerGeometry), moved out of hollin.js when it became foregate.js (Martia, 2026-12-07)
 src/scene/grass.js    grassTint(x, z, out): the grass's colour, shared by every ground in the world and the flora on it
-src/scene/roadside.js the east road's own dressing (buildRoadside): the Brackenwood either side of the way (trees with colliders where a man can reach them), rail fences along the open country, a signpost at the village's end, a wayside cross, boulders, grass and flowers
+src/scene/roadside.js the east road's own dressing (buildRoadside): the Brackenwood either side of the way (trees with colliders where a man can reach them), rail fences along the open country, a signpost at the village's end, a waystone (a wayside cross until Martia, 2026-12-07: `WAYSTONE_AT`), boulders, grass and flowers
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
 src/scene/sky.js      the sky that keeps the hour: dome, sun, moon in her phase, stars, low-poly clouds, fog, the key + fill light, the shadow box that follows the player
 src/scene/scatter.js  merged woodland: pines/oaks/birches, boulders, pebbles, and the backdrop forest beyond the village's clearing (kept off the east road's way: walkGap; off the masters' places and paths by a SKIP after each tree's draw — THROWAWAY, never a re-roll)
@@ -100,6 +105,7 @@ src/scene/masters/grove.js  Elder Oswin's grove (The Five Virtues; buildGrove, L
 src/ascent/voices/oswin.js  Elder Oswin's own words (the meric's master; no religion in him): every part mentorTalk.js reads, as the other four voices have
 scripts/bench/virtues.node.mjs  The Five Virtues' own check (plain node): the five virtues and the ranks one level higher, the save's step to v15, the hand rule measured (0.7 of a spell's power, 0.6 of its wait), and every art of the dragic and the meric carried out in the real engine — the XP gates both ways, Shadow Step's reach by level and its chooser, each element taken in and let out — and everything given back at a reset
 scripts/bench/grove.node.mjs  Elder Oswin's grove proved in plain node, as yard/hall/house/workshop.node.mjs prove the other four places
+scripts/bench/sky-order.node.mjs  the sky's draw order in each scene with its own sky (Martia; last of ascent-check)
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery; the masters' woods built last (masterwoods.js), after `statics` is taken
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand; lookFor / applyLooks — his height and age worn (size, head, hair, beard, lines, stoop)
 src/player/heroLook.js  which body the hero wears (The Realistic Hero, a test): 'classic' | 'real' — a device preference (localStorage crownbound_hero) or ?hero=, read once at load; REAL_HERO, heroLookId, setHeroLook; and which outfit the realistic body wears (HERO_OUTFITS: hood, ploughman, harvester, shepherd — localStorage crownbound_hero_outfit or ?outfit=): heroOutfitId, heroOutfitFile, setHeroOutfit
@@ -166,7 +172,10 @@ src/ui/notify.js      the device's notifications: notifyState / askNotify (from 
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, who you are (his height and age), the oath; caption() — a line of ink over the scene
 src/ui/looks.js       his height and age chosen: the two sliders (the opening's "Who Are You?" and the Tome's "Your Look"), looksWords — what they make of him in a line
-src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (four zooms: The Green, The Village, The Bounds, The East Road; every neighbour's house reads its own line); the four masters' places drawn on The Bounds (out to 150) with their ways and a note each — 'yard', 'stone-house', 'hall', 'glade' (Master Gervase's never names the workshop); it opens on The Bounds wherever regionAt says 'wood'
+src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (five views since Martia, 2026-12-15: The Green, The Village, The Bounds, The East Road and Martia — the city's plan, src/ui/mapCity.js, opened first when he is inside its walls; every neighbour's house reads its own line); the four masters' places drawn on The Bounds (out to 150) with their ways and a note each — 'yard', 'stone-house', 'hall', 'glade' (Master Gervase's never names the workshop); it opens on The Bounds wherever regionAt says 'wood'
+src/ui/mapCity.js     the Map's fifth view (Martia, 2026-12-15; lazy: map.js loadCityPlan): drawCity — the city's plan drawn from plan.js and martiaLand.js, "you are here" — and cityNotes, a note for every named place read from the districts' data
+src/ui/rulesCity.js   How to Play's section on Martia (2026-12-15; lazy: rules.js loadCityRules): cityFacts (every number and name it quotes, read from the config, gear.js, plan.js and the districts' data; its sentence of what the ring refuses is held to arts.js by scripts/bench/rules-city.node.mjs; scripts/build-guide.py runs it in node for the guide) and cityRulesHtml
+src/ui/smith.js       the smith's panel (Martia; lazy, the glue hosts it): initSmith → open / close over index.html's #smith-panel / #smith-body — tabs Buy, Won (never sold), Your gear, Sharpen, Mend; every price, damage and gate in it gear.js's, every act one of state.js's
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap); v5: sfx.art(name) — a cast, a whoosh, a twang, a thud… —, a growl, yelp, howl, grunt, squeal, clash, the horn, an art learned, the fanfare; The Four Masters: sfx.knock(vol) and sfx.grind(vol, seconds) (the stone: a low rumble under short gritty bursts, never even)
@@ -174,9 +183,11 @@ src/scene/floors.js   ground of more than one storey: createFloors(land) — sla
 src/scene/insides.js  the masters' insides in the village's one world (The Four Masters; createInsides(land), made once by main.js and handed to whoever builds a place): slab / ramp (floors.js), groundAt(x, z, fromY) (off every slab and ramp the land, bit for bit), addRoom / roomAt(x, y, z) (by the height of his FEET; a room's `peace` and `light`), boxes / addBoxes (the camera's guard, a live list), sight, peaceAt
 src/scene/swing.js    createSwing: one machine for what swings in a place — a door, a gate of two leaves, a stone that sinks: its shut box kept in the world's list for good, PARKED off the map while open (back only once the part is home); a close refused on a man where the part sweeps, a closing part giving way to one who steps in; its eye box in the guard only while shut; `riderBar`; its sounds at the frame
 src/scene/interior.js  what is seen from within: insideMaterial(fill) (the sky's fill scaled under a roof), caveMaterial(color) (a constant fill: the workshop), dress(group, material) (only what is seen from WITHIN), and createRoomLight(scene) — the ONE point light the masters' rooms share, made at load at intensity 0 and eased up at the `light` of the room he stands in
-src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (Hollin Cross's yard, his own horse in the world, his horse at Highstrand's rail); its bench scripts/bench/gait.* and gait-node.mjs
-src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: built into the village's own scene out along the east road (buildHollin({ scene }): root, colliders, spots — the dealer, the signpost north —, dealer, horses, sight, marks, setSold, update)
-src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost; createSign — every sign's painted board, one mesh, two-sided where it stands free — and signBody, its oak board baked with the scenery), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown); library.js also builds the Quiet Rooms (the library's east wing: the passage, two study rooms with their whiteboards, the tutors' room and its three tutors; three swinging doors; `studyRooms`, `tutors`, `tutorsRoom`, `passage`, `doors`, `places` — quiet, study-1, study-2, tutors; holdsAt, a camera room's `holds`), whiteboard3d.js a board's face
+src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (the Foregate's yard, his own horse in the world, his horse at Highstrand's rail); since Martia (2026-12-07) her armor from the smith, for show — buildHorse({ …, barding }), setBarding, bardingModel; its bench scripts/bench/gait.* and gait-node.mjs
+src/scene/foregate.js the Foregate (hollin.js, Hollin Cross, until Martia, 2026-12-07): the horse dealer's yard and the old houses before Martia's South Gate, built into the village's own scene out along the east road (buildForegate({ scene }): root, spawn, colliders, spots — the dealer, the signpost north while the city is not yet built —, dealer, horses, sight, marks — gateRoad among them —, setSold, trees, update); a house moved since keeps where it stood (`was`: its seed and the meadow's clearing), and what grows where it stands now is weeded after the draw
+src/scene/martia/     the city of Martia (2026-12-07 … 12-17; see "Martia, the City of Knights and Artificers" under Noted decisions). In the FIRST load only gate.js (buildGate → `world.martia`: the wall's colliders from the world's build, both gates shut until the city stands, load() as he comes within `LOAD_WITHIN` of the walls; `CITY_BUILT`; `world.martia.plan` null until the chunk comes). LAZY, the one Martia chunk: plan.js (`PLAN`: the city's map as pure data — CITY, WALL, GATES, BLOCKS, LOTS, TERRACES, STREETS, SQUARES, LANES, STALLS, LAMPS, SIGNS, DISTRICTS, SITES; loads in plain node; in the first load until 2026-12-17), city.js (buildMartia → THE HANDLE: the fabric, the six sites of `SITE_TABLE`, the crowd, the lamplight, built in slices, the four big sites a piece at a time), citykit.js (createKit, a site's only writers; makeHandle; makeRoots; `SHOW_WITHIN`, `FURNISH_WITHIN`, `UPDATE_WITHIN`, `SPOT_KINDS`), faces.js (the light grey stone's geometry writers and `PALETTE`; pure of the scene), roomkit.js (raiseRoom: a room at y 0 out of the kit's writers; foldShells; nameBoard; `SEAT_H`, `ROOM_OFFSET`), lamplight.js (the city lit by its own lamps after dark as PAINTED light — a light map read by the city's materials, `lampLit`, and main's window glows; no light added), townfolk.js (every named person of the city: person / walker / rider / bout, each one skinned mesh), crowd.js (createCrowd: the walkers on the plan's LANES, one skinned mesh), fixture.js (a small hand-made corner with the handle's full shape, for benches and `?martia=fixture`), and sites/ (one a district: strip.js, smithy.js, restaurants.js, bar.js, square.js, racecourse.js — build<Name>(kit, plan) → { furnish, update?, setNight? }: what stands still; the smithy, restaurants, bar and racecourse also as generators, build<Name>Steps)
+src/martia/           what happens in Martia (LAZY, but door.js): martia.js (THE GLUE: initMartia, the ctx of 28 members, `DISTRICT_TABLE`, E's dispatch, the hail, PEACE / PACE / HIDE, the figure cap, the city's clock and its day), door.js (martiaDoor: the glue's little static front, in the first load, made once in main.js beside initAscent), entry.js (the ONE door into the lazy chunk, imported only dynamically, from gate.js and door.js), the six districts — stalls.js (the Strip), smith.js, dining.js, club.js (the Dented Helm), contest.js (the Artificers' Square), race.js — each create<Name>(ctx) with its test-world `COMMANDS`, contestClock.js (the contests' timetable, pure), and data/ (pure: every tuning number and every word a player reads — stalls.js, smith.js, dining.js, club.js, contest.js, race.js, and hours.js, the lines that know the hour)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost; createSign — every sign's painted board, one mesh, two-sided where it stands free — and signBody, its oak board baked with the scenery), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Martia (to Hollin Cross until Martia, 2026-12-07), the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS) Since The Ten Peaks (2026-12-04) this campus is "the Commons", one peak of ten: commons.js (buildCommons — what the Gen Ed & Liberal Arts campus adds to the old summit: the halls raised on the old building sites with the peaks' hall kit (the Agora, the Herald House, the Alembic and its glasshouse, the Atheneum on the knob), the Graduate College in the Belvedere's round room, the sky dock south-east and the two bridge heads, a shelf a hall in the library and its card catalogue; `dispose`), theater.js (the Great Theater: buildTheater — a portico, a foyer and grand stair, a raked house and a balcony of seats he can sit in, the stage with its curtain, wings, fly tower and lighting gallery, the Art Studio and the Music Room upstairs; THEATER, its measurements; the shows by the clock — compileShow, performerAt, curtainAt, captionAt, sittingsOn, sittingAt, nextSitting, pure and exported; `shows`: now / next / start / stop / caption / playbill / mode); cshall.js is now the Hall of Mathematics & Physics (its rooms keep their names; Computer Science moved to Coppercrown); library.js also builds the Quiet Rooms (the library's east wing: the passage, two study rooms with their whiteboards, the tutors' room and its three tutors; three swinging doors; `studyRooms`, `tutors`, `tutorsRoom`, `passage`, `doors`, `places` — quiet, study-1, study-2, tutors; holdsAt, a camera room's `holds`), whiteboard3d.js a board's face
 src/scene/campus/whiteboard3d.js  a study room's whiteboard face for the Quiet Rooms: createWhiteboardFace({ width, height, frame }) → { group, face, canvas (2048 × 1024, the texture's source), texture, width, height, refresh() (needsUpdate only), blank() (PAINTS it clean: boardmodel paintGround), dispose() }, whiteboardFrame, BOARD_PX
 src/scene/peaks/      the nine other peaks of Highstrand, each a scene of its own, all built with ONE kit: index.js (PEAKS[id]() — a lazy import a peak, by Vite's glob), kit.js (createPeak — a peak's own file declares its summit and what stands on it, and the kit makes it a PLACE main.js can enter: scene, groundAt, bound, colliders with heights, rooms, sight, spots, classrooms (box, seats, stations), teachers, counselor, people, halls' doors, the dock, the bridges' gates, arrivals, places, update, dispose, stats; its head comment is the contract), land.js (the mountain top cut into level PADS joined by STAIRS; every pad's edge walled, so nothing can be fallen off), hallkit.js (the generic teaching hall: classrooms off an arcade, a gallery and an outside stair when the catalogue gives it an upstairs, each room's desks, board, stations, exhibits and people read from the catalogue's ROOMS), people.js (every professor, counselor, assistant, student and passer-by: the village's two figures in each campus's dress, one skin each), props.js (the shared apparatus and furniture, a factory each: benches, microscopes, lathes, looms, hospital beds, a wind tunnel…), skyways.js (the blimp moored at its dock, the bridge heads and their long spans, the sky gates), palettes.js (a palette a peak: its stone, roofs, trim, banners), and a file a peak, with `<id>-parts.js` for its furnishing where it is large — tech.js (Coppercrown), languages.js (Manytongues), law.js (Gavelrock), business.js (Goldmark), construction.js (Keystone), engineering.js (Ironhold), health.js (Heartsease), sports.js (Laurelcrest), farming.js (Greenmantle); each begins with its DESIGN in a head comment — read it before changing the peak
 src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101 and 102, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange / genEdCodes; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian) Since The Ten Peaks (2026-12-04): catalogue.js gathers the data files of catalogue/ (university.js — UNIVERSITY, CAMPUSES and RING (the ten peaks and their order), GEN_ED, DOCTORAL, JOB_HUNT, PICKING —, and a file or two a campus: commons*.js, tech*.js, languages-*.js, law.js, business.js, construction.js, engineering-*.js, health-*.js, sports.js, farming.js — each exports its HALLS, ROOMS (with lab, stations, exhibits, people, lang), CLASSES (each with a four-lesson outline), MAJORS (degree, minor, careers) and PATHS (the road maps to a profession)) and keeps every older export, with planOf, minorOf, doctorateOf, careersOf, pathsOfCampus, majorsOfCampus, hallsOfCampus, stationsOf, langOf, lessonCount; lessonLoader.js (a class's lessons fetched the first time they are needed — lessons/manifest.js, GENERATED by scripts/lessons-sync.mjs, says which classes have a file and how many lessons); lessons/ now holds a file a class in format v2 for every class since (LESSONS ×4 and EXAM ×10; the 26 first classes keep their longer files); steps.js (the new kinds of step: runLab at a station, runSolve on a sheet, and the languages' runPhrase / runSpeak / runTranslate / runListen; roomCard), exam.js (runTest — a class's final test, seated), progress.js (finishedClass, classProgress, drawTest, passMarkFor — pure), session.js (what the game reads of the school every frame: inClass, classHoldsKeys, classRoaming, classLab, classRoom, testing…), roomway.js (the way from a hall's door to a classroom, pure: routeTo(room, place, hallDoor) — a walking map of the floors flooded from the room — and inRoom; the counselor's waymark to a class's ROOM), answercheck.js (the judge of a typed answer: numbers with units and a tolerance, translations with accents and romanizations, a phrase heard — plain node, the judge lessons-check uses), ui.js (the whole school behind one dynamic import); counselorTalk.js is now every peak's counselor (majors by peak, a minor, a doctorate, the road maps to a profession, the hunt for an internship or a job); library.js opens a hall's or a peak's shelf; teacher.js reads writing, answers in a language class and charges by subject; tutors.js, homework.js, homeworkSheet.js, boardmodel.js, whiteboard.js, tutorTalk.js, tutorSheet.js: the Quiet Rooms (below)
@@ -190,7 +201,7 @@ src/school/tutorSheet.js  (+ tutor.css) the tutor's sheet: openTutor({ tutorId, 
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER); subjectRules(teacher, lesson): a subject's part of the charge, for the tutors too
 src/ai/tutor.js       the tutors' answers through the game's server (Sonnet 5.5, low effort, CONFIG.tutor): askTutor, explainAgain, hintFor, prepPlan, tutorHelper (for the homework's sheets), quizPool (Quiz me: never the EXAM, by plainAsk) — each → { text, cents } | { text: null, why, written } (the lesson's own words when the AI is away); the charge (tutorCharge) over teacher.js subjectRules; priced before every ask; billedTokens sums usage.iterations
 src/ai/tutorLedger.js  what the tutors have cost on this device (localStorage, never the save): spentToday, keepSpend, lastTutorCost, keepCost (`crownbound_tutor_spend`, `crownbound_tutor_cost`) — apart, so the settings say it without the school's chunk
-src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
+src/folk/dealerTalk.js  Hugh, the horse dealer of Martia's Foregate (of Hollin Cross until Martia, 2026-12-07): met, the horse offered, bought and named (state.js buyHorse); to a man who owns a horse, a line sending him to the smith for her armor
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
 src/ascent/           the Ascension Arc (v5) and the four masters (The Four Masters), everything of it that is not a rule, a place or a pose: ascent.js (initAscent(game) — the GLUE, and the one file main.js talks to: the keys 1–6 and X, what an art may strike, his outfit (his title's), what he is told as he rises (and the one word at a load, kept until he is home and no deed's sheet is down or due), the talk with each master staged and its script chosen, the knock and the stone's showing, his mentor's workbench (a device not yet his to make is not begun, and he is told why), the waymark, a fall, a journey; a clock of its own, the WORLD's — later / pause / each, answered from update(dt), never a timeout —; busy() (a scene of its own is being played: no deed's lock over it); its handle is `window.__game.ascent` under ?smoke=), mentors.js (createMasters — the four places built, src/scene/masters/, handed the game's own sfx and the arts' fx, and each master stood at his post there at every hour, his collider put in the list BEFORE his place's: watching, turning to the man he talks with; their E spots, benches and targets; inside(x, z, y)), bodies.js (buildMasterBody — the four masters' bodies, one skin each; STATIONS, the furniture each one's work wants), mentorTalk.js (the scripts every master speaks: peasant / offer — the WARNING whole before any yes — / lesson / visit / comesNext / work / pupilOf / ceremonyAsk / ceremonyWords, and the narrator's lines) with voices/ (warin.js, idonea.js, gervase.js, basilia.js: each one's own words), arc.js (createArc — the three pieces of work out along the east road and what stands at each: the wolves' clearing and its watch fires, the boar's ground and the old wolf pit, the bandits' camp and its two toll posts, by the road on either side of it; who stands in each band (BODIES), their bodies made ahead one a step as he comes (AHEAD), mustered and dismissed by how near he is; the wise ways, each finished only by a man alive and still at the spot; the militia; the parley (called only while their chief is at his fire), its truce and its kept truce; the chief's rout; work(), what his mentor says of it), coronation.js (holdCeremony at his mentor's place, on its mark: the guard drawn up, the knee bent, the crown; the eye's moves mirrored to the mark's side), hudArts.js (the six art tiles along the foot of the screen, #hud-arts, and his title under his rank, #hud-path (v5's id) — it only draws: the word under a tile is the glue's to say, `tileNote`), ascent.css
 src/ui/character.js   the Character page (v5; The Four Masters; + character.css): the Esc panel's second tab — his figure turning (or dragged round) in a small scene and renderer of its own, alive only while the tab is open, in the outfit of his title and rank; his name, rank, title and whose squire he is (since the day he chose), health, stamina and the weapon in hand, the four virtues, the four masters and where each trains (before he has a mentor) or what his outfit turns aside and what he strikes for ("Your blow", and "Arts strike" a row a kind he knows: every part of the sum, read where arts.js reads it), THE KEYS (six boxes with a × each, and a row of buttons 1–6 for every art he has learned — onto a key that holds another art, the two change places: state.js setKey), every art of the four paths and how it stands, and the Ascension's work in its order. Read-only but for the keys; it draws itself again, whole, on 'training' and 'title' while it is open. Its stage wears COPIES of the game's shared materials and disposes them with its renderer (disposeCharacter). setCharacterView (main's live HP), characterStage (the suite's window on the figure)
@@ -214,7 +225,9 @@ scripts/bench/roomway-node.mjs  every hall's door to every classroom of the ten 
 scripts/bench/peaks-node.mjs  the peaks built in plain node and PROVED: every catalogue room built, every spot, door, station and gate reached from the dock, no edge escapable, the budgets (`node scripts/bench/peaks-node.mjs [peak…] --quiet`); peaks.* photographs a peak from named views, props.* its props by the sheet, peaks-fixture.js is a peak only the benches build, peaks-cycle.mjs laps more peaks than are kept (leaks); theater-node.mjs walks the Great Theater and plays every show in plain node, theater.* photographs it, theater-live.mjs watches a show from a seat in the REAL game; classroom.node.mjs (the judges and reckonings), classroom.mjs and classroom-flow.mjs (a class, a lab, a test and every way in and out of them, in the real game; vite with classroom.vite.config.mjs), classroom.steps.* (the new steps on a bare page); sheets.* (the catalogue, the Degrees and the books at the scale of ten peaks)
 scripts/smoke.mjs     the headless regression suite (see Session notes); the four v5 scenarios are scripts/smoke-ascent.mjs, which it calls; its crown, edge, settings and map scenarios moved onto the four masters: they read the masters and their places in the wood where they read Sir Warin and his yard; `tutors` (the Quiet Rooms)
 scripts/bench/light.mjs  the lighting bench: the real game (a build) photographed from named views at named hours — the green, a lane, the golden hour, sunset, night, the hovel, Dame Idonea's house, the Commons, Coppercrown — before against after (see Session notes)
-scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (v5's training yard from nine views, its colliders marked — still stood at its old place in the meadow by default: the yard as the game now stands it is place.mjs's `yard`); The Four Masters': place.html + place.js + place.mjs (a master's place — yard, house, hall, workshop — built into the real village world as the glue builds it and photographed from named views: path, front, sunlit, door, open, inside, upstairs, post, bench, above, plan, night, night-inside; each view's report the PLACE, its draw calls and triangles, the room light, the sounds — see Session notes), chore.stations.js (a master's furniture from bodies.js STATIONS, stood as plain solids for the chore and folk benches), and in plain node, over ascent-dom.mjs (their DOM stand-in), the fourteen of `npm run ascent-check`, in its order: rules.node.mjs (the save's and the arts' rules: the title, the mentor, the migration, the keys, the lessons, each art by its own virtue, floors), masters.node.mjs (every script of every master over every state that changes a line, within the speech box), bodies.node.mjs (the four bodies: NaN-free, one draw call and one shadow, their hands on their stations, the knock), insides.node.mjs (the plumbing on a prototype two-storey house in the real world, and the village as it was), land.node.mjs (the land against the commit the masters were built on: never re-rolled, the hollow, the carves, the mouth, regionAt, the woods; `--mutants`), yard.node.mjs, hall.node.mjs, house.node.mjs and workshop.node.mjs (each place built, walked, seen and struck; the workshop's `--mutants`), character.node.mjs (the Character page, the crown's word and How to Play), glue.node.mjs (initAscent itself booted and stepped: which script each master runs, a lesson on its key, the bench, the knock and the showing, the waymark, the Coronation at each place on the world's clock, E mid-art, a load's word; `--mutants`), ascent.node.mjs (the whole world built: every art of every kind cast at every master's targets from their floors, each blow by its own virtue, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), saves.node.mjs (150 saves this build did not write, v5's among them, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts, talks, the Character tab and the Coronation's guard have come and gone)
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; martia.* photographs the Foregate and the horse, and `martia.mjs city` the city's weight views (hollin.* until Martia, 2026-12-07); campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes); v5's: arts.* (a sheet a path: every art's cast in six moments, what it struck and for how much), armor.* (every outfit × tier, the things held, the crown), foes.* (a sheet a kind: its gaits and its blow), yard.* (v5's training yard from nine views, its colliders marked — still stood at its old place in the meadow by default: the yard as the game now stands it is place.mjs's `yard`); The Four Masters': place.html + place.js + place.mjs (a master's place — yard, house, hall, workshop — built into the real village world as the glue builds it and photographed from named views: path, front, sunlit, door, open, inside, upstairs, post, bench, above, plan, night, night-inside; each view's report the PLACE, its draw calls and triangles, the room light, the sounds — see Session notes), chore.stations.js (a master's furniture from bodies.js STATIONS, stood as plain solids for the chore and folk benches), and in plain node, over ascent-dom.mjs (their DOM stand-in), the fourteen of `npm run ascent-check`, in its order: rules.node.mjs (the save's and the arts' rules: the title, the mentor, the migration, the keys, the lessons, each art by its own virtue, floors), masters.node.mjs (every script of every master over every state that changes a line, within the speech box), bodies.node.mjs (the four bodies: NaN-free, one draw call and one shadow, their hands on their stations, the knock), insides.node.mjs (the plumbing on a prototype two-storey house in the real world, and the village as it was), land.node.mjs (the land against the commit the masters were built on: never re-rolled, the hollow, the carves, the mouth, regionAt, the woods; `--mutants`), yard.node.mjs, hall.node.mjs, house.node.mjs and workshop.node.mjs (each place built, walked, seen and struck; the workshop's `--mutants`), character.node.mjs (the Character page, the crown's word and How to Play), glue.node.mjs (initAscent itself booted and stepped: which script each master runs, a lesson on its key, the bench, the knock and the showing, the waymark, the Coronation at each place on the world's clock, E mid-art, a load's word; `--mutants`), ascent.node.mjs (the whole world built: every art of every kind cast at every master's targets from their floors, each blow by its own virtue, walls against a carried man and a bolt, the three pieces of work by wits and the camp by arms, the truce, the grudge, the saddle, the real words of his work over 840 states of the save), saves.node.mjs (150 saves this build did not write, v5's among them, each loaded, booted, stepped and drawn) and held.node.mjs (three's own renderer over gl-book.mjs, a WebGL stand-in that only keeps books: what is still held after bands, arts, talks, the Character tab and the Coronation's guard have come and gone)
+scripts/bench/ (Martia) `npm run martia-check` (nineteen benches in plain node, twenty runs: martia-words.mjs — the words rule, checkLine —, martia-contract.node.mjs (on the fixture, then again `--real`), martia-baseline.mjs and its .json — the world before Martia —, gear, martia-land (Martia's land bench; land.node.mjs is main's), plan, faces, martia-node.mjs, martia-body, spar, looks, crowd, rooms, folk-martia, figures, map-martia, rules-city, martia-look, spent — main.js's spent-day lines); the six districts' own stalls / smith / dining / club / contest / race .node.mjs; martia-people.mjs (one first name a person, lines that know the hour) and duel-hand.mjs (the duel fought by a human hand); duel-paths.node.mjs (`npm run duel-paths`: the ladder on all five paths, ten to fifteen minutes, not in martia-check); first-load.mjs (the first load's bytes against its budget, and the city's own lazy chunks against theirs, 220,000 B gzip); faces.*, rooms.*, crowd.*, folk-martia.* photograph the stone, a room, the crowd, the townsfolk — see "Martia's own checks" in Session notes
+scripts/smoke-martia.mjs  Martia's smoke runner (`--list`, names, or all): loads every scenario of scripts/smoke-martia/*.mjs (city, stalls, smith, dining, club, contest, race, map, words, settle, spent, fixture), one at a time; its head comment is how to write one
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -298,7 +311,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   nights as they were ({ bed, wake, verdict: dawn|late|
                                                         //   unwitnessed }); retiredAt, lastRewardDate and wellRestedDate
                                                         //   are dropped at the load (The Journal, 2026-12-12; no version bump)
-  shop: { owned: [] },                                  // ids of one-time chapman purchases; purchases
+  shop: { owned: [] },                                  // ids of one-time chapman purchases (and since
+                                                        //   Martia a blade's form bought from the city's
+                                                        //   smith, or won); purchases
                                                         //   also land in history as type "purchase"
   chest: { wielded, loaves, hungUp },                   // weapon in hand ('stick' or an owned hand item; the
                                                         //   rest hang on the peg rack by the door) + loaves in
@@ -372,14 +387,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
   // Highstrand University and the roads (2026-12-02) — all optional, absent = none (no version bump):
-  travel: { at: 'hollin' | 'campus', peak? },           // where he was when the game was left; absent = Brackenley.
+  travel: { at: 'martia' | 'campus', peak? },           // where he was when the game was left; absent = Brackenley.
                                                         //   A load begins him there (not abed, not in the opening);
-                                                        //   'hollin' since 2026-12-03: in Hollin Cross's yard, in the one
-                                                        //   world (kept as he walks in and out of the town);
+                                                        //   'martia' since Martia (2026-12-07; 'hollin' from
+                                                        //   2026-12-03, renamed by migrate, as is a 'hollin' in
+                                                        //   training.been): on the Foregate's street, in the one
+                                                        //   world (kept as he walks in and out of the city);
                                                         //   peak (The Ten Peaks): which of Highstrand's ten he is on (a
                                                         //   campus id; absent = the Commons) — set with the blimp's fare,
                                                         //   so a reload in mid-air lands him there
-  horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross (where she
+  horse: { bought, name? },                             // his horse, bought from the Foregate's dealer (where she
                                                         //   stands in the world is not saved: by the hovel at each load)
   school: {                                             // the university's register
     enrolled, major: id | null, track: 'major'|'gened', //   the counselor's choice (catalogue.js MAJORS)
@@ -467,6 +484,39 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   (silently: a load tells nothing); arc, its three tasks, its
                                                         //   militia and met tables or nothing; the crown held `true` or
                                                         //   a day, and a King's alone
+  // Martia, the City of Knights and Artificers (2026-12-07) — optional, absent = none (no version bump):
+  gear: { items: [ { id, slot, mat, sharp?, cond?, won? } ],  // what his blades, his armor and his horse's
+          worn: { sword?, mace?, armor?, barding? } },  //   armor are MADE OF (src/state/gear.js): id 'g1',
+                                                        //   'g2' …; slot 'sword' | 'mace' (the form's metal:
+                                                        //   shop.owned still names the form) | 'armor' |
+                                                        //   'barding'; mat a MATERIALS id; sharp 0…1 and cond
+                                                        //   0.5…1 (absent = 1); won 'boar' | 'bandits' |
+                                                        //   'ladder' (never sold or re-forged). worn[slot] is
+                                                        //   a row's id. A form owned with no row of its slot
+                                                        //   is HIS OLD BLADE, soft steel at sharp 0, never
+                                                        //   stored: written as a row the first time anything
+                                                        //   is written in that slot. A blade slot with rows
+                                                        //   and none worn wears its newest. No gear = v5's
+                                                        //   numbers exactly; vetGear at load (from migrate)
+  martia: { day: { date, n: { '<section>.<key>': count, purse } },  // the day's tallies, cleared when the
+            smith: {}, stalls: {},                      //   date (the real date) turns: the day's paid tries
+                                                        //   and what the one purse paid out.
+            dining: { h: { r1…r4: { n, usual } }, open? },  // meals in each house and his usual (its last
+                                                        //   dish's key)
+            club: { member, beaten, rung, met, parried, taken, open?, hushed? },  // the knights' club: a
+                                                        //   member for good; the ladder's highest rung won
+                                                        //   (0…5) and faced; the ring's two counters; the
+                                                        //   day the table last hushed
+            contest: { songbird? },                     //   the day the wind-up songbird was bought
+            race: { lap, two, open?, last? } },         //   his best trial lap and two-lap time; the last
+                                                        //   stakes race { date, place, time }. open, in each:
+                                                        //   { coins, date }, a stake, a fee or a dish's price
+                                                        //   in hand, given back once if a reload cut it short.
+                                                        //   vetMartia at load (from migrate); each section
+                                                        //   vetted by its own district as the city loads; a
+                                                        //   read writes nothing. `met` also takes the city's
+                                                        //   people met: 'martia:<district>-<who>' (e.g.
+                                                        //   'martia:club-doorman')
 }
 ```
 
@@ -558,12 +608,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   loaves, the trophy, the lantern: their tiers, damage and the hovel meshes they show), and
   `shop.owned` stays in the save, so what a player already owns is kept. THE SACRED RULE stands for
   whatever comes next: coins buy comfort and swagger, never virtue — no XP, no streak repair, no
-  stamina is ever for sale. Coins are spent today on the horse at Hollin Cross and the blimp.
+  stamina is ever for sale. Coins are spent today on the horse in Martia's Foregate (at Hollin Cross
+  until Martia, 2026-12-07), the blimp and, since Martia, in the city: the smith's gear (the only blades
+  for sale), food, an ale, the songbird, a race's fee and a bout's stake (the Martia rules at the end of
+  these rules).
 - The chest by the cot (E inside the hovel → lid up + Chest panel; closing the panel lowers it)
   is the larder (since The Full Rack, 2026-11-28, the weapons hang on the rack — next bullet).
-  Loaves land in the larder (cap `CONFIG.chest.larderCap` = 6 — none come in the game now that
-  the cart is gone; the test world's `give loaf` still adds one) and are eaten from the
-  chest for a full heal, wounded only. Bread mends HP and nothing else — the sacred rule holds.
+  Loaves land in the larder (cap `CONFIG.chest.larderCap` = 6 — none come in the village now that
+  the cart is gone; since Martia the baker on its Strip sells them, one at a time, at the config's
+  price; the test world's `give loaf` still adds one) and are eaten from the chest for a full heal,
+  wounded only. Bread mends HP and nothing else — the sacred rule holds.
 - The peg rack by the door (inside, on the +x wall between the door and the window, `HOVEL.rack`)
   holds every owned weapon not in hand, each on its own pair of pegs (one slot per tier:
   stick, cudgel, quarterstaff — `HOVEL.rack.slots`). E opens the Weapon Rack panel (panels.js
@@ -680,7 +734,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Ascension (v5): his mentor has work for those who rise (whichever master it is: the same work in
   the same words), met out along the east road and given one at a time, in this order — the wolves in
   the Brackenwood (work for a Squire, 60 coins), the great boar in the open country (a Knight's, 120),
-  the bandits' camp short of Hollin Cross (a Lord's, 250) (`CONFIG.arc`). Each is ended BY ARMS (every
+  the bandits' camp short of Martia (Hollin Cross until Martia, 2026-12-07) (a Lord's, 250) (`CONFIG.arc`).
+  Each is ended BY ARMS (every
   one of them killed — at the camp their chief is enough: the rest lose heart and run) or, with Wisdom
   enough (4 / 8 / 12), BY WITS: three old watch fires lit, an old wolf pit covered for the boar to
   charge into, a parley at either of the bandits' toll posts. The bounty is the same either way, and it
@@ -705,6 +760,77 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   and a deed's lock does not reach him. Between peaks: the bridges to the two neighbours are free, the blimp to any
   peak is `CONFIG.travel.blimp.fare` (10) coins — comfort and speed, never virtue. A minor is five classes; a PhD is
   a field's degree and the Graduate College's four classes. See "The Ten Peaks" under Noted decisions.
+- Gear and Martia's smith (since Martia, 2026-12-07; every number in src/state/gear.js). What his sword, mace and
+  armor and his horse's armor (barding) are MADE OF has a grade, the owner's own list: BASIC (aluminum, copper, chain
+  mail, soft steel), RARE (bronze, tempered steel, titanium), then SCARCE, COVETED and LEGACY, which are never sold —
+  "you have to find it in the real world by fighting or in the campaign". The smith on Martia's Strip prices them
+  (coins, sword / armor / barding; a mace is a sword's price + `MACE_OVER_SWORD` 2500; chain mail makes no blade):
+  aluminum 1600 / 450 / 150, copper 1900 / 550 / 180, chain mail — / 650 / 220, soft steel 2500 / 900 / 300, bronze
+  4000 / 2000 / 500, tempered steel 5000 / 2600 / 650, titanium 6000 / 3200 / 800. A blade's metal multiplies its
+  form's damage (× edge × (1 + sharp × keen)), and every blow it lands, parried or not, dulls it a little; armor turns
+  a share of every blow, joined to his path's outfit (min(0.75, 1 − (1 − outfit) × (1 − share × repair))), and loses
+  0.02 of its repair to each blow a foe of the road or a duelist lands (a rat's bite does not dent it), never below
+  0.5. A blade first growing dull (below half its edge) and armor first dented (below 0.8) are told once in a toast
+  that sends him to the smith (`wearNotices`). Since the merge with The Cart Lady Gone (2026-12-16) the smith is the
+  only seller of blades in the game: a blade bought there gives him its FORM too (`shop.owned`) and puts it in his
+  hand. The forms keep their rank gates (the sword a Knight's, the mace a Lord's: `CONFIG.shop.items`), and horse
+  armor wants a horse. HIS OLD BLADE: a sword or mace he owns with no row of its slot (the peddler's, bought before
+  she went) is soft steel and dull, shown as a row of its own (gear.js `oldBlade`) and written as a real row
+  (`keepOldBlade`) the first time anything is written in its slot — a smith's service (then it is worn), or another
+  blade bought, given or won (then it is kept, not worn). The smith sells, puts on, puts by (armor and horse armor
+  only: a blade is put by only by wearing another of his in its place — state.js `putByGear` refuses a sword or mace —
+  and the Character page's "Put by" lists every row of his not worn, his old blade among them once written), re-forges
+  (max(new − old, 20% of new)), sharpens (`SHARPEN_PRICE` 15, at the grindstone) and mends (a coin for each hundredth
+  of repair); nothing above rare is ever forged. Three scarce pieces are WON, never sold (`WON`): the great boar's
+  horse armor and the bandits' blade (tungsten steel; given as that work is ended, by arms or by wits, beside its
+  bounty) and the Dented Helm's ladder's armor (cobalt steel). The top grades' metal names are placeholders. Horse
+  armor is FOR SHOW: it changes nothing. A save with no gear computes exactly v5's numbers; a history line names the
+  grade, never the metal. See "Martia, the City of Knights and Artificers" under Noted decisions.
+- Food in Martia mends HP and nothing else — the sacred rule holds (since Martia, 2026-12-07): a bite at a food stall
+  on the Strip (3–8 coins, +4 HP, eaten at once), a plate in a restaurant (10–12 coins, +10 HP), a feast (20–25 coins,
+  to full HP); the Strip's baker also sells the loaf for the larder, at `CONFIG.shop.items`' price (10) and under the
+  larder's cap — since the cart went, the only loaves for sale in the game. Coins in Martia buy comfort and swagger
+  only (food, gear, an ale, the wind-up songbird): nothing there pays or sells XP, streak or stamina.
+- Martia's stakes and the ONE PURSE (since Martia, 2026-12-07): its fights and races pay coins only. Every win in the
+  city is paid out of one purse a day shared by all its games (`CONFIG.martia.purse`, 30 coins; martiaState.js
+  `purseWin`; its day the real date — under `?test=1` the test world's — never the world clock's, which `?hour=`
+  moves by whole days): past it a win pays a ribbon and a line, never coins, and a loss does not refill it; a stake
+  or a fee is asked in words that say what the purse has left. A stake
+  or a fee is his own money, taken before and given back if a reload cuts the game short. The stakes race: once a
+  day, 5 coins to enter, places 1–3 paid 20 / 10 / 5 through the purse; the time trial is free. The ladder at the
+  Dented Helm: one bout a day against the next of five rungs, at a stake of 0, 5, 10 or 15 coins at evens (a win
+  gives the stake back and pays the same through the purse); friendly bouts against a rung already faced cost no
+  coins and pay nothing, but wear his gear as a real fight does; the dice are thrown for nothing. A race begins only
+  with 45 stamina or more, a bout only with 60. A priced reply in any of the city's talks is never the one a press
+  of E alone picks (`deliberate`): he chooses it.
+- Martia's knights' club, under the Dented Helm, admits a Knight or better — the RANK, of any path (since Martia,
+  2026-12-07); the first pass makes him a member for good. Inside the city walls there is no fighting (the guards' one
+  rule) but in the club's chalk ring and the smith's yard, and a horse is held to a trot (`CITY_TROT`) but on the
+  racecourse. The ring takes steel and spells only: it refuses an engine, a snare, a fire pot or a grove (arts.js
+  `isEngine`) and flight, the Shadow Step, a shape put on, a mind or a body taken and false selves (`RINGLESS`); a
+  blow or an art the duelist parries does nothing to him (no throw, no stun, no slow, no touch), and an art of his is
+  judged front or behind from where he stands. The one exception is the ring's parry-break: every Nth parried PLAIN
+  SWING of a keen blade scores anyway (gear.js `parryBreakEvery`), never an art.
+- NO RELIGION anywhere in the game (the owner, 2026-12-07: "there is going to be no religion in this game"): no
+  church, chapel, abbey, cross, monk, priest, saint, prayer, god, blessing or holy day in any word, place, picture or
+  voice, and none may be added. Taken out that day (923fd71): the Foregate's church; its market cross (a fountain
+  stands there: martiaLand.js `FOUNTAIN`) and the wayside cross on the east road (a waystone: roadside.js
+  `WAYSTONE_AT`), on the same colliders; the crosses on shields, armor and the Map (plain bars now); Edricminster
+  (Edricsford) and Whitwold Abbey (Whitwold Hall) on the Map; and the spoken lines that named holy days or churchmen
+  (Michaelmas is "each fall", "God bless you, neighbor" is "Good luck to you, neighbor"). The folk's free talk and the
+  Chronicler are told the world has none (src/ai/voices.js, src/ai/chronicler.js). A window shows no lone cross
+  (docs/martia/RULINGS.md R35); a brace is a chevron, never a cross. What main brought in the merge (2026-12-16) was
+  held to it too, and what that sweep missed is taken out once found, but in the university, whose teaching and
+  scenery wait on the owner (below): the gold cross on Lady Basilia's great chair (main's hall.js, "her flame") is a
+  gold flame since 2026-12-17 (docs/martia/RULINGS.md R48; hall.node.mjs fails an upright crossed by a bar). Left as
+  they were, the owner to say: the university's teaching (its Religious Studies, and about 80 passing mentions and the
+  campanile) and its world-culture scenery, with what R48's sweep found on main's peaks (gold crosses on Manytongues'
+  three onion domes, languages.js `russianFront`; the torii exhibit's "sacred place" and "shrine"; law.js's "Roman
+  goddess"); kept as plain: the crowning bells, Sir Warin's arming stand, the pell, the candle icon, the vow candle,
+  the straw figures whose arms cross their stakes (Lady Basilia's and Elder Oswin's), and the sports peak's green
+  first-aid banner with its white cross and the peaks' cross-pattern flags (not religious marks); and the Chronicle
+  entries the game's AI wrote before the rule (a few name a church or Hollin Cross: re-told, hidden or kept as the
+  record is the owner's call).
 
 ## Noted decisions (simplest reasonable choices where spec was ambiguous)
 - Daily/weekly rollover is detected on page load (sessions are short; no mid-session midnight handling).
@@ -1314,8 +1440,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     ferns), the kingdom **Aldermere**, the great lake at its heart **Lake Laney** (named by the
     owner, 2026-11-16; it was first "the Alder Mere"). All three live in `CONFIG.realm`; the
     Charter's key list reads the first two. Every other place name on the map
-    (Kingsholt the royal seat, Hollin Cross, Saltmouth, Edricminster, Wendham, Coldbrook,
-    Whitwold Abbey, Fellgate; the Grimfells, the Brackenwood, Blackmoor, the King's Chase, the
+    (Kingsholt the royal seat, Martia, Saltmouth, Edricsford, Wendham, Coldbrook,
+    Whitwold Hall, Fellgate — Hollin Cross, Edricminster and Whitwold Abbey until Martia,
+    2026-12-07; the Grimfells, the Brackenwood, Blackmoor, the King's Chase, the
     Marches, the Whale's Road) is fixed art in map.js, with a hover note each. All fictional —
     the setting rule holds: no real country, year or century appears.
   - Two sheets. The realm (1000×700 SVG) is drawn once per load from seeded rng(1250) and
@@ -1368,7 +1495,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Sun, moon and stars are drawn straight after the dome and before any land: additive,
     no depth, renderOrder −9, and deliberately `transparent: false` (a transparent flag would
     send them to the late pass, on top of the mountains). So land and clouds cover them for
-    free. Stars are one Points call, hidden by day; the moon's face is a canvas texture drawn
+    free. (So until Martia's mends of 2026-12-17. Since then the dome (−10) and they (−9) ARE
+    `transparent`, but depth-tested, writing no depth and set at the far plane in their vertex
+    shaders (sky.js `FAR()`), so they draw first of the late pass, AFTER the land, and only
+    where nothing stands: the dome is no longer worked out and graded under every pixel the
+    land then covers (with the haze's tint, marked under The Lighting Pass: 32–57 ms a frame
+    in the city's heaviest views). It holds while every opaque draw writes depth and color,
+    unblended, and no Group takes a renderOrder below 0; martia-look.node.mjs and
+    sky-order.node.mjs pin it. See THE SKY under "Martia, the City of Knights and
+    Artificers".)
+    Stars are one Points call, hidden by day; the moon's face is a canvas texture drawn
     at load for the night's phase.
   - Unlit things read `daylight` (daylight.js): smoke is tinted by `daylight.veil`
     (particles.js `uVeil`), butterflies too; birds and butterflies are hidden once the sun is
@@ -2000,7 +2136,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   true of her, and should be kept to: the house was her husband Hugh's and his father's; a
   fever took him four winters ago, in the lean weeks before harvest; no child of theirs lived;
   the lord took their cow as the heriot; she holds the garth for her life by free bench (the
-  manor's custom for widows), paying rent at Michaelmas and her days at harvest; Hugh grew
+  manor's custom for widows), paying rent each fall (at Michaelmas until Martia, 2026-12-07)
+  and her days at harvest; Hugh grew
   barley, she put it all to flax; the reeve's brother has asked for her twice, and she will not
   remarry — wed, the garth would go to her husband; as she is, it and her thread's earnings are
   hers. (The leaning house in the east knot is also called `widow` — a different neighbour:
@@ -4342,6 +4479,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (the gate's and the door's shut boxes among them), 31 guard boxes, 3 floors, 1 room; 10,000 triangles and 9 draw
     calls (+5 in the shadow pass) near; 3 (+3) at 100; nothing beyond 170. The Coronation in the court, 3 before the
     hall, looking toward the gate.
+    (Her great chair's gold, "her flame", was drawn as an upright crossed high by a short bar, a Latin cross, until
+    Martia's mends of 2026-12-17; since then it is a gold flame, a teardrop with a lick to one side, the same size
+    and place (docs/martia/RULINGS.md R48; hall.node.mjs 2c holds its shape), and the 10,000 triangles near are
+    10,032.)
   - **Master Gervase's glade, the knocking stone and the workshop** (src/scene/masters/workshop.js). His glade: his
     trestle table under a canvas awning (his post, `STATIONS.gervase`), and on its −z edge an outcrop of mossy
     boulders with the DOOR-STONE upright in its face (1.2 wide, 1.7 tall, 0.45 thick, its sill −0.588). Knocked on by
@@ -5165,6 +5306,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     uniforms, so `setFogSun` reaches every material three makes. A ShaderMaterial with fog (none in the game)
     reads zero and fogs as before. Each sky hands its sun over every slice (`update`), so whichever sky is drawn
     owns the haze — the village's, or a peak's.
+    (Since Martia's mends of 2026-12-17, grade.js works the tint out only `if ( fogFactor > 0.0 )`: nearer than
+    the fog's start the mix threw it away. The same picture, less work; see THE SKY under Martia's entry.)
   - THE LIGHT'S BALANCE (sky.js LOOKS): less fill and more sun, so the lit and shaded sides of a thing differ
     more (the flat look): day hemi 1.55 → 1.4 and keyPower 3.0 → 3.35; golden hour hemi 1.35 → 1.24, keyPower
     2.7 → 3.0; sunset hemi 1.1 → 0.98. Night, the blue hour and dusk untouched (the owner's dark night of
@@ -5215,8 +5358,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     ruts' dirt patch kept as literal numbers (the stream-of-chance rule), so the bare ground where she
     stood remains (the `village` scenario calls it "the old cart pitch").
   - Nothing in the game now sells or grants the wares; a player who owns none can get them only from
-    the test world's `give`. Smoke: the `cart` scenario is gone, `market` checks the rack, the chest
-    and that no cart or shop panel exists. CROWNBOUND-Guide.docx rebuilt.
+    the test world's `give` (so until the merge with Martia, 2026-12-16; since then the city's smith
+    sells the sword and the mace, a sword is won at the bandits' camp, and the Strip's baker sells the
+    loaf — see "Martia, the City of Knights and Artificers"; the other wares are still the test world's
+    alone). Smoke: the `cart` scenario is gone, `market` checks the rack, the chest and that no cart or
+    shop panel exists. CROWNBOUND-Guide.docx rebuilt.
 
 - The Classic Lighting (2026-12-13), the owner: "Add in settings to revert the lighting back to the old version if
   they want a better frame rate." The settings (Esc) have a Lighting section: **Rich** (the default — The Lighting
@@ -5614,10 +5760,468 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     still stops him, and under a roof or a lintel it is refused (a tree's crown or the yard's pavilion is no box:
     he rises through those). Dominion and Body Switch take foes only (wolves, the boar,
     bandits), never a villager or a master; Shape Shift has the wolf's, the boar's and the bandit's shapes. "Anywhere
-    he has been" is eleven named places — his hovel, the green, Hollin Cross, the five masters' places, the wolves'
-    wood, the boar's ground, the bandits' road — counted from the day he has a mentor (`training.been`). Lightning
-    to take in is his own or the struck oak's: there is no weather that strikes. None of the arts is used on
-    horseback, at Highstrand or in a place of peace, as before; none is for sale; none pays XP.
+    he has been" is eleven named places — his hovel, the green, Martia's Foregate (Hollin Cross until Martia,
+    2026-12-07: the place's id is 'martia' since, an old save's 'hollin' renamed by migrate), the five masters'
+    places, the wolves' wood, the boar's ground, the bandits' road — counted from the day he has a mentor
+    (`training.been`). Lightning to take in is his own or the struck oak's: there is no weather that strikes. None of
+    the arts is used on horseback, at Highstrand or in a place of peace, as before; none is for sale; none pays XP.
+- Martia, the City of Knights and Artificers (2026-12-07 … 2026-12-18), the owner: "Change the name of Hollen cross to
+  Martia there is going to be no religion in this game. And make it a bustling city 10 times the area of brecklys
+  villege with 2 and 3 story buildings. It will have a light grey stone theme. There will be different types of
+  restaurants some where the waiters are nice funny full and full of energy and some where the waiters are just trying
+  to get you your food fast. There will be a bar with an exclusive club under it only meant for knights and they can
+  talk about the kings and lords without them knowing, they can challenge each other to a duel there or just have fun.
+  The Artificers have a town square where they try to sell their inventions, and also have competitions with judges to
+  see whose invention is better. The competition is targeted for a purpose. For example, a judge could say, create the
+  best long-ranged weapon. Or create the best piece of cyberware. Or create the best combat robot. there will be a
+  strip which will be the most popular part of the city, with lots of people walking. This is where most of the
+  commodities will get sold, like food. There will be a blacksmith there where you can buy armor and sword, or sharpen
+  your sword, or fix your armor. Also add armor for your horse. The wizards and sorcerers will meet in another city,
+  so we won't worry about them. Maria is mainly for knights and artificers. You can participate in a horse racing
+  event where you test your horses speed. The weapon and armed list goes like this basic, rare, scarce, coveted. And
+  legecy. At basic you have soft steel, chain mill armer, copper, and aluminum then for rare you have tempered steel
+  and titanium and bronze. You cannot buy scarce coveted or legecy in the market you have to find it in the real world
+  by fighting or in the campaign which hasn't yet been created. Same system for the weapons and material." What
+  stands: the market town at the east road's end is the walled city of **Martia**, of light grey stone, for knights
+  and artificers; the horse dealer's yard is its **Foregate**, under the South Gate. Within the walls: the Strip (the
+  busiest street, its stalls and a crowd of walkers), the Smithy (arms, armor and horse armor in the owner's grades,
+  sharpened and mended), four restaurants (two lively, two quick), the Dented Helm and the knights' club under it, the
+  Artificers' Square and its judged contests, and a racecourse. No religion anywhere in the game (a core rule since).
+  That, the roadmap's v3 ("more gear tiers") and what the game already had (the east road, Hugh's yard, v5's foes,
+  arts and outfits) is what was built; everything he did not say was left to Claude. Nothing of the real-life game
+  changed — deeds, XP, the streak, the stamina pool and the sacred rule are as they were — and `martia` and `gear` are
+  new optional save fields, and `travel.at` and `training.been` say 'martia' where they said 'hollin' (no saveVersion
+  bump). Built on the branch `claude/dazzling-pascal-f47o7s`, off v5's (8164310), with `main` merged in twice: 50e4e17
+  (His Height and Age, The Week Ahead, No "For Real") and, on 2026-12-16, main 6bb20f8 (41e29ad: The Four Masters, The
+  Farmer's Hand, The Journal, The Cart Lady Gone, The Lighting Pass, The Five Virtues and what came between); then the
+  whole game was reviewed in play and the review's findings mended on the merged tree, the last of it integrated and
+  the whole game checked again (2026-12-16 … 17: 3f4714e), and the critic's last finds mended (1da82ae: Lady Basilia's
+  chair, the city built in short slices, the city's chunks budgeted); these notes came in the commit after 1da82ae.
+  NOT merged into `main`, not deployed: the owner's to say. The build's own record is docs/martia/ (the master design,
+  the forty-eight rulings, the foundation's contracts, the six briefs and the merge's plan the code cites; its README
+  says how the code cites them); this entry is the summary to read first, and the code wins over both. What a future
+  session must know:
+  - **What older entries call Hollin Cross** (The East Road, Highstrand, v5, The Four Masters, The Lighting Pass and
+    others) is this place: the market town became the city of Martia (`CONFIG.realm.city`) on 2026-12-07, and what
+    stood there — the stable, the paddock, Hugh, the old houses along the street — was kept where it stands as the
+    Foregate (src/scene/foregate.js, hollin.js until then; its map martiaLand.js, hollinLand.js until then). The ids
+    went from 'hollin' to 'martia' (old saves carried by migrate(); `go hollin`, `tp hollin` and `tp town` still work
+    in the test world). The old entries are history and were left as written; the few present-tense lines elsewhere in
+    these notes that named the town were corrected, each marked "since Martia". One house of the Foregate has moved
+    since (foregate-b5, 2026-12-16: it stood on the east road's own line, and a man following the road walked into its
+    back wall): its row keeps where it stood (`was`), so its seed and the meadow's clearing are those it had, and what
+    grows where it stands now is taken out after the draw.
+  - **The merge with main** (6bb20f8, 2026-12-16; the rules of the game held over main's new work as over the city's):
+    the FIVE paths of The Five Virtues run through the city — the club admits by RANK, the smith reads his outfit's
+    share from `state.training` (state.js `outfitShare`), and the ring takes every path (THE DUEL, below); the peddler
+    is gone, so the smith is the only seller of blades in the game, a form owned from her cart is HIS OLD BLADE (Core
+    rules), and the Strip's baker is the only seller of loaves; the Journal took the Quest Board's place, so the
+    city's board is a DEED BOARD (it opens the journal on its Deeds page); main's land.node.mjs is main's land bench
+    and Martia's own is martia-land.node.mjs; main's grade (Rich lighting) made the city's heaviest views 86–114 ms
+    slower a frame, and the sky drawn after the land won 32–57 of it back (THE WEIGHT and THE SKY, below); and main's
+    darker full night is lit in the city by its own lamps (THE NIGHT, below).
+  - **The size.** The owner asked for "10 times the area of brecklys villege". The walls enclose CITY = { x0: −140,
+    x1: 140, z0: −310, z1: −24 } on the city's map (martiaLand.js and src/scene/martia/plan.js; 280 × 286 = 80,080
+    square units). Measured in plain node on `LAYOUT` and realm.js: that is about 10.4 times the box the village's 26
+    buildings and their yards fill (about 86.9 × 88.8: 7,714), and about 4.2 times the whole walkable clearing (r 78:
+    19,113). Ten clearings would be about 191,000 (437 × 437): the forest stream and the village's land blends would
+    have re-rolled, so the box reading was taken. Said honestly to the owner, who may want it larger (the plan cuts
+    blocks from a street list, so a later growth adds streets and blocks north and east; the named places stay).
+  - **The plan** (plan.js, pure, worked out as the module loads; MAP numbers, x east, z south, north = −z). A wall 7
+    high and 2.4 thick with 24 towers; two gates, the South (map 0, −24) and the North (0, −310), 7 wide, open arches.
+    Inside: 392 lots of two or three storeys (214 of two, 178 of three; 277 houses, 85 shops, 30 workshops) in 109
+    terraces on 49 blocks; 40 streets (the Strip, North Avenue, 11 streets, 27 lanes), three squares (Gate Square
+    inside the South Gate, Clock Square, the Artificers' Square), 419 lanes for the crowd, 32 stall pitches (24 on the
+    Strip, 8 in the Artificers' Square), 211 lamps, 7 signs. `PLAN.SITES` names sixteen places (their keys are never
+    renamed): southGate, gateSquare, strip, smithy, clockSquare, northAvenue, northGate, artificersSquare, gearStreet,
+    bar, racecourse, r1…r4, garden. The Strip runs north from Gate Square (x −11…11, z −152…−48) to Clock Square (its
+    clock tower — hands, gears and a jack that strikes the hour — and a fountain), and North Avenue on to the North
+    Gate, out of which a track leads to the signpost and the road north to Highstrand. The Smithy is on the Strip's
+    east side; the Merry Ladle (r1) and the Juggling Goose (r3) on its west, Quick Plate (r2) on its east, the
+    Starting Post (r4) by the racecourse; the Artificers' Square lies west of Clock Square up Gear Street; the Dented
+    Helm north-east of Clock Square; the racecourse along the east wall; a garden in the north-west corner. THE CITY
+    IS FLAT: ground y 0 inside the walls; upper storeys are faces only; every room he can enter is a single room at y
+    0 (the club "under" the bar too: see below).
+  - **The look** (src/scene/martia/faces.js, its `PALETTE` the city's one source of colour): pale limestone in four
+    close greys (a few warmer), darker quoins and string courses, slate-blue and lead-grey roofs, small-paned windows
+    with pale shutters, chimneys; shops with a wide window, a striped or plain awning on about half and a hanging
+    board with a picture; workshops with a cart door, copper pipes, a tall flue and a gear on the board. A lot's bare
+    side walls run to its back line with a corner post (no slit of sky between houses), and the gable ends on Clock
+    Square have windows (strip.js `clockGables`). Each restaurant has its own colours and a name board over its door
+    (roomkit.js `nameBoard`). Lit panes and lamps by night. Low-poly, flat-shaded and vertex-coloured, as the village
+    and the campus are: faces, never boxes (nothing that cannot be seen is drawn), each lot's choices drawn from its
+    own seed.
+  - **What he can do there** (every number in src/martia/data/<district>.js; the sacred rule everywhere):
+    THE STRIP (district `stalls`, site `strip`): 24 stalls, each with a named holder who calls out (one call in 30 s
+    from the Strip; the glue's own limiter, one in 6 s city-wide, over all) — 16 of food (the setting's foods only: no
+    potato, corn, cocoa or tomato), a bite for 3–8 coins eaten at once (+4 HP), and 8 of goods, looked at, nothing
+    sold and no price named; the baker (stall19) also sells the loaf for the larder (Core rules). Stalls stand 8–22;
+    at night one in three stays open, the baker always. Two guards at each gate (a line by day and by night; the first
+    at the South Gate tells a newcomer the city's one rule: "no fighting in Martia’s streets. The Dented Helm keeps a
+    ring for that."), benches to sit on, two boards with a short list of where things are, and `city-board`, the
+    city's deed board: it opens his journal on its Deeds page. The crowd: up to 150 walkers on the lanes, ONE skinned
+    mesh, never stopped by him (they step aside), never with a word.
+    THE SMITHY (district `smith`, site `smithy`, on the Strip's east side): Garrick the smith by day (8–20), Kip the
+    apprentice by night, the same panel at any hour: buy, wear, put by, re-forge, sharpen (at the grindstone, E, 3
+    seconds), mend; horse armor on the horse-form; a yard with a test post, a battered round shield nailed flat to it,
+    where he may swing. (The panel, the grades and his old blade: Core rules.)
+    THE FOUR RESTAURANTS (district `dining`, site `restaurants`): the Merry Ladle (r1, a roast house) and the Juggling
+    Goose (r3, pies) are LIVELY — the waiter, cheerful and funny, skips, bows, spins with the dish, tells the house's
+    joke of the day, knows his usual from the third visit and toasts today's done deed; Quick Plate (r2, soup and
+    bread) and the Starting Post (r4, noodles) are BRISK — three words a line and the food first. E at a free chair;
+    the waiter comes, takes the order, brings it; the coins are taken as the dish is set down; a plate (10–12 coins)
+    +10 HP, a feast (20–25) to full. Only the lively kitchens keep hours (11–23); outside them a sleepy cook and a
+    shorter card (never shut); a brisk house keeps its whole card at every hour.
+    THE DENTED HELM (district `club`, site `bar`): the bar room for anyone (Alys the barkeep: an ale or a barley
+    water, 4 coins, a line and nothing more; three patrons, and three drinkers more from 18:00 to 02:00) and, through
+    the stair-head door Garth keeps, the knights' club: a windowless barrel vault at y 0, walled off behind the bar
+    room with no street door, reached by a fade (docs/martia/DESIGN.md §0, decision 12). Only a Knight or better
+    passes (Garth welcomes each rank in its own words); the first pass makes him a member for good. Five knights:
+    gossip of the old king and the lords (five lines a day by the date; for a Lord or a King the table hushes once a
+    day, then knows him and teases him), a toast, the dice (a throw for nothing), a boast (today's deed read out); the
+    duel, talked over with Sir Corwin, who keeps the ring — the LADDER of five rungs, one knight a rung (Sir Corwin
+    the first, Sir Ewart the fifth), one bout a day against the next at a stake, and friendly bouts against any rung
+    met, which cost no coins but wear his gear — in the chalk ring, the one place in the club the peace does not hold;
+    and the knights' show bout (Sir Talbot and Sir Ewart) when nothing else is on.
+    THE ARTIFICERS' SQUARE (district `contest`, site `square`): eight artificers' stalls of inventions (pitched, never
+    sold) and the curio stall, which sells the one thing for sale here, the wind-up songbird (180 coins, once; it sits
+    on the hovel's shelf and sings as he comes in). A judged contest every quarter hour from 10:00 to 22:45 (52 a day,
+    173 seconds each, src/martia/contestClock.js), each with a purpose in the owner's words — "Today: build the best
+    long-ranged weapon!", "…the best piece of cyberware!", "…the best combat robot!" — every three slots holding the
+    three in an order of the day; three inventions shown in turn (springs, torsion, clockwork and steam: never a gun),
+    each WORKING or MISFIRING by a seed of the date and the slot, three judges (the head judge Rufus Quill) scoring
+    aloud, the totals, the winner, the benches' applause, told in captions. He watches; he does not enter (Not done).
+    THE RACECOURSE (district `race`, site `racecourse`, along the east wall): an oval of raked earth (two straights of
+    60, bends of radius 27, 10 wide), a stand (its lamps warm by night), a paddock and a times board. The steward: in
+    the saddle, a TIME TRIAL (one lap, free, as often as he likes) or THE STAKES RACE (two laps against four riders,
+    once a day, 5 coins to enter, places 1–3 paid 20 / 10 / 5 through the purse); a race begins only with 45 stamina
+    or more, and a lap counts only past four hidden gates and then the line. A panel opened in a race only pauses it.
+    The riders run a show lap on the hour (8–23).
+    HORSE ARMOR (barding) from the smith, worn by his horse in the world and at Highstrand's rail: for show only.
+    OUT OF STRENGTH in the city as anywhere far from home — on foot, in the saddle (on the road or the racecourse) or
+    seated (a chair of the city's, as at the university's desk) — he is taken home in a fade and lies abed (main.js
+    `stepSpent`, `SETTLED`; before the review's mend the saddle and the seat kept him waiting for ever).
+  - **Who owns what.**
+    THE GLUE is src/martia/martia.js (`initMartia(game)`), the only file of the city main.js talks to, through the
+    little static front src/martia/door.js (`martiaDoor(game)`, made once beside initAscent): `nearest()` is asked
+    FIRST in E's dispatch (only while the city holds him), `interact(a)`, `update(dt)` in the one world's step (not
+    under a panel, not on a journey; it steps every district and the glue's timers — there is no separate step),
+    `frame(camera)`, `busy()` (a deed's sheet waits), `holdsKeys()`, `abortAll(reason)` on a fall, a spent pool, a
+    journey or a deed's sheet ('fell', 'spent', 'travel', 'lock'). While the city holds him the glue keeps three
+    rules: PEACE (`player.peaceful`, but in a room or zone whose `peace` is false: the club's ring, the smith's yard),
+    PACE (`CITY_TROT` 6 in the streets — a trot; the racecourse lets her gallop; the first spur of a visit draws one
+    friendly word from a guard) and HIDE (the village's own things hidden by layers while he is inside, all put back
+    exactly as he leaves). The districts' `DISTRICT_TABLE`: smith/smithy, dining/restaurants, club/bar,
+    contest/square, race/racecourse, stalls/strip.
+    THE ctx every district is handed has EXACTLY 28 members (scripts/bench/martia-contract.node.mjs holds the list):
+    scene, world, city (THE HANDLE), quiet, player, camera, orbitCam, toast, caption, runTalk (a priced reply he
+    cannot pay is greyed), talkTo, sfx, foes, arts, ascent, hour, clock (the HOUR is the one a test may pin: `martia
+    hour`; `clock.today()` the city's DAY, the real date, or the test world's under `?test=1`), hail (THE ONE limiter
+    of every call-out: one in 6 s city-wide, never in a talk, never when quiet), later, fade, sitDown / standUp /
+    seated (every seat 0.46 high: SEAT_H), moveTo, ride (5: mounted, placeAt, hold, paceCap, onCourse), openPanel
+    (ONLY 'smith', 'board' — the deed board — and 'map'), facts (the householders' reading of his real day), state
+    (11: spendCoins, addCoins, commit, martiaSave, dayCount, purseLeft, purseWin, rankStep, hasMet, meet, getState —
+    commit saves: state.js `commitMartia`). Never add a member to ctx, ctx.ride or ctx.state.
+    A DISTRICT is src/martia/<name>.js: `create<Name>(ctx)` → { id, update(dt), interact(spot) → handled, step(dt),
+    state(), abort(reason), vet(section), busy(), dispose(), command(args, fail) } (and whatever its panel or bench
+    reads), with its data in src/martia/data/<name>.js (pure: every tuning number and EVERY word a player reads) and
+    ONE test-world word (`COMMANDS`). It reads its site only through `ctx.city.sites.<site>` (WORLD numbers), keeps
+    its part of the save in `state.martia.<id>` (through `martiaSave`; `vet(section)` passes it on load; `abort
+    ('reload')` once as the city loads gives back a stake or a fee a reload cut short, and says so in a toast), makes
+    its own people with townfolk.js under `ctx.city.live`, and builds whatever moves there too; `dispose()` takes it
+    all out. One that throws is logged once and left out; the rest still load. Only the smith's district
+    (src/martia/smith.js: its acts are state.js's mutators) imports state.js; no district imports its site file or
+    martiaState.js.
+    A SITE is src/scene/martia/sites/<name>.js: `build<Name>(kit, plan)` → { furnish(), update?(dt, playerPos),
+    setNight?(k) } (the smithy, the restaurants, the bar and the racecourse also export `build<Name>Steps`: the same
+    build as a generator, which the city steps a piece at a time — THE SLICES —, `build<Name>` running it to its end).
+    It builds only what STANDS STILL, in MAP numbers, and only through its kit's writers (src/scene/martia/citykit.js
+    `createKit`: rect, circle, doorway, room, sightBox, spot, mark, place, add, rng — every write made inside
+    build<Name>, for the city copies a kit's stores once; furnish() makes meshes only); a room is raised with
+    src/scene/martia/roomkit.js `raiseRoom`. It makes no people and nothing that moves.
+    THE CITY (src/scene/martia/city.js `buildMartia`): the fabric from the plan (terraces, wall, paving, lamps, signs,
+    the garden), the six sites from `SITE_TABLE`, the crowd, the lamplight, built in slices in a page (THE SLICES,
+    below); it returns THE HANDLE (citykit.js `makeHandle`; `world.martia.handle`, `ctx.city`): holds, gap, colliders
+    (appended to the world's), sight, roomAt, sites, marks, spots, rooms, doorways, setNight, update. It is drawn only
+    within `SHOW_WITHIN` (190) of the walls; a site is furnished within 40 and stepped within 80 of its ground.
+    THE LAND: realm.js (`MARTIA`: where the city's map lies in the world, turned; `regionAt` 'martia' beside main's
+    'village', 'road' and 'wood'; the walkable land now takes in the city and the way out of the North Gate) and
+    martiaLand.js (the Foregate's ground, CITY, GATES, WALL, NORTH_ROAD; pure). The east road runs on through the
+    Foregate's yard to the South Gate's sill. Everything the city covers is weeded AFTER the old streams of chance
+    have drawn (the `legacy` gaps of realm.js), so the forest, the roadside and the Foregate are tree for tree as they
+    were.
+    THE LAZY CHUNK: the city is NOT in the first load. src/martia/entry.js is the ONE door into it, imported
+    dynamically, and only from src/scene/martia/gate.js (`world.martia.load()`) and door.js. The first load holds of
+    Martia only gate.js, door.js, martiaLand.js, gear.js and martiaState.js (and the Foregate's foregate.js and
+    greenery.js, which were hollin.js) — plan.js too until 2026-12-17, when it moved behind the lazy import
+    (`world.martia.plan` is null until the chunk comes; the Map and How to Play keep copies of the few names they need
+    before it): gate.js (`CITY_BUILT`) stands the wall's ring of colliders from the world's build with both gates SHUT
+    (a bar collider and two leaves drawn) until the city is built — fetched as he comes within `LOAD_WITHIN` (260) of
+    the walls, or at boot when the save begins him there — and then swings them open. The Map's city plan
+    (src/ui/mapCity.js), How to Play's city section (src/ui/rulesCity.js) and the city's lamplight are lazy too. The
+    first load may grow at most 32,768 B gzip over main 6bb20f8's build (1,084,694 B, re-pinned at the merge:
+    docs/martia/RULINGS.md R42; scripts/bench/first-load.mjs `BUDGET_GZ`, `PRE_MARTIA_GZ`, which also fails if
+    plan.js's words are found in the first load): the merge stood at +34,723, with plan.js lazy LOAD measured +26,033,
+    the tree at 3f4714e +26,262 and at 1da82ae +26,347 (1,111,041 B: 6,421 B left; main's hall.js, the chair's flame
+    with it, is in the first load). The price, accepted (docs/martia/RULINGS.md R47): the plan's ~19 ms of work moved
+    into the task the city's arrival costs (17 → 36 ms median, once a session, as he comes within 260 of the walls
+    (gate.js `LOAD_WITHIN`, or at boot when a save begins him there), unless How to Play's city section or the Map's
+    city view brought the plan in first). The city's own lazy chunks — its entry and every chunk only it, or the Map's
+    and How to Play's city parts, pull: the districts' data and the club's — may total at most 220,000 B gzip (DESIGN
+    §8's 220 KB; first-load.mjs `CITY_BUDGET_GZ`, docs/martia/RULINGS.md R48): 209,674 at 3f4714e, 210,302 at 1da82ae
+    (9,698 B left; the four sites' generators); a chunk the rest of the game pulls too (main's peaks' people) is not
+    counted. A static import of anything else of the city from the first load breaks it: `martia-contract.node.mjs
+    --dist` fails on it.
+  - **The rules a later session must keep** (each was measured, ruled or seen to break):
+    THE WEIGHT. Every city view ≤ 120 draw calls, ≤ 250,000 triangles and ≤ 400 ms a frame in headless Chrome's
+    software renderer, with all six districts busy, by day and night; where the world beyond the walls is in view
+    (`WORLD_HEAVY`: the Strip's north end looking south, and the road at 180) the city's own share ≤ 85,000 triangles
+    instead (scripts/smoke-martia/city.mjs `BUDGET`; docs/martia/RULINGS.md R34, R37). The Strip's north end looking
+    south is the tightest view by number: 116–118 of its 120 draw calls on the mended tree (by the hour and the crowd;
+    119 by day at 52f8a1a and at the merge), and the city's own share there (fabric, sites and people) 84,087 of its
+    85,000 triangles after the review's mends. Its frame, near 400 ms before the levers of docs/martia/RULINGS.md R38,
+    read about 300 ms after them; the merge with main made the heaviest views 86–114 ms slower and city-weight went
+    red: not main's land (it costs the city what it costs main) but main's grade (Rich lighting, grade.js in every
+    fragment), about 75 ms of it. The sky's lever (THE SKY, below, the haze's tint with it) won 32–57 ms back (45–57
+    by its mender's alternated builds, 32–41 by its checker's, in the two heaviest views): city-weight then passed
+    five runs in a row (strip-north-s 355–371 ms), each alternated with 52f8a1a's own build (298–309), though the same
+    build failed in a slow hour of the host. What is left, 53–82 ms over 52f8a1a, is main's grade on the pixels the
+    city shows, accepted (R43, R47). Anything new in view of it needs a lever back first. A writer that holds nothing
+    is `visible = false` (three.js r169 counts a draw of nothing). The paving and the panes are always their
+    whole-city meshes, a site's stone and its rooms' insides one mesh each (roomkit.js `foldShells`, called once a
+    site is built): never rebuild a shell after its site is built, and turn a room's glow only through its material
+    (`setGlow`). A room's material is drawn a little nearer by units alone (roomkit.js `ROOM_OFFSET`, never a factor:
+    a factor let a far room's floor and rail show through the walls before them). No new light, no shadow-casting
+    light, no post-processing; small things cast shadows only near him.
+    THE SLICES (src/scene/martia/city.js; DESIGN §8 asks ≤ 8 ms a slice; docs/martia/RULINGS.md R48). In a page the
+    city is built in slices, each a frame he waits on as he nears the walls: a slice ends at the end of the first step
+    after `SLICE_MS` (3 ms) of work, so it is that and the step that crosses it, and every STEP must stay short. The
+    four big sites are generators stepped a piece at a time (a room, the forge, a bench, a table …: `SITE_TABLE`
+    `steps`), a site's first piece on a slice of its own (`FRESH_MS` 0.5), and the city's long loops (the lots, the
+    paving, the merge's joins, the lamplight's gather and rows, the dressing's terraces) pause every few pieces. A
+    site stays hidden until it is whole and lamp-lit, so none of its shaders is compiled twice. Where the pauses fall
+    changes nothing that is built: the city hashes the same whole and sliced. The longest slice, 21–54 ms while each
+    site was one step (these notes said "about 3 ms"), is 5.3–8.7 ms in the page since R48 (the cloud container,
+    software rendering): what bounds it is the smithy's forge room (one roomkit `raiseRoom` call, 5–7 ms) and a
+    garbage collection inside some step (6–8 ms), and about one load in seven a longer stray pause (13 to 70 ms seen)
+    lands inside one step. city-walk (scripts/smoke-martia/city.mjs `SLICE_PIN`) holds it to 12 ms, that one stray
+    step let pass and named, and each stepped site to at least half the pieces it has now (`SITE_PIECES`; city.js
+    `stats().siteSteps`). The price: the build takes 20 to 28% more frames (138–150 against 114–126 in its mender's
+    loads, 133–163 against 105–127 in its checker's), still done long before he reaches the walls, and its work stays
+    far under DESIGN's 1.2 s. Never build a site in one step again: give a new long piece a yield of its own.
+    THE SKY (src/scene/sky.js, since 2026-12-17; docs/martia/RULINGS.md R43, R47): the dome (renderOrder −10) and the
+    five heavens (the sun's halo and disc, the moon's, the stars: −9) are `transparent`, depth-TESTED and write no
+    depth, and each vertex shader sets them at the far plane (`FAR()`: gl_Position.z = gl_Position.w, under its own
+    program key `sky-far`). So the sky draws first of three's late list, AFTER every opaque draw, and only where
+    nothing solid stands: before, the dome was painted first under the whole screen and graded in every pixel the land
+    then covered. The dome is unblended (`NoBlending`), the heavens add as before; the clouds are opaque, drawn before
+    it, and cover it as the land does, and every truly transparent thing still draws after it. Main's grade.js works
+    out the haze's tint only `if ( fogFactor > 0.0 )`. The rule it keeps the picture by: every opaque draw writes
+    depth and color, unblended; no Group takes a renderOrder below 0; a thing drawn with no depth test is transparent
+    and sorts after the sky (main's place bench marks, −8 … −5). martia-look.node.mjs holds the world's scene to it
+    (22 faults on the old sky.js and grade.js), and sky-order.node.mjs, last in `npm run ascent-check`, the campus,
+    the peaks' fixture and every written peak (231 faults on the old sky.js). The pictures are the same but for the
+    land's last sliver at the far plane (11–31 pixels in two views).
+    THE NIGHT. Main's full night, retuned dark on 2026-12-09 (The Turning Sky: the night row's `hemi` 0.78 → 0.08 and
+    a dim moon key; The Lighting Pass left the night as it was), came in with the merge, and the city's streets, in
+    their houses' shadow, went black while their lamps shone. The city is lit by its own lamps as PAINTED light
+    (src/scene/martia/lamplight.js, lazy; docs/martia/RULINGS.md R43): a light map of the whole city painted once as
+    it is built (`LAMPLIGHT`: a pool about every lamp and lantern, a smaller one before every lit window, a faint
+    floor of light everywhere open; none inside a house or a room, none through a wall, none beyond the wall but in
+    the gates' passages), read by the city's own Lambert materials (`lampLit`, under a define that is in their
+    programs only by night: a day frame costs what it did) — and main's window glows (halos.js, one Points draw, Rich
+    only) before every lantern and lit pane. No light is added. It costs one draw call at night, and the first dusk
+    compiles the night's programs once (a hitch of about 1.5 s in software). martia-look.node.mjs pins it: with the
+    lamps alone every street and square shows above city-night's black. The night of the world outside the walls is
+    main's, untouched. The camera stops before a lamp: each is two sight boxes (city.js `LAMP_EYE`).
+    THE LAND. The city's ground is flat within its walls, and its far ground is ONE mesh, culled whole
+    ('terrain-city': it cost the village's east views 7–13 draw calls as tiles). Beyond `CITY_HILLS` (20) of the walls
+    the drawn land is the land as if there were no city, except that it may rise above (or fall below) the city's land
+    by at most `CITY_RISE` (0.9) for every unit beyond 20 (terrain.js: a cone). So the range behind Brackenley's
+    green, which the city's flattened hills had emptied (bearings 54…102 from the green), came back: from 72° as it
+    was before the city, its snowy peak at 63…69° in part. `CITY_RISE` is the owner's trade (more of that peak back
+    means more and steeper mountain over the city's west wall); terrainHeight, the city's ground within 20 of its
+    walls and the land of the village, the old road and the Foregate are unchanged by it, bit for bit
+    (martia-land.node.mjs, main's land.node.mjs).
+    THE FIGURES. At most 15 full figures in any view (docs/martia/RULINGS.md R22, R39): each district shows its
+    nearest people first up to its own ceiling — the Strip 6, the smith 2, a restaurant 5 (only the one house he is in
+    or near), the club 8 in the bar room (its five, and the night's three drinkers) or 6 in the vault (never both),
+    the square 10, the racecourse 10 — and the glue hides the farthest beyond `FIGURES_IN_VIEW` (15), never one nearer
+    than 30 (martia.js). The crowd is its own budget: ≤ 150 walkers, on only while his gap to the walls is under 40
+    (docs/martia/RULINGS.md R29).
+    CHANCE. Every draw is seeded (meshUtils `makeRng`) on a stream of its own (a lot's `seed`, `club-feint:<day>:
+    <rung>`, `contest:<day>:<slot>`, `smith-post-shield` …); never `Math.random`, `Date.now` or a timer: a district's
+    time is `dt`, its hour `ctx.clock()` and its day `ctx.clock.today()`. Never `keepClear()` or terrain's
+    `dirtAmount`; weed after the draw (a house moved keeps its old place in `was`).
+    WHAT MOVES is the district's, under `ctx.city.live` (WORLD); a site never writes through its kit after build.
+    `ctx.quiet` (always on under `?smoke=` unless `&martia=live`) stops what the city starts by itself (call-outs,
+    contests, the show lap and bout, the jack's strike, the crowd), never the people his E needs.
+    COLLIDERS are the game's own shapes (circles and turned rects, optional y0/y1), written only through the kit; a
+    door's lintel is a collider from 2.2 up, so a rider is stopped where a man on foot walks under.
+    NAMES are unique across the whole game: no two people of the city share a first name, and none shares one with
+    anyone else in the game; never "Maria" or anything that reads as the city's name (docs/martia/RULINGS.md R38;
+    scripts/bench/martia-people.mjs). A line that names a time of day ("good morning", "tonight") is said only at
+    hours it fits, and lives word for word in src/martia/data/hours.js (`HOURS` or `TIMELESS`): reword it in both, or
+    every district bench fails on purpose (docs/martia/RULINGS.md R38, R39).
+    WORDS: plain modern American English, a speech-box line ≤ 118 letters and a reply ≤ 60, no real year or country,
+    no religion, nothing that is a gun, and the setting's foods only — every string of the city's data is run through
+    scripts/bench/martia-words.mjs `checkLine` by its district's bench. A window shows no lone cross: no bars, one
+    upright and two across, or two uprights and one across (docs/martia/RULINGS.md R35); no cross or saltire on a
+    banner, and a brace is a chevron. The rule holds over main's things too (but the university's teaching and
+    scenery, which wait on the owner: Core rules): Lady Basilia's great chair bore a gold Latin cross (main's hall.js,
+    missed by the merge's sweep) until R48 made it a gold flame (hall.node.mjs 2c holds its shape). A reply that costs
+    coins is `deliberate` (src/ui/talk.js: no reply is lit until he picks one), so a press of E alone never pays.
+    MONEY: nothing pays or sells XP, streak or stamina; winnings go through the ONE purse (Core rules), its day the
+    real date; never test `spendCoins`' answer as a boolean (it is `{ ok }`).
+    THE DUEL'S TUNING is `RUNGS` in src/martia/data/club.js (windup / cooldown / speed / open: 0.7 / 2.0 / 4.0 / 1.0,
+    0.6 / 1.8 / 4.3 / 0.8, 0.52 / 1.6 / 4.6 / 0.65, 0.45 / 1.4 / 4.9 / 0.6, 0.38 / 1.2 / 5.2 / 0.6; the fifth breaks
+    off one windup in four: `FEINT`). It was proved by a HUMAN HAND (scripts/bench/duel-hand.mjs: a patient fighter
+    through the real player.js, seeing the duelist 0, 120, 200 and 250 ms late): seeing it a quarter of a second late
+    he wins rungs 1–4 every time and the fifth about two bouts in three; at a fifth of a second, all five; a
+    button-masher loses, or scrapes a win, on rungs 2–5. club.node.mjs pins the table (`DESIGN6`), and it and
+    spar.node.mjs hold the floors any re-tune must keep (at 250 ms rungs 1–3 won every time and rung 4 most times;
+    rung 5 at least one bout in three at 200–250 ms; the masher losing or scraping rungs 2–5): re-tune both and prove
+    again (docs/martia/RULINGS.md R38, R39). The hero has no block: words that teach the duel name what he has (step
+    back, the roll, the swing).
+    THE DUEL ON FIVE PATHS. The ring takes steel and spells; it refuses (as 'ring') an engine, a snare, a fire pot or
+    a grove (arts.js `isEngine`), and flight, the Shadow Step, a shape put on, a mind or a body taken and false selves
+    (`RINGLESS`), and a burn never reaches a duelist. The duelist parries an ART as he parries a swing, and a blow or
+    an art he parries does NOTHING to him — no throw, no stun, no slow, no touch — and every later piece of a cast he
+    parried is parried too (src/combat/foes.js `sparHit`; docs/martia/RULINGS.md R43, R44: a wizard throwing Spark, or
+    whichever stunning art was ready, won the low rungs untouched while a parried art still threw or stunned him). A
+    stun that LANDED still opens him (told before each bout). An ART of his is judged front or behind from where HE
+    stands, not from where it strikes (a Thorn Spear under the duelist, a star of Starfall or Binding Vines' seeds at
+    his back had scored "from behind" for a man before him: R46); a swing keeps its own point. The one touch a parried
+    blow still makes is the ring's PARRY-BREAK (club.js `onHit`, gear.js `parryBreakEvery`): every Nth parried PLAIN
+    SWING scores anyway, never an art (R46: a rooted masher whose parried blade arts counted toward it, a dash cast in
+    the duelist's windup making its blow fall on air, won rungs 2, 4 and 5 outright with bronze). N is the blade's,
+    from its edge and keenness (a fresh edge: 5 for bronze, tempered steel and titanium, 13 soft steel, 14 copper, 4
+    tungsten steel and up; never aluminum, wood or empty hands; rarer as it dulls, and never for copper or soft steel
+    gone dull). Sir Corwin's rules (data/club.js `CHALLENGE.rules`, eight lines, the third on the break) and How to
+    Play's ring sentence (src/ui/rulesCity.js) say so, and the refusal's toast names what the ring refuses
+    (`BOUT.refusal`, 116 letters; club.node.mjs holds the eleven refused arts to arts.js). The score card stays one
+    line (`.martia-club-pips`, width max-content) and on a screen 760 wide or less sits below the HUD's top row (top
+    100, left 14), covering no bar; a toast wider than the screen wraps within it (src/ui/ui.css `.toast`). `npm run
+    duel-paths` (scripts/bench/duel-paths.node.mjs; ten to fifteen minutes: a heavy job, not in martia-check) fights
+    the ladder on every path — the blade as the yardstick, the wizard's Spark and Wild Bolt, the artificer's Crossbow,
+    the dragic's Unseen Hand, the meric's Thorn Spear — with patient hands at 200 and 250 ms and forty mashers on
+    twelve dates: each path's first art and every striking art of it the ring allows (the wand's stunning masher and
+    the Storm Step among them), and the sword with every blade the smith sells (soft steel, copper, aluminum, tempered
+    steel, titanium, bronze) and the bandits' tungsten, four ways each (F alone; Flash Step and Lunge; the five blade
+    arts; all seven). Every masher loses or scrapes rungs 2–5 (tungsten's rung 5 printed, not held: Not done), and
+    every patient hand keeps the blade's floors and wins about as the blade does: 481 checks. RUNGS were not re-tuned
+    for the five paths. Run it after touching the ring, the arts, gear's N or RUNGS.
+    GEAR: a save with no gear computes exactly v5's numbers (`handDamage`, `armorShareWith`; gear.node.mjs). A blade
+    is never put by alone, and his old blade is written as a row only once something is written in its slot (Core
+    rules): a blade put by once gave his old soft-steel one back, again and again.
+  - **Adding to it.** A stall: the Strip's 24 pitches fill its curbs (plan.js `STALLS`, the eight at the ends goods,
+    the rest food); a stall is its row in src/martia/data/stalls.js (`stall0`…`stall23`: holder, `ware`, label, words;
+    food has `bite` { text, price 3–8 }, goods `look`, which names no price): edit the row; a new `ware` wants a
+    drawing in sites/strip.js `goods()`; a new pitch is a change to plan.js (plan.node.mjs, martia-node.mjs and the
+    baseline must still hold). A dish: a row in that house's `menu` in src/martia/data/dining.js ({ key, text, price
+    within `NUMBERS.priceRange`, heal: a plate or the feast }), its `dish` look (one of the shapes
+    src/martia/dining.js draws: roast, feast, pie, pies, bowl, bigbowl, noodles) and, in a lively house, its
+    `recommend` line (and its key in `sleepyCard` if the sleepy cook should serve it too). A contest purpose: a key in
+    `purposeOrder` and `purposes` ({ title, call }) of src/martia/data/contest.js, three inventions with that
+    `purpose` (each with its WORKS and MISFIRES words and its maker) and a drawing for each in src/martia/contest.js
+    `DRAW`; contestClock.js `purposeOf` deals the three purposes over each three slots, so a fourth changes that rule,
+    and `contest start <purpose>`, the scenarios and contest.node.mjs (nine inventions, three a purpose) name the
+    three. A rung: `RUNGS` and `KNIGHTS` (each knight a duelist's look `duel-<n>`) in src/martia/data/club.js, and
+    club.js's ladder of five (the top that wins the armor, the feint's rung, the section's 0…5, `club rung`),
+    re-proved by a human hand and on every path. Every new person's first name unique; every new line through the
+    words rule and, if it names a time of day, hours.js. A site or street renamed: src/ui/map.js `CITY_PLACES` and
+    src/ui/rules.js `CITY_WAY` copy three of the plan's site names and its way through the city for the first load
+    (map-martia and rules-city hold them to the plan).
+  - Told in the game by How to Play's city section (src/ui/rulesCity.js, every number read from the config, gear.js
+    and the districts' data when drawn, and its sentence of what the ring refuses held to arts.js by
+    scripts/bench/rules-city.node.mjs), the Map's fifth view
+    (src/ui/mapCity.js: the city's plan drawn from plan.js, a note for every named place read from the data, "you are
+    here"), Hugh's line pointing a horse's owner to the smith, the toasts that tell a dull blade or dented armor once,
+    and CROWNBOUND-Guide.docx (a section on the city, built from scripts/build-guide.py). The Proving Ground: `go
+    martia` / `tp martia` (the Foregate's street; `hollin`, `town` and `city` say the same), `tp dealer`, `tp
+    signpost` (before the South Gate), and once the city stands, one word a district — `martia go <place> | hour <h |
+    off> | load [fixture] | list`, `strip go [gate | clock | north | <stall>] | list`, `smith go | give <slot>
+    <material> | dull | dent | won`, `dine at <1-4> | reset`, `club bar | in | duel <1-5> | rung <0-5> | reset`,
+    `contest go | next | start <slot | weapon | cyberware | robot>`, `race go | trial | stakes | reset`.
+  - The checks are in Session notes ("Martia's own checks"): `npm run martia-check` (nineteen benches in plain node,
+    twenty runs), the six district benches (the ladder fought by a human hand among them), `npm run duel-paths`, 37
+    scenarios of scripts/smoke-martia.mjs, the city-weight table and the first-load measure; main's `npm run
+    ascent-check` ends with sky-order.node.mjs (THE SKY). The last joined check (every bench and every scenario,
+    city-weight alternated with 52f8a1a's build, plough and sky re-run: docs/martia/RULINGS.md R47) ran on 3f4714e's
+    tree, all green: every node bench (41 runs; main's libui.node.mjs red on its stale save-version pin, as on main
+    itself, until it was set to 15), smoke-martia 37 of 37, main's smoke.mjs 52 of 52, city-weight 5 of 5 in a row.
+    R48's mends (1da82ae) were proved by their own checker; the joined re-check of what they reach is in Build status.
+    city-walk also holds the longest slice of the city's build (THE SLICES), and first-load.mjs the city's own chunks.
+  - Claude's choices (the owner may revisit any): the name read as Martia (the request writes "Maria" once); the
+    reading of "10 times the area" (above); the plan — where each place stands, the Strip from the South Gate to Clock
+    Square, two gates, a racecourse inside the walls, a garden; the club as a vault at y 0 reached by a fade at a
+    guarded door (the city is flat); every name (the Dented Helm, the four houses, the smith, the knights, the judges,
+    the holders, the riders) and every word; "knights" as the RANK Knight or better, of any path; the four houses'
+    kitchens and manners; the prices (the owner's grades, with every number in gear.js); the three scarce pieces and
+    where each is won; the top grades' metal names (tungsten steel and cobalt steel, star iron and orichalcum, adamant
+    — placeholders); horse armor for show; the one purse of 30 coins a day; the duel by touches, first to three, and
+    the ladder of five; the stakes (0 / 5 / 10 / 15 at evens) and the race's fee and prizes; the contests every
+    quarter hour and their nine inventions; the songbird; the crowd's 150; the peace inside the walls but for the ring
+    and the smith's yard; a trot in the streets; the city's deed board; "nothing he walks to Martia for is ever shut"
+    (the hour changes the dressing, the crowd and the timed shows only); the first load's allowance of 32 KiB gzip
+    over the build before Martia (the plan had 25 KB; docs/martia/RULINGS.md R38), kept over main's at the merge; what
+    was taken out for no religion and what was kept as plain; at the merge, his old blade from the peddler's form ("a
+    smith in the city forged it"), the ring's refusals, and two of main's lines reworded for no religion (v4's
+    wedding: "…made your promises in front of everyone"; the farmer's rooks "for a mile around").
+  - **Not done: the owner's questions** (ask first; one a line). They were gathered at the end, 2026-12-17, from the
+    rulings' LEFT lists (docs/martia/RULINGS.md R41 … R47) and these notes, with R48's: the second merge with main,
+    what its sweep found on main's peaks, and stall 15. Lady Basilia's great chair is not asked: its gold cross is a
+    gold flame since R48; the city's build in slices is asked as R48 left it.
+    1. Publish (merge into main, deploy)? Main must be merged in first: on 2026-12-18 it is at fbc0702, 37 commits on.
+    2. Take all 37: voices, Blender-made scenery and rigs, save sync, resume where he stood, daily journal, releases?
+    3. Main's Brackenley is now made in Blender and Martia is built in code: are the two looks right side by side?
+    4. "Ten times Brackenley": ten clearings (the city is 4.2, so it grows) or ten houses and yards (10.4, it stays)?
+    5. The first load grew about 26 KB gzip (the design said 25), and the city's arrival costs ~19 ms once: accept?
+    6. The top metals' names are placeholders (tungsten steel, cobalt steel, star iron, orichalcum, adamant): keep?
+    7. Is the city's name Martia, as built, or Maria (your message wrote both)?
+    8. Does "find it by fighting" take in the wise ways (the boar and the camp give their piece by arms or by wits)?
+    9. Only three pieces are won now (no campaign yet): should scarce and coveted gear drop from more fights?
+    10. Horse armor is for show only: keep it so, or make it do something?
+    11. The race tests the rider, not the horse: should the dealer sell horses that differ?
+    12. A Squire can't buy a sword at the smith (the rank gate): keep that, or let him?
+    13. The peddler is gone and the smith sells only gear: does the city need a seller of other wares?
+    14. Titanium and aluminum armor differ only by warmth: keep, or make titanium darker (a sample exists)?
+    15. Rung 5 is only a little harder than rung 4 for a careful hand, and he has no block: keep, add one, or retune?
+    16. The bandits' tungsten blade lets a masher win rung 5 eight bouts in twelve: keep, or tame it in the ring?
+    17. Should the city ever take a stake on anything but his own race or bout?
+    18. Should he be able to enter a contest himself?
+    19. The university's Religious Studies, world-culture scenery, ~80 mentions and campanile: keep or remove?
+    20. And on main's peaks: gold crosses on 3 onion domes, a torii's "sacred place", a "Roman goddess": remove?
+    21. Kept as plain: the crowning bells, Sir Warin's arming stand and pell, the candle icon, the vow candle. Keep?
+    22. Straw figures with arms across their stakes (Lady Basilia's, Elder Oswin's) may read as crosses: change?
+    23. The sports peak's green first-aid banner (a white "+") and cross-pattern flags are not religious: keep them?
+    24. Old Chronicle entries the AI wrote before the rule (a church, Hollin Cross): retell, hide, or keep?
+    25. Agree with the rewordings for no religion: the wedding's promises, the rooks' "mile around", the old blade?
+    26. The guide no longer names a real place, year or date ("England, around 1250"): agree?
+    27. The club hushes once a day when a lord is near, and a Lord or King still hears gossip after: keep both?
+    28. At the city's peace: Absorb's element held, the hush in the ring, the grove refused as an engine. Keep?
+    29. The stone reads pale sand in full sun: keep, or make it cooler?
+    30. The North Gate and Gear Street as they stand: accept?
+    31. More snowy peak back east-north-east of the green means more mountain over the west wall: keep the balance?
+    32. At night the figures are not lamp-lit, and 03:00 in Classic looks like a lit evening: accept, or light them?
+    33. The camera draws in near lamps and can rest inside a stall across the street: accept, or let it pass through?
+    34. The heaviest city views run 53–82 ms over the pre-merge build, in software only: try it on your GPU first?
+    35. The city now builds in slices of 5 to 9 ms (21 to 54 before) but takes 20 to 28% more frames: fair?
+    36. On a phone the duel's score card sits under the top bar, at the left: is that the right place?
+    37. The university map's Walk and Ride buttons sit below the fold at 1280 × 720 (main's layout): move them?
+    38. Fix later or accept: the meric Lord's cape slivers, the seated thigh, a far lit doorway's dark ground?
+    39. Hidden figures that still animate, and stall 15's parsnips drawn as straight bars: fix later or accept?
+    40. A deed planned at a place named with the word "mass" ("mass transit") gets the candle mark: fix or accept?
+    41. Only the clock's strike and the lark were rendered and compared: will you listen to the sounds in the game?
+  - Known and left, not asked (docs/martia/RULINGS.md R43): the sword at rest is thin (a model choice from before
+    Martia), and a race or bout across midnight is booked to the new day (no coin gained or lost; each day still pays
+    at most 30).
+  - For the second merge (read on main, 2026-12-18): main changes src/scene/hollin.js, which Martia renamed
+    src/scene/foregate.js (one line, the horse dealer's overcoat: carry it over by hand); main's src/state/position.js
+    resumes a save where he last stood, while in Martia's build no save begins him inside the walls (the city is built
+    in slices as he nears it): prove that a save made in the city lands him on its ground; and main now keeps image,
+    sound and Blender files (public/bracken, public/folk, public/voices, two .blend files), so the art rule here needs
+    main's exception carried in.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -5631,7 +6235,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   someone at home — the householders, each with a day, work and a short written talk.)
 - **v3 — Coin & Commerce** — **BEGUN (2026-12-02, "The Turning Stock")**: festival mini-games,
   rotating cart stock, more gear tiers and home upgrades. (Done: the stock turns, a sword and a
-  mace, three more home goods — see "The Turning Stock" under Noted decisions. To come: festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
+  mace, three more home goods — see "The Turning Stock" under Noted decisions; and the more gear tiers, at Martia's
+  smith in the owner's grades (built 2026-12-15) — see "Martia, the City of Knights and Artificers". To come:
+  festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline** — **COMPLETE (2026-12-03; carried onto `main` and deployed 2026-12-12)**: relationships, courtship, marriage, family — gated by
   sustained streaks (built as days kept, not the streak — see "Bonds & Bloodline" under Noted decisions:
   two young women, a courtship never told of, a wedding, a wife who holds him to tomorrow, a child).
@@ -5650,6 +6256,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   teaches only his own kind, to any squire; the mentor still gives the work and the crown.) Built on the integration branch
   `mentors/int` from the session branch's b835971; reviewed by area (27 findings, all mended) and finished on 2026-12-12. The squire riding with his master to
   war, and three more kingdoms, are the owner's for later (IDEAS.md, The Squire Rides Out).
+- **Martia, the City of Knights and Artificers** — the owner's ask of 2026-12-07, on no phase of its own — **BUILT
+  (2026-12-15)**: Hollin Cross made the walled city of Martia, with v3's more gear tiers at its smith; main 6bb20f8
+  (The Five Virtues and all before it) merged in on 2026-12-16 and the review's findings mended on the merged tree
+  (2026-12-16 … 17). See that entry under Noted decisions. On the branch `claude/dazzling-pascal-f47o7s`: NOT yet
+  merged into `main`, not deployed.
 
 Ideas not yet on this roadmap live in `IDEAS.md`, each under its own name (The Finer Virtues —
 substats; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns; The Squire
@@ -6019,7 +6630,9 @@ headlessly; everything else covered by the regression suite below.
   .docx by hand — edit build-guide.py and rebuild; rebuild after re-tuning config.js or
   changing a rule the guide tells. The guide names the setting (England, around 1250): it
   is out-of-game, so the no-year-or-country rule — which covers in-game text and AI
-  prompts — does not reach it, and it says the game itself never names them.
+  prompts — does not reach it, and it says the game itself never names them. (So until
+  Martia's mends of 2026-12-17: since then the guide names no real year or country either —
+  "set in a world like the High Middle Ages" — by the lead's ruling, docs/martia/RULINGS.md R47.)
 
 - [x] Post-v1 — "The Proving Ground" (2026-11-16): a separate world for testing. `?test=1`
   (or the Tome's last section) opens the game on a save of its own; the true save is never
@@ -7243,7 +7856,8 @@ headlessly; everything else covered by the regression suite below.
   made a Lord a Peasant, or a King, at his next deed). Two checks of the browser suite that failed for reasons of
   their own were put right: `bonds` failed one day in five (the weaver's kind word of the day, "the best part of my
   walk", was taken for the asking — on `main` too), and `proving`, `farm` and `reckoning` counted four virtues or
-  save version 14.
+  save version 14. (So did `libui.node.mjs`, which is in no suite and not among the checks below: it failed on that
+  one check until Martia's joined check set it to 15, 2026-12-17, in 3f4714e.)
   Checks (a cloud container, plain node 22 and headless Chromium in software, 2026-12-14). Plain node, on the final
   tree: all sixteen of `npm run ascent-check` pass — rules (11.6 million titles), masters, bodies, insides, land (97),
   the new grove, yard, hall, house, workshop, character (82,296), glue (and its 73 guards, each taken out in
@@ -7264,6 +7878,42 @@ headlessly; everything else covered by the regression suite below.
   Step toward a straw figure carries him out of the glade; a lob does not clear Lady Basilia's court wall (as the
   Fire Pot before); the other four virtues are still not vetted at a load as `mnd` now is (a level written as a word
   in a hand-edited save — older than this change). Details: "The Five Virtues" under Noted decisions.
+
+- [x] Post-v2 — "Martia, the City of Knights and Artificers" (2026-12-07 … 2026-12-18), the owner: "Change the name of
+  Hollen cross to Martia there is going to be no religion in this game. And make it a bustling city 10 times the area
+  of brecklys villege with 2 and 3 story buildings. …" The market town at the east road's end is the walled city of
+  Martia, light grey stone in two and three storeys (about 10.4 times the area the village's houses and yards fill),
+  and the dealer's yard is its Foregate. Inside: the Strip and its crowd, the smith (arms, armor and horse armor in
+  the owner's grades — v3's more gear tiers — and since the merge the only seller of blades), four restaurants (lively
+  and brisk), the Dented Helm and its knights' club with a duel ladder for every path, the Artificers' Square and its
+  judged contests, a racecourse. No religion anywhere in the game. `gear` and `martia` in the save, `travel.at`
+  'martia' (no saveVersion bump); the city is one lazy chunk (the first load within 32,768 B gzip of main 6bb20f8's).
+  How to Play, the Map (a fifth view) and CROWNBOUND-Guide.docx say so. Verified at 52f8a1a, before the merge (cloud
+  container, headless Chromium in software, one scenario at a time): `npm run martia-check`, the six district benches,
+  `npm run ascent-check`, peaks-node, libui, the build, the contract on the build, the first-load measure, all 31
+  Martia scenarios then, and nine of the main suite's (default, edge, map, settings, proving, ride, cart, walk,
+  combat). Main 6bb20f8 merged in on 2026-12-16 (41e29ad: checked there by martia-check, every district bench,
+  ascent-check, peaks-node, libui, saves, insides, land, the contract on the build, main's smoke.mjs scenarios and the
+  Martia scenarios, all green but city-night, city-weight and city-crowd's frame time); the whole game was then
+  reviewed in play and the findings the lead ruled to mend were mended on the merged tree, each group's work checked
+  by a checker of its own (docs/martia/RULINGS.md R43 … R46): among them the plan out of the first load (+26,262 B
+  over main's), the sky drawn after the land (the merge's heaviest frames 32–57 ms lighter), and the ring's rules for
+  every path (a parried art does nothing; only a parried plain swing counts toward the break). Then the last
+  integration (R47: the place bench's marks drawn after the sky, the sky's rule pinned for every scene —
+  sky-order.node.mjs, last of ascent-check —, the score card on a phone, the guide rebuilt; and main's libui.node.mjs,
+  whose save-version pin had stood at 14 since The Five Virtues made the save 15, set to 15), committed as 3f4714e,
+  the tree the joined check of the whole game ran on, all green: every node bench (41 runs, libui once its pin was
+  set), smoke-martia 37 of 37, main's smoke.mjs 52 of 52, city-weight 5 of 5 in a row alternated with 52f8a1a's build.
+  Then R48, 1da82ae (each mend proved by its own checker; the photo benches and glue's `--mutants` run by its mender):
+  the gold cross on Lady Basilia's great chair (main's) made a gold flame, the city built in short slices (its longest
+  5.3–8.7 ms but for a stray pause, was 21–54), the city's own lazy chunks held to 220,000 B gzip; its joined
+  re-check, on 1da82ae's tree, all green: the build, first-load (+26,347 B over main's; the city's chunks 210,302 B),
+  the contract bench --dist, martia-check, ascent-check, the hall and masters benches, 36 smoke-martia scenarios and
+  the 16 of main's smoke.mjs scenarios the change reaches, each on its first try (city-walk's longest slice 5.6 ms);
+  the 37th, city-weight, 5 of 5 in a row alternated with 52f8a1a's build, and 5 of 5 with 3f4714e's, after a first
+  round lost to a slow host (5 of 5 red, 52f8a1a's own build red once beside it). These notes came in the commit after
+  1da82ae. NOT verified: a real GPU, anything by ear but the two new sounds rendered and compared. Not merged into
+  `main`, not deployed. Details: "Martia, the City of Knights and Artificers" under Noted decisions.
 
 ### Session notes
 - The lighting bench (2026-12-12, The Lighting Pass): `npx vite build --outDir <dir>`, then
@@ -7296,9 +7946,10 @@ headlessly; everything else covered by the regression suite below.
   touching a lesson); the slate's bench (`npx vite --port 5181 --strictPort`, then
   `node scripts/bench/slate.mjs`); the campus bench (port 5183, `node scripts/bench/campus.mjs
   [view…]` → scripts/bench/campus-<view>.png; `node scripts/bench/campus-node.mjs` walks the whole
-  campus in plain node — run it after moving anything on the campus); Hollin Cross's (port 5182,
-  `node scripts/bench/hollin.mjs` — since The East Road it builds the whole world and looks at the
-  town where it lies); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
+  campus in plain node — run it after moving anything on the campus); the Foregate's (port 5182,
+  `node scripts/bench/martia.mjs` — hollin.mjs until Martia, 2026-12-07; since The East Road it
+  builds the whole world and looks at the Foregate where it lies, and `martia.mjs city` at the
+  city's weight views); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
   the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
   scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node); the
   counselor's talk (`node scripts/bench/counselor.node.mjs`, plain node — run it after touching the
@@ -7551,7 +8202,8 @@ headlessly; everything else covered by the regression suite below.
   `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
   `university` Highstrand University and the roads (2026-12-02): the map's roads row (one road from
   home since The East Road — Highstrand — riding refused without a horse, Highstrand on the sheet,
-  "you are here"), set down in Hollin Cross's street in the one world (the region and the save
+  "you are here"), set down in the Foregate's street (Hollin Cross's until Martia, 2026-12-07)
+  in the one world (the region and the save
   saying so), Hugh met and the horse bought for 150 and named
   through his talk (the bay mare then tied at the rail), the ride north, set down inside the gate, the counselor's congratulation and
   the owner's three ways in, enrolled in Computer Science with the waymark to the hall; up the grand
@@ -7570,13 +8222,14 @@ headlessly; everything else covered by the regression suite below.
   Professor Marsh speaking, the class left; the writing desk opened on ENG 101's first writing
   exercise, the model answer written in, every check ticked, left passed); a reload
   begun at the university; the ride home to the
-  east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
+  east road (screenshots → scripts/smoke-martia.png — smoke-hollin.png until Martia —,
+  -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
   `bonds` Bonds & Bloodline (never told in the game — How to Play is checked for it): both women at their doors (Isabel standing at her spindle, Beatrice seated at her rushes, 26 houses), every line of theirs within the box and spelled the game's way; meeting Isabel (she never asks his name: his reply tells it), met and the day counted; a kind word too soon laughed off; after three days it lands (fond); the walk put off till his day's deed is done, then taken (the scene darkened under the box, lifted after); the question put after enough walks and days kept, and yes; Beatrice answering a kind word with "Shouldn't you be saying that to Isabel?"; the wedding day (her greeting, the wedding told over black, wed, she at home); his wife on her bench by day, her father answering a knock at her old door; of an evening tomorrow's deed set on tomorrow's board (`wife: true`) and the next day how it went; the child — her news, born in the night with the gold word, named, in the cradle, on its feet, at his heels; she abed at night; nothing paid (coins, streak, levels, XP unchanged) (screenshot → scripts/smoke-bonds-isabel.png) ·
-  `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
-  `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
+  `edge` the land's edges (since The East Road): north out of Brackenley and the road out of Martia's North Gate (Hollin Cross's north road until Martia, 2026-12-07) lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
+  `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Martia (Hollin Cross until Martia, 2026-12-07; top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Martia); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -ride-martia.png — -hollin.png until Martia) ·
   `paths` the Four Paths (every save seeded; every art stepped by hand, sixty steps a second, in the page): the tables (four paths and their virtues, six arts a path on the keys 1–6 taught in turn at rising levels, every lesson line within 118 letters, the outfits' shares rising by rank and the swordsman's the best, his long-range art and his air art, a wizard's lesser and great spells, every sorcerer's art a bare hand's); a peasant ("talk with the knight", the number keys doing nothing, his talk, `met.warin`, a stick's swing at a pell 1 for 5 stamina); a Squire's choosing of the Wizard (how a path grows heard first, "Let me think again" keeping nothing, the warning's lines said before the yes, then the path, the wand in hand, Firebolt learned, the two history deeds, the outfit worn, his path under his rank and the art bar, nothing paid, no second choosing), key 2 answered "Sir Warin can teach you Frost Shard now", a visit (what comes next, how the path grows, the wolves offered and left, Frost Shard taught), Firebolt through wand, book and staff with each one's own damage and stamina, a Spark on F, an art still cooling refused, a Squire's bare hand refused, the plain swing, X's toasts, a locked art's line; a Knight wizard (a bare-handed Firebolt at 70%, Fireball refused to bare hands, the Ward turning aside 60% of a blow of 10, Fireball through the wand bursting); a Lord swordsman with the arming sword (the swing 17.15, Lunge 27.44 and carried 2.65, Whirlwind's four blows on two pells, Rising Cut and then F in the air — the Falling Cut, 36.015 —, Wind's Edge from ten paces and begun in the air, Flash Step's 6.5 paces untouchable, Storm of Blades' seven blows, the outfit's 60%, each art's stamina); an artificer (the lesson, the Crossbow's tile reading "build at bench", Sir Warin visited again before it is built — "The Crossbow is not built yet. The bench is by the east rail.", and no second lesson —, the bench's "build the Crossbow", built, a shot of 6.875 with the crossbow shown and put away); a sorcerer (Wild Bolt, Force Push and Burning Hands from a Squire's bare hands, the plain swing); and Highstrand, a place of peace — set down on a real peak, the keys of his path cast nothing, spend nothing and SAY nothing, the art bar is put away, his outfit kept, F is turned away by the game's own "No fighting at Highstrand", and home again the Wild Bolt strikes (screenshots → scripts/smoke-paths-chosen.png, -wizard.png, -sword.png) ·
   `character` the Character page: Esc opens the panel on Settings with its two tabs; a peasant's page (its title, "No name yet", health, stamina and the stick in hand, the four virtues, the Four Paths told, no Ascension, the figure drawn — triangles on its own canvas, nothing worn); Esc shuts it and frees the figure, and it opens on Settings again; a wounded Knight wizard (his vitals, with "Arts strike" and every part of its sum — Wisdom's, a Knight's, the staff's —, his own virtue marked, each art's state, the Ascension's rows — the wolves done, the boar taken, the bandits closed —, the militia's "3 of 8 neighbors know you by name", the crown's row, "never XP", the figure in a wizard's second outfit with the staff in hand, nothing on the page to press, the Settings tab back, "Return to the game"); a Lord swordsman who has done none of the work ("Your blow" with the weapon's, a Lord's training and Athleticism's share; the wolves "Sir Warin has it to give", the boar "After the wolves", the camp "After the boar") (screenshot → scripts/smoke-character.png) ·
   `ascension` the Ascension's work (saves seeded; the fights stepped by hand): a peasant's gates; a Squire swordsman takes the wolves from Sir Warin in talk — the mark, the pack of five whole, a watch fire refused to a man of little Wisdom, the pack fought and killed after its first bite is taken on purpose (each bite its damage less his outfit's 30%), +60 coins and no XP, the 'chapter' deed, the caption and the bounty's toast, quiet afterwards, and "That is work for a Knight."; a Squire wizard felled by them (the line of the wolves, awake and whole at home, the foes gone, the work kept, nothing paid), the pack whole again, the three fires lit with real presses of E (by wits, +60, its deed); the road — with the pack on him he takes the Map's road to Highstrand, is not touched behind the journey's card, arrives whole with no foe abroad and the work still his; a Knight wizard: Sir Warin raises the militia and gives the boar, the pit covered, the boar seen to wind up and charge and taken in the pit with him unhurt (by wits, +120); a Knight swordsman kills it by arms (its blows 5 less 45%); a Lord wizard: the camp of six, three of the militia fallen in, the toll post's "call for a parley", Fulk talked off the road (by wits, +250, "without a blow"); a Lord swordsman of little Wisdom: "Not today." in the speech box — Fulk beside him seven seconds into his own talk, "Then go back the way you came.", the truce holding while he stands, no one marking him, no "Take him" —, then a second parley that offers no wise word and names the Wisdom it wants, the threat answered, and the camp broken by arms with the militia ("…, with the militia") (screenshots → scripts/smoke-ascension-wolves.png, -fires.png, -pit.png, -parley.png, -camp.png) ·
@@ -7608,7 +8261,8 @@ headlessly; everything else covered by the regression suite below.
   corners where they are said to be, and a foe held fast at a post giving him up); a fallen man winning nothing (the
   last of a band dying of a burn, the chief burning, the boar over the pit); the three fires, and the third lit by a
   fallen man or from thirty paces off; the pit (covered only by a man at it); a toll post walked to along the road
-  unseen, from the village and from Hollin Cross; the parley's truce four ways (the walk back with the militia at his
+  unseen, from the village and from Martia (Hollin Cross until Martia, 2026-12-07); the parley's truce four ways
+  (the walk back with the militia at his
   back among them), and the talk left under the chief's last line three ways; a man who steps back as the chief comes
   out, and one who walks off; a call with the chief out on the road, and one from the edge of the post's reach; "Not
   today." twice; each ending's caption the last word; his word refused; no talk with a man fallen or carried home
@@ -7664,6 +8318,41 @@ headlessly; everything else covered by the regression suite below.
   a deed's lock all stop the world and not the wall. (3) The new checks were MUTATION TESTED — the mended line put
   back as it was, the bench seen to say NOT GOOD, the line restored — and a bench with dice in it (the foes') was run
   a dozen times before it was trusted.
+- Martia's own checks (2026-12-07 … 2026-12-18), besides its 37 scenarios. `npm run martia-check` runs NINETEEN
+  benches in plain node, twenty runs, seconds each (each says in its head what to run it after): martia-words.mjs (the
+  words rule, `checkLine`, on its own cases), martia-contract.node.mjs (the handle's, the glue's and every district's
+  contract, on the FIXTURE) and again with `--real` (on the real city), martia-baseline.mjs `--check` (the world as it
+  stood before Martia — the village's, the roadside's and the Foregate's colliders, the forest, the scatter, the
+  Foregate's trees and marks — compared by index with scripts/bench/martia-baseline.json, re-baselined at the merge
+  with main and when foregate-b5 moved; `--write` only when a change to the old world is meant, and say so), gear,
+  martia-land (the city's land: Martia's own, as land.node.mjs is main's), plan, faces (`.node.mjs`), martia-node.mjs
+  (the city built in node: floods, pockets, lanes, the horse, the counts), martia-body, spar, looks, crowd, rooms,
+  folk-martia, figures (the 15 in any view), map-martia, rules-city, martia-look (the lamplight among it) and spent
+  (main.js's spent-day lines: out of strength in the saddle or a seat). The six districts' own benches run apart, tens
+  of seconds each: `node scripts/bench/stalls.node.mjs` (and smith, dining, club, contest, race), each the site, its
+  spots and floods, the talks, the money, cut short, quiet, the test world's row, every string through the words rule,
+  and the people's checks (scripts/bench/martia-people.mjs: one first name a person in the whole game, lines that know
+  the hour); club.node.mjs fights the ladder by a human hand (scripts/bench/duel-hand.mjs). `npm run duel-paths`
+  (scripts/bench/duel-paths.node.mjs) fights it on every path of The Five Virtues, patient hands and mashers on twelve
+  dates: ten to fifteen minutes, a heavy job of its own (one at a time on a shared machine), and NOT in martia-check;
+  `--dates 3` for a quick look. In a browser, one scenario at a time: `node scripts/smoke-martia.mjs --list`, `node
+  scripts/smoke-martia.mjs <names>`, or all of them (on the owner's machine `npx vite build && node
+  scripts/smoke-martia.mjs`; the last line `SMOKE OK (Martia: …)`), with SMOKE_BROWSER (in a cloud container
+  `/opt/pw-browsers/chromium`), SMOKE_PORT (default 5198), SMOKE_WAIT (`load` under SwiftShader) and SMOKE_OUT (the
+  build's folder). A scenario loads at `?smoke=1`, where the city is QUIET (no call-outs, no contest by the clock, no
+  crowd) but for `city-crowd` (`&martia=live`); `?martia=fixture` stands the small fixture in its place. `city-weight`
+  is the weight table (scripts/smoke-martia/city.mjs `BUDGET`: ≤ 120 draw calls, ≤ 250,000 triangles, ≤ 400 ms a
+  frame, the city's own ≤ 85,000 triangles in the two `WORLD_HEAVY` views; the median of five frames): run it alone on
+  a quiet machine, and alternate it with a build of an older commit run with its own scenario (52f8a1a's, for WEIGHT)
+  to tell the code from the host's pace, which wandered by 100 ms and more within hours on the cloud container.
+  `city-walk` also holds the longest slice of the city's build to 12 ms (one stray step let pass and named) and each
+  stepped site to at least half its pieces (THE SLICES in the entry). The first load: `npx vite build --outDir <dir>
+  && node scripts/bench/first-load.mjs <dir>` (fails past +32,768 B gzip over main 6bb20f8's 1,084,694, if plan.js's
+  words are in the first load, or if the city's own lazy chunks pass 220,000 B gzip) and `node
+  scripts/bench/martia-contract.node.mjs --dist <dir>` (fails if anything of the city but its static front is in it).
+  Pictures: the Foregate's bench (`npx vite --port 5182 --strictPort`, then `node scripts/bench/martia.mjs [view …]`,
+  or `martia.mjs city` for the city's weight views, dusk and night); faces.mjs, rooms.mjs, crowd.mjs and
+  folk-martia.mjs start their own servers and photograph the stone, a room, the crowd and the townsfolk.
 - How v5 was reviewed (2026-12-06), for whoever does the like: a Workflow of nine reviewers, each given ONE lens, the
   base and head commits and a scratch folder of its own, forbidden to edit the tree or start a browser (the suite was
   running), and asked for a file, a line, a scenario and a node run for every finding; then a skeptic per lens told to
@@ -7751,7 +8440,9 @@ headlessly; everything else covered by the regression suite below.
   mentors.js, coronation.js, hudArts.js, src/scene/masters/, voices/gervase.js's showing, the tp and crown commands) ·
   `ascent.node.mjs` (an art's row, arts.js, foes.js, arc.js) · `saves.node.mjs` (migrate(), the save's fields of the
   Four Masters) · `held.node.mjs` (artFx.js, foeMesh.js, foes.js, coronation.js, the masters' bodies or places,
-  character.js). On the merge of the glue's last run (0f63cce) all fourteen took 3 m 34 s on a machine shared with
+  character.js). (Since The Five Virtues also `grove.node.mjs`, after land, and `virtues.node.mjs`, last; since
+  Martia's mends of 2026-12-17, `sky-order.node.mjs` after them: seventeen.)
+  On the merge of the glue's last run (0f63cce) all fourteen took 3 m 34 s on a machine shared with
   other runs (bench by bench under the Noted decision's checks, at 5860220). THREE TAKE `--mutants` — land, workshop
   and glue: each guard taken out in turn, each in a node of its own, the run failing if one is not caught
   (`GLUE_MUTANTS=a,b` runs only those; the glue's 46 took 2 m 48 s); run it after adding or moving a guard. The other
