@@ -313,6 +313,9 @@ async function main(argv) {
           }
         }).observe(document, { subtree: true, childList: true });
         localStorage.setItem('crownbound_ai', 'off'); // (no page of the suite reaches the AI)
+        // The packaged game asks on every new page, including save reloads.
+        sessionStorage.setItem('crownbound:action', 'guest');
+        localStorage.setItem('crownbound_voices', 'off');
       });
       const g = (fn, arg) => page.evaluate(fn, arg);
       let seeds = 0;

@@ -103,7 +103,9 @@ async function spentPanel(t) {
   want(opened && shut && after.enabled && after.pending && after.mode === 'sit', `M then Esc while spent and waiting: the keys ${after.enabled ? 'answer' : 'are dead'} (${say({ opened, shut, after })})`);
   // W gets him up, and from his feet he sets off for home
   await t.page.keyboard.down('KeyW');
-  await t.wait(300);
+  // Movement polls held keys each frame. On a software renderer the entire
+  // key press can otherwise fall between two frames.
+  await g(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
   await t.page.keyboard.up('KeyW');
   const going = await t.until(() => window.__game.spent().homeward, null, 8000);
   const walk = await g(() => ({ ...window.__game.spent(), mode: window.__game.player.mode, route: !!window.__game.player.route, enabled: window.__game.player.isEnabled() }));

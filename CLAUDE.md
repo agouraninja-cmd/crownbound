@@ -5810,7 +5810,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   whole game was reviewed in play and the review's findings mended on the merged tree, the last of it integrated and
   the whole game checked again (2026-12-16 … 17: 3f4714e), and the critic's last finds mended (1da82ae: Lady Basilia's
   chair, the city built in short slices, the city's chunks budgeted); these notes came in the commit after 1da82ae.
-  NOT merged into `main`, not deployed: the owner's to say. The build's own record is docs/martia/ (the master design,
+  The owner approved merging and deploying Martia. The release integrates main through 151eb6f3, including
+  position saves, account recovery and the phone journal. The build's own record is docs/martia/ (the master design,
   the forty-eight rulings, the foundation's contracts, the six briefs and the merge's plan the code cites; its README
   says how the code cites them); this entry is the summary to read first, and the code wins over both. What a future
   session must know:
