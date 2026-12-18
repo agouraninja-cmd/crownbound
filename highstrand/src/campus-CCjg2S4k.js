@@ -3050,7 +3050,9 @@ function ty({ T: t, shell: o, outer: a, post: e, rng: n }) {
     for (const u of [s.tower - 0.8, s.tower - 0.32])
       He(o, { axis: "z", at: x, from: r, to: c, y: u, t: 0.84, color: V0 });
   const d = (x) => t.w - 0.57 - 0.65 * ((x - Na) / 18) ** 2;
-  for (const x of [-6.35, -2.35, 1.6, 4.9, 8.2, 11.8, 15.1, 18.4, 22.35, 26.35]) {
+  // Center the columns on the masonry piers. Keep even the 1.04-wide
+  // plinths clear of all three arches and use the same centers for collision.
+  for (const x of [-7.25, -4.1, -0.35, 3.05, 8.1, 11.9, 16.95, 20.35, 24.1, 27.25]) {
     const u = d(x),
       h = (z, y, m, b, w) => a.add(p(new h0(z, y, b, 16, 1, !0), w, { x: u, y: m, z: x }));
     (a.add(p(qo(1.04, 0.24, 1.04), Vi, { x: u, y: t.F0 + 0.12, z: x })),
@@ -3801,7 +3803,7 @@ function ly({
     }
   }
   ty({ T: o0, shell: f, outer: x, post: Z, rng: i });
-  for (const S of [2.3, 17.7]) W1(f, { x: 48.25, z: S, y: 7, face: "px", h: 3, w: 1 });
+  for (const S of [9.25, 10.75]) W1(f, { x: o0.front.x1, z: S, y: 7.55, face: "px", h: 2.7, w: 1 });
   for (const S of [8.8, 11.2]) {
     const L = Fc(f, { axis: "z", at: 47.85, a0: S, a1: S + 1.2, b0: i0, b1: 3.8 });
     L.rotation.y = Math.PI + (S < 10 ? 0.22 : -0.22);
@@ -3874,12 +3876,8 @@ function ly({
           );
       }
     };
-  for (const [S, L] of [
-    [1.2, 2.4],
-    [6.2, 7.4],
-    [12.6, 13.8],
-    [17.6, 18.8],
-  ])
+  // The two bays beside the main arch carry the playbill and directory.
+  for (const [S, L] of [[1.2, 2.4], [17.6, 18.8]])
     O("z", 48, S, L, 1.2, 3, 1, !0);
   for (const [S, L] of [
     [1.4, 2.6],
@@ -4483,8 +4481,19 @@ function ly({
       z: c(t0),
       radius: 1.65,
     });
+  const boardX = o0.front.x1 + 0.015,
+    playbillZ = Na - 3.35,
+    directoryZ = Na + 3.35;
+  function mountNotice(z) {
+    const notice = Xe({ width: 1.6, height: 1.25, frame: 11569722 });
+    notice.group.position.set(s(boardX), r(i0 + 1.55), c(z));
+    notice.group.rotation.y = Ht;
+    y.add(notice.group);
+    D.push(notice);
+    return notice;
+  }
   (q0("center", 40.85, 15.5),
-    q0("center-board", 49.8, 13.45),
+    q0("center-board", 49.8, directoryZ),
     M.push({
       id: "catalogue:theater",
       kind: "catalogue",
@@ -4501,10 +4510,6 @@ function ly({
     B0.write({ title: "Student Center   ·   The Great Theater", lines: [] }, { atOnce: !0 }),
     y.add(B0.group),
     D.push(B0));
-  const mt = { x: 48.85, z: 6.55, y: i0 };
-  for (const S of [-0.9, 0.9]) f.add(p(nt(0.12, 2.5, 0.12), ut, { x: mt.x, y: mt.y + 1.25, z: mt.z + S }));
-  (f.add(p(nt(0.3, 0.08, 2.1), ut, { x: mt.x, y: mt.y + 2.55, z: mt.z })),
-    T(mt.x - 0.15, mt.x + 0.15, mt.z - 0.95, mt.z + 0.95, mt.y - 0.3, mt.y + 2.6));
   let Tt = null,
     zt = "";
   const St = {
@@ -4513,22 +4518,16 @@ function ly({
     label: "read the playbill",
     title: "The Playbill",
     x: s(49.75),
-    z: c(mt.z),
+    z: c(playbillZ),
     y: r(i0),
     radius: 1.4,
   };
   M.push(St);
-  const Qt = Xe({ width: 1.85, height: 1.25, frame: 11569722 });
-  (Qt.group.position.set(s(48.93), r(i0 + 1.55), c(13.45)),
-    (Qt.group.rotation.y = Ht),
-    Qt.write(
-      { title: "Student Center", lines: ["← Games & bowling", "Orientation", "Sparring sign-ups", "Press E"] },
-      { atOnce: !0 },
-    ),
-    y.add(Qt.group),
-    D.push(Qt));
-  for (const S of [-0.9, 0.9]) f.add(p(nt(0.12, 2.5, 0.12), ut, { x: 48.85, y: i0 + 1.25, z: 13.45 + S }));
-  T(48.7, 49, 12.5, 14.4, i0 - 0.3, i0 + 2.6);
+  const directory = mountNotice(directoryZ);
+  directory.write(
+    { title: "Student Center", lines: ["← Games & bowling", "Orientation", "Sparring sign-ups", "Press E"] },
+    { atOnce: !0 },
+  );
   const ro = [];
   for (const S of [-1, 1]) {
     const L = new P(),
@@ -5313,19 +5312,12 @@ function ly({
       }
     }
     Q0 -= S;
-    const bt = Math.hypot(O0 - mt.x, N0 - mt.z) < 26;
+    const bt = Math.hypot(O0 - boardX, N0 - playbillZ) < 26;
     if (bt && Q0 <= 0) {
       Q0 = 2;
       const Co = H.playbill().lines.slice(0, 2).join("|");
-      if (
-        (Tt ||
-          ((Tt = Xe({ width: 1.75, height: 1.25, frame: 11569722 })),
-          Tt.group.position.set(s(mt.x + 0.08), r(mt.y + 1.55), c(mt.z)),
-          (Tt.group.rotation.y = Ht),
-          y.add(Tt.group),
-          D.push(Tt)),
-        Co !== zt)
-      ) {
+      Tt ??= mountNotice(playbillZ);
+      if (Co !== zt) {
         zt = Co;
         const Ua = sr(F),
           Ka = Hl(F, ((Bt = ce.theater) == null ? void 0 : Bt.shows) ?? [], hn),
@@ -5338,7 +5330,7 @@ function ly({
     if (
       (Tt && (Tt.group.visible = bt && O0 > o0.front.x0),
       (B0.group.visible = O0 > o0.front.x0),
-      (Qt.group.visible = bt && O0 > o0.front.x0),
+      (directory.group.visible = bt && O0 > o0.front.x0),
       lt(S, F, Ot, H0),
       Rt(S, H0, Ot),
       Oe)
@@ -5400,8 +5392,8 @@ function ly({
   (Object.assign(k, {
     theater: ya(51.6, 0, 10, -Ht),
     portico: ya(49.6, i0, 10, -Ht),
-    playbill: ya(49.9, i0, mt.z, -Ht),
-    center: ya(49.8, i0, 13.45, -Ht),
+    playbill: ya(49.9, i0, playbillZ, -Ht),
+    center: ya(49.8, i0, directoryZ, -Ht),
     foyer: ya(46.2, i0, 6, -Ht),
     house: ya(11.3, i0, 10, Ht),
     "theater-seat": ya(o0.rows.x0 + 5.5 * o0.rows.depth, R(5), 10, -Ht),
