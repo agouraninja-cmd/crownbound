@@ -15,15 +15,28 @@ function joint(parent, x, y, z = 0) {
 }
 
 // Sample the unposed hide so the hair grain and the lighter patches follow
-// each joint. Only these six skins use the coat shader.
-function coat(skin, dairy = false) {
-  const material = skin.material;
+// each joint. The same grain follows a horse from the stable to the pass.
+function coat(material, dairy = false) {
   if (dairy) material.defines = { ...material.defines, RED_COW: 1 };
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec3 vHide;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n vHide = position;');
+    shader.vertexShader = `
+      varying vec3 vHide;
+      #ifdef HORSE_COAT
+        attribute float horseFinish;
+        varying float vFinish;
+      #endif
+    ` + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vHide = position;
+      #ifdef HORSE_COAT
+        vFinish = horseFinish;
+      #endif
+    `);
     shader.fragmentShader = `
       varying vec3 vHide;
+      #ifdef HORSE_COAT
+        varying float vFinish;
+      #endif
       float fleck(vec2 p) {
         vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
         q += dot(q, q.yzx + 33.33);
@@ -38,7 +51,14 @@ function coat(skin, dairy = false) {
       #include <color_fragment>
       vec2 p = vec2(vHide.x + vHide.z, vHide.y + .23 * vHide.x);
       float mottling = grain(8. * p) + .45 * grain(31. * p);
-      float hair = grain(p * vec2(155., 510.));
+      // The fine grain disappears below pixel size. At the dock and below
+      // the hocks the hair runs down instead of along the flank.
+      #ifdef HORSE_COAT
+        float finish = floor(vFinish + .5);
+        if (finish == 2. || vHide.y < .64) p = vec2(vHide.y, vHide.x + .43 * vHide.z);
+      #endif
+      vec2 strands = p * vec2(63., 281.);
+      float hair = grain(strands) * (1. - smoothstep(.3, 1.2, fwidth(strands.y)));
       #ifdef RED_COW
         // A broken cream blaze and pale underline on Rose.
         float blaze = abs(vHide.z) - .028 - .042 * smoothstep(1.02,1.16,vHide.y);
@@ -47,7 +67,34 @@ function coat(skin, dairy = false) {
         float white = 1. - smoothstep(-.004, .004, min(face, belly) + .037 * mottling + .012 * hair);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.74,.58,.39), white);
       #endif
-      diffuseColor.rgb *= 1. + .29 * mottling + .44 * hair;
+      float variation = .29 * mottling + .44 * hair;
+      #ifdef HORSE_COAT
+        // Work along and across the bridge in the unposed head. The mark
+        // lies flush under the tack and tapers towards the muzzle.
+        if (finish >= 4.) {
+          vec2 bridge = vHide.yz - vec2(1.8, 1.344);
+          float forehead = dot(bridge, vec2(.6, .8));
+          float along = dot(bridge, vec2(-.8, .6));
+          float across = abs(vHide.x + .008 * mottling);
+          float width = (finish == 5. ? .039 : .019) - .023 * along;
+          float endAt = finish == 5. ? .312 : .21;
+          float mark = max(across - width, max(-.091 - along, along - endAt));
+          if (finish == 4.) mark = length(vec2(across, .86 * (along + .034))) - .032;
+          float shape = max(mark + .011 * mottling + .003 * hair, -.022 - forehead);
+          diffuseColor.rgb = mix(vec3(.8, .75, .63), diffuseColor.rgb, smoothstep(-.003, .003, shape));
+        }
+        if (finish > 0. && finish != 3.) {
+          float countershade = mix(.83, 1.13, smoothstep(.74, 1.48, vHide.y));
+          diffuseColor.rgb *= countershade * (1. + variation);
+        }
+      #else
+        diffuseColor.rgb *= 1. + variation;
+      #endif
+    `).replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      #ifdef HORSE_COAT
+        roughnessFactor = finish == 3. ? .19 : finish == 0. ? .59 : .53 + variation * .2;
+      #endif
     `);
   };
 }
@@ -183,7 +230,7 @@ function cattle(root, { colour, kind, tether }, skinFigure) {
   taper(dock, hide, [-0.072, -0.144, 0], [-0.091, -0.38, 0], 0.023, 0.015);
   taper(tail, dark, [0, 0, 0], [-0.02, -0.29, 0], 0.016, 0.012);
   oval(tail, 0x35251d, -0.031, -0.327, 0, 0.041, 0.13, 0.036, -0.14);
-  coat(skinFigure(root, material), !!tether);
+  coat(skinFigure(root, material).material, !!tether);
 
   return {
     head, knot: new THREE.Vector3(0.055, 0.135, 0.134),
@@ -209,20 +256,148 @@ function cattle(root, { colour, kind, tether }, skinFigure) {
   };
 }
 
-function pony(root, { colour }, buildHorse, seed) {
-  const eyes = [];
-  function drawEye(head, side, bone, put) {
-    const eye = bone(head, [side * 0.1, 1.719, 1.148]);
-    eyes.push(eye);
-    put(eye, new THREE.SphereGeometry(1, 10, 6).scale(0.017, 0.021, 0.03)
-      .translate(side * 0.1, 1.719, 1.148), 0x120d09);
-    put(eye, new THREE.SphereGeometry(0.005, 6, 4)
-      .translate(side * 0.115, 1.725, 1.158), 0xffebcb);
+// Horizontal sections of the scapula and thigh, from inside the ribcage to
+// the leg. The lower sections taper around the moving elbows and stifles.
+export function horseMuscles(body, put, colour) {
+  const shoulder = [
+    [1.476, .094, .541, .038, .072], [1.364, .132, .607, .073, .167],
+    [1.212, .141, .651, .086, .219], [1.084, .137, .684, .084, .211],
+    [.961, .131, .669, .08, .17], [.858, .13, .646, .076, .128],
+    [.793, .13, .632, .065, .094],
+  ];
+  const thigh = [
+    [1.477, .119, -.618, .064, .089], [1.405, .133, -.648, .099, .175],
+    [1.302, .14, -.682, .117, .237], [1.184, .142, -.719, .122, .25],
+    [1.059, .143, -.732, .113, .246], [.948, .147, -.748, .097, .217],
+    [.867, .15, -.766, .083, .162], [.799, .145, -.789, .065, .105],
+  ];
+  for (const side of [-1, 1]) for (const sections of [shoulder, thigh]) {
+    const vertices = [], faces = [], sides = 14;
+    for (const [y, x, z, w, d] of sections) {
+      const start = vertices.length / 3;
+      for (let i = 0; i < sides; i++) {
+        const t = i * 2 * PI / sides;
+        vertices.push(x * side + w * cos(t), y, z + d * sin(t));
+        if (start) {
+          const a = start - sides + i, b = start - sides + (i + 1) % sides;
+          faces.push(a, b, a + sides, b, b + sides, a + sides);
+        }
+      }
+    }
+    const last = vertices.length / 3 - sides;
+    for (let i = 1; i < sides - 1; i++) faces.push(0, i + 1, i, last, last + i, last + i + 1);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    geo.setIndex(faces);
+    geo.computeVertexNormals();
+    put(body, geo, colour);
   }
-  const horse = buildHorse({ coat: colour ?? 0x96532f, halter: 'tied', seed, drawEye });
-  const skin = horse.parts.skin;
-  skin.material = skin.material.clone();
-  coat(skin);
+}
+
+// The eyes and the soft parts of the nose move independently of the skull.
+// put() takes coordinates in the horse drawing, before reach and scale.
+export function horseFace(head, bone, put, coat, muzzle, mark, drawEye) {
+  head.userData.blaze = { star: 4, blaze: 5, strip: 6 }[mark];
+  const eyes = [], nostrils = [];
+  function oval(parent, colour, x, y, z, width, height, length, yaw = 0, tilt = 0) {
+    put(parent, new THREE.SphereGeometry(1, 8, 5).scale(width, height, length)
+      .rotateX(tilt).rotateY(yaw).translate(x, y, z), colour);
+  }
+  for (const s of [-1, 1]) {
+    const x = s * .095;
+    oval(head, coat, s * .04, 1.605, 1.117, .064, .096, .075, -.06 * s, .38);
+    oval(head, coat, x * .78, 1.728, 1.129, .032, .028, .055, -.14 * s, .41);
+    if (drawEye) drawEye(head, s, bone, put);
+    else {
+      const eye = bone(head, [x, 1.708, 1.141]);
+      eye.name = 'horse-eye';
+      eyes.push(eye);
+      oval(eye, 0x281913, x, 1.708, 1.141, .017, .022, .035, -.32 * s, .17);
+      oval(eye, 0x100d0c, x * 1.1, 1.708, 1.146, .011, .013, .024, -.32 * s);
+      oval(eye, 0xf9e8d3, x * 1.19, 1.715, 1.152, .003, .004, .004);
+    }
+    const nose = bone(head, [s * .044, 1.378, 1.391]);
+    nose.name = 'horse-nostril';
+    nostrils.push(nose);
+    oval(nose, muzzle, s * .044, 1.378, 1.391, .021, .042, .027, .53 * s, .4);
+    oval(nose, 0x1d1310, s * .054, 1.381, 1.409, .014, .027, .013, .53 * s, .4);
+  }
+  oval(head, muzzle, 0, 1.328, 1.364, .066, .036, .06, 0, .19);
+  return (t, breath, effort) => {
+    const opening = blink(t);
+    for (const eye of eyes) eye.scale.y = opening;
+    const width = 1 + .2 * effort + (.05 + .13 * effort) * breath;
+    for (const nose of nostrils) nose.scale.set(width, 1 + (width - 1) * .4, width);
+  };
+}
+
+// One byte per vertex distinguishes the short coat (1), long hair (2), wet
+// eyes (3), face markings (4–6) and tack (0). Barding uses the tack finish.
+// The horse is a triangle soup after batching. Average normals across shared
+// ring positions on each joint, without rounding off hoof soles or hardware.
+export function finishHorse(skin, tackColours, tailBones, head) {
+  const { position, normal, color, skinIndex, skinWeight } = skin.geometry.attributes;
+  const bones = skin.skeleton.bones;
+  const rein = [head.parent.parent, head.parent, head].map(joint => bones.indexOf(joint));
+  const kind = new Uint8Array(position.count);
+  const tack = new Set(tackColours);
+  const joints = skin.skeleton.bones.map(bone =>
+    bone.name === 'horse-eye' ? 3 : tailBones.includes(bone) ? 2 : bone.userData.blaze ?? 1);
+  const rgb = new THREE.Color(), corners = new Map();
+  const p = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < kind.length; i += 3) {
+    const joint = skinIndex.getX(i);
+    const colour = rgb.fromBufferAttribute(color, i).getHex();
+    if (tack.has(colour)) {
+      // Only the reins use saddle leather on the neck. A smooth handover
+      // along the length prevents gaps at the poll when the head turns.
+      if (joint === rein[0] && colour === tackColours[0]) {
+        for (let j = i; j < i + 3; j++) {
+          const z = position.getZ(j);
+          const part = z > 1.2 ? 1 : 0;
+          const blend = part ? clamp((z - 1.2) / .29) : clamp((z - .82) / .38);
+          skinIndex.setXY(j, rein[part], rein[part + 1]);
+          skinWeight.setXY(j, 1 - blend, blend);
+        }
+      }
+      continue;
+    }
+    kind.fill(joints[joint], i, i + 3);
+    if (kind[i] === 3) continue;
+    for (let j = 0; j < 3; j++) {
+      p.fromBufferAttribute(position, i + j);
+      a.fromBufferAttribute(position, i + (j + 1) % 3).sub(p);
+      b.fromBufferAttribute(position, i + (j + 2) % 3).sub(p);
+      // Weight by corner angle so a long diagonal doesn't skew the shading.
+      const key = joint + ':' + Math.round(p.x * 1e4) + ':' + Math.round(p.y * 1e4) + ':' + Math.round(p.z * 1e4);
+      if (!corners.has(key)) corners.set(key, []);
+      corners.get(key).push({ i: i + j, n: new THREE.Vector3().crossVectors(a, b).normalize(), angle: a.angleTo(b) });
+    }
+  }
+  for (const faces of corners.values()) {
+    for (const face of faces) {
+      p.set(0, 0, 0);
+      for (const other of faces) {
+        if (face.n.dot(other.n) > .19) p.addScaledVector(other.n, other.angle);
+      }
+      if (p.lengthSq() > 0) {
+        p.normalize();
+        normal.setXYZ(face.i, p.x, p.y, p.z);
+      }
+    }
+  }
+  skin.geometry.setAttribute('horseFinish', new THREE.BufferAttribute(kind, 1));
+}
+
+export function horseMaterial() {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+  material.defines.HORSE_COAT = 1;
+  coat(material);
+  return material;
+}
+
+function pony(root, { colour }, buildHorse, seed) {
+  const horse = buildHorse({ coat: colour ?? 0x96532f, halter: 'tied', seed });
   horse.group.rotation.y = PI / 2;
   horse.group.scale.set(0.94, 0.86, 0.838);
   root.add(horse.group);
@@ -232,7 +407,6 @@ function pony(root, { colour }, buildHorse, seed) {
     knot: new THREE.Vector3(0, -0.42, 0.22),
     pose(dt, t, look, dip) {
       horse.update(dt, { look, dip });
-      for (const eye of eyes) eye.scale.y = blink(t);
     },
   };
 }

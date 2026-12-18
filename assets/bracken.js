@@ -126,7 +126,7 @@ function woodland(group, world, models, sprays, horizon, wood, normalMap) {
     map: sprays, alphaTest: leaves.alphaTest, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide,
   }), .12);
   const distant = new THREE.MeshLambertMaterial({ map: horizon, side: THREE.DoubleSide, alphaTest: .28 });
-  const all = [...scatter.trees, ...scatter.backdrop, ...masterwoods.trees, ...roadside.trees];
+  const all = [...scatter.trees, ...scatter.backdrop, ...masterwoods.trees, ...roadside.trees, ...(world.foregate?.planting.trees ?? [])];
   const orchard = new Set();
   world.buildings[0].traverse(o => {
     if (!o.userData.orchard) return;
@@ -226,6 +226,13 @@ function understory(group, world, models, sprays) {
   }
   flora.traverse(gather);
   masterwoods.group.traverse(gather);
+  world.roadside.group.traverse(gather);
+  if (world.foregate) {
+    // No extra runners in the fenced yards or against the city walls.
+    const { sward, meadow } = world.foregate.planting;
+    for (const spot of sward) plant('sward', spot);
+    for (const spot of meadow) plant('meadow', spot);
+  }
   // Low banks of bracken and rushes at the roots, away from the plots.
   for (const {x, z, s} of [...scatter.trees, ...masterwoods.trees, ...scatter.backdrop]) {
     const distance = Math.hypot(x, z);
@@ -247,7 +254,7 @@ function understory(group, world, models, sprays) {
       const w = size * (fern ? 1.57 : 1.04);
       const h = size * tall * (fern ? 1.44 : .68 + .55*n);
       matrix.makeRotationY(ry).scale(scale.set(w,h,w)).setPosition(x,surfaceHeight(x, z),z);
-      color.setRGB(.93+dry*.57, .86-dry*.21, 1.48-dry*.38).multiplyScalar((.82+n*.34)*tone);
+      color.setRGB(.76+dry*.49, .78-dry*.17, 1.51-dry*.34).multiplyScalar((.82+n*.34)*tone);
       mesh.setMatrixAt(i, matrix);
       mesh.setColorAt(i, color);
     });
@@ -275,8 +282,9 @@ async function plantWorld(world) {
   scatter.meshes[0].geometry.setDrawRange(scatter.stoneStart, scatter.stoneCount);
   scatter.meshes[1].visible = false;
   roadside.group.traverse(o => {
-    if (/^roadside-(trees|wood)/.test(o.name)) o.visible = false;
+    if (/^roadside-(trees|wood|approach-trees)/.test(o.name) || o.userData.sward || o.userData.meadow) o.visible = false;
   });
+  world.foregate?.planting.replace();
   masterwoods.group.traverse(o => {
     if (o.userData.markerCount !== undefined) o.geometry.setDrawRange(0, o.userData.markerCount);
     if (o.userData.meadow) o.visible = false;
@@ -289,7 +297,6 @@ async function plantWorld(world) {
 
 export function dressBrackenley(world) {
   if (!globalThis.document?.baseURI) return;
-  atmosphere(world.scene);
   return Promise.all([
     earth(world).catch(error => console.warn('Using original terrain', error)),
     cottages(world).catch(error => console.warn('Using original buildings', error)),
@@ -300,13 +307,13 @@ export function dressBrackenley(world) {
 // Project tileable scans onto the existing geometry. The game's vertex
 // colours still carry the individual washes, age of each roof and contact AO.
 // Use Three's tangent basis for normal mapping in the same UV space.
-async function surfaceMaterial(name, files, paint) {
+async function surfaceMaterial(name, files, paint, type = 'float') {
   const maps = await Promise.all(files.map(file => texture(file + '.jpg')));
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, normalMap: maps[1] });
   return patch(mat, name, shader => {
-    shader.vertexShader = 'attribute float surface; varying float vSurface;\n' +
+    shader.vertexShader = `attribute ${type} surface; varying ${type} vSurface;\n` +
       shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vSurface = surface;');
-    let uniforms = 'varying float vSurface;\n';
+    let uniforms = `varying ${type} vSurface;\n`;
     maps.forEach((map, i) => {
       if (i === 1) return;
       shader.uniforms['scan' + i] = { value: map };
@@ -327,7 +334,7 @@ async function surfaceMaterial(name, files, paint) {
 const pair = name => ['bracken/' + name + '_Diffuse', 'bracken/' + name + '_nor_gl'];
 const stone = ['highstrand/rock_08_diff_1k', 'highstrand/rock_08_nor_gl_1k'];
 
-async function earth({ terrain }) {
+async function earth({ terrain, roadSurface }) {
   const ground = await surfaceMaterial('bracken-earth', [
     ...pair('leafy_grass'), 'highstrand/brown_mud_dry_diff_1k', 'highstrand/brown_mud_dry_nor_gl_1k',
     ...pair('forest_floor'),
@@ -339,45 +346,58 @@ async function earth({ terrain }) {
     vec3 litter = texture2D(scan4, st*.71).rgb;
     float patches = texture2D(scan2, large).g-.35;
     // The paint on the terrain encodes worn lanes, thresholds and the five paths.
-    float turf = smoothstep(-.065,.22,vSurface + (soil.g-.35)*.91 + (leaves.g-.52)*.53);
-    float woods = smoothstep(47.,92.,length(metres) + 53.*patches);
+    float turf = smoothstep(-.065,.22,vSurface.x + (soil.g-.35)*.91 + (leaves.g-.52)*.53);
+    float woods = smoothstep(47.,92.,length(metres) + 53.*patches)
+      * (1.-smoothstep(165.,224.,metres.y + 27.*patches));
     float floorMix = woods * smoothstep(.21,.58,leaves.g + patches)*.91;
     vec3 cover = mix(leaves/vec3(.59,.515,.35), litter/vec3(.63,.5,.34), floorMix);
     vec3 earth = soil/vec3(.45,.355,.24);
-    // Paired wheel tracks follow the winding village road, dissolving in the verges.
-    float road = abs(metres.x - sin(metres.y*.045)*5.);
-    float rut = 1.-smoothstep(.035,.19,abs(road-.81 + .16*patches + .07*sin(metres.y*.85)));
-    rut *= 1. - smoothstep(60.,79.,abs(metres.y));
-    // Worn, irregular wheel ruts interrupted by dry, stony patches.
-    rut *= smoothstep(.09,.48,soil.r + patches);
-    vec3 dirt = vec3(.28,.193,.121)*(.99-.29*rut);
-    vec3 green = mix(vec3(.199,.238,.096),vec3(.145,.135,.079),floorMix);
+    // The distance to the real winding lane, right up to the South Gate.
+    // Let the cart wander a little and soften the cut as it falls below
+    // pixel size. The two dark grooves have distinct raised, dry margins.
+    float offset = vSurface.y;
+    float lane = offset + .16*patches + .068*sin(dot(metres,vec2(.43,.53)));
+    float groove = abs(lane) - .78;
+    float width = min(.26, fwidth(offset));
+    float worn = (1.-smoothstep(.04,.25,width)) * (1.-smoothstep(92.,123.,-metres.y))
+      * smoothstep(.09,.48,soil.r + patches) * (1.-turf);
+    float rut = worn * (1.-smoothstep(.024,.14+width,abs(groove)));
+    float ridge = worn * (1.-smoothstep(0.,.09+width,abs(abs(groove)-.16)));
+    vec3 dirt = vec3(.226,.170,.119)*(.99-.32*rut+.105*ridge);
+    vec3 green = mix(vec3(.147,.198,.094),vec3(.14,.132,.083),floorMix);
     vec3 tint = mix(dirt,green,turf);
     float shade = clamp(dot(diffuseColor.rgb,vec3(.4,.55,.05)) / mix(.185,.272,turf),.46,1.32);
     // Vary the scale of the scan over long stretches of the lane.
     vec3 silt = texture2D(scan2, large*2.2).rgb/vec3(.45,.355,.24);
     vec3 grain = mix(mix(earth,silt,.21),cover,turf);
     vec3 pigment = tint * mix(vec3(1.),grain*grain,.61) * (1.+patches*1.36) * shade;
-    float strength = 1.-smoothstep(158.,202.,length(metres));
+    float strength = vSurface.w * max(1.-smoothstep(158.,202.,length(metres)),
+      smoothstep(65.,88.,metres.y)*(1.-smoothstep(23.,39.,abs(offset))));
     diffuseColor.rgb = mix(diffuseColor.rgb,pigment,strength);
     vec3 blades = texture2D(normalMap,st).xyz;
     vec3 loam = texture2D(scan3,st*1.48).xyz;
     vec3 mat = texture2D(scan5,st*.71).xyz;
     detail = mix(loam,mix(blades,mat,floorMix),turf)*2.-1.;
-    detail.xy *= .84*strength;
-  `);
+    // Tangent-space X and Y are world X and Z for this projection.
+    float bank = -groove * sign(lane) * rut * 4.2;
+    detail.xy = (detail.xy*.84 + vec2(cos(vSurface.z),-sin(vSurface.z))*bank)*strength;
+  `, 'vec4');
   // Triangles used to be flat-shaded, including the edges of the path.
   // Average only coincident corners. The actual walking surface never moves.
   const vertices = new Map();
-  const meshes = terrain.children.filter(o => o.isMesh && o.name !== 'terrain-far' &&
-    o.geometry.boundingSphere.center.length() < 202 + o.geometry.boundingSphere.radius);
+  const meshes = terrain.children.filter(o => o.isMesh && o.name !== 'terrain-far' && o.name !== 'terrain-city');
   const key = (p,i) => Math.round(p.getX(i)*1000)*1000000 + Math.round(p.getZ(i)*1000);
   for (const mesh of meshes) {
     const { position: p, normal: n, color: c } = mesh.geometry.attributes;
     for (let i=0; i<p.count; ++i) {
       const id = key(p,i);
       let v = vertices.get(id);
-      if (!v) vertices.set(id, v = [0,0,0,0,0,0,0]);
+      if (!v) {
+        const x = p.getX(i), z = p.getZ(i);
+        // The older mountain runtime only supplies the village path.
+        const road = roadSurface ? roadSurface(x, z) : [x - Math.sin(z*.045)*5, 0, 1];
+        vertices.set(id, v = [0,0,0,0,0,0,0, ...road]);
+      }
       v[0] += n.getX(i); v[1] += n.getY(i); v[2] += n.getZ(i);
       v[3] += c.getX(i); v[4] += c.getY(i); v[5] += c.getZ(i);
       v[6]++;
@@ -386,19 +406,22 @@ async function earth({ terrain }) {
   for (const mesh of meshes) {
     const geo = mesh.geometry;
     const { position: p, normal: n, color: c } = geo.attributes;
-    const uv = new Float32Array(p.count*2), surface = new Float32Array(p.count);
+    const uv = new Float32Array(p.count*2), surface = new Float32Array(p.count*4);
     for (let i=0; i<p.count; i++) {
-      const [nx,ny,nz,r,g,b,count] = vertices.get(key(p,i));
+      const [nx,ny,nz,r,g,b,count,offset,heading,fade] = vertices.get(key(p,i));
       n.setXYZ(i,nx,ny,nz);
       c.setXYZ(i,r/count,g/count,b/count);
-      surface[i] = (g-r)/(g+r+.0001);
+      surface[i*4] = (g-r)/(g+r+.0001);
+      surface[i*4+1] = offset;
+      surface[i*4+2] = heading;
+      surface[i*4+3] = fade;
       uv[i*2] = p.getX(i)/3.25;
       uv[i*2+1] = p.getZ(i)/3.25;
     }
     geo.normalizeNormals();
     n.needsUpdate = c.needsUpdate = true;
     geo.setAttribute('uv', new THREE.BufferAttribute(uv,2));
-    geo.setAttribute('surface', new THREE.BufferAttribute(surface,1));
+    geo.setAttribute('surface', new THREE.BufferAttribute(surface,4));
     mesh.material = ground;
   }
 }
@@ -406,11 +429,18 @@ async function earth({ terrain }) {
 // The merged rows are unindexed triangles. Resolve the surface once per
 // face, then align the grain with the ridge, upright or horizontal spar.
 // Coordinates are local so a hinged door keeps its grain as it opens.
-function project(geo, rocks) {
-  const { position: p, normal: n, color: c } = geo.attributes;
+function project(geo, rocks, textile) {
+  const { position: p, color: c } = geo.attributes;
   const uv = new Float32Array(p.count*2), surface = new Float32Array(p.count);
+  const ab = new THREE.Vector3(), ac = new THREE.Vector3(), face = new THREE.Vector3();
   for (let i=0; i<p.count; i+=3) {
-    const nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+    // Lathed bowls and staves have smoothed vertex normals. Use the actual
+    // plane for projection so both halves of a stave keep the same grain.
+    face.fromBufferAttribute(p,i);
+    ab.fromBufferAttribute(p,i+1).sub(face);
+    ac.fromBufferAttribute(p,i+2).sub(face);
+    face.crossVectors(ab,ac).normalize();
+    const { x: nx, y: ny, z: nz } = face;
     const flat = Math.abs(ny) > .94;
     const horizontal = Math.hypot(nx,nz) || 1;
     const low = Math.min(p.getY(i),p.getY(i+1),p.getY(i+2));
@@ -419,15 +449,16 @@ function project(geo, rocks) {
     const g = Math.max(c.getY(i),c.getY(i+1),c.getY(i+2));
     const b = Math.max(c.getZ(i),c.getZ(i+1),c.getZ(i+2));
     const slope = Math.abs(ny) > .27 && Math.abs(ny) < .91;
-    const kind = rocks || (r < b*1.37 && g < r*1.08) ? 3 :
-      slope && r > .095 && g > b*1.18 ? 1 :
+    const kind = textile ? 4 : g > r*1.16 && g > b*1.7 ? 5 :
+      rocks || (r < b*1.37 && g < r*1.08) ? 3 :
+      slope && high-low > .20 && r > .095 && g > b*1.18 ? 1 :
       r > .285 && g > r*.52 && high-low > .26 ? 2 : 0;
-    const pitch = [1.18, 1.23, 1.76, 1.4][kind];
+    const pitch = [1.18, 1.23, 1.76, 1.4, 1, .9][kind];
     for (let j=i; j<i+3; j++) {
       const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
-      const along = flat ? x : (nz*x - nx*z)/horizontal;
-      const rise = flat ? z : y/horizontal;
-      const upright = kind === 0 && high-low > .23;
+      const along = flat || textile ? x : (nz*x - nx*z)/horizontal;
+      const rise = textile ? z+.38*y : flat ? z : y/horizontal;
+      const upright = kind === 0 && high-low > .16;
       uv[j*2] = (upright ? rise : along)/pitch;
       uv[j*2+1] = (upright ? along : rise)/pitch;
       surface[j] = kind;
@@ -437,7 +468,7 @@ function project(geo, rocks) {
   geo.setAttribute('surface', new THREE.BufferAttribute(surface,1));
 }
 
-async function cottages({ buildings, scatter }) {
+async function cottages({ buildings, scatter, roadside, field }) {
   const material = await surfaceMaterial('bracken-cottages', [
     'highstrand/fine_grained_wood_col_1k', 'highstrand/fine_grained_wood_nor_gl_1k',
     ...pair('thatch_roof_angled'), ...pair('clay_plaster'), ...stone,
@@ -453,27 +484,48 @@ async function cottages({ buildings, scatter }) {
       // Uneven rain-darkened straw follows the roof rather than each
       // individual course. A second scale breaks up repeated bright streaks.
       float age = texture2D(scan2,st*vec2(.32,.21)).g;
-      stain = mix(vec3(.91),straw*straw,.68)*vec3(.64,.75,1.32)*(.65+.84*age);
+      stain = mix(vec3(.91),straw*straw,.68)*vec3(.71,.69,.89)*(.65+.84*age);
+      // Weathering leaves the oldest straw a muted grey-brown.
+      float grey = dot(diffuseColor.rgb,vec3(.31,.59,.10));
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(grey),clamp(.43-age*.58,.11,.36));
       detail = texture2D(scan3,st).xyz*2.-1.;
       detail.xy *= .88;
     } else if (vSurface < 2.5) {
       vec3 lime = texture2D(scan4,st).rgb/vec3(.45,.35,.235);
-      float grit = texture2D(scan6,st*.63).g;
+      // Damp and lime leach in vertical streaks, crossing the finer plaster.
+      vec3 pore = texture2D(scan6,st*vec2(1.18,.38)).rgb;
+      float grit = pore.g;
+      float damp = 1.-smoothstep(.31,.56,grit + .45*(lime.g-1.));
+      diffuseColor.rgb *= mix(vec3(.98,1.,1.03),vec3(.76,.79,.81),damp);
       stain = lime*lime*(.75+.94*grit)*vec3(1.,1.05,1.15);
       detail = texture2D(scan5,st).xyz*2.-1.;
       detail.xy *= 1.5;
-    } else {
+    } else if (vSurface < 3.5) {
       vec3 stone = texture2D(scan6,st).rgb/vec3(.557,.488,.396);
       stain = stone*stone;
+      detail = texture2D(scan7,st).xyz*2.-1.;
+    } else if (vSurface < 4.5) {
+      // Homespun ticking. Attenuate the weave before individual threads
+      // get smaller than a pixel, leaving the larger irregularities in view.
+      vec2 thread = st * vec2(246.,219.);
+      vec2 yarn = sin(6.283185*thread)*(1.-smoothstep(vec2(.18),vec2(.50),fwidth(thread)));
+      float tuft = texture2D(scan4,st*3.2).g;
+      stain = vec3(.78+.61*tuft+.078*(yarn.x+yarn.y));
+      detail = normalize(vec3(.14*yarn,1.));
+    } else {
+      // Break up the solid green moss and sod on old roofs.
+      vec3 pad = texture2D(scan6,st).rgb;
+      stain = vec3(.87,.73,.65) * clamp(3.4*pad.g*pad.g,.26,1.57);
       detail = texture2D(scan7,st).xyz*2.-1.;
     }
     diffuseColor.rgb *= clamp(stain,vec3(.18),vec3(2.85));
   `);
-  for (const root of [...buildings, scatter.meshes[0]]) {
+  const fixtures = [roadside.built, roadside.group.getObjectByName('roadside-approach'), field?.yard, field?.plough.group];
+  for (const root of [...buildings, ...fixtures.filter(Boolean), scatter.meshes[0]]) {
     root.traverse(mesh => {
       if (!mesh.isMesh || !mesh.material.isMeshLambertMaterial || !mesh.material.vertexColors) return;
       if (!mesh.geometry.attributes.color || mesh.geometry.index) return;
-      project(mesh.geometry, root === scatter.meshes[0]);
+      project(mesh.geometry, root === scatter.meshes[0], mesh.parent.userData.textile);
       mesh.material = material;
     });
   }
@@ -505,7 +557,7 @@ function dressEaves(group, buildings, model) {
           const count = Math.ceil(length / 1.45);
           across.set(n.z, 0, -n.x).normalize();
           down.crossVectors(across, n);
-          const tint = new THREE.Color().fromBufferAttribute(color, i).multiplyScalar(.68);
+          const tint = new THREE.Color().fromBufferAttribute(color, i).multiply(new THREE.Color(.39,.42,.71));
           for (let k = 0; k < count; k++) {
             midpoint.lerpVectors(a, b, (k+.5)/count);
             const stretch = .38 + .34*noise(midpoint.x,midpoint.z);
@@ -534,58 +586,4 @@ function dressEaves(group, buildings, model) {
     if (eaves.instanceColor) eaves.instanceColor.needsUpdate = true;
     eaves.boundingSphere = null;
   };
-}
-
-// The existing dome, sun, moon, stars and clock retain their daily cycle.
-// Replace faceted cloud clumps with soft, wind-driven layers on the dome.
-function atmosphere(scene) {
-  let dome;
-  scene.traverse(o => { if (o.isMesh && o.renderOrder === -10 && o.material.vertexColors) dome = o; });
-  const clouds = scene.getObjectByName('clouds');
-  if (!dome || !clouds) return;
-  scene.fog.near = 4;
-  scene.fog.far = 268;
-  clouds.visible = false;
-  patch(dome.material, 'bracken-sky', shader => {
-    shader.uniforms.drift = { get value() { return clouds.rotation.y; } };
-    shader.vertexShader = 'varying vec3 ray;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n ray = normalize(position);');
-    shader.fragmentShader = `
-      varying vec3 ray;
-      uniform float drift;
-      float hashCloud(vec2 p) {
-        vec3 q = fract(p.xyx*vec3(.1031,.103,.0973));
-        q += dot(q,q.yzx+33.33);
-        return fract((q.x+q.y)*q.z);
-      }
-      float vapor(vec2 p) {
-        vec2 i = floor(p), f = fract(p);
-        f = f*f*(3.-2.*f);
-        return mix(mix(hashCloud(i),hashCloud(i+vec2(1.,0.)),f.x),
-                   mix(hashCloud(i+vec2(0.,1.)),hashCloud(i+1.),f.x),f.y);
-      }
-      float bank(vec2 p) {
-        float f = .0;
-        float k = .52;
-        for (int i=0; i<6; ++i) {
-          f += k*vapor(p);
-          p = mat2(1.61,1.23,-1.23,1.61)*p + 2.56;
-          k *= .51;
-        }
-        return f;
-      }
-    ` + shader.fragmentShader.replace('#include <color_fragment>', `
-      #include <color_fragment>
-      vec3 d = normalize(ray);
-      if (d.y > .01) {
-        vec2 q = d.xz * 2.3/(d.y+.105) + drift*vec2(.9,1.6);
-        float mass = bank(q);
-        float wisps = bank(q*1.9 + 3.3);
-        float density = smoothstep(.47,.77,mass+.13*(wisps-.5)) * smoothstep(.025,.23,d.y);
-        float skyLight = dot(diffuseColor.rgb,vec3(.22,.63,.15));
-        vec3 cloud = mix(diffuseColor.rgb,vec3(skyLight)*vec3(1.08,1.04,1.),.74);
-        cloud *= 1.02 + (1.-smoothstep(.44,.81,mass))*.81 + .33*wisps;
-        diffuseColor.rgb = mix(diffuseColor.rgb,cloud,density*.88);
-      }`);
-  });
 }
