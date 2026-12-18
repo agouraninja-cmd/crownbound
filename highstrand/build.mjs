@@ -18,6 +18,16 @@ for (const original of ['computer-BeEWj8hX.css', 'school-C4an8M_2.css', 'writer-
   await cp(out + matches[0], out + original);
 }
 await cp('highstrand/assets', out, { recursive: true });
+// Only loaded when a student chooses a PDF. Keep text extraction local even
+// in the portable build, which cannot depend on a remote PDF worker.
+await build({
+  entryPoints: ['unpdf/pdfjs'], outfile: out + 'practicePdf.js',
+  bundle: true, format: 'esm', target: 'es2022', minify: true,
+});
+const pdf = 'node_modules/unpdf/';
+const notices = ['LICENSE', ...((await readdir(pdf + 'dist/licenses')).map(name => 'dist/licenses/' + name))];
+await writeFile(out + 'practicePdf-licenses.txt', (await Promise.all(notices.map(async name =>
+  name + '\n' + await readFile(pdf + name, 'utf8')))).join('\n\n'));
 // The campus voice module retains the worker name from its original build.
 const workers = styles.filter(name => /^voice\.worker-[\w-]+\.js$/.test(name));
 if (workers.length !== 1) throw Error('Expected one voice worker');

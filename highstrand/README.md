@@ -14,6 +14,14 @@ The realistic body is the default for new browser profiles. Existing appearance 
 
 The realistic hero walks by default. Press **R** to toggle jogging and hold **Shift** to sprint. The realistic hero always wears the Field Hand outfit with its warm wool hood. Older outfit preferences are ignored.
 
+## Practice sheets
+
+At the Library under the Falls, go through the east door into the Quiet Rooms. Press **E** at a tutor’s table and choose **Make me a practice sheet**. You can use your own problems even before starting a class. Paste text or open a text file or PDF with selectable text, then review up to 6,000 characters. The file stays on your device. Making a sheet can send the reviewed text to the game's AI tutor.
+
+For a Highstrand class, choose homework, a journal task or your last practice test. New hand-ins keep question IDs so the tutor can preselect misses. If an older save has only a test score, take a practice test to make its questions available. Tutors never use the final test as a source.
+
+Check answers, ask about the current problem, or choose **Walk me through it** for one step at a time. Extra practice is ungraded. Your work stays at the table until you close it. **Save to Papers** keeps a blank copy of the sheet. Live questions and most outside material need the AI service. The lesson notes and basic arithmetic, percentage and linear equation exercises also work offline.
+
 ## Crownbound Journal for iPhone
 
 Open [Crownbound Journal](https://agouraninja-cmd.github.io/crownbound/journal.html) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Launch from the new icon and log in with your Crownbound account. The app needs a connection to start. It opens Daily Journal and includes Deeds, Sleep and The Vow without the 3D world. Use `journal.html?test=1` for the separate Proving Ground.

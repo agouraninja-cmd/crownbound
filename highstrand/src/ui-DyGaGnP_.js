@@ -1,3 +1,5 @@
+import { tutorPractice } from "./tutorPractice.js";
+
 const __vite__mapDeps = (
   i,
   m = __vite__mapDeps,
@@ -3648,7 +3650,7 @@ const Ns = 118,
       ],
     },
   },
-  Ms = ["A lesson", "Getting ready for a test", "My homework", "Where can I work in private?", "Goodbye"],
+  Ms = ["A lesson", "Getting ready for a test", "My homework", "Make me a practice sheet", "Where can I work in private?", "Goodbye"],
   Ps = [
     "Across the passage there are two study rooms, each with its own door and a big whiteboard on the far wall.",
     "Shut the door, then work at the table or stand at the board to write. It keeps what you write for next time.",
@@ -3778,8 +3780,12 @@ async function br(e, { tutorId: t }) {
   } else s = Yo(n.hello(a));
   for (let r = 0; r < 12; r++) {
     const d = await c(s, { replies: Ms });
-    if (d === 4) return (await c(Yo(n.bye)), null);
+    if (d === 5) return (await c(Yo(n.bye)), null);
     if (d === 3) {
+      await c("Show me a few problems. I’ll make you some like them, and we can work through them together.");
+      return { mode: "sheet" };
+    }
+    if (d === 4) {
       for (const g of Ps) await c(g);
       s = "Anything else?";
       continue;
@@ -5148,7 +5154,7 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
   let i = o && oe(o) ? o : (c[0] ?? null);
   i && (await ft(i));
   const s = {
-      tab: ["lesson", "test", "homework"].includes(t) ? t : "lesson",
+      tab: ["lesson", "test", "homework", "sheet"].includes(t) ? t : "lesson",
       cid: i,
       lid: n && qe(n) === i && we(n) ? n : null,
       quiz: null,
@@ -5184,6 +5190,7 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
            <button data-tutor-tab="lesson" role="tab">Go over a lesson</button>
            <button data-tutor-tab="test" role="tab">Get ready for the test</button>
            <button data-tutor-tab="homework" role="tab">Homework</button>
+           <button data-tutor-tab="sheet" role="tab">Practice sheet</button>
          </div>
        </header>
        <div class="tut-main">
@@ -5255,8 +5262,16 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
             ? `That’s all the looked-up answers for today on this device — ${a.short} answers from the lesson’s own words.`
             : `${a.short} can’t look anything up just now, so the answers come from the lesson’s own words.`));
     }
-    function j() {
-      if ((Ae(), !d())) {
+    const showPractice = tutorPractice({
+      root: $, tutor: a, cls: d, lessons: r, heard: Be, homework: Vt, practice: hs, exam: an,
+      homeworkSet: Bl, lessonItems: zl, judge: Yl, ask: dn, ready: $r, savePaper: ba, esc: I, cost: Ln,
+      hints: (item, lesson) => Vs(item, lesson, { reveal: false }),
+    });
+    function j(source) {
+      Ae();
+      showPractice(s.tab === "sheet", source);
+      if (s.tab === "sheet") return;
+      if (!d()) {
         const { heard: l } = to(),
           y = l
             .filter((k) => {
@@ -5381,6 +5396,7 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
         <p class="sc-note">A practice test is up to ${J} questions drawn from the lessons you’ve heard — never from the final test — and it never counts as the real one.</p>
         <div class="tut-row"><button class="sc-btn primary" data-act="practice"${_ ? "" : " disabled"}>Take a practice test</button><button class="sc-btn" data-act="plan">What should I go over?</button></div>
         ${_ ? "" : `<p class="tut-small" data-practice-wait>Hear ${G ? "a few more lessons" : "a lesson"} of this class first: the practice test is drawn from the lessons you’ve heard.</p>`}
+        ${T?.questionIds?.length ? '<button class="sc-btn" data-sheet-source="test">Make a sheet from my last practice test</button>' : ""}
         <div class="tut-plan" data-tutor-plan>${s.plan ?? ""}</div>
         <h4 class="tut-h4">Lesson by lesson</h4>
         <table class="tut-lessons"><tbody>${P.lessons
@@ -5401,7 +5417,7 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
         P = tl(l.id),
         B = r().filter((O) => Be().includes(O.id) && O.homework),
         G = (O, V, pe) =>
-          `<li class="tut-hw-row"><span><b>Lesson ${dt(O)}</b> · ${I(we(O).title)} <span class="tut-small">${V}</span></span><button class="sc-btn${pe === "Start" ? " primary" : ""}" data-tutor-hw="${I(O)}">${pe}</button></li>`,
+          `<li class="tut-hw-row"><span><b>Lesson ${dt(O)}</b> · ${I(we(O).title)} <span class="tut-small">${V}</span></span><span class="tut-row"><button class="sc-btn" data-sheet-source="${I(O)}">Similar problems</button><button class="sc-btn${pe === "Start" ? " primary" : ""}" data-tutor-hw="${I(O)}">${pe}</button></span></li>`,
         _ = ((le = Me.school.homework) == null ? void 0 : le.items) ?? 5,
         J = (O, V = null) => {
           const pe = s.steps[O.id] ?? 0,
@@ -5635,6 +5651,12 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
       C.addEventListener("pointerleave", p)),
       $.addEventListener("click", (l) => {
         var J, le;
+        const source = l.target.closest("[data-sheet-source]");
+        if (source) {
+          s.tab = "sheet";
+          j(source.dataset.sheetSource);
+          return;
+        }
         const y = l.target.closest("[data-tutor-tab]");
         if (y) {
           ((s.tab = y.dataset.tutorTab), j());
@@ -5699,6 +5721,7 @@ async function xl({ tutorId: e, mode: t = "lesson", classId: o = null, lessonId:
         k = y && !h.value && !l.shiftKey;
       if (
         l.code === "KeyV" &&
+        s.tab !== "sheet" &&
         !l.repeat &&
         !l.ctrlKey &&
         !l.metaKey &&

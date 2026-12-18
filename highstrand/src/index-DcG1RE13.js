@@ -35518,7 +35518,7 @@ function Qj() {
     .sort((e, t) => (e[1].set < t[1].set ? -1 : e[1].set > t[1].set ? 1 : 0))
     .map(([e]) => e);
 }
-function Jj(e, { right: t = 0, of: o = 0, missed: n = [] } = {}) {
+function Jj(e, { right: t = 0, of: o = 0, missed: n = [], questionIds } = {}) {
   if (!e) return null;
   C7(e);
   const s = m0().homework[e],
@@ -35530,6 +35530,7 @@ function Jj(e, { right: t = 0, of: o = 0, missed: n = [] } = {}) {
     (s.last = a),
     s.done ?? (s.done = a),
     (s.missed = Array.isArray(n) ? n.slice(0, 20).map(String) : []),
+    (s.questionIds = questionIds?.slice(0, 20)),
     Xt(),
     Ut("school"),
     { first: r, best: s.best, of: s.of }
@@ -35543,11 +35544,15 @@ function eC(e) {
   const t = (n = (o = he.school) == null ? void 0 : o.practice) == null ? void 0 : n[e];
   return t && typeof t == "object" && Number.isFinite(t.tries) ? t : null;
 }
-function qne(e, { right: t = 0, of: o = 0 } = {}) {
+function qne(e, { right: t = 0, of: o = 0, questionIds, missed } = {}) {
   if (!e || !o) return null;
   const n = m0();
   (!n.practice || typeof n.practice != "object" || Array.isArray(n.practice)) && (n.practice = {});
   const s = (n.practice[e] = eC(e) ? n.practice[e] : { best: 0, of: o, tries: 0 });
+  // Only the most recent hand-in. A tutor looks these up in the filtered
+  // lesson pool. No test text, solutions or student work in the record.
+  s.questionIds = questionIds?.slice(0, 20);
+  s.missed = missed?.slice(0, 20);
   ((s.tries += 1), t >= s.best && ((s.best = t), (s.of = o)), (s.last = $t()), Xt(), Ut("school"));
   const a = R4(o);
   return { best: s.best, of: s.of, tries: s.tries, pass: a, passed: t >= a };
@@ -45253,7 +45258,9 @@ function H0e() {
       words, and what you write stays on the board in the room — and the <b>tutors' room</b>. ${n1.map((y) => `${y.name} takes ${y.field}`).join("; ")}.
       A tutor goes over a lesson with you and answers your questions, gets you ready for a test with a practice test
       of up to ${G.school.practice.questions} questions from the lessons you've heard (it never counts as the real
-      one), and helps with your homework. Their answers come from the game's server, or from the lesson's own words
+      one), and helps with your homework. Choose <b>Make me a practice sheet</b> to bring your own problems,
+      homework or your last practice test. Pick the questions to work on, then ask for a hint or a walkthrough
+      on each new problem. Their answers come from the game's server, or from the lesson's own words
       when the server can't be reached. None of it pays — no XP, no coins, no stamina, no streak. It is there to make the lessons stick.</p>
       <p class="muted"><b>The Great Theater</b> stands on the Commons. Every evening on the hour from 6 to 10 PM by
       your own clock, and on Saturday and Sunday afternoons, there is a show — a play, a concert, a talent night,
