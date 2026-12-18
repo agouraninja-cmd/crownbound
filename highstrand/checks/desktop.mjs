@@ -45,6 +45,8 @@ for (const [path, file] of bundle) {
     for (const [, ref] of data.toString().matchAll(/["'](\.\/[\w-]+\.css)["']/g)) {
       const url = new URL(ref, 'http://localhost' + path);
       assert.ok(bundle.has(url.pathname), path + ' needs ' + ref);
+      const name = url.pathname.slice(1);
+      assert.equal(imports['./' + name], './' + name + '?v=' + files[name].slice(0, 16), ref);
     }
   }
 }

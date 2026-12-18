@@ -393,7 +393,8 @@ function openClassics(mode) {
       // Measure layout before transforms. The sheet gently scales in, which
       // would otherwise accumulate several pixels of drift on every turn.
       const width = parseFloat(getComputedStyle(clip).width) || clip.clientWidth;
-      visible = width >= 660 && width >= size * 31 ? 2 : 1;
+      // Leave room for the gutter and at least 18 em of text on each page.
+      visible = width * 0.45 >= size * 18 ? 2 : 1;
       article.classList.toggle("spread", visible === 2);
       const gap = Math.round(width * 0.1);
       flow.style.columnGap = gap + "px";

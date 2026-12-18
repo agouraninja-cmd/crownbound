@@ -160,7 +160,7 @@ import {
 const fq = "modulepreload",
   mq = function (e, t) {
     const path = new URL(e, t).href;
-    return e.endsWith(".js") && import.meta.resolve ? import.meta.resolve(path) : path;
+    return import.meta.resolve ? import.meta.resolve(path) : path;
   },
   OT = {},
   X = function (t, o, n) {
@@ -183,7 +183,7 @@ const fq = "modulepreload",
         o.map((d) => {
           if (((d = mq(d, n)), d in OT)) return;
           OT[d] = !0;
-          const u = d.endsWith(".css"),
+          const u = new URL(d).pathname.endsWith(".css"),
             m = u ? '[rel="stylesheet"]' : "";
           if (!!n)
             for (let w = c.length - 1; w >= 0; w--) {
@@ -75370,6 +75370,9 @@ function jF() {
     o && Aoe(o.pos, o.edge),
     yoe(Math.min(e, $L), Jr),
     zt || Si.frame(Jr),
+    // Keep input and the simulation running without redrawing the mountain
+    // behind an open library computer or book.
+    !(to?.workbenchOpen() || to?.librarySheetOpen()) &&
     !(Hp === "character" && Mie()) && (!wp() && (!zt || zt.id === "campus")
       ? renderLandscape(Qr, zt ? zt.scene : Gc, Jr, U.pos)
       : Qr.render(zt ? zt.scene : Gc, Jr)),

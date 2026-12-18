@@ -1892,11 +1892,11 @@ const re = (e) =>
   Mt = Qi ? "⌘" : "Ctrl",
   bn = {
     js: [
-      "// Your own program. Write anything, then press Run (Ctrl+Enter).",
-      "// Whatever you console.log shows up on the right.",
+      "// Edit the code, then press Run.",
+      "// See the result in the console.",
       "",
-      "const place = 'the Library under the Falls';",
-      "console.log('Hello from ' + place + '!');",
+      "const place = 'Highstrand';",
+      "console.log('Hello from ' + place);",
       "",
     ].join(`
 `),
@@ -1911,7 +1911,7 @@ const re = (e) =>
       "</head>",
       "<body>",
       "  <h1>My page</h1>",
-      "  <p>Write anything here. It shows on the right as you type.</p>",
+      "  <p>Edit this text to update the preview.</p>",
       "</body>",
       "</html>",
       "",

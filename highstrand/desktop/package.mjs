@@ -26,6 +26,9 @@ const versioned = name => {
   return './' + name + '?v=' + files[name].slice(0, 16);
 };
 for (const [name, hash] of Object.entries(files)) {
+  // The campus preloader resolves stylesheet URLs through the import map too.
+  // Their original Vite names stay fixed even when the CSS changes.
+  if (/^assets\/.*\.css$/.test(name)) imports['./' + name] = versioned(name);
   if (/^assets\/.*\.js$/.test(name) && (
     !/-[\w-]{8}\.js$/.test(name) || overlay.has(name.slice('assets/'.length))
   )) imports['./' + name] = versioned(name);
