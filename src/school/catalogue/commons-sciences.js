@@ -436,7 +436,7 @@ export const MAJORS = [
   { id: 'liberal', name: 'Liberal Arts & General Studies', hallId: 'math', open: true,
     about: 'A broad sampler of the Commons: ten first classes from many subjects, for the student who wants to see them all.',
     likes: ['why', 'words', 'people', 'create'],
-    degree: ['phil101', 'hist101', 'psy101', 'soc101', 'comm101', 'art101', 'math103', 'bio101', 'pols101', 'mus101'],
+    degree: ['phil101', 'hist101', 'psy101', 'soc101', 'comm101', 'art101', 'math103', 'bio101', 'pols101', 'rel101'],
     minor: ['phil101', 'hist101', 'psy101', 'soc101', 'comm101'],
     careers: ['Administrative coordinator', 'Project assistant', 'Writer', 'Nonprofit program coordinator', 'Teacher'] },
 ];

@@ -812,26 +812,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   blow or an art the duelist parries does nothing to him (no throw, no stun, no slow, no touch), and an art of his is
   judged front or behind from where he stands. The one exception is the ring's parry-break: every Nth parried PLAIN
   SWING of a keen blade scores anyway (gear.js `parryBreakEvery`), never an art.
-- NO RELIGION anywhere in the game (the owner, 2026-12-07: "there is going to be no religion in this game"): no
-  church, chapel, abbey, cross, monk, priest, saint, prayer, god, blessing or holy day in any word, place, picture or
-  voice, and none may be added. Taken out that day (923fd71): the Foregate's church; its market cross (a fountain
-  stands there: martiaLand.js `FOUNTAIN`) and the wayside cross on the east road (a waystone: roadside.js
-  `WAYSTONE_AT`), on the same colliders; the crosses on shields, armor and the Map (plain bars now); Edricminster
-  (Edricsford) and Whitwold Abbey (Whitwold Hall) on the Map; and the spoken lines that named holy days or churchmen
-  (Michaelmas is "each fall", "God bless you, neighbor" is "Good luck to you, neighbor"). The folk's free talk and the
-  Chronicler are told the world has none (src/ai/voices.js, src/ai/chronicler.js). A window shows no lone cross
-  (docs/martia/RULINGS.md R35); a brace is a chevron, never a cross. What main brought in the merge (2026-12-16) was
-  held to it too, and what that sweep missed is taken out once found, but in the university, whose teaching and
-  scenery wait on the owner (below): the gold cross on Lady Basilia's great chair (main's hall.js, "her flame") is a
-  gold flame since 2026-12-17 (docs/martia/RULINGS.md R48; hall.node.mjs fails an upright crossed by a bar). Left as
-  they were, the owner to say: the university's teaching (its Religious Studies, and about 80 passing mentions and the
-  campanile) and its world-culture scenery, with what R48's sweep found on main's peaks (gold crosses on Manytongues'
-  three onion domes, languages.js `russianFront`; the torii exhibit's "sacred place" and "shrine"; law.js's "Roman
-  goddess"); kept as plain: the crowning bells, Sir Warin's arming stand, the pell, the candle icon, the vow candle,
-  the straw figures whose arms cross their stakes (Lady Basilia's and Elder Oswin's), and the sports peak's green
-  first-aid banner with its white cross and the peaks' cross-pattern flags (not religious marks); and the Chronicle
-  entries the game's AI wrote before the rule (a few name a church or Hollin Cross: re-told, hidden or kept as the
-  record is the owner's call).
+- The owner clarified that the restriction on religious content applies to Martia only. Keep its streets,
+  buildings, signs, dialogue and descriptions free of religion. Highstrand University retains Religious
+  Studies, all six REL courses, the major and minor, and its historical and cultural exhibits. Preserve
+  academic selections, grades, notes and lesson progress when loading saves in either world.
 
 ## Noted decisions (simplest reasonable choices where spec was ambiguous)
 - Daily/weekly rollover is detected on page load (sessions are short; no mid-session midnight handling).
@@ -5799,7 +5783,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   and artificers; the horse dealer's yard is its **Foregate**, under the South Gate. Within the walls: the Strip (the
   busiest street, its stalls and a crowd of walkers), the Smithy (arms, armor and horse armor in the owner's grades,
   sharpened and mended), four restaurants (two lively, two quick), the Dented Helm and the knights' club under it, the
-  Artificers' Square and its judged contests, and a racecourse. No religion anywhere in the game (a core rule since).
+  Artificers' Square and its judged contests, and a racecourse. Keep religion out of Martia.
   That, the roadmap's v3 ("more gear tiers") and what the game already had (the east road, Hugh's yard, v5's foes,
   arts and outfits) is what was built; everything he did not say was left to Claude. Nothing of the real-life game
   changed — deeds, XP, the streak, the stamina pool and the sacred rule are as they were — and `martia` and `gear` are
@@ -6185,7 +6169,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - **Owner decisions for release.** Merge current main and deploy Martia. Keep the built footprint
     (10.4 times Brackenley’s houses and yards), tungsten steel, cobalt steel, star iron, orichalcum and
     adamant. Horse armor stays cosmetic and the race tests the rider. Keep the guide’s fictional setting.
-    Remove the Religious Studies program and devotional scenery and references identified in the review.
+    Keep religion out of Martia only. Retain Highstrand’s Religious Studies program and cultural exhibits.
   - **Remaining design questions** (original numbering, for future work).
     3. Main's Brackenley is now made in Blender and Martia is built in code: are the two looks right side by side?
     5. The first load grew about 26 KB gzip (the design said 25), and the city's arrival costs ~19 ms once: accept?
@@ -7956,7 +7940,7 @@ headlessly; everything else covered by the regression suite below.
   and the dealer's yard is its Foregate. Inside: the Strip and its crowd, the smith (arms, armor and horse armor in
   the owner's grades — v3's more gear tiers — and since the merge the only seller of blades), four restaurants (lively
   and brisk), the Dented Helm and its knights' club with a duel ladder for every path, the Artificers' Square and its
-  judged contests, a racecourse. No religion anywhere in the game. `gear` and `martia` in the save, `travel.at`
+  judged contests, a racecourse. Keep religion out of Martia. `gear` and `martia` in the save, `travel.at`
   'martia' (no saveVersion bump); the city is one lazy chunk (the first load within 32,768 B gzip of main 6bb20f8's).
   How to Play, the Map (a fifth view) and CROWNBOUND-Guide.docx say so. Verified at 52f8a1a, before the merge (cloud
   container, headless Chromium in software, one scenario at a time): `npm run martia-check`, the six district benches,

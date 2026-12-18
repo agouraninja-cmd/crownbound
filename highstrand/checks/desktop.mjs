@@ -31,7 +31,15 @@ assert.ok(files[village] && files[css]);
 assert.match(await readFile('dist/' + village, 'utf8'), /martia/);
 const voices = await readFile('dist/assets/character-voices.js', 'utf8');
 assert.ok(files['assets/' + voices.match(/voice\.worker-[\w-]+\.js/)[0]]);
-assert.ok(!Object.keys(files).some(name => /^assets\/rel\d{3}-/.test(name)));
+// All six courses should be reachable from Highstrand in the shipped game.
+const campusEntry = await readFile('dist/assets/index-DcG1RE13.js', 'utf8');
+for (const id of ['rel101', 'rel201', 'rel202', 'rel203', 'rel301', 'rel302']) {
+  const chunk = Object.keys(files).find(name => name.startsWith('assets/' + id + '-') && name.endsWith('.js'));
+  assert.ok(chunk && campusEntry.includes('./' + chunk.slice('assets/'.length)), 'Missing course ' + id);
+  const { LESSONS, EXAM } = await import('../../dist/' + chunk);
+  assert.equal(LESSONS.length, 16, id);
+  assert.ok(EXAM.length > 0, 'Missing final exam for ' + id);
+}
 const expected = new Set([...Object.keys(files), '.nojekyll', 'desktop-release.json',
   'play.mjs', 'Play Crownbound.cmd', 'Play Highstrand.cmd']);
 async function checkContents(dir = '') {

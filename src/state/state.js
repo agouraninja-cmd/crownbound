@@ -14,7 +14,6 @@ import { parseHm, hmOf, sleepQuestion, nightEntry, loggedEntry, nightOfEntry } f
 import { PATHS, PATH_ORDER, FOCI, FOCUS_ORDER, V5_KEYS, V5_TITLE, an, artById, artsOf, allNumbered, nextOf, titleOf, rankStep, armorTier, builtAtBench } from './paths.js';
 import { RULES, ruleById, lessonDue, drawCall, judgeCall } from './farming.js';
 import { armorShareWith, vetGear, bindGear, owedWon, grantWon, wonNotice, canBuy, canSharpen, canMend, addGearRow, keepOldBlade, oldBlade, wornRow, materialById, pieceExists, priceOf, reforgePrice, formOf, SLOTS } from './gear.js';
-import { retireCourses } from './retireCourses.js';
 import { vetMartia } from './martiaState.js';
 
 export const STAT_NAMES = {
@@ -133,7 +132,6 @@ function defaultState(now = new Date()) {
 // future save versions translate old shapes here
 function migrate(s) {
   vetJournal(s);
-  retireCourses(s);
   if (s.saveVersion === 1) {
     s.quests.monthly = { text: '', completed: false, monthStart: monthStartStr() };
     s.saveVersion = 2;

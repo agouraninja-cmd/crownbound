@@ -60,7 +60,7 @@ export const CAMPUS = 'languages';
 export const HALLS = {
   japanese: {
     name: 'the Sakura Pavilion', short: 'the Sakura Pavilion', subject: 'Japanese', also: 'the Japanese Pavilion',
-    look: 'A low hall of dark timber under a sweeping gray tile roof with deep eaves, paper screens along a veranda, a timber garden gate on the path, a raked stone garden and cherry trees.',
+    look: 'A low hall of dark timber under a sweeping gray tile roof with deep eaves, paper screens along a veranda, a red torii on the path, a raked stone garden and cherry trees.',
   },
   chinese: {
     name: 'the Moon Gate Pavilion', short: 'the Moon Gate Pavilion', subject: 'Chinese (Mandarin)', also: 'the Chinese Pavilion',

@@ -195,7 +195,7 @@ const SHELF_HALL = {
   alembic: ['Natural Sciences', 'The Alembic · chemistry, biology, the earth'],
   agora: ['Social Sciences', 'The Agora · mind, justice, politics, society'],
   herald: ['Communication', 'The Herald House · speaking, news, media'],
-  atheneum: ['History & Philosophy', 'The Atheneum · history and ideas'],
+  atheneum: ['History & Philosophy', 'The Atheneum · history, ideas, religions'],
   theater: ['The Arts', 'The Great Theater · art, music, the stage'],
   en: ['English', 'The Scriptorium'],
 };

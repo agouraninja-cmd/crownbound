@@ -1,4 +1,3 @@
-import { retireCourses } from "./retireCourses.js";
 import { archiveCalendar, backupText, vetJournal } from "./journalHistory.js";
 import { renderDailyJournal, calendarViews } from "./dailyJournal.js";
 import { loadWardrobe, dress, fitAccessories, restingFace, tradesman } from "./wardrobe.js";
@@ -31110,6 +31109,12 @@ const Soe = {},
         "./lessons/rec101.js": () => X(() => import("./rec101-DoeneKyQ.js"), [], import.meta.url),
         "./lessons/rec201.js": () => X(() => import("./rec201-CuBst16l.js"), [], import.meta.url),
         "./lessons/rec301.js": () => X(() => import("./rec301-BWt03oA4.js"), [], import.meta.url),
+        "./lessons/rel101.js": () => X(() => import("./rel101-bJxuoIDF.js"), [], import.meta.url),
+        "./lessons/rel201.js": () => X(() => import("./rel201-CQnfJ3Bb.js"), [], import.meta.url),
+        "./lessons/rel202.js": () => X(() => import("./rel202-mId32tW7.js"), [], import.meta.url),
+        "./lessons/rel203.js": () => X(() => import("./rel203-CY5JOu5U.js"), [], import.meta.url),
+        "./lessons/rel301.js": () => X(() => import("./rel301-BOSx0W00.js"), [], import.meta.url),
+        "./lessons/rel302.js": () => X(() => import("./rel302-BaNbbZDc.js"), [], import.meta.url),
         "./lessons/rob301.js": () => X(() => import("./rob301-BntcKPKa.js"), [], import.meta.url),
         "./lessons/rob302.js": () => X(() => import("./rob302-ChT_Jp32.js"), [], import.meta.url),
         "./lessons/rob303.js": () => X(() => import("./rob303-01Tr_xLT.js"), [], import.meta.url),
@@ -33657,7 +33662,6 @@ function yne(e) {
     };
   }
   vetJournal(e);
-  retireCourses(e);
   (Array.isArray((n = e.quests.daily) == null ? void 0 : n.deeds) || (e.quests.daily = { date: $t(), deeds: [] }),
     e.farm || (e.farm = { stage: 0, done: [], workedOn: null }),
     e.farm.part || (e.farm.part = {}),

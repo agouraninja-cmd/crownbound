@@ -23,7 +23,7 @@ const workers = styles.filter(name => /^voice\.worker-[\w-]+\.js$/.test(name));
 if (workers.length !== 1) throw Error('Expected one voice worker');
 const voices = await readFile('highstrand/assets/character-voices.js', 'utf8');
 await writeFile(out + 'character-voices.js', voices.replace('voice.worker-COZapWq4.js', workers[0]));
-for (const file of ['position.js', 'retireCourses.js']) await cp('src/state/' + file, out + file);
+await cp('src/state/position.js', out + 'position.js');
 for (const file of ['walking.js', 'walkClip.js', 'heroControls.js']) await cp('src/player/' + file, out + file);
 await cp('highstrand/shared-three.js', out + 'shared-three.js');
 // The release and the Vite game share one Blender library and the same shaders.

@@ -23887,7 +23887,7 @@ const $r = zm(w0.north - Xs, ao, 4),
     alembic: ["Natural Sciences", "The Alembic · chemistry, biology, the earth"],
     agora: ["Social Sciences", "The Agora · mind, justice, politics, society"],
     herald: ["Communication", "The Herald House · speaking, news, media"],
-    atheneum: ["History & Philosophy", "The Atheneum · history and ideas"],
+    atheneum: ["History & Philosophy", "The Atheneum · history, ideas, religions"],
     theater: ["The Arts", "The Great Theater · art, music, the stage"],
     en: ["English", "The Scriptorium"],
   },
@@ -34492,7 +34492,7 @@ function l9({ clock: t, horse: o = null, theater: a = null, sound: e = null, get
       ry: -Math.PI / 2,
       width: 2.1,
       title: "The Atheneum",
-      lines: ["Up the viaduct", "History · Philosophy"],
+      lines: ["Up the viaduct", "History · Philosophy · Religion"],
     });
   }
   for (const [V, W0] of [

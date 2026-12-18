@@ -23,7 +23,7 @@ import { campusLand } from './terrain.js';
 //   the south-east terrace (−3) the Hall of Natural Sciences (the Alembic) with its glasshouse
 //                              against its south end, and the sky dock jutting south off the
 //                              terrace's edge, the blimp moored at it
-//   the knob (y 8)             the Atheneum (history and philosophy) under its
+//   the knob (y 8)             the Atheneum (history, philosophy, religious studies) under its
 //                              dome, at the top of the viaduct
 //   the two bridges            west off the Scriptorium's west terrace (y 3) to the farming peak,
 //                              east off the Hall's platform (y 0) to the languages peak
