@@ -53,5 +53,46 @@ export function startJournal(world) {
     next.click();
     next.focus();
   });
-  find("#game-menu").hidden = false;
+  const menu = find("#game-menu");
+  const cover = tabs.parentElement;
+  const title = cover.querySelector("h1");
+  const mobile = matchMedia("(max-width: 44rem), (max-height: 32rem) and (pointer: coarse)");
+  function updateTitle() {
+    title.textContent = mobile.matches ? tabs.querySelector(".chosen").textContent : "Journal";
+  }
+  function layout() {
+    // Keep one tab list and one scroll area. Rotation never rebuilds a draft.
+    (mobile.matches ? menu : cover).append(tabs);
+    updateTitle();
+  }
+  layout();
+  mobile.addEventListener("change", layout);
+  new MutationObserver(updateTitle).observe(tabs, { subtree: true, attributeFilter: ["aria-selected"] });
+  menu.hidden = false;
+  if (!CSS.supports("field-sizing", "content")) fitEntries(find("#journal-body"), mobile);
+}
+
+// Older iOS versions lack field-sizing. Measure after a date change, a
+// rotation or a font load as well as on input, without jumping the page.
+function fitEntries(body, mobile) {
+  const panel = body.parentElement;
+  function fit(field) {
+    if (!mobile.matches) {
+      field.style.removeProperty("height");
+      return;
+    }
+    const top = panel.scrollTop;
+    field.style.height = "auto";
+    field.style.height = field.scrollHeight + "px";
+    panel.scrollTop = top;
+  }
+  const refresh = () => body.querySelectorAll(".book-fields textarea").forEach(fit);
+  body.addEventListener("input", event => {
+    if (event.target.matches(".book-fields textarea")) fit(event.target);
+  });
+  new MutationObserver(records => {
+    if (records.some(({ target }) => target === body || target.matches(".book-fields"))) refresh();
+  }).observe(body, { childList: true, subtree: true });
+  window.addEventListener("resize", refresh);
+  document.fonts.ready.then(refresh);
 }

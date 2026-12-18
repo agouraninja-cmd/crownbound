@@ -23,10 +23,251 @@ body { -webkit-text-size-adjust: 100%; }
 #account-warning { width: min(90%, 32rem); }
 #toasts { pointer-events: none; position: fixed; z-index: 10; }
 .toast { white-space: normal; width: min(86vw, 26rem); }
-@media (max-width: 30rem) {
-  #game-menu #menu-bar .menu-width { gap: .35rem; }
+#menu-bar [data-account] svg, .book-fields strong svg { display: none; }
+.book-date { display: contents; }
+
+@media (max-width: 44rem), (max-height: 32rem) and (pointer: coarse) {
+  #game-menu {
+    --gutter: clamp(14px, 5vw, 28px);
+    --paper: #fffaf0;
+    --rule: #dccba9;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: var(--paper);
+  }
+  #game-menu #menu-bar .menu-width { gap: .5rem; }
+  #menu-bar strong { font-size: 1.18rem; font-weight: 600; }
+  #menu-bar [data-account-status] {
+    font: 12px/1.25 system-ui, sans-serif;
+    color: #e1ddc5;
+    overflow-wrap: anywhere;
+  }
+  #game-menu #menu-bar [data-account] {
+    width: 44px;
+    margin-right: -10px;
+    flex: none;
+  }
+  #menu-bar [data-account] span { display: none; }
+  #game-menu #menu-bar [data-account] svg {
+    display: block;
+    width: 23px;
+    height: 23px;
+    color: #ffe2a4;
+  }
+  #game-menu #journal-panel {
+    scrollbar-gutter: auto;
+    scroll-padding-block: 1rem;
+    padding-bottom: 0;
+  }
+  #game-menu .menu-cover {
+    background:
+      linear-gradient(90deg, #f9e8c6 0%, #f9e8c6cc 32%, transparent 67%),
+      url("highstrand.webp") 69% 52% / cover no-repeat;
+    box-shadow: none;
+  }
+  #game-menu .menu-cover .menu-width {
+    display: flex;
+    min-height: clamp(82px, 24vw, 114px);
+    align-items: center;
+    padding: 0;
+  }
+  #game-menu .menu-cover h1 {
+    margin: 0;
+    font-size: clamp(1.95rem, 9vw, 2.75rem);
+    line-height: 1;
+    color: #183c33;
+    text-shadow: 0 1px 5px #fff6dd;
+  }
+  /* A real grid row below the scroll area keeps the last controls reachable. */
+  #game-menu > #journal-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1.22fr 1fr 1fr;
+    background: #133630;
+    box-shadow: 0 -2px 9px #49341214;
+    border-top: 1px solid #ae803e;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #game-menu > #journal-tabs button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 64px;
+    padding: 8px 2px 6px;
+    gap: 4px;
+    background: none;
+    color: #f0e8d1;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font: 600 clamp(14px, 3.8vw, 16px)/1.15 "Journal Garamond", Georgia, serif;
+    letter-spacing: 0;
+    outline-offset: -3px;
+  }
+  #game-menu > #journal-tabs .j-icon { width: 23px; height: 23px; }
+  #game-menu > #journal-tabs button.chosen {
+    color: #ffda8d;
+    background: linear-gradient(#ffe6a610, transparent);
+  }
+  #game-menu > #journal-tabs button.chosen::before {
+    content: "";
+    position: absolute;
+    inset: 0 20% auto;
+    height: 3px;
+    background: currentColor;
+  }
+  #game-menu > #journal-tabs button:active { background: #ffffff12; }
+  #game-menu #journal-body { padding-bottom: 1.65rem; }
+  #game-menu #journal-body[data-page="diary"] { margin-top: 0; gap: 1.45rem; }
+  #game-menu #journal-body .day-book,
+  #game-menu #journal-body .book-index {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #journal-body [data-day-book="entry"] > .j-heading { display: none; }
+  #journal-body .day-book h3 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; margin: 0; }
+  #journal-body .day-book .book-nav {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+    align-items: center;
+    gap: 2px;
+    margin: 0 -6px 1.2rem;
+    padding-block: .45rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  #journal-body .day-book .book-nav button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    min-height: 44px;
+    min-width: 44px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--pine);
+    grid-area: auto;
+  }
+  #journal-body .day-book .book-nav :is([data-earlier], [data-later]) {
+    font-size: 0;
+    display: flex;
+    justify-content: center;
+  }
+  #journal-body .day-book .book-nav :is([data-earlier], [data-later])::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+  }
+  #journal-body .day-book .book-nav [data-earlier]::before { transform: rotate(-135deg); }
+  #journal-body .day-book .book-nav [data-today] {
+    position: relative;
+    padding-inline: .65rem;
+    color: var(--wax);
+    font-size: 1.05rem;
+  }
+  #journal-body .day-book .book-nav [data-today]::before {
+    content: "";
+    position: absolute;
+    inset: 10px auto 10px 0;
+    border-left: 1px solid var(--rule);
+  }
+  #journal-body .day-book .book-nav [data-today]:disabled { opacity: 1; color: #776850; }
+  /* Contain Safari's intrinsic date width. The real date input receives the tap. */
+  #journal-panel .book-date {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-width: 0;
+    min-height: 44px;
+    overflow: hidden;
+    border-radius: 5px;
+    color: var(--pine);
+    font-size: clamp(16px, 4.65vw, 20px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+  }
+  .book-date::before {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23203f38' stroke-width='1.7' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .book-date::after { content: attr(data-date); }
+  .book-date:focus-within { outline: 2px solid #ab6824; }
+  #journal-panel .book-date input[type="date"] {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    opacity: 0;
+  }
+  #journal-panel .book-date input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  #journal-panel .book-fields { gap: 1.3rem; grid-template-columns: minmax(0, 1fr); }
+  #journal-panel .book-fields label { min-width: 0; }
+  #journal-panel .book-fields strong {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1.35rem;
+    line-height: 1.25;
+  }
+  #journal-panel .book-fields .j-icon { display: block; color: var(--wax); width: 22px; height: 22px; }
+  #journal-panel .day-book textarea {
+    --line: 1.875rem;
+    field-sizing: content;
+    min-width: 0;
+    min-height: calc(2 * var(--line));
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    padding: 0 2px;
+    box-shadow: none;
+    resize: none;
+    font-size: 1.16rem;
+    line-height: var(--line);
+    overflow-wrap: anywhere;
+    background: repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #dcd0b7 calc(var(--line) - 1px) var(--line));
+  }
+  #journal-panel .day-book textarea::placeholder { color: #796b58; font-style: italic; }
+  #journal-panel .day-book textarea:focus { outline: none; background-color: #fffef980; box-shadow: 0 1px var(--pine); }
+  #journal-panel .book-foot { margin-top: 1.35rem; }
+  #journal-body .day-book .book-foot button { min-height: 44px; padding-inline: 1.4rem; }
+  #game-menu #journal-body .book-index { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  #journal-panel .book-index .j-heading { margin-bottom: .5rem; }
+  #journal-panel .book-index .book-list { max-height: none; }
+  #journal-panel .book-index p { margin: 0; }
+  #toasts { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 22rem) {
+  .book-date::before { display: none; }
   #menu-bar strong { font-size: 1.05rem; }
-  #menu-bar [data-account-status] { font-size: .8rem; }
-  #game-menu #journal-tabs { gap: .4rem; }
-  #game-menu #journal-tabs button { padding-inline: .25rem; }
+  #journal-body .day-book .book-nav [data-today] { padding-inline: .4rem; }
+}
+
+@media (max-height: 32rem) and (orientation: landscape) and (pointer: coarse) {
+  #game-menu .menu-cover .menu-width { min-height: 52px; }
+  #game-menu .menu-cover h1 { font-size: 1.75rem; }
+  #game-menu > #journal-tabs button { flex-direction: row; gap: .5rem; min-height: 46px; }
 }
